@@ -1138,6 +1138,7 @@ body .wrap .card{padding-left:14px;padding-right:14px}
 <summary><span class="lonum">021.10.09</span><span class="lotitle">Aeroplane: propellers</span></summary>
 <div class="body">
 <div class="f0lab" data-lab="prop"></div>
+<div class="f0viz" data-viz="prop3d"></div>
 <div class="profe"><b>★ IMPORTANTE</b><ul><li><b>Blade angle</b> (ángulo de paso) ≠ <b>angle of attack</b>. El blade angle es <b>mayor en la raíz y menor en la punta</b> para mantener el AoA (la punta va más rápida). El problema de la punta: los <b>vórtices</b>.</li><li><b>Paso fijo</b>: un solo punto óptimo (un AoA a una velocidad); lo normal es optimizarla para <b>crucero</b>.</li><li><b>Paso variable</b>: un <b>sistema hidráulico</b> va adaptando el paso a las condiciones óptimas.</li><li>Ángulo menor = <b>fine</b>: despegue y aterrizaje (poca velocidad). Mayor = <b>coarse</b>: crucero (más velocidad).</li><li>★ <b>Más velocidad → más blade angle</b> para mantener el AoA. <b>Más rpm → menos blade angle</b>. Si dudas, dibuja el triángulo y mira cómo se estira la velocidad o las rpm.</li><li><b>Feathering</b> = abanderamiento. <b>Windmilling</b>: la hélice sigue girando movida por el aire.</li></ul></div><div class="key"><b>Clave</b>Paso fijo: el AoA <b>baja con la TAS</b> y <b>sube con las rpm</b>. Paso variable: el <b>blade angle sube con la TAS</b> y <b>baja con las rpm</b> para mantener el AoA.</div><figure class="fig" id="visPitch">
 <svg viewBox="0 0 660 345" role="img" aria-label="Pala de hélice en paso fino, grueso y en bandera, vista en sección, de frente y desenrollada">
  <text x="8" y="16" class="bd">1 · Sección de la pala</text><text x="8" y="31" class="sm mu">(cortada y vista desde la punta)</text>
@@ -5286,7 +5287,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 })();
 </script>
 <script src="../viz16.js?v=3f8f4cfe" defer></script>
-<script src="../viz3d.js?v=f9dabd1a" defer></script>
+<script src="../viz3d.js?v=fcf63bef" defer></script>
 <script src="../labs.js?v=7496b38f" defer></script>
 <script src="../std.js?v=3"></script>
 <script src="../sub.js?v=7"></script>

@@ -1,4 +1,4 @@
-/* Láminas 3D (serie 3) y esquemas interactivos: globo, ILS/VOR, meteorología 3D, derecho de paso, CG, túnel, motor, estela, espacios aéreos A–G, METAR/TAF, en 010 señales, alturas mínimas con circuito e interceptación, proyecciones (061), oído interno (040), giróscopo y brújula (022) y segmentos de despegue Clase A (032).
+/* Láminas 3D (serie 3) y esquemas interactivos: globo, ILS/VOR, meteorología 3D, derecho de paso, CG, túnel, motor, estela, espacios aéreos A–G, METAR/TAF, en 010 señales, alturas mínimas con circuito e interceptación, proyecciones (061), oído interno (040), giróscopo y brújula (022), segmentos de despegue Clase A (032) y hélice completa (081/021).
    Motor 3D propio en canvas 2D (sin WebGL ni librerías): ligero y funciona en cualquier móvil.
    Se registran en F0Viz (viz16.js) y se montan en <div class="f0viz" data-viz="…">. Solo dibujan mientras están en pantalla. */
 (function(){
@@ -1859,6 +1859,200 @@ init(el){
   const Q=quiz(u,QZ,c=>{ const s=c.s; n=s.n; press(u,"data-n",n); if(s.od){ od=s.od; sv("od",od); } if(s.oh){ oh=s.oh; sv("oh",oh); } S.kick(); });
   u.q('[data-m="quiz"]').addEventListener("click",e=>{ qm=!qm; e.currentTarget.setAttribute("aria-pressed",qm); if(qm) Q.start(); else { Q.stop(); say(); } });
   ["g2","g4","ha","od","oh"].forEach(key=>sv(key,{g2,g4,ha,od,oh}[key])); setN(2);
+}};
+})();
+
+/* =====================================================================
+   23 · HÉLICE COMPLETA EN 3D (081.07 · 021.10.09): geometría de la pala, triángulo de velocidades al 75 % del radio,
+   paso fijo frente a velocidad constante (corto, largo, bandera, molinete y reversa) y los cuatro efectos que guiñan a la izquierda.
+   Hélice de ejemplo: 2 palas, diámetro 2 m, giro horario visto desde la cabina. Ejes: +x hacia delante, y arriba, +z a la derecha del piloto.
+   Modelo de pala sencillo: CL = 0,1/° hasta 14° (pérdida después), CD con polar parabólica; la torsión mantiene el paso geométrico en toda la pala.
+   ===================================================================== */
+V.prop3d=(()=>{
+const RF=.75, RH=.16, CIRC=2*Math.PI*RF;
+const clf=a=>{ const A=Math.abs(a), s=Math.sign(a); return A<=14?.1*a:s*Math.max(.55,1.4-.06*(A-14)); };
+const cdf=a=>{ const A=Math.abs(a); return .012+.0002*A*A+(A>14?.03*(A-14):0); };
+const calc=(tas,rpm,beta)=>{ const om=rpm*2*Math.PI/60, Vt=om*RF, Vv=tas*.5144, phi=Vt<.01?(Vv>0?90:0):Math.atan2(Vv,Vt)/R, al=beta-phi, q=Vt*Vt+Vv*Vv, Lf=clf(al)*q, Df=cdf(al)*q, p=phi*R,
+  T=Lf*Math.cos(p)-Df*Math.sin(p), Q=Lf*Math.sin(p)+Df*Math.cos(p), eta=T>0&&Q>0&&Vt>0?T*Vv/(Q*Vt):0, GP=CIRC*Math.tan(beta*R), EP=rpm>0?Vv/(rpm/60):Infinity;
+  return {om,Vt,V:Vv,phi,al,q,Lf,Df,T,Q,eta,GP,EP}; };
+const TREF=calc(0,2700,13).T;
+const LV={auto:"Gobernador (auto)",fine:"Paso corto · fine",coarse:"Paso largo · coarse",feath:"Bandera · feather",wind:"Molinete · motor parado",rev:"Reversa · reverse"};
+const EF={tq:"1 · Par motor (torque)",ss:"2 · Estela helicoidal (slipstream)",pf:"3 · Factor P",gy:"4 · Precesión giroscópica"};
+const QZ=[
+ {q:"¿Para qué fase se selecciona <b>paso corto (fine pitch)</b>?",o:["Despegue y ascenso: ángulo de pala pequeño y RPM máximas","Crucero rápido con pocas RPM","Motor parado en vuelo"],a:0,e:"Paso corto = <b>ángulo de pala pequeño</b>: a baja TAS da un α eficaz y deja al motor subir a sus RPM máximas, máxima potencia.",s:{m:"cs",lv:"fine",tas:70,v:"cut"}},
+ {q:"En crucero rápido, la hélice de velocidad constante va en <b>paso largo (coarse)</b> porque…",o:["Con más TAS el ángulo de avance crece y hace falta más ángulo de pala para mantener el α","Así sube el ángulo de ataque por encima de 15°","Reduce la velocidad tangencial de la punta"],a:0,e:"α = β − φ. Si la TAS sube, φ sube: para que α no caiga hay que <b>aumentar β</b> (paso largo). Además permite menos RPM: menos ruido y consumo.",s:{m:"cs",lv:"coarse",tas:150,v:"cut"}},
+ {q:"¿Qué es poner la hélice en <b>bandera</b>?",o:["Girar las palas a unos 85–90°, alineadas con el flujo: se para y frena lo mínimo","Pasar las palas a ángulo negativo para frenar","Dejar que el viento la haga girar"],a:0,e:"En <b>bandera</b> la cuerda queda casi paralela a la corriente: no hay par que la haga girar y la resistencia del motor parado es <b>mínima</b>.",s:{m:"cs",lv:"feath",tas:110,v:"cut"}},
+ {q:"Falla el motor y la hélice queda <b>en molinete</b> (windmilling). ¿Qué pasa?",o:["El aire la hace girar con α negativo: tracción negativa y mucha resistencia","Sigue dando algo de tracción","La resistencia es la mínima posible"],a:0,e:"En molinete el viento relativo llega por el extradós (α negativo): la hélice <b>frena</b> el avión y mueve el motor. Más resistencia que parada y, sobre todo, que en bandera.",s:{m:"cs",lv:"wind",tas:110,v:"cut"}},
+ {q:"Hélice de <b>paso fijo</b>, RPM constantes: si la TAS aumenta, el ángulo de ataque de la pala…",o:["Disminuye y la tracción baja","Aumenta y la tracción sube","No cambia"],a:0,e:"Con β fijo, más TAS → más ángulo de avance φ → <b>menos α</b> = β − φ. Por eso el paso fijo solo es eficiente a una TAS y RPM concretas.",s:{m:"fix",tas:150,rpm:2300,v:"cut"}},
+ {q:"Paso fijo al empezar la carrera de despegue (TAS ≈ 0, RPM altas). La pala…",o:["Trabaja con un α muy grande, cerca o pasada la pérdida: poca eficiencia","Trabaja con α negativo","Tiene la máxima eficiencia"],a:0,e:"Con TAS casi nula φ ≈ 0 y α ≈ β: una hélice de paso fijo de crucero puede tener la pala <b>en pérdida</b> en el despegue.",s:{m:"fix",tas:0,rpm:2400,v:"cut"}},
+ {q:"¿Por qué la pala está <b>torsionada</b> (más ángulo en la raíz que en la punta)?",o:["Porque la velocidad tangencial crece con el radio: así el α es parecido en toda la pala","Para que la punta entre antes en pérdida","Para que la raíz dé más tracción"],a:0,e:"La velocidad angular es la misma en toda la pala, pero ω·r crece hacia la punta: el ángulo de avance baja hacia la punta y el ángulo de pala también (<b>torsión</b>), para mantener el α.",s:{m:"cs",lv:"auto",tas:100,v:"front"}},
+ {q:"<b>Slip</b> de la hélice es…",o:["Avance geométrico − avance efectivo","Avance efectivo − avance geométrico","El ángulo entre la cuerda y el plano de rotación"],a:0,e:"Avance geométrico: lo que avanzaría en una vuelta con α = 0. Efectivo: lo que avanza de verdad (siempre menos). <b>Slip = GP − EP</b>.",s:{m:"cs",lv:"auto",tas:100,v:"cut"}},
+ {q:"Hélice a derechas (horaria vista desde cabina) en <b>ascenso</b> con mucho ángulo de ataque. El <b>factor P</b>…",o:["Da más tracción a la pala descendente (derecha) y el morro guiña a la izquierda","Da más tracción a la pala ascendente","Alabea el avión a la derecha"],a:0,e:"Con el avión encabritado, la pala que <b>baja</b> (la derecha) tiene más α y más tracción: el centro de empuje se va a la derecha y el morro a la <b>izquierda</b>.",s:{m:"fx",e:"pf",v:"iso"}},
+ {q:"Avión de <b>patín de cola</b>, hélice a derechas: al levantar la cola en la carrera…",o:["La precesión giroscópica guiña el morro a la izquierda","El morro guiña a la derecha","No hay ningún efecto"],a:0,e:"Levantar la cola es una fuerza hacia delante en la parte de arriba del disco; aparece <b>90° después en el sentido de giro</b> (a la derecha): el lado derecho avanza y el morro va a la <b>izquierda</b>.",s:{m:"fx",e:"gy",v:"iso"}},
+ {q:"Con hélice a derechas, la <b>estela helicoidal</b> (slipstream)…",o:["Golpea el lado izquierdo de la deriva y el morro guiña a la izquierda","Golpea el lado derecho de la deriva","Solo afecta a los alerones"],a:0,e:"La estela gira en el mismo sentido que la hélice y envuelve el fuselaje: arriba va de izquierda a derecha y empuja la <b>deriva por su lado izquierdo</b>: cola a la derecha, morro a la izquierda.",s:{m:"fx",e:"ss",v:"cab"}},
+ {q:"¿Para qué sirve el <b>paso inverso (reverse)</b>?",o:["Para frenar en tierra: ángulo de pala negativo y tracción hacia atrás","Para parar la hélice en vuelo","Para despegar más corto"],a:0,e:"Con β negativo la tracción se invierte: ayuda a <b>frenar en la carrera de aterrizaje</b> (solo en tierra).",s:{m:"cs",lv:"rev",tas:50,v:"iso"}}];
+return {t:"3D · Hélice: geometría de la pala, paso fijo y variable, bandera, reversa y efectos asimétricos",
+cap:"Hélice de ejemplo de 2 palas y 2 m de diámetro, giro horario visto desde la cabina. Triángulo de velocidades al 75 % del radio (estación de referencia): α = β − φ. La pala mantiene el mismo avance geométrico en toda su longitud (torsión). Modelo aerodinámico sencillo para ver tendencias: pérdida de la pala por encima de unos 14° de α. Gobernador de ejemplo: 2 400 rpm y topes de paso de 13° y 40°. Arrastra para girar la vista.",
+init(el){
+  const ctl=row("Vista",bt("data-v","front","Frontal · disco")+bt("data-v","cut","Corte al 75 %")+bt("data-v","iso","Isométrica 3D",1)+bt("data-v","cab","Desde cabina")+`<button type="button" data-pz aria-pressed="false">⏸ Parar el giro</button>`)
+   +row("Modo",bt("data-m","fix","Paso fijo")+bt("data-m","cs","Paso variable · velocidad constante",1)+bt("data-m","fx","Efectos asimétricos")+bt("data-m","quiz","Ponme a prueba"))
+   +row("Palanca",Object.keys(LV).map(k=>bt("data-lv",k,LV[k],k==="auto")).join(""),'data-g="cs"')
+   +row("Efecto",Object.keys(EF).map(k=>bt("data-e",k,EF[k],k==="tq")).join(""),'data-g="fx" hidden')
+   +row("",sl("tas","TAS",0,200,100,1)+sl("rpm","RPM (paso fijo 20°)",800,2800,2300,50),'data-g="sl"')
+   +`<div class="v3r v3q" data-qz hidden></div>`;
+  const u=shell(el,this.t,"Hélice en 3D con su buje, el mecanismo de paso, las palas torsionadas y el triángulo de velocidades al 75 % del radio",ctl,this.cap);
+  let view="iso", mode="cs", lv="auto", eff="tq", tas=100, rpm=2300, beta=20, th=0, pz=false, qm=false, T=0;
+  const VW={front:[90,4],iso:[42,22],cab:[-90,8]}, VF={front:[90,6],iso:[-90,60],cab:[-90,12]};
+  const S=orbit(u.c,{yaw:42,pit:22,ar:w=>w<620?1.12:.6,hmin:330,hmax:540,pmin:-30,pmax:85,draw}); S.anim=true;
+  // estado objetivo de la palanca
+  const tgt=()=>{ if(mode==="fix") return {b:20,r:rpm,t:tas};
+    if(lv==="fine") return {b:13,r:2700,t:tas}; if(lv==="coarse") return {b:32,r:2100,t:tas}; if(lv==="feath") return {b:86,r:0,t:tas};
+    if(lv==="rev") return {b:-12,r:2000,t:Math.min(tas,60)};
+    if(lv==="wind"){ const b=13, ph=(b+2)*R, Vv=tas*.5144, r2=tas<15?0:Math.min(2700,Vv/Math.tan(ph)/RF*60/(2*Math.PI)); return {b,r:r2,t:tas}; }
+    const ph=calc(tas,2400,0).phi; return {b:cl(ph+4,13,40),r:2400,t:tas}; };
+  let rcur=2400;
+  const arw=(x,a,b,col,d,w,dash)=>{ const g=Math.atan2(b[1]-a[1],b[0]-a[0]), L=Math.hypot(b[0]-a[0],b[1]-a[1]); if(L<2) return; x.strokeStyle=col; x.fillStyle=col; x.lineWidth=(w||3)*d; x.setLineDash(dash?[6*d,4*d]:[]); x.beginPath(); x.moveTo(a[0],a[1]); x.lineTo(b[0],b[1]); x.stroke(); x.setLineDash([]); const h=Math.min(11*d,L*.45); x.beginPath(); x.moveTo(b[0],b[1]); x.lineTo(b[0]-h*Math.cos(g-.42),b[1]-h*Math.sin(g-.42)); x.lineTo(b[0]-h*Math.cos(g+.42),b[1]-h*Math.sin(g+.42)); x.closePath(); x.fill(); };
+  const bg=(x,W,H)=>{ x.setTransform(1,0,0,1,0,0); const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,"#0d1a2b"); g.addColorStop(1,"#15283d"); x.fillStyle=g; x.fillRect(0,0,W,H); };
+  /* ---------- geometría 3D de la hélice (coordenadas locales, buje en el origen) ---------- */
+  function propParts(items,M,P,b,thr,d,x,opt){ opt=opt||{};
+    const LIT=vnorm([.4,.8,.45]), poly=(pts,col,a,zb)=>{ const w=pts.map(M), q=w.map(P); const n=vnorm(vcross(vsub(w[1],w[0]),vsub(w[2],w[0]))), sh=.5+.5*Math.abs(vdot(n,LIT)); items.push({z:q.reduce((s,v)=>s+v[2],0)/q.length+(zb||0),f:()=>{ x.globalAlpha=a==null?1:a; x.fillStyle=`rgb(${col.map(c=>c*sh|0)})`; x.beginPath(); q.forEach((v,i)=>i?x.lineTo(v[0],v[1]):x.moveTo(v[0],v[1])); x.closePath(); x.fill(); x.globalAlpha=1; }}); };
+    const p=CIRC*Math.tan(cl(b,-80,89.5)*R);
+    for(let k=0;k<2;k++){ const t=thr+k*Math.PI, er=[0,Math.cos(t),Math.sin(t)], et=[0,-Math.sin(t),Math.cos(t)], N=14, sec=[];
+      for(let i=0;i<=N;i++){ const r=RH+(1-RH)*i/N, bb=Math.atan2(p,2*Math.PI*r), c=(.1+.09*Math.sin(Math.PI*Math.min(1,(r-.05)/.95)))*(opt.sc||1), cd=vadd(vmul(et,Math.cos(bb)),[Math.sin(bb),0,0]);
+        sec.push({r,le:vadd(vmul(er,r),vmul(cd,c*.35)),te:vadd(vmul(er,r),vmul(cd,-c*.65)),bb}); }
+      for(let i=0;i<N;i++){ const a=sec[i], c2=sec[i+1], tip=a.r>.93; poly([a.le,c2.le,c2.te,a.te],tip?[255,205,70]:k?[176,190,206]:[200,212,226]); }
+      if(opt.st!==false){ const r=RF, bb=Math.atan2(p,2*Math.PI*r), cd=vadd(vmul(et,Math.cos(bb)),[Math.sin(bb),0,0]), a=M(vadd(vmul(er,r),vmul(cd,.07))), c2=M(vadd(vmul(er,r),vmul(cd,-.13))), qa=P(a), qb=P(c2);
+        items.push({z:Math.max(qa[2],qb[2])+.02,f:()=>{ x.strokeStyle=k?"rgba(85,208,255,.6)":"#55d0ff"; x.lineWidth=3*d; x.beginPath(); x.moveTo(qa[0],qa[1]); x.lineTo(qb[0],qb[1]); x.stroke(); }}); }
+      // raíz de la pala dentro del buje
+      const q0=M(vmul(er,.05)), q1=M(vmul(er,RH+.02)), pa=P(q0), pb=P(q1); items.push({z:(pa[2]+pb[2])/2,f:()=>{ x.strokeStyle="#7c8a99"; x.lineWidth=7*d; x.beginPath(); x.moveTo(pa[0],pa[1]); x.lineTo(pb[0],pb[1]); x.stroke(); }}); }
+    // cono (spinner) y buje
+    const SN=18; for(let i=0;i<SN;i++){ const a0=i/SN*2*Math.PI, a1=(i+1)/SN*2*Math.PI; poly([[-.02,.2*Math.cos(a0),.2*Math.sin(a0)],[-.02,.2*Math.cos(a1),.2*Math.sin(a1)],[.36,0,0]],[210,216,224],opt.see?.38:1); }
+    for(let i=0;i<SN;i++){ const a0=i/SN*2*Math.PI, a1=(i+1)/SN*2*Math.PI; poly([[-.02,.21*Math.cos(a0),.21*Math.sin(a0)],[-.02,.21*Math.cos(a1),.21*Math.sin(a1)],[-.12,.21*Math.cos(a1),.21*Math.sin(a1)],[-.12,.21*Math.cos(a0),.21*Math.sin(a0)]],[150,160,172]); }
+    // mecanismo de cambio de paso: émbolo que avanza o retrocede y bielas a la raíz de cada pala
+    if(opt.mech){ const xp=.02+.0018*(b-13), pc=M([xp,0,0]);
+      for(let k=0;k<2;k++){ const t=thr+k*Math.PI, er=[0,Math.cos(t),Math.sin(t)], et=[0,-Math.sin(t),Math.cos(t)], pin=M(vadd(vadd(vmul(er,.12),vmul(et,.06)),[.0,0,0])), p1=P(M([xp,0,0])), p2=P(pin);
+        items.push({z:Math.max(p1[2],p2[2])+.03,f:()=>{ x.strokeStyle="#ffb347"; x.lineWidth=2.4*d; x.beginPath(); x.moveTo(p1[0],p1[1]); x.lineTo(p2[0],p2[1]); x.stroke(); x.fillStyle="#ffb347"; x.beginPath(); x.arc(p2[0],p2[1],3*d,0,7); x.fill(); }}); }
+      const pq=P(pc); items.push({z:pq[2]+.04,f:()=>{ x.fillStyle="#ff8c42"; x.beginPath(); x.arc(pq[0],pq[1],6*d,0,7); x.fill(); x.strokeStyle="#12202f"; x.lineWidth=1.5*d; x.stroke(); }}); } }
+  function nacelle(items,P,x,d){ const N=18, L0=-.12, L1=-1.25, LIT=vnorm([.4,.8,.45]); for(let i=0;i<N;i++){ const a0=i/N*2*Math.PI, a1=(i+1)/N*2*Math.PI, r0=.3, r1=.27, w=[[L0,r0*Math.cos(a0),r0*Math.sin(a0)],[L0,r0*Math.cos(a1),r0*Math.sin(a1)],[L1,r1*Math.cos(a1),r1*Math.sin(a1)],[L1,r1*Math.cos(a0),r1*Math.sin(a0)]], q=w.map(P), n=vnorm(vcross(vsub(w[1],w[0]),vsub(w[2],w[0]))), sh=.45+.55*Math.abs(vdot(n,LIT));
+    items.push({z:q.reduce((s,v)=>s+v[2],0)/4,f:()=>{ x.fillStyle=`rgb(${[90,104,120].map(c=>c*sh|0)})`; x.beginPath(); q.forEach((v,i)=>i?x.lineTo(v[0],v[1]):x.moveTo(v[0],v[1])); x.closePath(); x.fill(); }}); } }
+  /* ---------- corte de la pala al 75 % (vista desde la punta) ---------- */
+  function drawCut(x,W,H,d,c,b){ const nar=W/d<620, ox=nar?W*.2:W*.17, oy=nar?H*.52:H*.7, L0=nar?W*.68:W*.46, mx=Math.max(c.Vt,c.V,30), s=L0/mx;
+    const Pp=(a,l)=>[ox+Math.cos(a*R)*l,oy-Math.sin(a*R)*l];
+    x.strokeStyle="rgba(207,216,227,.45)"; x.lineWidth=1.2*d; x.setLineDash([7*d,5*d]); x.beginPath(); x.moveTo(6*d,oy); x.lineTo(nar?W-6*d:W*.67,oy); x.stroke(); x.setLineDash([]);
+    tag(x,nar?W-8*d:W*.66,oy+(nar?30:-10)*d,"plano de rotación",{dp:d,fs:10.5,al:"r",c:"#cfd8e3"});
+    // perfil de la pala girado β, con el borde de ataque delante (arriba y en el sentido de giro)
+    const Lc=L0*.42, ca=Math.cos(b*R), sa=Math.sin(b*R), yt=t=>.6*(.2969*Math.sqrt(t)-.126*t-.3516*t*t+.2843*t**3-.1015*t**4), yc=t=>t<.4?.02/.16*(.8*t-t*t):.02/.36*(.2+.8*t-t*t), prof=[];
+    for(let i=0;i<=24;i++){ const t=i/24; prof.push([t,yc(t)+yt(t)]); } for(let i=23;i>=1;i--){ const t=i/24; prof.push([t,yc(t)-yt(t)]); }
+    const pt=([u2,v])=>{ const X=(.3-u2)*Lc, Y=v*Lc; return [ox+X*ca-Y*sa,oy-(X*sa+Y*ca)]; };
+    x.fillStyle="#46566b"; x.strokeStyle="#e9f0f7"; x.lineWidth=1.6*d; x.beginPath(); prof.forEach((p,i)=>{ const q=pt(p); i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]); }); x.closePath(); x.fill(); x.stroke();
+    x.strokeStyle="#ffd24d"; x.lineWidth=1.4*d; x.setLineDash([4*d,4*d]); x.beginPath(); x.moveTo(...Pp(b+180,Lc*.8)); x.lineTo(...Pp(b,L0*.95)); x.stroke(); x.setLineDash([]);
+    { const q=Pp(b+180,Lc*.8); tag(x,Math.max(q[0],40*d),q[1]+12*d,"cuerda",{dp:d,fs:10.5,al:"c",c:"#ffe7a0"}); }
+    // triángulo de velocidades
+    const A=[ox,oy], Bv=[ox+c.Vt*s,oy], Cv=[ox+c.Vt*s,oy-c.V*s];
+    if(c.Vt>.5) arw(x,A,Bv,"#e9f0f7",d,3); if(c.V>.5) arw(x,c.Vt>.5?Bv:A,c.Vt>.5?Cv:[ox,oy-c.V*s],"#9fe0ff",d,3); if(c.Vt>.5&&c.V>.5) arw(x,A,Cv,"#ffd24d",d,3.4);
+    if(c.Vt>.5) tag(x,Bv[0]-4*d,oy+14*d,`giro ω·r ${f0(c.Vt)} m/s`,{dp:d,fs:10.5,al:"r",c:"#e9f0f7"});
+    if(c.V>.5) tag(x,(c.Vt>.5?Bv[0]:ox)+6*d,oy-c.V*s/2,`TAS ${f0(c.V)} m/s`,{dp:d,fs:10.5,c:"#9fe0ff"});
+    if(c.Vt>.5&&c.V>.5) tag(x,Cv[0]+6*d,Cv[1]-10*d,"resultante",{dp:d,fs:10,c:"#ffe7a0",al:nar?"r":null});
+    // ángulos: cada etiqueta a su radio, al final del arco
+    const arc=(a0,a1,r,col,lab,dy)=>{ x.strokeStyle=col; x.lineWidth=2.2*d; if(Math.abs(a1-a0)>.3){ x.beginPath(); x.arc(ox,oy,r,-Math.max(a0,a1)*R,-Math.min(a0,a1)*R); x.stroke(); } const m=Math.max(a0,a1); tag(x,ox+Math.cos(m*R)*r+4*d,oy-Math.sin(m*R)*r+(dy||0)*d,lab,{dp:d,fs:11,c:col,w:700}); };
+    const ac=c.al<0||c.al>14?"#ff8a80":"#6ee7a0";
+    arc(0,c.phi,L0*.34,"#9fe0ff",`φ ${f1(c.phi)}° (avance)`,10); arc(0,b,L0*.56,"#ffd24d",`β ${f1(b)}° (pala)`,-10); arc(c.phi,b,L0*.78,ac,`α ${f1(c.al)}°${c.al>14?" · PÉRDIDA":c.al<0?" · negativo":""}`,-2);
+    // fuerzas en la sección: tracción (adelante) y fuerza de par (contra el giro)
+    const fk=L0*.32/Math.max(TREF,Math.abs(c.T),Math.abs(c.Q),1), Fv=(vx,vy)=>[ox+vx*fk,oy-vy*fk];
+    if(Math.abs(c.T)>TREF*.01){ arw(x,A,Fv(0,c.T),c.T>=0?"#ffffff":"#ff6b6b",d,4); tag(x,ox-6*d,Fv(0,c.T)[1],c.T>=0?"T · tracción":"T negativa",{dp:d,fs:10.5,al:"r",c:c.T>=0?"#fff":"#ffb3ad",w:800}); }
+    if(Math.abs(c.Q)>TREF*.01){ arw(x,A,Fv(-c.Q,0),"#c9a6ff",d,3); tag(x,Fv(-c.Q,0)[0],oy-12*d,c.Q>=0?"Q · frena el giro":"Q · el aire la mueve",{dp:d,fs:10,al:"c",c:"#ddc9ff"}); }
+    // avance geométrico frente a efectivo: la hélice desenrollada al 75 % del radio
+    const px=nar?10*d:W*.69, py=nar?H*.75:H*.12, pw=nar?W-20*d:W*.29, ph2=nar?H*.22:H*.42; x.fillStyle="rgba(8,16,28,.82)"; x.fillRect(px,py,pw,ph2);
+    x.font=`700 ${11*d}px system-ui,sans-serif`; x.fillStyle="#cfd8e3"; x.textBaseline="alphabetic"; x.fillText("Avance por vuelta (desenrollado)",px+8*d,py+15*d);
+    const bx0=px+10*d, by0=py+ph2-14*d, BW=pw*.62, hmax=ph2-40*d, GPh=Math.tan(cl(b,-60,80)*R)*BW, EPh=Math.tan(cl(c.phi,0,80)*R)*BW, sc2=Math.max(1,Math.max(Math.abs(GPh),Math.abs(EPh))/hmax), gh=GPh/sc2, eh=EPh/sc2, bw2=BW/sc2;
+    x.strokeStyle="#e9f0f7"; x.lineWidth=2*d; x.beginPath(); x.moveTo(bx0,by0); x.lineTo(bx0+bw2,by0); x.stroke(); x.font=`600 ${9.5*d}px system-ui,sans-serif`; x.fillStyle="#cfd8e3"; x.fillText(`2πr = ${f1(CIRC)} m`,bx0,by0+11*d);
+    x.strokeStyle="#ffd24d"; x.beginPath(); x.moveTo(bx0,by0); x.lineTo(bx0+bw2,by0-gh); x.stroke(); x.strokeStyle="#9fe0ff"; x.beginPath(); x.moveTo(bx0,by0); x.lineTo(bx0+bw2,by0-eh); x.stroke();
+    const vx=bx0+bw2+4*d; x.lineWidth=3*d; x.strokeStyle="#ffd24d"; x.beginPath(); x.moveTo(vx,by0); x.lineTo(vx,by0-gh); x.stroke(); x.strokeStyle="#9fe0ff"; x.beginPath(); x.moveTo(vx+6*d,by0); x.lineTo(vx+6*d,by0-eh); x.stroke();
+    const gp=c.GP, ep=c.EP, sl=gp-ep; x.font=`600 ${10*d}px system-ui,sans-serif`; const tx=Math.min(vx+12*d,px+pw-92*d);
+    x.fillStyle="#ffd24d"; x.fillText(`Geométrico ${b>80?"≈ ∞":f1(gp)+" m"}`,tx,py+32*d); x.fillStyle="#9fe0ff"; x.fillText(`Efectivo ${isFinite(ep)?f1(ep)+" m":"—"}`,tx,py+46*d); x.fillStyle="#e9f0f7"; x.fillText(`Slip ${b>80||!isFinite(ep)?"—":f1(sl)+" m"}`,tx,py+60*d); }
+  /* ---------- panel de eficiencia del paso fijo ---------- */
+  function effPanel(x,W,H,d,low){ const nar=W/d<620, pw=nar?W*.5:Math.min(W*.3,230*d), ph=pw*.62, px=W-pw-8*d, py=low?H-ph-8*d:8*d; x.fillStyle="rgba(8,16,28,.84)"; x.fillRect(px,py,pw,ph);
+    const pts=[]; let tm=1e-9; for(let v=0;v<=200;v+=5){ const c=calc(v,rpm,20); pts.push([v,c.T,c.eta]); tm=Math.max(tm,c.T); }
+    const X=v=>px+8*d+v/200*(pw-16*d), Y=f=>py+ph-14*d-cl(f,-.15,1)*(ph-30*d);
+    x.strokeStyle="rgba(207,216,227,.25)"; x.lineWidth=d; x.beginPath(); x.moveTo(X(0),Y(0)); x.lineTo(X(200),Y(0)); x.stroke();
+    for(const [k,col] of [[1,"#ffd24d"],[2,"#6ee7a0"]]){ x.strokeStyle=col; x.lineWidth=2*d; x.beginPath(); pts.forEach((p,i)=>{ const f=k===1?p[1]/tm:p[2]; i?x.lineTo(X(p[0]),Y(f)):x.moveTo(X(p[0]),Y(f)); }); x.stroke(); }
+    const c=calc(tas,rpm,20); x.fillStyle="#fff"; x.beginPath(); x.arc(X(tas),Y(c.eta),4*d,0,7); x.fill(); x.strokeStyle="rgba(255,255,255,.5)"; x.setLineDash([3*d,3*d]); x.beginPath(); x.moveTo(X(tas),py+16*d); x.lineTo(X(tas),py+ph-12*d); x.stroke(); x.setLineDash([]);
+    x.font=`700 ${10*d}px system-ui,sans-serif`; x.fillStyle="#cfd8e3"; x.textBaseline="alphabetic"; x.fillText(`Paso fijo a ${rpm} rpm`,px+8*d,py+13*d); x.fillStyle="#ffd24d"; x.fillText("tracción",px+8*d,py+26*d); x.fillStyle="#6ee7a0"; x.fillText("eficiencia",px+60*d,py+26*d); x.fillStyle="#8fa3b8"; x.fillText("TAS →",px+pw-44*d,py+ph-3*d); }
+  /* ---------- inserto de torsión (secciones vistas desde la punta) ---------- */
+  function twistPanel(x,W,H,d,b){ const nar=W/d<620, pw=nar?W*.56:Math.min(W*.3,230*d), ph=pw*.6, px=8*d, py=H-ph-8*d, p=CIRC*Math.tan(cl(b,-80,89.5)*R); x.fillStyle="rgba(8,16,28,.84)"; x.fillRect(px,py,pw,ph);
+    x.font=`700 ${10*d}px system-ui,sans-serif`; x.fillStyle="#cfd8e3"; x.textBaseline="alphabetic"; x.fillText("Torsión: secciones vistas desde la punta",px+8*d,py+13*d);
+    const cy=py+ph*.62; x.strokeStyle="rgba(207,216,227,.35)"; x.lineWidth=d; x.beginPath(); x.moveTo(px+6*d,cy); x.lineTo(px+pw-6*d,cy); x.stroke();
+    [[.25,"25 %"],[.5,"50 %"],[.75,"75 %"],[1,"punta"]].forEach(([r,lab],i)=>{ const bb=Math.atan2(p,2*Math.PI*r)/R, cx=px+pw*(.14+i*.24), L=pw*.08; x.save(); x.translate(cx,cy); x.rotate(-bb*R); x.fillStyle=r===.75?"#55d0ff":"#b9c6d6"; x.beginPath(); x.ellipse(0,0,L,L*.22,0,0,7); x.fill(); x.restore();
+      x.font=`600 ${9.5*d}px system-ui,sans-serif`; x.fillStyle=r===.75?"#9fe0ff":"#cfd8e3"; x.textAlign="center"; x.fillText(`${f0(bb)}°`,cx,cy+L+12*d); x.fillText(lab,cx,cy+L+23*d); x.textAlign="left"; }); }
+  /* ---------- efectos asimétricos: avioneta con la hélice en el morro ---------- */
+  function drawFx(S,dt){ const x=S.x, W=S.W, H=S.H, d=S.dp, k=Math.min(W,H*1.3)*(view==="iso"?(W/d<620?.075:.05):.1); S.cam(k,W*.5,H*.55,view==="iso"?(W/d<620?[3.6,.3,0]:[2.4,.3,0]):[2.2,.3,0],60); const P=S.P, items=[];
+    let pit=0, rol=0; if(eff==="pf") pit=12*R; if(eff==="gy") pit=lerp(11,0,sst(.5,2.6,T%4.5))*R; if(eff==="tq") rol=(-4-1.5*Math.sin(T*2))*R;
+    const Tm=meshDraw(x,P,PLANE,[0,0,0],0,pit,rol,1,[226,231,238],1,d,items), M=p=>Tm([4.42+p[0]*1.35,p[1]*1.35,p[2]*1.35]);
+    propParts(items,M,P,20,th,d,x,{st:false}); const Mb=M;
+    // tren (patín de cola)
+    for(const [a,b] of [[[-.3,-.7,1.1],[-.3,-1.25,1.25]],[[-.3,-.7,-1.1],[-.3,-1.25,-1.25]],[[-4,-.2,0],[-4.1,-.45,0]]]){ const q1=P(Tm(a)), q2=P(Tm(b)), left=b[2]<-1; items.push({z:q2[2],f:()=>{ x.strokeStyle="#2b3442"; x.lineWidth=2.5*d; x.beginPath(); x.moveTo(q1[0],q1[1]); x.lineTo(q2[0],q2[1]); x.stroke(); x.fillStyle=eff==="tq"&&left?"#ff6b6b":"#1b222c"; x.beginPath(); x.arc(q2[0],q2[1],(b[0]<-3?3:6)*d*(eff==="tq"&&left?1.35:1),0,7); x.fill(); }}); }
+    items.sort((a,b)=>a.z-b.z).forEach(o=>o.f());
+    const A3=(a,b,col,w,dash)=>arw(x,P(a),P(b),col,d,w,dash), L3=(p,t,c)=>{ const q=P(p); tag(x,q[0],q[1],t,{dp:d,fs:10.5,al:"c",c}); };
+    // guiñada a la izquierda (−z) del morro, común a los cuatro
+    { const n0=Tm([5.6,1.5,0]), n1=Tm([5.2,1.5,-2.2]); A3(n0,n1,"#ff6b6b",3.6); L3(Tm([5.4,2.05,-1.4]),"morro a la IZQUIERDA","#ffb3ad"); }
+    if(eff==="tq"){ const pts=[]; for(let i=0;i<=24;i++){ const a=(40-80*i/24)*R; pts.push(P(Tm([-1.2,2.3*Math.cos(a),2.3*Math.sin(a)]))); } x.strokeStyle="#c9a6ff"; x.lineWidth=3*d; x.beginPath(); pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.stroke(); arw(x,pts[22],pts[24],"#c9a6ff",d,3); L3(Tm([-1.2,2.6,0]),"reacción al par: alabea a la izquierda","#ddc9ff"); L3(Tm([-.3,-1.7,-1.6]),"más peso en la rueda izquierda","#ffb3ad"); }
+    if(eff==="ss"){ const n=46; for(let i=0;i<n;i++){ const s=((i/n+T*.18)%1), xx=4.3-s*9, rr=1.05-.35*s, a=i*.9+s*7.5, p=Tm([xx,rr*Math.cos(a),rr*Math.sin(a)]), q=P(p); x.fillStyle=`rgba(120,210,255,${.9-.5*s})`; x.beginPath(); x.arc(q[0],q[1],2.6*d,0,7); x.fill(); }
+      const fin=[[-3.3,.3,-.05],[-4.1,1.9,-.05],[-4.4,1.9,-.05],[-4.2,.3,-.05]].map(p=>P(Tm(p))); x.fillStyle="rgba(255,90,80,.55)"; x.beginPath(); fin.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])); x.closePath(); x.fill();
+      A3(Tm([-3.9,1.1,-1.7]),Tm([-3.9,1.1,-.12]),"#ff6b6b",3); L3(Tm([-3.9,1.6,-2]),"golpea el lado izquierdo de la deriva","#ffb3ad"); A3(Tm([-4.5,.4,.1]),Tm([-4.5,.4,1.3]),"#ffd24d",2.6); L3(Tm([-4.6,.0,1.5]),"cola a la derecha","#ffe7a0"); }
+    if(eff==="pf"){ const tr=Mb([0,0,.75]), tl=Mb([0,0,-.75]); A3(tr,Mb([2.4,0,.75]),"#6ee7a0",4.4); A3(tl,Mb([1.0,0,-.75]),"#6ee7a0",2.6); L3(Mb([2.2,-.3,2.6]),"pala que BAJA (dcha.): más α y más tracción","#b9f5cf"); L3(Mb([1.0,-.3,-2.4]),"pala que sube (izda.): menos α","#cfd8e3");
+      if(view!=="iso"){ A3(Tm([7.5,-1.6,0]),Tm([5.2,-.5,0]),"rgba(159,224,255,.9)",2,true); L3(Tm([7.6,-1.9,0]),"viento relativo desde abajo (alto α del avión)","#9fe0ff"); } }
+    if(eff==="gy"){ const up=Mb([0,.95,0]), rt=Mb([0,0,.95]); A3(up,Mb([1.2,.95,0]),"#ff8a80",3.4); L3(Mb([1.3,1.3,0]),"al levantar la cola: fuerza arriba del disco","#ffb3ad"); A3(rt,Mb([1.2,0,.95]),"#6ee7a0",3.4,true); L3(Mb([1.3,-.35,1.25]),"efecto: 90° después, en el sentido de giro","#b9f5cf"); }
+    // sentido de giro de la hélice
+    { const pts=[]; for(let i=0;i<=16;i++){ const a=(15+60*i/16)*R; pts.push(P(Mb([.05,1.25*Math.cos(a),1.25*Math.sin(a)]))); } x.strokeStyle="#ffd24d"; x.lineWidth=2*d; x.beginPath(); pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.stroke(); arw(x,pts[14],pts[16],"#ffd24d",d,2); }
+    tag(x,10*d,18*d,EF[eff]+" · hélice horaria vista desde cabina",{dp:d,fs:11.5,c:"#ffd24d"});
+    return true; }
+  function draw(S,dt){ const x=S.x, W=S.W, H=S.H, d=S.dp; dt=Math.min(dt,.05); T+=dt; bg(x,W,H);
+    const g=tgt(); beta+=(g.b-beta)*Math.min(1,dt*2.2); rcur+=(g.r-rcur)*Math.min(1,dt*2.5); if(!pz) th+=dt*(mode==="fx"?6:rcur/2700*5);
+    if(mode==="fx") return drawFx(S,dt);
+    const c=calc(g.t,rcur,beta);
+    if(view==="cut"){ drawCut(x,W,H,d,c,beta); if(mode==="fix"&&W/d>=620) effPanel(x,W,H,d,true); statusTag(x,W,H,d,c); return true; }
+    const nar=W/d<620, k=Math.min(W,H)*(nar?.34:.3); S.cam(k,W*(nar?.5:.46),H*(nar?.44:.5),[-.25,0,0],9); const P=S.P, items=[], M=p=>p;
+    nacelle(items,P,x,d); propParts(items,M,P,beta,th,d,x,{mech:view==="iso",see:view==="iso"}); items.sort((a,b)=>a.z-b.z).forEach(o=>o.f());
+    // disco: círculo del 75 % y radio R
+    const ring=(r,xx)=>Array.from({length:61},(_,i)=>{ const a=i/60*2*Math.PI; return P([xx||0,r*Math.cos(a),r*Math.sin(a)]); });
+    x.strokeStyle="rgba(85,208,255,.8)"; x.lineWidth=1.6*d; x.setLineDash([5*d,4*d]); x.beginPath(); ring(RF).forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])); x.stroke(); x.strokeStyle="rgba(233,240,247,.3)"; x.beginPath(); ring(1).forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])); x.stroke(); x.setLineDash([]);
+    { const a=P([0,0,0]), b=P([0,-1,0]), m=P([0,-RF,0]); x.strokeStyle="#e9f0f7"; x.lineWidth=1.4*d; x.beginPath(); x.moveTo(a[0],a[1]); x.lineTo(b[0],b[1]); x.stroke(); tag(x,b[0]+8*d,b[1],"R = 1 m",{dp:d,fs:10.5,c:"#e9f0f7"}); tag(x,m[0]+8*d,m[1],"75 % R · estación de referencia",{dp:d,fs:10.5,c:"#9fe0ff"}); }
+    // sentido de giro
+    { const pts=[]; for(let i=0;i<=20;i++){ const a=(20+70*i/20)*R; pts.push(P([0,1.14*Math.cos(a),1.14*Math.sin(a)])); } x.strokeStyle="#ffd24d"; x.lineWidth=2.4*d; x.beginPath(); pts.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])); x.stroke(); arw(x,pts[18],pts[20],"#ffd24d",d,2.4); tag(x,pts[10][0],pts[10][1]-12*d,view==="front"?"giro antihorario visto de frente (horario desde cabina)":"sentido de giro",{dp:d,fs:10.5,al:"c",c:"#ffe7a0"}); }
+    // tracción y par
+    const Tn=cl(c.T/TREF,-1.2,1.4); if(Math.abs(Tn)>.02){ const a=P([Tn>0?.4:-.05,0,0]), b=P([Tn>0?.4+1.1*Tn:-.05+1.1*Tn,0,0]); arw(x,a,b,Tn>0?"#ffffff":"#ff6b6b",d,4); tag(x,b[0],b[1]-14*d,Tn>0?`Tracción ${f0(Tn*100)} %`:`Tracción negativa ${f0(Tn*100)} %`,{dp:d,fs:11,al:"c",c:Tn>0?"#fff":"#ffb3ad",w:800}); }
+    if(Math.abs(c.Q)>TREF*.02){ const pts=[]; const sg=c.Q>0?-1:1; for(let i=0;i<=18;i++){ const a=(200+sg*60*i/18)*R; pts.push(P([-.9,.5*Math.cos(a),.5*Math.sin(a)])); } x.strokeStyle="#c9a6ff"; x.lineWidth=2.6*d; x.beginPath(); pts.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])); x.stroke(); arw(x,pts[16],pts[18],"#c9a6ff",d,2.6); tag(x,pts[9][0],pts[9][1]+14*d,c.Q>0?"par resistente (lo vence el motor)":"el viento hace girar la hélice",{dp:d,fs:10.5,al:"c",c:"#ddc9ff"}); }
+    if(view==="iso"){ const q=P([.06,.28,0]); tag(x,q[0]+8*d,q[1]-6*d,"émbolo y bielas: cambian el paso",{dp:d,fs:10,c:"#ffc48a"}); }
+    if(view==="front") twistPanel(x,W,H,d,beta); if(mode==="fix") effPanel(x,W,H,d);
+    statusTag(x,W,H,d,c); return true; }
+  function statusTag(x,W,H,d,c){ const lab=mode==="fix"?"Paso fijo":LV[lv]; tag(x,10*d,18*d,`${lab} · β₇₅ ${f1(beta)}° · ${f0(rcur)} rpm · α ${f1(c.al)}°`,{dp:d,fs:11.5,c:"#ffd24d"}); }
+  const say=()=>{ if(qm) return; if(mode==="fx"){ u.out.innerHTML={
+     tq:"<b>Par motor (torque)</b>: el motor hace girar la hélice en sentido horario (visto desde cabina) y, por reacción, el avión tiende a <b>alabear a la izquierda</b>. En la carrera eso carga más la <b>rueda izquierda</b>: más rozamiento y guiñada a la izquierda. Máximo con mucha potencia y poca velocidad.",
+     ss:"<b>Estela helicoidal (slipstream)</b>: el aire que sale de la hélice gira en el mismo sentido y envuelve el fuselaje. Por arriba va de izquierda a derecha y golpea el <b>lado izquierdo de la deriva</b>: la cola va a la derecha y el morro a la <b>izquierda</b>. Máximo con mucha potencia y poca velocidad (despegue): pie derecho.",
+     pf:"<b>Factor P (carga asimétrica)</b>: con el avión encabritado (ascenso, alto α), el viento llega algo desde abajo. La pala que <b>baja</b> (derecha) tiene más α y más tracción que la que sube: el centro de empuje se desplaza a la derecha y el morro guiña a la <b>izquierda</b>. Desaparece en vuelo recto a bajo α.",
+     gy:"<b>Precesión giroscópica</b>: la hélice es un giróscopo. Al <b>levantar la cola</b> en un avión de patín de cola se aplica una fuerza hacia delante en la parte de arriba del disco; el efecto aparece <b>90° después en el sentido de giro</b> (lado derecho): el morro guiña a la <b>izquierda</b>. Solo actúa mientras cambia la actitud."}[eff]+" <i>Con hélice que gira al revés, todos los efectos van al lado contrario.</i>"; return; }
+    const g=tgt(), c=calc(g.t,g.r,g.b), Tn=c.T/TREF; let s=`α = β − φ = ${f1(g.b)}° − ${f1(c.phi)}° = <b>${f1(c.al)}°</b>. `;
+    if(mode==="fix"){ s=`<b>Paso fijo</b> (β = 20° al 75 %), ${tas} kt y ${rpm} rpm: `+s; s+=c.al>14?"<b class=\"bad\">La pala está en pérdida</b>: mucho α y poca tracción útil (pasa en el despegue con hélices de crucero).":c.al<0?"<b class=\"bad\">α negativo</b>: la tracción se invierte y el aire mueve la hélice (molinete).":c.eta>.6?`<span class="ok">Zona eficiente</span>: rendimiento ${f0(c.eta*100)} %.`:`Rendimiento ${f0(c.eta*100)} %: lejos de la combinación de diseño.`; s+=" Una hélice de paso fijo solo es eficiente a una TAS y unas RPM concretas: mira la curva."; }
+    else if(lv==="auto") s=`<b>Gobernador</b>: mantiene ${f0(g.r)} rpm y ajusta el ángulo de pala para que α ≈ 4°. Al subir la TAS, φ crece y el gobernador <b>alarga el paso</b> (más β); al bajar, lo acorta. `+s+(g.b<=13.01?"Está en el tope de paso corto.":g.b>=39.99?"Está en el tope de paso largo.":"");
+    else if(lv==="fine") s=`<b>Paso corto (fine)</b>: β pequeño y ${f0(g.r)} rpm, para despegue y ascenso: máxima potencia a baja TAS. `+s+(c.al<1?"A esta TAS el paso corto ya da poca tracción: toca alargar el paso.":"");
+    else if(lv==="coarse") s=`<b>Paso largo (coarse)</b>: β grande y pocas RPM, para crucero rápido y eficiente. `+s+(c.al>14?"<b class=\"bad\">A poca TAS la pala entra en pérdida</b>: no se despega en paso largo.":"");
+    else if(lv==="feath") s=`<b>Bandera</b>: palas a ${f0(g.b)}°, casi alineadas con la corriente. La hélice se para, no hay par que la mueva y la resistencia del motor parado es la <b>mínima</b>. `;
+    else if(lv==="wind") s=`<b>Molinete (motor parado sin bandera)</b>: el viento hace girar la hélice a unas ${f0(g.r)} rpm con α negativo: <b class="bad">tracción negativa</b> y mucha resistencia, la peor situación con un motor parado. Solución: <b>bandera</b>. `+s;
+    else s=`<b>Reversa</b>: β negativo (${f0(g.b)}°) y motor con potencia: la tracción va <b>hacia atrás</b> y frena el avión en la carrera de aterrizaje. Solo en tierra (aquí ${f0(g.t)} kt). `+s;
+    s+=` Tracción <b>${f0(Tn*100)} %</b> de la estática en paso corto.`; u.out.innerHTML=s; };
+  const sync=()=>{ u.qa("[data-g]").forEach(gr=>{ const k=gr.dataset.g; gr.hidden=k==="cs"?mode!=="cs":k==="fx"?mode!=="fx":mode==="fx"; }); u.q('[data-k="rpm"]').closest("label").hidden=mode!=="fix";
+    press(u,"data-m",qm?"quiz":mode); press(u,"data-v",view); press(u,"data-lv",lv); press(u,"data-e",eff); };
+  const setV=v=>{ view=v; if(mode==="fx"&&v==="cut") view="iso"; if(view!=="cut"){ const a=(mode==="fx"?VF:VW)[view]; S.go(a[0],a[1]); } sync(); S.kick(); };
+  const sv=(key,v)=>{ const I=u.q(`[data-k="${key}"]`), O=u.q(`[data-o="${key}"]`); I.value=v; O.textContent=key==="tas"?v+" kt":v+" rpm"; };
+  u.q('[data-k="tas"]').addEventListener("input",e=>{ tas=+e.target.value; sv("tas",tas); say(); });
+  u.q('[data-k="rpm"]').addEventListener("input",e=>{ rpm=+e.target.value; sv("rpm",rpm); say(); });
+  u.qa("[data-v]").forEach(b=>b.addEventListener("click",()=>setV(b.dataset.v)));
+  const LT={fine:60,coarse:140,feath:100,wind:100,rev:50}; u.qa("[data-lv]").forEach(b=>b.addEventListener("click",()=>{ lv=b.dataset.lv; if(LT[lv]!=null){ tas=LT[lv]; sv("tas",tas); } sync(); say(); }));
+  u.qa("[data-e]").forEach(b=>b.addEventListener("click",()=>{ eff=b.dataset.e; T=0; sync(); say(); }));
+  u.q("[data-pz]").addEventListener("click",e=>{ pz=!pz; e.currentTarget.setAttribute("aria-pressed",pz); e.currentTarget.textContent=pz?"▶ Girar":"⏸ Parar el giro"; });
+  const Q=quiz(u,QZ,c=>{ const s=c.s; mode=s.m; if(s.lv) lv=s.lv; if(s.e) eff=s.e; if(s.tas!=null){ tas=s.tas; sv("tas",tas); } if(s.rpm){ rpm=s.rpm; sv("rpm",rpm); } T=0; setV(s.v||"iso"); });
+  u.qa("[data-m]").forEach(b=>b.addEventListener("click",()=>{ const m=b.dataset.m; if(m==="quiz"){ qm=!qm; if(qm) Q.start(); else { Q.stop(); say(); } sync(); return; } if(qm){ qm=false; Q.stop(); } mode=m; if(m==="fx"&&view==="cut") view="iso"; if(m==="fx"&&view==="front") view="front"; T=0; setV(view); say(); }));
+  sv("tas",tas); sv("rpm",rpm); sync(); say(); S.kick();
 }};
 })();
 
