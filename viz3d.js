@@ -2560,5 +2560,538 @@ init(el){
 }};
 })();
 
+/* =====================================================================
+   SERIE 5 · utilidades compartidas: fondo, líneas, polígonos, volúmenes (prismas) y selección por toque
+   ===================================================================== */
+{
+const g5bg=(x,W,H,a,b)=>{ x.setTransform(1,0,0,1,0,0); const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,a); g.addColorStop(1,b); x.fillStyle=g; x.fillRect(0,0,W,H); };
+const g5ln=(x,P,pts,col,w,d,dash,a)=>{ x.globalAlpha=a==null?1:a; x.strokeStyle=col; x.lineWidth=w*d; x.setLineDash(dash?dash.map(v=>v*d):[]); x.beginPath(); pts.forEach((p,i)=>{ const q=P(p); i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]); }); x.stroke(); x.setLineDash([]); x.globalAlpha=1; };
+const g5pg=(x,P,pts,col,a,sc,sw,d)=>{ const q=pts.map(P); x.globalAlpha=a==null?1:a; x.fillStyle=col; x.beginPath(); q.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.closePath(); x.fill(); if(sc){ x.globalAlpha=1; x.strokeStyle=sc; x.lineWidth=(sw||1)*(d||1); x.stroke(); } x.globalAlpha=1; };
+const g5dot=(x,q,r,col,glow,a)=>{ if(!q) return; x.globalAlpha=a==null?1:a; if(glow){ const g=x.createRadialGradient(q[0],q[1],0,q[0],q[1],r*glow); g.addColorStop(0,col); g.addColorStop(.3,col); g.addColorStop(1,"rgba(0,0,0,0)"); x.globalAlpha=(a==null?1:a)*.55; x.fillStyle=g; x.beginPath(); x.arc(q[0],q[1],r*glow,0,7); x.fill(); x.globalAlpha=a==null?1:a; } x.fillStyle=col; x.beginPath(); x.arc(q[0],q[1],r,0,7); x.fill(); x.globalAlpha=1; };
+const g5pick=(hits,px,py,d)=>{ let b=null, bd=38*d; hits.forEach(h=>{ const e=Math.hypot(h.x-px,h.y-py); if(e<bd){ bd=e; b=h; } }); return b; };
+const g5ring=(c,r,n)=>{ const o=[]; for(let i=0;i<n;i++){ const a=i/n*2*Math.PI; o.push([c[0]+r*Math.cos(a),c[1]+r*Math.sin(a)]); } return o; };
+const g5box=(x0,z0,x1,z1)=>[[x0,z0],[x1,z0],[x1,z1],[x0,z1]];
+const g5leg=(x,items,d,yy)=>{ const fs=10.5*d; x.font=`600 ${fs}px system-ui,sans-serif`; x.textBaseline="middle"; let y=(yy||12*d)+fs*.6; items.forEach(([c,t])=>{ const w=x.measureText(t).width; x.fillStyle="rgba(8,16,28,.78)"; x.fillRect(8*d,y-fs*.8,w+30*d,fs*1.6); x.fillStyle=c; x.fillRect(12*d,y-2*d,13*d,4*d); x.fillStyle="#e9f0f7"; x.fillText(t,30*d,y); y+=fs*1.75; }); return y; };
+/* volumen vertical: polígono en planta [[x,z]…] entre y0 e y1 (ya en unidades de escena); caras traseras primero */
+function g5vol(x,S,poly,y0,y1,col,fa,ec,ew,d,o){ o=o||{}; const P=S.P, E=S.eye, n=poly.length; let cx=0, cz=0; poly.forEach(p=>{ cx+=p[0]; cz+=p[1]; }); cx/=n; cz/=n;
+  const fac=[]; for(let i=0;i<n;i++){ const a=poly[i], b=poly[(i+1)%n]; let nx=b[1]-a[1], nz=-(b[0]-a[0]); if(nx*((a[0]+b[0])/2-cx)+nz*((a[1]+b[1])/2-cz)<0){ nx=-nx; nz=-nz; } fac.push(nx*E[0]+nz*E[2]>0); }
+  const side=i=>{ const a=poly[i], b=poly[(i+1)%n]; return [[a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]]]; }, cap=y=>poly.map(p=>[p[0],y,p[1]]);
+  if(fa>0){ for(let i=0;i<n;i++) if(!fac[i]) g5pg(x,P,side(i),col,fa*.7);
+    if(o.fb!==false) g5pg(x,P,cap(y0),col,fa*.7); if(o.ft!==false) g5pg(x,P,cap(y1),col,fa);
+    for(let i=0;i<n;i++) if(fac[i]) g5pg(x,P,side(i),col,fa); }
+  if(ec){ const cl2=y=>cap(y).concat([[poly[0][0],y,poly[0][1]]]);
+    if(o.rb!==false) g5ln(x,P,cl2(y0),ec,ew,d,o.dash,o.ea); if(o.rt!==false) g5ln(x,P,cl2(y1),ec,ew,d,o.dash,o.ea);
+    for(let i=0;i<n;i++){ const pv=fac[(i-1+n)%n]; if(n<=8||pv!==fac[i]) g5ln(x,P,[[poly[i][0],y0,poly[i][1]],[poly[i][0],y1,poly[i][1]]],ec,ew,d,o.dash,o.ea); } } }
+/* anillo plano (corona) a la altura y */
+function g5ann(x,P,c,r0,r1,y,n,col,a){ for(let i=0;i<n;i++){ const t0=i/n*2*Math.PI, t1=(i+1)/n*2*Math.PI; const p=(r,t)=>[c[0]+r*Math.cos(t),y,c[1]+r*Math.sin(t)]; g5pg(x,P,r0>0?[p(r1,t0),p(r1,t1),p(r0,t1),p(r0,t0)]:[[c[0],y,c[1]],p(r1,t0),p(r1,t1)],col,a); } }
+const g5plane=(x,P,pos,hdg,pit,rol,K,col,d)=>{ const out=[]; meshDraw(x,P,PLANE,pos,hdg,pit,rol,K,col,1,d,out); out.sort((a,b)=>a.z-b.z).forEach(o=>o.f()); };
+
+/* =====================================================================
+   30 · ESTRUCTURA DEL ESPACIO AÉREO EN 3D (010.07 · organización ATS): FIR/UIR, CTA, aerovía, TMA en «tarta invertida», CTR, ATZ y zonas P/R/D.
+   Escena en NM; altura exagerada (1 000 ft = 1,5 unidades). Límites de ejemplo, no de un espacio real.
+   ===================================================================== */
+V.airsp3d=(()=>{
+const VY=ft=>ft/1000*1.5, A0=[-25,5], B0=[58,-35], AT=[42,22], PZ=[-48,-30], DZ=[-2,-38], RB=[-64,34,-50,48], CB=[14,6,62,46], TIERS=[[15,2500],[25,4500],[35,6500]], TTOP=19500;
+const FLs=ft=>ft>=10000?"FL"+String(Math.round(ft/100)).padStart(3,"0"):(ft<=0?"SFC":f0(ft)+" ft");
+const QZ=[
+ {q:"Límite inferior de un <b>CTR</b>:",o:["La superficie","200 m (700 ft) sobre el terreno","La base del TMA"],a:0,e:"El CTR empieza en la <b>superficie</b> y sube hasta un límite superior especificado (a menudo, la base del TMA).",s:"ctr"},
+ {q:"Límite inferior mínimo de un <b>CTA</b> (o de un TMA):",o:["200 m (700 ft) sobre el terreno o el agua","150 m (500 ft) sobre el terreno","300 m (1 000 ft) sobre el obstáculo más alto"],a:0,e:"Un CTA nunca empieza por debajo de <b>200 m (700 ft)</b> sobre el terreno o el agua. Lo que va desde la superficie es un CTR.",s:"cta"},
+ {q:"Extensión lateral mínima de un CTR desde el centro del aeródromo, en las direcciones de aproximación:",o:["5 NM (9,3 km)","2 NM (3,7 km)","10 NM (18,5 km)"],a:0,e:"Al menos <b>5 NM (9,3 km)</b> desde el centro del aeródromo (o aeródromos) en las direcciones desde las que se puede aproximar.",s:"ctr"},
+ {q:"¿Qué zona se puede establecer <b>sobre alta mar</b>?",o:["Peligrosa (D)","Restringida (R)","Prohibida (P)"],a:0,e:"Las zonas P y R solo pueden estar sobre el territorio del Estado (incluidas sus aguas jurisdiccionales). La <b>D</b> también puede estar sobre alta mar.",s:"d"},
+ {q:"Una <b>ATZ</b>…",o:["No es espacio controlado por sí sola: toma la clase del espacio en que está","Es siempre espacio controlado clase D","Va desde la superficie hasta FL100"],a:0,e:"La ATZ protege el tránsito de un aeródromo. Su clase es la del espacio donde está: G si está fuera de un CTR, o la del CTR (por ejemplo, D) si está dentro.",s:"atz"},
+ {q:"Servicios que se dan en una <b>FIR</b> fuera del espacio controlado:",o:["Información de vuelo y alerta","Control de área","Control de aproximación"],a:0,e:"En toda la FIR hay <b>FIS</b> y <b>servicio de alerta</b>. El control (ATC) solo existe dentro de los espacios controlados (CTA, TMA, CTR, aerovías).",s:"fir"},
+ {q:"Un <b>TMA</b> es…",o:["Un CTA en la confluencia de rutas ATS cerca de uno o más aeródromos principales","Una zona de control desde la superficie","Una zona alrededor de un aeródromo sin control"],a:0,e:"El TMA es un <b>área de control</b> (CTA) en el punto donde se juntan las rutas ATS cerca de aeródromos importantes.",s:"tma"},
+ {q:"¿Qué dependencia controla normalmente a los IFR dentro de un <b>TMA</b>?",o:["Control de aproximación (APP)","Torre (TWR)","Solo el centro de control de área (ACC)"],a:0,e:"TMA → <b>APP</b> · CTR → <b>TWR</b> (con APP) · CTA y aerovías → <b>ACC</b>.",s:"tma"},
+ {q:"Anchura normal de una <b>aerovía</b>:",o:["10 NM (5 NM a cada lado del eje)","5 NM en total","20 NM (10 NM a cada lado)"],a:0,e:"Una aerovía es un CTA en forma de corredor de <b>10 NM</b> de ancho (5 NM a cada lado del eje), con radioayudas.",s:"awy"},
+ {q:"¿Por qué el TMA tiene forma de <b>tarta invertida</b>?",o:["Protege las llegadas y salidas sin convertir en controlado más espacio bajo del necesario","Porque el radar no ve por debajo","Para separar el espacio superior del inferior"],a:0,e:"Cerca del aeródromo los aviones van bajos y la base es baja; lejos van más altos y la base sube. Debajo de cada escalón queda espacio no controlado para el VFR.",s:"tma"}];
+return {t:"3D · Estructura del espacio aéreo: FIR/UIR, CTA, TMA, CTR, ATZ, aerovía y zonas P/R/D",
+cap:"Escala vertical muy exagerada. Límites de ejemplo, no de un espacio real: cada Estado publica los suyos en la AIP (ENR 2 y ENR 5). Arrastra para girar; pulsa una etiqueta o elige el volumen en la lista.",
+init(el){
+  const VOLS=[["fir","FIR"],["uir","UIR"],["cta","CTA"],["awy","Aerovía"],["tma","TMA"],["ctr","CTR"],["atz","ATZ"],["p","Zona P"],["r","Zona R"],["d","Zona D"]];
+  const LAY=[["fir","FIR/UIR"],["cta","CTA y aerovía"],["tma","TMA y CTR"],["atz","ATZ"],["zon","Zonas P/R/D"]];
+  const ctl=row("Capas",LAY.map(l=>bt("data-ly",l[0],l[1],1)).join(""))
+   +row("Ver",`<select data-sel aria-label="Volumen"><option value="">Elige un volumen…</option>${VOLS.map(v=>`<option value="${v[0]}">${v[1]}</option>`).join("")}</select>`+bt("data-sp","24500","FIR/UIR en FL245",1)+bt("data-sp","19500","en FL195")+bt("data-nt","1","R y D activas (NOTAM)",1)+bt("data-m","quiz","Ponme a prueba"))
+   +`<div class="v3r v3q" data-qz hidden></div>`;
+  const u=shell(el,this.t,"Espacio aéreo en 3D: FIR y UIR, área de control, aerovía, TMA escalonado, CTR, ATZ y zonas prohibida, restringida y peligrosa",ctl,this.cap);
+  const ON={fir:1,cta:1,tma:1,atz:1,zon:1}; let sp=24500, nt=true, sel="", qm=false, hits=[];
+  const U=(()=>{ const v=[B0[0]-A0[0],B0[1]-A0[1]], l=Math.hypot(v[0],v[1]); return [v[0]/l,v[1]/l]; })();
+  const corr=()=>{ const s=[A0[0]+U[0]*35.5,A0[1]+U[1]*35.5], n=[-U[1]*5,U[0]*5]; return [[s[0]+n[0],s[1]+n[1]],[B0[0]+n[0],B0[1]+n[1]],[B0[0]-n[0],B0[1]-n[1]],[s[0]-n[0],s[1]-n[1]]]; };
+  const vols=()=>[
+   {id:"fir",lay:"fir",n:"FIR",lo:0,hi:sp,poly:g5box(-65,-50,65,50),col:"#9fb3c8",fa:.02,lab:[-63,VY(sp)-3,-48]},
+   {id:"uir",lay:"fir",n:"UIR",lo:sp,hi:46000,poly:g5box(-65,-50,65,50),col:"#b39ddb",fa:.025,lab:[-63,VY(46000)-3,-48]},
+   {id:"cta",lay:"cta",n:"CTA",lo:10500,hi:sp,poly:g5box(...CB),col:"#55d0ff",fa:.06,lab:[38,VY(sp),26]},
+   {id:"awy",lay:"cta",n:"Aerovía",lo:7500,hi:sp,poly:corr(),col:"#6ee7a0",fa:.08,lab:[(A0[0]+U[0]*35.5+B0[0])/2,VY(sp),(A0[1]+U[1]*35.5+B0[1])/2]},
+   {id:"tma",lay:"tma",n:"TMA",tiers:1,lo:2500,hi:TTOP,col:"#ffb74d",fa:.055,lab:[A0[0]-22,VY(TTOP),A0[1]+24]},
+   {id:"ctr",lay:"tma",n:"CTR",lo:0,hi:2500,poly:g5ring(A0,8,28),col:"#ff6b6b",fa:.14,lab:[A0[0]+8,VY(2500),A0[1]]},
+   {id:"atz",lay:"atz",n:"ATZ",lo:0,hi:2000,poly:g5ring(AT,2.5,20),col:"#f48fb1",fa:.2,lab:[AT[0],VY(2000)+1,AT[1]]},
+   {id:"p",lay:"zon",n:"P",lo:0,hi:6000,poly:g5ring(PZ,4,20),col:"#ff3b30",fa:.18,lab:[PZ[0],VY(6000),PZ[1]]},
+   {id:"r",lay:"zon",n:"R",lo:0,hi:15000,poly:g5box(...RB),col:"#ff9f43",fa:.13,nt:1,lab:[(RB[0]+RB[2])/2,VY(15000),(RB[1]+RB[3])/2]},
+   {id:"d",lay:"zon",n:"D",lo:0,hi:6000,poly:g5ring(DZ,6,20),col:"#ffd24d",fa:.13,nt:1,lab:[DZ[0],VY(6000),DZ[1]]}];
+  const lim=v=>v.id==="tma"?`${FLs(2500)}/${FLs(4500)}/${FLs(6500)}–${FLs(TTOP)}`:`${FLs(v.lo)}–${v.id==="uir"?"UNL":FLs(v.hi)}`;
+  const INF={
+   fir:()=>`<b>FIR</b> (región de información de vuelo) · de la superficie a ${FLs(sp)}. Se dan <b>servicio de información de vuelo (FIS)</b> y <b>servicio de alerta</b>; por sí sola <b>no</b> es espacio controlado. Dentro hay CTA, TMA, CTR… y espacio no controlado (G).`,
+   uir:()=>`<b>UIR</b> (FIR superior) · de ${FLs(sp)} hacia arriba (UNL). Mismos servicios de información y alerta en el espacio superior. El límite FIR/UIR lo fija cada Estado: ${sp===24500?"aquí <b>FL245</b>, como en España":"aquí <b>FL195</b>, como en otras regiones"}.`,
+   cta:()=>`<b>CTA</b> (área de control) · espacio <b>controlado</b> que se extiende hacia arriba desde un límite especificado sobre el terreno, nunca por debajo de <b>200 m (700 ft)</b>. Aquí ${FLs(10500)}–${FLs(sp)}. Lo controla el <b>centro de control de área (ACC)</b>. Clases A a E.`,
+   awy:()=>`<b>Aerovía (AWY)</b> · CTA (o parte de uno) en forma de <b>corredor</b> balizado con radioayudas: aquí del VOR del TMA al VOR de ruta. Anchura normal <b>10 NM</b> (5 NM a cada lado del eje). Aquí FL075–${FLs(sp)}. Control: <b>ACC</b>.`,
+   tma:()=>`<b>TMA</b> (área de control terminal) · CTA en la confluencia de rutas ATS cerca de uno o más aeródromos principales. Bases <b>escalonadas</b> («tarta invertida»): 2 500 ft hasta 15 NM, 4 500 ft hasta 25 NM y 6 500 ft hasta 35 NM; techo FL195. Debajo de cada escalón queda espacio no controlado. Control: <b>aproximación (APP)</b>.`,
+   ctr:()=>`<b>CTR</b> (zona de control) · espacio controlado <b>desde la superficie</b> hasta un límite superior (aquí 2 500 ft, la base del TMA). Se extiende al menos <b>5 NM (9,3 km)</b> desde el centro del aeródromo en las direcciones de aproximación. Control: <b>torre (TWR)</b>, con APP.`,
+   atz:()=>`<b>ATZ</b> (zona de tránsito de aeródromo) · protege el tránsito de un aeródromo. <b>No es espacio controlado por sí sola</b>: toma la clase del espacio en que está (aquí G, con AFIS o autoinformación; dentro de un CTR, la del CTR). Tamaño típico 2–2,5 NM y 2 000 ft sobre el aeródromo; cada AIP publica el suyo (LERJ: 8 km y 3 000 ft, dentro del CTR clase D).`,
+   p:()=>`<b>Zona P (prohibida)</b> · ${lim({lo:0,hi:6000})}. Se <b>prohíbe</b> el vuelo. Solo sobre el territorio del Estado o sus aguas jurisdiccionales. Se nombra con el prefijo del país, la letra y un número (por ejemplo, LE P…).`,
+   r:()=>`<b>Zona R (restringida)</b> · ${lim({lo:0,hi:15000})}. El vuelo está <b>restringido</b> según condiciones (horario, autorización). ${nt?"<b>Ahora activa por NOTAM</b>.":"Ahora inactiva: se activa por NOTAM o según el horario de la AIP."}`,
+   d:()=>`<b>Zona D (peligrosa)</b> · ${lim({lo:0,hi:6000})}. Puede haber actividades peligrosas en horarios notificados: entrar <b>no</b> está prohibido, pero tienes que conocer el riesgo. Es la única que puede estar <b>sobre alta mar</b>. ${nt?"<b>Activa por NOTAM</b>.":"Ahora inactiva."}`};
+  const S=orbit(u.c,{yaw:-32,pit:20,ar:w=>w<620?1.05:.6,hmin:320,hmax:520,pmin:-5,pmax:89,draw,tap:(px,py)=>{ const h=g5pick(hits,px,py,S.dp); if(h) pick(h.id); }});
+  function draw(S){ const x=S.x, W=S.W, H=S.H, d=S.dp, nar=W/d<620; hits=[];
+    const k=Math.min(W/(nar?150:185),H/(nar?150:128)); S.cam(k,W*.5,H*(nar?.6:.56),[0,VY(18000),0],900); const P=S.P;
+    g5bg(x,W,H,"#0a1626","#1b3047");
+    g5pg(x,P,[[-65,0,-50],[65,0,-50],[65,0,50],[-65,0,50]],"#1d3326",.95);
+    for(let i=-60;i<=60;i+=20){ g5ln(x,P,[[i,0,-50],[i,0,50]],"rgba(150,190,160,.12)",1,d); if(i>-50&&i<50) g5ln(x,P,[[-65,0,i],[65,0,i]],"rgba(150,190,160,.12)",1,d); }
+    // aeródromos y VOR
+    g5ln(x,P,[[A0[0]-2.2,0,A0[1]-.6],[A0[0]+2.2,0,A0[1]+.6]],"#e9f0f7",3,d); g5ln(x,P,[[AT[0]-.9,0,AT[1]],[AT[0]+.9,0,AT[1]]],"#e9f0f7",2,d);
+    for(const [c,t] of [[[A0[0]+3,A0[1]-3],"VOR"],[B0,"VOR"]]){ const h=g5ring(c,1.3,6).map(p=>[p[0],0,p[1]]); g5pg(x,P,h,"#55d0ff",.9,"#cfe9ff",1,d); const q=P([c[0],0,c[1]]); tag(x,q[0],q[1]+11*d,t,{dp:d,fs:9.5,al:"c",c:"#9fe0ff"}); }
+    // volúmenes ordenados de lejos a cerca
+    const L=vols().filter(v=>ON[v.lay]).map(v=>{ const pc=v.poly?v.poly.reduce((s,p)=>[s[0]+p[0]/v.poly.length,s[1]+p[1]/v.poly.length],[0,0]):A0; return Object.assign(v,{z:P([pc[0],VY((v.lo+v.hi)/2),pc[1]])[2]}); }).sort((a,b)=>a.z-b.z);
+    L.forEach(v=>{ const on=sel===v.id, dim=sel&&!on, off=v.nt&&!nt, fa=(off?.35:1)*(on?v.fa*2.6:dim?v.fa*.55:v.fa), ec=on?"#ffd24d":v.col, ew=on?2.2:1, ea=on?1:dim?.28:off?.35:.6, dash=off?[5,5]:null;
+      if(v.tiers){ const T=TIERS; T.forEach((t,i)=>{ const top=i===T.length-1?VY(TTOP):VY(T[i+1][1]); g5vol(x,S,g5ring(A0,t[0],32),VY(t[1]),top,v.col,fa,ec,ew,d,{ft:false,fb:false,rt:i===T.length-1,ea,dash}); g5ann(x,P,A0,i?T[i-1][0]:0,t[0],VY(t[1]),32,v.col,fa*.8); });
+        g5ann(x,P,A0,0,T[T.length-1][0],VY(TTOP),32,v.col,fa); return; }
+      g5vol(x,S,v.poly,VY(v.lo),VY(v.hi),v.col,fa,ec,ew,d,{ea,dash}); });
+    // regla de altitudes
+    const rx=-65, rz=-50; if(!nar){ g5ln(x,P,[[rx,0,rz],[rx,VY(46000),rz]],"rgba(233,240,247,.5)",1,d);
+    [[0,"SFC"],[2500,"2 500 ft"],[6500,"6 500 ft"],[10500,"FL105"],[19500,"FL195"],[24500,"FL245"],[46000,"UNL"]].forEach(([f,t])=>{ const q=P([rx,VY(f),rz]), q2=P([rx+2,VY(f),rz]); x.strokeStyle="rgba(233,240,247,.6)"; x.lineWidth=d; x.beginPath(); x.moveTo(q[0],q[1]); x.lineTo(q2[0],q2[1]); x.stroke(); if(f===0||f>=2500) tag(x,q[0]-4*d,q[1],t,{dp:d,fs:9,al:"r",c:f===sp?"#ffd24d":"#cfd8e3",a:.9}); }); }
+    // etiquetas (se pueden pulsar)
+    L.slice().sort((a,b)=>b.z-a.z).forEach(v=>{ const q=P(v.lab), on=sel===v.id, off=v.nt&&!nt; hits.push({id:v.id,x:q[0],y:q[1]}); tag(x,q[0],q[1],(v.id==="awy"?"AWY":v.n)+" · "+lim(v)+(off?" (inactiva)":""),{dp:d,fs:on?11.5:10,al:"c",c:on?"#12202f":v.col,bg:on?"#ffd24d":"rgba(8,16,28,.82)",w:700}); });
+    return false; }
+  const say=()=>{ if(qm) return; u.out.innerHTML=sel?INF[sel]():`Pulsa una etiqueta o elige un volumen. Capas: FIR/UIR (información y alerta), CTA y aerovía (ACC), TMA y CTR (APP y TWR), ATZ y zonas P/R/D. Límite FIR/UIR: <b>${FLs(sp)}</b>.`; };
+  function pick(id){ sel=sel===id&&!qm?"":id; const v=vols().find(o=>o.id===sel); if(v&&!ON[v.lay]){ ON[v.lay]=1; press2(); } u.q("[data-sel]").value=sel; say(); S.kick(); }
+  const press2=()=>u.qa("[data-ly]").forEach(b=>b.setAttribute("aria-pressed",ON[b.dataset.ly]?"true":"false"));
+  u.qa("[data-ly]").forEach(b=>b.addEventListener("click",()=>{ const k=b.dataset.ly; ON[k]=ON[k]?0:1; press2(); S.kick(); }));
+  u.q("[data-sel]").addEventListener("change",e=>pick(e.target.value));
+  u.qa("[data-sp]").forEach(b=>b.addEventListener("click",()=>{ sp=+b.dataset.sp; press(u,"data-sp",sp); say(); S.kick(); }));
+  u.q("[data-nt]").addEventListener("click",e=>{ nt=!nt; e.currentTarget.setAttribute("aria-pressed",nt); say(); S.kick(); });
+  const Q=quiz(u,QZ,c=>{ sel=c.s; const v=vols().find(o=>o.id===sel); if(v&&!ON[v.lay]){ ON[v.lay]=1; press2(); } u.q("[data-sel]").value=sel; S.kick(); });
+  u.q('[data-m="quiz"]').addEventListener("click",e=>{ qm=!qm; e.currentTarget.setAttribute("aria-pressed",qm); if(qm) Q.start(); else { Q.stop(); say(); } });
+  say();
+}};
+})();
+
+/* =====================================================================
+   31 · PISTA Y AERÓDROMO EN 3D (010.09 · Anexo 14): distancias declaradas, SWY, CWY, umbral desplazado, RESA,
+   ALS, PAPI, luces de pista y de rodaje, barra de parada y puntos de espera A y B. Día, noche y baja visibilidad (CAT III).
+   Pista de ejemplo 09/27 de 2 800 × 45 m, umbral 09 desplazado 300 m, SWY 200 m, CWY 400 m. x = a lo largo de la pista (m), z lateral exagerado ×1,8.
+   ===================================================================== */
+V.ad3d=(()=>{
+const ZS=1.8, RL=2800, DT=300, SWY=200, CWY=400, HW=22.5, PX=650, PAPIS=[3.5,3+1/6,2+5/6,2.5], TWX=1700, HA=90, HB=150;
+const W3=(a,y,z)=>[a,y,z*ZS];
+const DIST={tora:{n:"TORA",a:0,b:RL,y:30,c:"#ffd24d",f:"TORA = longitud de pista disponible para la carrera de despegue"},toda:{n:"TODA",a:0,b:RL+CWY,y:55,c:"#55d0ff",f:"TODA = TORA + CWY"},asda:{n:"ASDA",a:0,b:RL+SWY,y:80,c:"#ff9f43",f:"ASDA = TORA + SWY"},lda:{n:"LDA",a:DT,b:RL,y:105,c:"#6ee7a0",f:"LDA = TORA − umbral desplazado"}};
+const EL=[["thr","Umbral desplazado"],["swy","Zona de parada (SWY)"],["cwy","Zona libre de obstáculos (CWY)"],["resa","RESA"],["strip","Franja de pista"],["als","Luces de aproximación (ALS)"],["papi","PAPI"],["thrl","Luces de umbral"],["edge","Luces de borde de pista"],["cl","Luces de eje de pista"],["tdz","Luces de TDZ"],["end","Luces de extremo de pista"],["twcl","Eje de calle de rodaje"],["twedge","Borde de calle de rodaje"],["stop","Barra de parada"],["hpa","Punto de espera patrón A"],["hpb","Punto de espera patrón B"]];
+const QZ=[
+ {q:"<b>TODA</b> es igual a…",o:["TORA + CWY","TORA + SWY","ASDA + CWY"],a:0,e:"La zona libre de obstáculos (CWY) se suma al TORA para el despegue: <b>TODA = TORA + CWY</b>.",s:{dist:"toda",sel:"cwy"}},
+ {q:"<b>ASDA</b> es igual a…",o:["TORA + SWY","TORA + CWY","LDA + SWY"],a:0,e:"La zona de parada (SWY) solo sirve para detenerse en un despegue abortado: <b>ASDA = TORA + SWY</b>.",s:{dist:"asda",sel:"swy"}},
+ {q:"Con un <b>umbral desplazado</b>, ¿qué distancia declarada disminuye?",o:["Solo la LDA","La TORA y la LDA","Todas"],a:0,e:"La parte anterior al umbral sirve para rodar y despegar, pero no para aterrizar: solo baja la <b>LDA</b>.",s:{dist:"lda",sel:"thr"}},
+ {q:"Longitud mínima de la <b>RESA</b> (claves 3 y 4):",o:["90 m (se recomiendan 240 m)","60 m","300 m"],a:0,e:"<b>90 m</b> mínimo desde el final de la franja; recomendados <b>240 m</b>.",s:{sel:"resa"}},
+ {q:"Luces de borde de los últimos <b>600 m</b> de una pista de aproximación por instrumentos:",o:["Amarillas","Rojas","Alternas rojas y blancas"],a:0,e:"Los últimos 600 m (o el último tercio, lo que sea menor) son <b>amarillos</b>: zona de precaución.",s:{sel:"edge",mode:"night"}},
+ {q:"Luces de <b>eje de pista</b> en los últimos 300 m:",o:["Rojas","Alternas rojas y blancas","Amarillas"],a:0,e:"Blancas hasta 900 m del final, <b>rojas y blancas alternas</b> de 900 a 300 m y <b>rojas</b> los últimos 300 m.",s:{sel:"cl",mode:"night"}},
+ {q:"En el PAPI ves <b>3 rojas y 1 blanca</b>. Vas…",o:["Ligeramente bajo","Ligeramente alto","En senda"],a:0,e:"En senda: 2 blancas y 2 rojas. Una roja de más = <b>ligeramente bajo</b>; 4 rojas = muy bajo.",s:{sel:"papi",gs:2.7,mode:"night"}},
+ {q:"Color de las luces de <b>borde de calle de rodaje</b>:",o:["Azul","Verde","Amarillo"],a:0,e:"Borde de rodaje: <b>azul</b>. Eje de rodaje: <b>verde</b>.",s:{sel:"twedge",mode:"night"}},
+ {q:"Una <b>barra de parada encendida</b>…",o:["No se cruza nunca: pide al ATC que la apague","Se puede cruzar con autorización verbal","Solo se usa de noche"],a:0,e:"Nunca cruces una barra de parada encendida. Al apagarla se encienden las luces verdes de entrada (lead-on).",s:{sel:"stop",mode:"lvp"}},
+ {q:"En la señal de punto de espera <b>patrón A</b>, el avión que va hacia la pista se detiene ante…",o:["Las líneas continuas","Las líneas discontinuas","Cualquiera de las dos"],a:0,e:"Las <b>continuas</b> están del lado de la calle de rodaje: ahí se para. Las discontinuas se cruzan al salir de la pista.",s:{sel:"hpa"}},
+ {q:"Luces de eje de la calle de salida <b>alternas verde y amarillo</b> indican…",o:["Que aún estás en la zona sensible del ILS o en la franja","Una calle de salida rápida cerrada","Que debes parar"],a:0,e:"Las alternas verde/amarillo llegan hasta el límite de la zona crítica o sensible del ILS: hasta pasarlas no has dejado libre la pista.",s:{sel:"twcl",mode:"night"}},
+ {q:"Color de las <b>luces de umbral</b>:",o:["Verde","Blanco","Rojo"],a:0,e:"Umbral <b>verde</b> (hacia la aproximación); extremo de pista <b>rojo</b>.",s:{sel:"thrl",mode:"night"}}];
+return {t:"3D · Pista y aeródromo: distancias declaradas, luces, PAPI, señales y puntos de espera",
+cap:"Pista de ejemplo 09/27 (2 800 × 45 m) con umbral 09 desplazado 300 m, SWY 200 m y CWY 400 m. Anchuras exageradas ×1,8 y luces espaciadas para que se vean. Valores del Anexo 14 para una pista de aproximación de precisión, clave 4.",
+init(el){
+  const ctl=row("Luz",bt("data-md","day","Día",1)+bt("data-md","night","Noche")+bt("data-md","lvp","Baja visibilidad (CAT III)"))
+   +row("Medidas",["tora","toda","asda","lda"].map(k=>bt("data-ds",k,DIST[k].n)).join(""))
+   +row("Ver",`<select data-sel aria-label="Elemento"><option value="">Elige un elemento…</option>${EL.map(v=>`<option value="${v[0]}">${v[1]}</option>`).join("")}</select>`+bt("data-cv","gen","Vista general",1)+bt("data-cv","app","Aproximación")+bt("data-cv","hold","Punto de espera"))
+   +row("",sl("gs","Senda del avión respecto al PAPI (°)",1.8,4.2,3,.05)+bt("data-sb","1","Barra de parada encendida",1)+bt("data-m","quiz","Ponme a prueba"))
+   +`<div class="v3r v3q" data-qz hidden></div>`;
+  const u=shell(el,this.t,"Pista y calle de rodaje en 3D con distancias declaradas, luces de aproximación, PAPI, luces de pista y de rodaje, barra de parada y puntos de espera",ctl,this.cap);
+  let md="day", DS={}, sel="", cv="gen", gs=3, sb=true, qm=false, hits=[];
+  const CV={gen:{y:-38,p:32,z:1,t:[1450,0,40]},app:{y:-90,p:7,z:3.2,t:[700,0,0]},hold:{y:-25,p:38,z:4.2,t:[TWX,0,HB-20]}};
+  const S=orbit(u.c,{yaw:CV.gen.y,pit:CV.gen.p,ar:w=>w<620?1:.56,hmin:320,hmax:520,pmin:2,pmax:89,draw,tap:(px,py)=>{ const h=g5pick(hits,px,py,S.dp); if(h) pick(h.id); }});
+  const papiW=s=>gs>s;   // blanca si vas por encima del ángulo de la unidad
+  const papiTxt=()=>{ const n=PAPIS.filter(papiW).length; return ["4 rojas: muy bajo","3 rojas y 1 blanca: ligeramente bajo","2 blancas y 2 rojas: en senda","3 blancas y 1 roja: ligeramente alto","4 blancas: muy alto"][n]; };
+  const INF={
+   thr:()=>`<b>Umbral desplazado ${DT} m</b> · esa parte de la pista vale para rodar y <b>despegar</b> (cuenta en TORA, TODA y ASDA), pero no para aterrizar: reduce solo la <b>LDA</b>. Se señala con <b>flechas blancas</b> y una barra transversal; sus luces de borde se ven <b>rojas</b> desde la aproximación.`,
+   swy:()=>`<b>Zona de parada (SWY)</b> · área al final del TORA preparada para <b>detener</b> el avión en un despegue abortado. ASDA = TORA + SWY. Misma anchura que la pista, <b>chevrones amarillos</b> y luces <b>rojas</b>. Aquí ${SWY} m.`,
+   cwy:()=>`<b>Zona libre de obstáculos (CWY)</b> · área al final del TORA sobre la que el avión hace parte del ascenso inicial hasta 35 ft. TODA = TORA + CWY. Como máximo el <b>50 % del TORA</b> y al menos <b>150 m</b> de ancho (75 m a cada lado del eje). Aquí ${CWY} m.`,
+   resa:()=>`<b>RESA</b> (área de seguridad de extremo de pista) · a continuación de la franja, en ambos extremos. Reduce los daños en un <b>aterrizaje corto</b> o una <b>salida de pista</b>. Mínimo <b>90 m</b>, recomendado <b>240 m</b> (claves 3 y 4); ancho mínimo, el doble de la pista.`,
+   strip:()=>`<b>Franja de pista</b> · rodea la pista y la SWY: <b>60 m</b> más allá de cada extremo y, en pistas de precisión de claves 3 y 4, <b>140 m</b> a cada lado del eje (280 m). Sin obstáculos salvo los frangibles necesarios.`,
+   als:()=>`<b>Luces de aproximación (ALS)</b> · precisión CAT I: eje de <b>900 m</b> con barretas blancas y <b>barra transversal a 300 m</b> del umbral. CAT II/III añade <b>filas laterales rojas</b> en los últimos 270 m y otra barra a 150 m${md==="lvp"?" (encendidas en este modo)":""}.`,
+   papi:()=>`<b>PAPI</b> · 4 unidades a la <b>izquierda</b> de la pista, ajustadas a 2°30', 2°50', 3°10' y 3°30'. En senda (3°): <b>2 blancas y 2 rojas</b>; más blancas = alto, más rojas = bajo. Ahora vas a ${f1(gs)}°: <b>${papiTxt()}</b>.`,
+   thrl:()=>`<b>Luces de umbral</b> · fila <b>verde</b> a lo ancho del umbral, hacia la aproximación. Con umbral desplazado se añaden <b>barras de ala</b> verdes a los lados.`,
+   edge:()=>`<b>Luces de borde</b> · <b>blancas</b>, cada 60 m como máximo. En pista de aproximación por instrumentos, los últimos <b>600 m</b> (o el último tercio, lo que sea menor) son <b>amarillas</b>. Entre el principio de la pista y el umbral desplazado se ven <b>rojas</b> desde la aproximación.`,
+   cl:()=>`<b>Luces de eje de pista</b> · <b>blancas</b> hasta 900 m del final; <b>rojas y blancas alternas</b> de 900 a 300 m del final; <b>rojas</b> los últimos <b>300 m</b>. Cada 15 m en CAT II/III (30 m en CAT I).`,
+   tdz:()=>`<b>Luces de zona de toma de contacto (TDZ)</b> · barretas <b>blancas</b> a ambos lados del eje en los primeros <b>900 m</b> desde el umbral, en pistas CAT II y III.`,
+   end:()=>`<b>Luces de extremo de pista</b> · fila <b>roja</b> al final de la pista, hacia la pista. Si hay zona de parada, también luces rojas en su final y sus bordes.`,
+   twcl:()=>`<b>Eje de calle de rodaje</b> · luces <b>verdes</b>. En la salida de pista, desde el eje de la pista hasta el límite de la zona crítica o sensible del ILS, <b>alternan verde y amarillo</b>: hasta pasarlas no has dejado libre la pista.`,
+   twedge:()=>`<b>Borde de calle de rodaje</b> · luces <b>azules</b> omnidireccionales.`,
+   stop:()=>`<b>Barra de parada</b> · luces <b>rojas</b> a través de la calle de rodaje en el punto de espera. <b>Nunca se cruza encendida</b>: pide al ATC que la apague; entonces se encienden las luces verdes de entrada (lead-on). Obligatoria con RVR por debajo de 550 m. ${sb?"Ahora: <b>encendida</b>.":"Ahora: apagada (autorizado)."}`,
+   hpa:()=>`<b>Punto de espera patrón A</b> · <b>dos líneas continuas y dos discontinuas</b> amarillas. Las continuas están del lado de la calle de rodaje: <b>te paras ante ellas</b>; las discontinuas se cruzan al salir de la pista. Letrero obligatorio <b>rojo con letras blancas</b> («09-27»). Es el más cercano a la pista (aquí ${HA} m del eje).`,
+   hpb:()=>`<b>Punto de espera patrón B</b> · <b>dos líneas continuas unidas por barras</b> (escalera). Protege la zona crítica o sensible del ILS en CAT II/III; letrero «09 CAT II/III». Si hay varios puntos de espera, el más cercano a la pista es el A y los demás, B (aquí ${HB} m del eje).`};
+  const ANC={thr:[DT,0,-HW],swy:[RL+SWY/2,0,HW],cwy:[RL+CWY-50,0,-75],resa:[RL+SWY+60+120,0,-45],strip:[1200,0,-140],als:[-450,0,0],papi:[PX,0,-HW-28],thrl:[DT,0,HW+8],edge:[2500,0,HW+3],cl:[2200,0,0],tdz:[700,0,11],end:[RL,0,-HW+5],twcl:[TWX,0,60],twedge:[TWX+12,0,215],stop:[TWX,0,HB],hpa:[TWX-12,0,HA],hpb:[TWX+14,0,HB+6]};
+  function draw(S){ const x=S.x, W=S.W, H=S.H, d=S.dp, nar=W/d<620, c=CV[cv]; hits=[];
+    const k=Math.min(W/3700,H/1300)*(nar?1.25:1)*c.z; S.cam(k,W*.5,H*.56,W3(...c.t),cv==="app"?3200:9000); const P0=S.P, P=p=>P0(W3(p[0],p[1],p[2]));
+    const DAY=md==="day", LVP=md==="lvp";
+    g5bg(x,W,H,DAY?"#7fb6e8":LVP?"#3a4249":"#040912",DAY?"#d6ebff":LVP?"#5b646c":"#0e1b2c");
+    const gc=DAY?"#5f8f4d":LVP?"#3b4a3f":"#0d1a10", rc=DAY?"#41464c":LVP?"#30353a":"#16191d", mk=DAY?"#f4f6f8":LVP?"rgba(220,226,232,.55)":"rgba(200,208,216,.35)", mka=1;
+    // suelo, franja, RESA, CWY
+    g5pg(x,P,[[-900,0,-420],[RL+900,0,-420],[RL+900,0,420],[-900,0,420]],gc,1);
+    g5pg(x,P,[[-60,0,-140],[RL+SWY+60,0,-140],[RL+SWY+60,0,140],[-60,0,140]],DAY?"#6c9d58":LVP?"#435245":"#122117",1);
+    for(const [a,b] of [[RL+SWY+60,RL+SWY+300],[-300,-60]]){ g5pg(x,P,[[a,0,-45],[b,0,-45],[b,0,45],[a,0,45]],DAY?"#a08a5c":"#4a4132",sel==="resa"?1:.8,sel==="resa"?"#ffd24d":null,2,d); }
+    g5pg(x,P,[[RL,0,-75],[RL+CWY,0,-75],[RL+CWY,0,75],[RL,0,75]],"#55d0ff",sel==="cwy"?.35:.14,sel==="cwy"?"#ffd24d":"rgba(85,208,255,.6)",1.5,d);
+    // pista y SWY
+    g5pg(x,P,[[0,0,-HW],[RL,0,-HW],[RL,0,HW],[0,0,HW]],rc,1); g5pg(x,P,[[RL,0,-HW],[RL+SWY,0,-HW],[RL+SWY,0,HW],[RL,0,HW]],DAY?"#5a554a":"#25231f",1,sel==="swy"?"#ffd24d":null,2,d);
+    for(let i=0;i<4;i++){ const a=RL+30+i*45; g5ln(x,P,[[a,.1,-HW+3],[a+25,.1,0],[a,.1,HW-3]],"#ffd24d",2,d,null,DAY?1:.55); }
+    // calles de rodaje
+    const TW=11.5; g5pg(x,P,[[TWX-TW,0,HW],[TWX+TW,0,HW],[TWX+TW,0,260],[TWX-TW,0,260]],rc,1); g5pg(x,P,[[TWX-500,0,260-TW],[TWX+500,0,260-TW],[TWX+500,0,260+TW],[TWX-500,0,260+TW]],rc,1);
+    // señales de pista
+    for(let i=0;i<12;i++){ const z0=-HW+2+i*3.6; if(Math.abs(z0+1.4)<2) continue; g5pg(x,P,[[DT+6,.1,z0],[DT+36,.1,z0],[DT+36,.1,z0+1.8],[DT+6,.1,z0+1.8]],mk,mka); }
+    g5ln(x,P,[[DT,.1,-HW],[DT,.1,HW]],mk,3,d);
+    for(let a=DT+60;a<RL-60;a+=50) g5ln(x,P,[[a,.1,0],[a+30,.1,0]],mk,1.6,d);
+    for(let a=40;a<DT-40;a+=70){ g5ln(x,P,[[a,.1,0],[a+40,.1,0]],mk,1.6,d); g5ln(x,P,[[a+30,.1,-3],[a+40,.1,0],[a+30,.1,3]],mk,1.6,d); }
+    for(const s of [-1,1]){ g5pg(x,P,[[DT+400,.1,s*6],[DT+460,.1,s*6],[DT+460,.1,s*12],[DT+400,.1,s*12]],mk,mka); for(const a of [DT+150,DT+600,DT+750]) g5pg(x,P,[[a,.1,s*7],[a+22,.1,s*7],[a+22,.1,s*10],[a,.1,s*10]],mk,mka); g5ln(x,P,[[0,.1,s*(HW-.6)],[RL,.1,s*(HW-.6)]],mk,1,d); }
+    // puntos de espera (calle de rodaje, z = distancia al eje)
+    const yl="#ffd24d", hla=sel==="hpa"?1:.9; for(const dz of [0,2.5]) g5ln(x,P,[[TWX-TW,.1,HA+dz],[TWX+TW,.1,HA+dz]],yl,1.6,d,[4,3],hla); for(const dz of [5,7.5]) g5ln(x,P,[[TWX-TW,.1,HA+dz],[TWX+TW,.1,HA+dz]],yl,1.6,d,null,hla);
+    for(const dz of [0,3]) g5ln(x,P,[[TWX-TW,.1,HB+dz],[TWX+TW,.1,HB+dz]],yl,1.6,d); for(let a=TWX-TW+2;a<TWX+TW;a+=4) g5ln(x,P,[[a,.1,HB],[a,.1,HB+3]],yl,1.2,d);
+    // letreros obligatorios
+    for(const [z0,t,sd] of [[HA+9,"09-27",-1],[HB+8,"09 CAT II/III",1]]){ const xs=TWX+sd*(TW+6), q=P([xs,6,z0]), q0=P([xs,0,z0]); x.strokeStyle="#999"; x.lineWidth=1.5*d; x.beginPath(); x.moveTo(q0[0],q0[1]); x.lineTo(q[0],q[1]); x.stroke(); tag(x,q[0]+(sd>0?4*d:-4*d),q[1],t,{dp:d,fs:9.5,al:sd>0?"l":"r",c:"#fff",bg:"#c0251c",w:700}); }
+    // luces
+    const ap=[DT-250,30,0], lit=(p,col,r,on)=>{ if(on===false) return; let a=1; if(LVP){ const e=Math.hypot(p[0]-ap[0],(p[2]-ap[2]),p[1]-ap[1]); a=.12+.88*Math.exp(-e/380); } const q=P(p); if(DAY) g5dot(x,q,1.5*d*(r||1),col,0,.85); else g5dot(x,q,(LVP?1.4:1.2)*d*(r||1),col,LVP?6:4.5,a); };
+    const hl=id=>sel===id?1.6:1;
+    for(let a=DT-30;a>=DT-900;a-=30) for(const zz of [-2,0,2]) lit([a,1,zz],"#fff8e8",hl("als"));
+    for(let zz=-15;zz<=15;zz+=3) lit([DT-300,1,zz],"#fff8e8",hl("als")); if(LVP){ for(let zz=-6;zz<=6;zz+=3) lit([DT-150,1,zz],"#fff8e8",hl("als")); for(let a=DT-30;a>=DT-270;a-=30) for(const s of [-1,1]) for(const zz of [11,13,15]) lit([a,1,s*zz],"#ff4136",hl("als")); }
+    for(let zz=-HW;zz<=HW+.1;zz+=3) lit([DT,.5,zz],"#36ff6a",hl("thrl")); for(const s of [-1,1]) for(let zz=HW+3;zz<=HW+12;zz+=3) lit([DT,.5,s*zz],"#36ff6a",hl("thrl"));
+    for(let a=0;a<=RL+.1;a+=60) for(const s of [-1,1]) lit([a,.5,s*(HW+2)],a<DT?"#ff4136":a>=RL-600?"#ffcc33":"#ffffff",hl("edge"));
+    for(let a=DT+15;a<RL;a+=30){ const r=RL-a, alt=Math.round((a-DT)/30)%2; lit([a,.3,0],r<=300?"#ff4136":r<=900?(alt?"#ff4136":"#ffffff"):"#ffffff",hl("cl")*.9); }
+    for(let a=DT+30;a<=DT+900;a+=60) for(const s of [-1,1]) for(const zz of [9,10.5,12]) lit([a,.3,s*zz],"#fff8e8",hl("tdz")*.8);
+    for(let zz=-HW;zz<=HW+.1;zz+=4.5) lit([RL,.5,zz],"#ff4136",hl("end")); for(let a=RL+50;a<=RL+SWY;a+=50) for(const s of [-1,1]) lit([a,.5,s*(HW+2)],"#ff4136",hl("end")*.8); for(let zz=-HW;zz<=HW+.1;zz+=7.5) lit([RL+SWY,.5,zz],"#ff4136",hl("end")*.8);
+    for(let zz=HW+8;zz<=258;zz+=15) lit([TWX,.3,zz],zz<HB+3&&Math.round(zz/15)%2?"#ffcc33":"#36ff6a",hl("twcl"),zz<HB?!sb:true);
+    for(let a=TWX-480;a<=TWX+480;a+=30) lit([a,.3,260],"#36ff6a",hl("twcl")*.8);
+    for(let zz=HW+12;zz<=248;zz+=30) for(const s of [-1,1]) lit([TWX+s*(TW+1),.5,zz],"#3d7bff",hl("twedge"));
+    for(let a=TWX-480;a<=TWX+480;a+=60) for(const s of [-1,1]) lit([a,.5,260+s*(TW+1)],"#3d7bff",hl("twedge")*.8);
+    if(sb) for(let a=TWX-TW;a<=TWX+TW+.1;a+=3) lit([a,.6,HB-2],"#ff2a1f",hl("stop")*1.2);
+    // PAPI y avión en la senda
+    PAPIS.forEach((s,i)=>{ const p=[PX,1,-(HW+12+i*7)]; const q=P(p); x.fillStyle="#2a2f35"; x.fillRect(q[0]-3*d,q[1]-1*d,6*d,4*d); const w=papiW(s); if(DAY) g5dot(x,q,2.2*d*hl("papi"),w?"#ffffff":"#ff3b30",0,1); else g5dot(x,q,2*d*hl("papi"),w?"#ffffff":"#ff3b30",5.5,1); });
+    { const dd=1400, gr=gs*R, pp=[PX-dd*Math.cos(gr),dd*Math.sin(gr),0]; g5ln(x,P,[[PX,0,0],[PX-2200*Math.cos(3*R),2200*Math.sin(3*R),0]],"rgba(110,231,160,.55)",1.2,d,[6,5]); g5ln(x,P,[[PX,0,0],pp],"rgba(255,210,77,.7)",1,d,[3,4]); g5plane(x,P0,W3(pp[0],pp[1],0),0,-gr,0,4.5,[220,226,234],d); const q=P(pp); tag(x,q[0],q[1]-16*d,f1(gs)+"° · "+papiTxt().split(":")[0],{dp:d,fs:10,al:"c",c:"#ffe7a0"}); }
+    if(LVP){ x.fillStyle="rgba(150,160,170,.22)"; x.fillRect(0,0,W,H); }
+    // distancias declaradas
+    Object.keys(DS).filter(k=>DS[k]).forEach(key=>{ const D=DIST[key], y=D.y; g5ln(x,P,[[D.a,y,0],[D.b,y,0]],D.c,3,d); for(const e of [D.a,D.b]) g5ln(x,P,[[e,0,0],[e,y,0]],D.c,1.2,d,[3,3]); const qa=P([D.a,y,0]), qb=P([D.b,y,0]); for(const [q,o] of [[qa,qb],[qb,qa]]){ const an=Math.atan2(o[1]-q[1],o[0]-q[0]); x.fillStyle=D.c; x.beginPath(); x.moveTo(q[0],q[1]); x.lineTo(q[0]+9*d*Math.cos(an+.4),q[1]+9*d*Math.sin(an+.4)); x.lineTo(q[0]+9*d*Math.cos(an-.4),q[1]+9*d*Math.sin(an-.4)); x.fill(); } const m=P([(D.a+D.b)/2,y,0]); tag(x,m[0],m[1]-10*d,D.n+" "+f0(D.b-D.a)+" m",{dp:d,fs:11,al:"c",c:"#12202f",bg:D.c,w:700}); });
+    // etiquetas de zonas
+    const zl=[["swy","SWY",[RL+SWY/2,0,-HW-10]],["cwy","CWY",[RL+CWY-60,0,70]],["resa","RESA 240 m",[RL+SWY+180,0,50]],["thr","Umbral desplazado",[DT/2,0,-HW-14]],["strip","Franja",[200,0,-130]]];
+    if(!nar||cv!=="app") zl.forEach(([id,t,p])=>{ const q=P(p); tag(x,q[0],q[1],t,{dp:d,fs:9.5,al:"c",c:sel===id?"#12202f":"#e9f0f7",bg:sel===id?"#ffd24d":"rgba(8,16,28,.7)"}); });
+    Object.keys(ANC).forEach(id=>{ const q=P(ANC[id]); hits.push({id,x:q[0],y:q[1]}); });
+    if(sel){ const q=P(ANC[sel]); x.strokeStyle="#ffd24d"; x.lineWidth=2*d; x.beginPath(); x.arc(q[0],q[1],13*d,0,7); x.stroke(); tag(x,q[0],q[1]-22*d,EL.find(e=>e[0]===sel)[1],{dp:d,fs:11,al:"c",c:"#12202f",bg:"#ffd24d",w:700}); }
+    g5leg(x,[[DAY?"#ffd24d":"#ffcc33",DAY?"Día":md==="night"?"Noche":"Baja visibilidad · RVR ≈ 200 m"]],d);
+    return false; }
+  const say=()=>{ if(qm) return; const ds=Object.keys(DS).filter(k=>DS[k]).map(k=>DIST[k].f+": <b>"+f0(DIST[k].b-DIST[k].a)+" m</b>");
+    u.out.innerHTML=sel?INF[sel]():(ds.length?ds.join(" · ")+".":`TORA ${f0(RL)} m · TODA ${f0(RL+CWY)} m · ASDA ${f0(RL+SWY)} m · LDA ${f0(RL-DT)} m. Pulsa un elemento (o elígelo en la lista) para ver sus medidas, colores y reglas.`); };
+  function pick(id){ sel=sel===id&&!qm?"":id; u.q("[data-sel]").value=sel; say(); S.kick(); }
+  const setMd=m=>{ md=m; press(u,"data-md",m); say(); S.kick(); };
+  const setCv=v=>{ cv=v; press(u,"data-cv",v); S.go(CV[v].y,CV[v].p); };
+  u.qa("[data-md]").forEach(b=>b.addEventListener("click",()=>setMd(b.dataset.md)));
+  u.qa("[data-cv]").forEach(b=>b.addEventListener("click",()=>setCv(b.dataset.cv)));
+  u.qa("[data-ds]").forEach(b=>b.addEventListener("click",()=>{ const k=b.dataset.ds; DS[k]=!DS[k]; b.setAttribute("aria-pressed",DS[k]?"true":"false"); say(); S.kick(); }));
+  u.q("[data-sel]").addEventListener("change",e=>pick(e.target.value));
+  u.q("[data-sb]").addEventListener("click",e=>{ sb=!sb; e.currentTarget.setAttribute("aria-pressed",sb); e.currentTarget.textContent=sb?"Barra de parada encendida":"Barra apagada (autorizado)"; say(); S.kick(); });
+  const sgs=v=>{ gs=v; u.q('[data-k="gs"]').value=v; u.q('[data-o="gs"]').textContent=f1(v)+"° · "+papiTxt().split(":")[0]; };
+  u.q('[data-k="gs"]').addEventListener("input",e=>{ sgs(+e.target.value); if(sel!=="papi") sel="papi"; u.q("[data-sel]").value=sel; say(); S.kick(); });
+  const Q=quiz(u,QZ,c=>{ const s=c.s; if(s.mode) setMd(s.mode); DS={}; u.qa("[data-ds]").forEach(b=>b.setAttribute("aria-pressed","false")); if(s.dist){ DS[s.dist]=true; u.q(`[data-ds="${s.dist}"]`).setAttribute("aria-pressed","true"); } if(s.gs) sgs(s.gs); sel=s.sel||""; u.q("[data-sel]").value=sel; if(s.sel==="hpa"||s.sel==="stop"||s.sel==="twcl"||s.sel==="twedge") setCv("hold"); else if(s.sel==="papi") setCv("app"); else setCv("gen"); S.kick(); });
+  u.q('[data-m="quiz"]').addEventListener("click",e=>{ qm=!qm; e.currentTarget.setAttribute("aria-pressed",qm); if(qm) Q.start(); else { Q.stop(); say(); } });
+  sgs(3); say();
+}};
+})();
+
+/* =====================================================================
+   32 · ESPERAS EN 3D (010 · PANS-OPS): circuito estándar, sectores de entrada (directa 180°, paralela 110°, desplazada 70°) con ±5°,
+   tiempo de alejamiento (1 min hasta FL140, 1,5 min por encima), velocidades máximas y corrección de viento (deriva × 3 en el alejamiento).
+   Escena en NM, en planta (norte arriba) con opción 3D y niveles de la pila a ±1 000 ft. Viraje a 3°/s o 25° de alabeo (el menor de los dos).
+   ===================================================================== */
+V.hold3d=(()=>{
+const dir=h=>[Math.sin(h*R),0,-Math.cos(h*R)], n360=a=>((a%360)+360)%360, sgn=a=>((a+540)%360)-180, LY=.9;
+const SEC={dir:{n:"Directa",c:"#6ee7a0"},par:{n:"Paralela",c:"#55d0ff"},off:{n:"Desplazada (lágrima)",c:"#ff9f43"}};
+const QZ=[
+ {q:"Sentido de los virajes en una espera <b>estándar</b>:",o:["A la derecha","A la izquierda","Lo decide el piloto"],a:0,e:"Estándar: <b>a la derecha</b>. Si la carta no dice nada, virajes a la derecha.",s:{c:90,h:90,lr:1,fl:100}},
+ {q:"Tiempo de alejamiento a <b>FL140 o por debajo</b>:",o:["1 minuto","1,5 minutos","2 minutos"],a:0,e:"<b>1 min</b> hasta FL140 inclusive; <b>1,5 min</b> por encima de FL140.",s:{c:90,h:90,lr:1,fl:140}},
+ {q:"Espera derecha, acercamiento <b>090°</b>. Llegas al fijo con rumbo <b>210°</b>. Entrada:",o:["Desplazada (lágrima)","Paralela","Directa"],a:0,e:"Para virajes a la derecha: directa de C−70 a C+110 (020°–200°), desplazada de C+110 a C+180 (200°–270°), paralela de C+180 a C+290 (270°–020°). 210° → <b>desplazada</b>.",s:{c:90,h:210,lr:1,fl:100}},
+ {q:"Espera derecha, acercamiento <b>090°</b>. Llegas con rumbo <b>300°</b>. Entrada:",o:["Paralela","Desplazada (lágrima)","Directa"],a:0,e:"300° está entre C+180 (270°) y C+290 (020°): <b>paralela</b>. Vienes desde el lado de la espera.",s:{c:90,h:300,lr:1,fl:100}},
+ {q:"Espera derecha, acercamiento <b>090°</b>. Llegas con rumbo <b>045°</b>. Entrada:",o:["Directa","Paralela","Desplazada (lágrima)"],a:0,e:"045° está entre C−70 (020°) y C+110 (200°): <b>directa</b>.",s:{c:90,h:45,lr:1,fl:100}},
+ {q:"En la entrada <b>desplazada</b>, el rumbo de alejamiento forma con el recíproco del acercamiento…",o:["30° hacia el lado de la espera","45° hacia el lado contrario","20° hacia el lado de la espera"],a:0,e:"Se aleja <b>30°</b> desviado hacia el lado de la espera durante 1 min (1,5 min por encima de FL140) y luego vira para interceptar el acercamiento.",s:{c:90,h:230,lr:1,fl:100}},
+ {q:"Con viento cruzado, en el tramo de <b>alejamiento</b> la corrección de deriva es…",o:["El triple de la del acercamiento, al lado contrario","La misma que en el acercamiento","El doble, al mismo lado"],a:0,e:"Regla práctica: <b>deriva × 3</b> en el alejamiento (en sentido contrario al acercamiento), para compensar también los virajes.",s:{c:90,h:90,lr:1,fl:100,wd:180,ws:30}},
+ {q:"Velocidad indicada máxima en espera <b>hasta 14 000 ft</b> (categorías C y D):",o:["230 kt","240 kt","265 kt"],a:0,e:"Hasta 14 000 ft: <b>230 kt</b> (170 kt cat. A y B) · hasta 20 000 ft: 240 · hasta 34 000 ft: 265 · por encima: M0,83.",s:{c:90,h:90,lr:1,fl:100}},
+ {q:"Tamaño de los sectores de entrada:",o:["Directa 180°, paralela 110° y desplazada 70°","Los tres de 120°","Directa 110°, paralela 180° y desplazada 70°"],a:0,e:"<b>180° / 110° / 70°</b>, con una tolerancia de <b>±5°</b> en los límites.",s:{c:90,h:200,lr:1,fl:100}},
+ {q:"Tu rumbo cae a <b>3°</b> del límite entre dos sectores. Puedes…",o:["Elegir cualquiera de las dos entradas","Usar solo la entrada directa","Hacer obligatoriamente la paralela"],a:0,e:"Hay <b>±5°</b> de flexibilidad en los límites: cualquiera de las dos entradas es válida.",s:{c:90,h:23,lr:1,fl:100}}];
+return {t:"3D · Esperas (holding): sectores de entrada, tiempos, velocidades y viento",
+cap:"Planta con el norte arriba (arrastra para verla en 3D). Circuito sin viento sobre el terreno; con viento se muestran los rumbos a volar. Radio de viraje a 3°/s o 25° de alabeo, el menor. Valores PANS-OPS (Doc 8168).",
+init(el){
+  const ctl=row("Espera",bt("data-lr","1","Virajes a la derecha",1)+bt("data-lr","-1","A la izquierda")+bt("data-v","3d","Vista 3D")+bt("data-m","fly","Volar la entrada")+bt("data-m","quiz","Ponme a prueba"))
+   +row("",sl("c","Rumbo de acercamiento al fijo",0,355,90,5)+sl("h","Rumbo con el que llegas al fijo",0,359,210,1))
+   +row("",sl("fl","Nivel (FL)",40,400,100,10)+sl("ias","IAS (kt)",140,280,210,5))
+   +row("Viento",sl("wd","Dirección (de)",0,350,180,10)+sl("ws","Intensidad (kt)",0,60,0,5))
+   +`<div class="v3r v3q" data-qz hidden></div>`;
+  const u=shell(el,this.t,"Espera en 3D: fijo, circuito, sectores de entrada y trayectoria de entrada del avión",ctl,this.cap);
+  let c=90, h=210, lr=1, fl=100, ias=210, wd=180, ws=0, qm=false, v3=false, fly=0, path=[], cum=[];
+  const S=orbit(u.c,{yaw:0,pit:89,ar:w=>w<620?1:.6,hmin:320,hmax:500,pmin:10,pmax:89,draw});
+  const tas=()=>ias*(1+.02*fl/10), vmax=()=>fl<=140?230:fl<=200?240:fl<=340?265:null, tout=()=>fl<=140?1:1.5;
+  const rad=()=>{ const v=tas(), ms=v*.5144, r2=ms*ms/(9.81*Math.tan(25*R))/1852; return Math.max(v/188.5,r2); };
+  const sector=()=>{ const a=n360((h-c)*lr); return a<=110||a>=290?"dir":a<180?"off":"par"; };
+  const near=()=>{ const a=n360((h-c)*lr); return [290,110,180].map(b=>Math.abs(sgn(a-b))).some(e=>e<=5); };
+  // trayectoria: tramos rectos y virajes (rumbos en grados; t = +1 derecha, −1 izquierda)
+  function build(){ const r=rad(), L=tas()/60*tout(), pts=[], s=lr; let p=vmul(dir(h),-7), hd=h; pts.push(p.slice());
+    const go=len=>{ const n=Math.max(2,Math.ceil(len/.3)); const v=dir(hd); for(let i=1;i<=n;i++) pts.push(vadd(p,vmul(v,len*i/n))); p=vadd(p,vmul(v,len)); };
+    const turn=(t,deg)=>{ const cc=vadd(p,vmul(dir(hd+90*t),r)), n=Math.max(2,Math.ceil(deg/8)); for(let i=1;i<=n;i++){ const hk=hd+t*deg*i/n; pts.push(vsub(cc,vmul(dir(hk+90*t),r))); } hd=hd+t*deg; p=pts[pts.length-1].slice(); };
+    const toFix=()=>{ const v=vsub([0,0,0],p), dd=Math.hypot(v[0],v[2]); hd=Math.atan2(v[0],-v[2])/R; go(dd); };
+    go(7); const sc=sector(), out=c+180;
+    if(sc==="dir"){ turn(s,n360((out-hd)*s)); go(L); turn(s,180); toFix(); }
+    else if(sc==="par"){ turn(-s,n360((hd-out)*s)); go(L); turn(-s,225); toFix(); }
+    else { const o2=out-30*s; const dl=sgn(o2-hd); turn(dl>=0?1:-1,Math.abs(dl)); go(L); turn(s,n360((c-hd)*s)); toFix(); }
+    hd=c; turn(s,180); go(L); turn(s,180); toFix();
+    path=pts; cum=[0]; for(let i=1;i<pts.length;i++) cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][2]-pts[i-1][2])); }
+  const race=(y)=>{ const r=rad(), L=tas()/60*tout(), u0=dir(c), rr=dir(c+90*lr), o=[]; const ci=vmul(rr,r), co=vadd(ci,vmul(u0,-L));
+    for(let i=0;i<=18;i++){ const a=c+lr*180*i/18; o.push(vadd(ci,vmul(dir(a+90*lr),-r))); }   // viraje en el fijo
+    for(let i=0;i<=18;i++){ const a=c+180+lr*180*i/18; o.push(vadd(co,vmul(dir(a+90*lr),-r))); }
+    o.push([0,0,0]); return o.map(p=>[p[0],y,p[2]]); };
+  function draw(S,dt){ const x=S.x, W=S.W, H=S.H, d=S.dp, nar=W/d<620;
+    const k=Math.min(W,H)/(nar?20:21); S.cam(k,W*.5,H*.5,[0,0,0],400); const P=S.P;
+    g5bg(x,W,H,"#0b1828","#16283d");
+    // rosa de rumbos
+    for(let a=0;a<360;a+=10){ const q1=P(vmul(dir(a),8.2)), q2=P(vmul(dir(a),a%30?8.5:8.9)); x.strokeStyle="rgba(207,216,227,.35)"; x.lineWidth=d; x.beginPath(); x.moveTo(q1[0],q1[1]); x.lineTo(q2[0],q2[1]); x.stroke(); if(a%90===0){ const q=P(vmul(dir(a),9.6)); tag(x,q[0],q[1],["N","E","S","W"][a/90],{dp:d,fs:10,al:"c",c:"#cfd8e3"}); } }
+    // sectores de entrada (zona desde la que llega el avión)
+    const wedge=(a0,a1,col,al)=>{ const pts=[[0,0,0]]; for(let a=a0;a<=a1+.1;a+=5) pts.push(vmul(dir(a),7.6)); g5pg(x,P,pts,col,al); };
+    const cur=sector(), s=lr, W0=(b0,b1,id)=>wedge(c+b0*s<c+b1*s?c+b0*s:c+b1*s,c+b0*s<c+b1*s?c+b1*s:c+b0*s,SEC[id].c,id===cur?.32:.12);
+    W0(110,290,"dir"); W0(0,110,"par"); W0(290,360,"off");
+    g5ln(x,P,[vmul(dir(c),-8),vmul(dir(c),8)],"rgba(233,240,247,.55)",1,d,[5,4]); g5ln(x,P,[vmul(dir(c+110*s),8),vmul(dir(c+290*s),8)],"rgba(233,240,247,.55)",1,d,[5,4]);
+    [["dir",c+200*s],["par",c+55*s],["off",c+325*s]].forEach(([id,a])=>{ const q=P(vmul(dir(a),nar?5.6:6.2)); tag(x,q[0],q[1],SEC[id].n+(id==="dir"?" 180°":id==="par"?" 110°":" 70°"),{dp:d,fs:nar?9.5:10.5,al:"c",c:id===cur?"#12202f":SEC[id].c,bg:id===cur?SEC[id].c:"rgba(8,16,28,.75)",w:700}); });
+    // pila de esperas
+    for(const dy of [-1,1]) g5ln(x,P,race(dy*LY),"rgba(207,216,227,.22)",1,d,[3,4]);
+    g5ln(x,P,race(0),"#ffd24d",2.6,d);
+    for(const dy of [-1,1]){ const q=P(vadd(race(dy*LY)[9],[0,0,0])); if(v3) tag(x,q[0],q[1],"FL"+String(fl+dy*10).padStart(3,"0"),{dp:d,fs:9,al:"c",c:"#cfd8e3",a:.8}); }
+    if(v3) g5ln(x,P,[[0,-2*LY,0],[0,2*LY,0]],"rgba(233,240,247,.5)",1,d);
+    // fijo
+    { const q=P([0,0,0]); x.fillStyle="#ffd24d"; x.beginPath(); x.moveTo(q[0],q[1]-7*d); x.lineTo(q[0]+6*d,q[1]+5*d); x.lineTo(q[0]-6*d,q[1]+5*d); x.closePath(); x.fill(); tag(x,q[0]-9*d,q[1]-14*d,"Fijo",{dp:d,fs:10,al:"r",c:"#ffe7a0"}); }
+    // tramos: rumbos a volar con viento
+    if(!(nar&&v3)){ const L=tas()/60*tout(), mi=vmul(dir(c),-L*.5), mo=vadd(vmul(dir(c+90*lr),2*rad()),vmul(dir(c),-L*.5)), q1=P(mi), q2=P(mo), xw=ws*Math.sin((wd-c)*R), dr=Math.asin(cl(xw/tas(),-1,1))/R;
+      tag(x,q1[0],q1[1]+12*d,"Acerc. "+d3(c)+"° · rumbo "+d3(c+dr)+"°",{dp:d,fs:9.5,al:"c",c:"#ffe7a0"}); tag(x,q2[0],q2[1]-12*d,"Alej. "+(tout()===1?"1 min":"1,5 min")+" · rumbo "+d3(c+180-3*dr)+"°",{dp:d,fs:9.5,al:"c",c:"#ffe7a0"}); }
+    // viento
+    if(ws>0){ const b=vmul(dir(wd),7.2), e=vmul(dir(wd),5.6), qb=P(b), qe=P(e), an=Math.atan2(qe[1]-qb[1],qe[0]-qb[0]); x.strokeStyle="#9fe0ff"; x.lineWidth=2.4*d; x.beginPath(); x.moveTo(qb[0],qb[1]); x.lineTo(qe[0],qe[1]); x.stroke(); x.fillStyle="#9fe0ff"; x.beginPath(); x.moveTo(qe[0],qe[1]); x.lineTo(qe[0]-9*d*Math.cos(an-.45),qe[1]-9*d*Math.sin(an-.45)); x.lineTo(qe[0]-9*d*Math.cos(an+.45),qe[1]-9*d*Math.sin(an+.45)); x.fill(); tag(x,qb[0],qb[1]-11*d,"Viento "+d3(wd)+"/"+ws+" kt",{dp:d,fs:9.5,al:"c",c:"#9fe0ff"}); }
+    // trayectoria de entrada y avión
+    if(!path.length) build();
+    const total=cum[cum.length-1]; let pos, hdg;
+    if(fly>0){ fly=Math.min(total,fly+dt*total/16); }
+    const sAt=fly>0?fly:0; { let i=1; while(i<cum.length-1&&cum[i]<sAt) i++; const a=path[i-1], b=path[i], t=cl((sAt-cum[i-1])/((cum[i]-cum[i-1])||1),0,1); pos=[a[0]+(b[0]-a[0])*t,0,a[2]+(b[2]-a[2])*t]; hdg=Math.atan2(b[0]-a[0],-(b[2]-a[2])); }
+    g5ln(x,P,path,SEC[cur].c,1.8,d,fly>0?null:[6,5],fly>0?.45:.9);
+    if(fly>0){ let n=1; while(n<cum.length&&cum[n]<=fly) n++; g5ln(x,P,path.slice(0,n).concat([pos]),SEC[cur].c,2.6,d); }
+    { const q=P(pos), a=hdg; const pt=(fw,sd)=>P([pos[0]+Math.sin(a)*fw+Math.cos(a)*sd,0,pos[2]-Math.cos(a)*fw+Math.sin(a)*sd]); const n1=pt(.42,0), l1=pt(-.25,-.3), r1=pt(-.25,.3), t1=pt(-.12,0); x.fillStyle="#ffffff"; x.strokeStyle="#12202f"; x.lineWidth=1.2*d; x.beginPath(); x.moveTo(n1[0],n1[1]); x.lineTo(r1[0],r1[1]); x.lineTo(t1[0],t1[1]); x.lineTo(l1[0],l1[1]); x.closePath(); x.fill(); x.stroke(); if(fly===0) tag(x,q[0],q[1]+14*d,"Rumbo "+d3(h)+"°",{dp:d,fs:10,al:"c",c:"#fff"}); }
+    if(fly>=total) { fly=0; S.anim=false; u.q('[data-m="fly"]').setAttribute("aria-pressed","false"); }
+    return fly>0; }
+  const say=()=>{ if(qm) return; const sc=sector(), vm=vmax(), xw=ws*Math.sin((wd-c)*R), hw=ws*Math.cos((wd-(c+180))*R), dr=Math.asin(cl(xw/tas(),-1,1))/R;
+    u.out.innerHTML=`Llegas con rumbo <b>${d3(h)}°</b> a una espera ${lr>0?"<b>derecha</b> (estándar)":"<b>izquierda</b>"} de acercamiento ${d3(c)}°: entrada <b><span style="color:${SEC[sc].c}">${SEC[sc].n}</span></b>${near()?" · estás a ±5° de un límite: <b>vale cualquiera de las dos</b>":""}. `
+     +`FL${String(fl).padStart(3,"0")}: alejamiento <b>${tout()===1?"1 min":"1,5 min"}</b>, IAS máxima <b>${vm?vm+" kt":"M0,83"}</b>${vm&&fl<=140?" (170 kt cat. A/B)":""}${vm&&ias>vm?` <b class="bad">· vas a ${ias} kt: por encima del máximo</b>`:""}. `
+     +(ws?`Viento ${d3(wd)}/${ws} kt: deriva en el acercamiento ${f1(Math.abs(dr))}° → rumbo ${d3(c+dr)}°; en el alejamiento <b>× 3</b> al otro lado → <b>${d3(c+180-3*dr)}°</b>. Tiempo de alejamiento ≈ ${tout()===1?60:90} s ${hw>2?"+ ":hw<-2?"− ":"± "}${Math.abs(Math.round(hw))} s (≈ 1 s por kt de cara/cola).`:"Sin viento.");
+  };
+  const SL={c:v=>d3(v)+"°",h:v=>d3(v)+"°",fl:v=>"FL"+String(v).padStart(3,"0"),ias:v=>v+" kt",wd:v=>d3(v)+"°",ws:v=>v+" kt"};
+  const sv=(key,v)=>{ u.q(`[data-k="${key}"]`).value=v; u.q(`[data-o="${key}"]`).textContent=SL[key](+v); };
+  const upd=()=>{ path=[]; fly=0; S.anim=false; u.q('[data-m="fly"]').setAttribute("aria-pressed","false"); say(); S.kick(); };
+  Object.keys(SL).forEach(key=>u.q(`[data-k="${key}"]`).addEventListener("input",e=>{ const v=+e.target.value; ({c:()=>c=v,h:()=>h=v,fl:()=>fl=v,ias:()=>ias=v,wd:()=>wd=v,ws:()=>ws=v})[key](); sv(key,v); upd(); }));
+  u.qa("[data-lr]").forEach(b=>b.addEventListener("click",()=>{ lr=+b.dataset.lr; press(u,"data-lr",lr); upd(); }));
+  u.q('[data-v="3d"]').addEventListener("click",e=>{ v3=!v3; e.currentTarget.setAttribute("aria-pressed",v3); S.go(v3?-25:0,v3?32:89); });
+  u.q('[data-m="fly"]').addEventListener("click",e=>{ if(!path.length) build(); fly=fly>0?0:.001; S.anim=fly>0; e.currentTarget.setAttribute("aria-pressed",fly>0); S.kick(); });
+  const Q=quiz(u,QZ,q=>{ const s=q.s; c=s.c; h=s.h; lr=s.lr; fl=s.fl; if(s.wd!=null){ wd=s.wd; ws=s.ws; } else ws=0; press(u,"data-lr",lr); ["c","h","fl","wd","ws"].forEach(key=>sv(key,{c,h,fl,wd,ws}[key])); path=[]; fly=0; S.kick(); });
+  u.q('[data-m="quiz"]').addEventListener("click",e=>{ qm=!qm; e.currentTarget.setAttribute("aria-pressed",qm); if(qm) Q.start(); else { Q.stop(); say(); } });
+  ["c","h","fl","ias","wd","ws"].forEach(key=>sv(key,{c,h,fl,ias,wd,ws}[key])); say();
+}};
+})();
+
+/* =====================================================================
+   33 · ONDAS DE MONTAÑA Y FÖHN EN 3D (050.02.05): cordillera extruida, líneas de corriente con ondas a sotavento, rotor,
+   lenticulares, nube de estancamiento (muro de Föhn) y temperaturas a cada lado.
+   Modelo didáctico: longitud de onda ≈ 2πU/N (N = 0,011 s⁻¹); gradientes 1 °C/100 m (seco) y 0,6 °C/100 m (saturado); base de nube = 125 m × (T − Td).
+   Escena en km; altura exagerada ×4.
+   ===================================================================== */
+V.mtw3d=(()=>{
+const VS=4, BASE=.3, HR=2.5, Y=h=>h*VS, ht=(x,z)=>BASE+HR*Math.exp(-(x/9)*(x/9))*(1+.08*Math.sin((z||0)/6)), CREST=BASE+HR;
+const QZ=[
+ {q:"Condiciones para que se formen <b>ondas de montaña</b>:",o:["Viento casi perpendicular a la cordillera, fuerte (≥ 20 kt en la cima) y creciente con la altura, y una capa estable cerca de la cima","Aire inestable y viento flojo","Viento paralelo a la cordillera y aire húmedo"],a:0,e:"Viento a menos de 30° de la perpendicular, de unos <b>20 kt o más</b> en la cima y que <b>aumenta con la altura</b>, y una <b>capa estable</b> cerca de la cima.",s:{u:35,an:0,st:1,inc:1}},
+ {q:"¿Dónde está la turbulencia <b>más fuerte</b> asociada a las ondas?",o:["En el rotor, bajo las crestas a sotavento","Dentro de las nubes lenticulares","Sobre la cima, a barlovento"],a:0,e:"El <b>rotor</b>, bajo la primera cresta a sotavento y a la altura de la cima o por debajo: turbulencia <b>severa</b>.",s:{u:45,an:0,st:1,inc:1}},
+ {q:"Las <b>nubes lenticulares</b> (altocumulus lenticularis)…",o:["Marcan las crestas de la onda; dentro el aire suele ir liso","Indican turbulencia severa en su interior","Solo aparecen a barlovento"],a:0,e:"Son nubes estacionarias en las <b>crestas</b> de la onda. Señal de onda activa: el peligro está debajo (rotor) y en las descendencias.",s:{u:40,an:0,st:1,inc:1,hu:1}},
+ {q:"Volando en la zona de <b>descendencia</b> a sotavento con viento fuerte, el altímetro…",o:["Puede indicar más altura de la real","Indica menos altura de la real","Es exacto"],a:0,e:"La aceleración del aire baja la presión: el altímetro puede <b>sobreindicar</b> (hasta ≈ 1 000 ft). Con la descendencia, el margen sobre el terreno se reduce mucho.",s:{u:45,an:0,st:1,inc:1}},
+ {q:"¿Por qué el viento <b>Föhn</b> es cálido y seco a sotavento?",o:["Sube enfriándose al gradiente saturado (tras condensar y precipitar) y baja calentándose al gradiente seco","Porque viene de zonas tropicales","Por la fricción con la montaña"],a:0,e:"A barlovento se enfría a ≈ 0,6 °C/100 m una vez saturado y pierde agua; a sotavento baja seco a <b>1 °C/100 m</b>: llega más cálido y seco.",s:{u:30,an:0,st:1,inc:1,t:15,td:11}},
+ {q:"Aire a 15 °C con punto de rocío 11 °C sube una cordillera de 2 500 m sobre los valles (gradientes 1 y 0,6 °C/100 m). Temperatura en el valle de sotavento:",o:["≈ 23 °C","≈ 15 °C","≈ 10 °C"],a:0,e:"Base de nube 125 × 4 = 500 m (10 °C). Saturado 2 000 m: −12 → <b>−2 °C</b> en la cima. Baja 2 500 m en seco: +25 → <b>≈ 23 °C</b>.",s:{u:30,an:0,st:1,inc:1,t:15,td:11}},
+ {q:"Si el viento sopla <b>paralelo</b> a la cordillera…",o:["No se forman ondas de montaña","Las ondas son más fuertes","Solo hay rotor"],a:0,e:"Hace falta un viento casi <b>perpendicular</b> (a menos de 30°) para que el aire tenga que remontar la cordillera.",s:{u:35,an:80,st:1,inc:1}},
+ {q:"Para cruzar una cordillera con onda, lo recomendable es…",o:["Cruzarla a 45° y con altura de sobra sobre la cima","Cruzarla en perpendicular y pegado a la cima","Volar a sotavento a baja altura"],a:0,e:"A <b>45°</b> puedes alejarte en poco viraje si encuentras descendencia; y con margen de altura amplio sobre la cima.",s:{u:40,an:0,st:1,inc:1}},
+ {q:"Con aire <b>inestable</b> en vez de estable…",o:["Domina la convección y no se organizan ondas regulares","Las ondas son más regulares","Aparecen más lenticulares"],a:0,e:"La onda necesita <b>estabilidad</b>: el aire desplazado tiende a volver y oscila. Con inestabilidad sube libremente (cúmulos).",s:{u:35,an:0,st:0,inc:1}}];
+return {t:"3D · Ondas de montaña, rotor, lenticulares y Föhn",
+cap:"Corte de una cordillera de 2 500 m con la altura exagerada ×4. Modelo didáctico: ondas por encima de unos 15 kt efectivos con aire estable; gradientes de examen 1 °C/100 m (seco) y 0,6 °C/100 m (saturado).",
+init(el){
+  const ctl=row("Aire",bt("data-st","1","Capa estable en la cima",1)+bt("data-inc","1","Viento aumenta con la altura",1)+bt("data-hu","1","Humedad en altura",1)+bt("data-m","quiz","Ponme a prueba"))
+   +row("Viento",sl("u","Viento en la cima (kt)",0,60,35,1)+sl("an","Ángulo con la perpendicular (°)",0,80,0,5))
+   +row("Föhn",sl("t","Temperatura a barlovento (°C)",0,30,15,1)+sl("td","Punto de rocío (°C)",-10,30,11,1))
+   +`<div class="v3r v3q" data-qz hidden></div>`;
+  const u=shell(el,this.t,"Cordillera en 3D con el viento remontándola: ondas a sotavento, rotor, nubes lenticulares y efecto Föhn",ctl,this.cap);
+  let U=35, an=0, st=1, inc=1, hu=1, T=15, Td=11, qm=false;
+  const S=orbit(u.c,{yaw:-18,pit:14,ar:w=>w<620?1:.56,hmin:320,hmax:500,pmin:-5,pmax:70,draw}); S.anim=true;
+  const Up=()=>U*Math.cos(an*R), Af=()=>{ if(!st) return 0; let a=cl((Up()-12)/23,0,1); if(an>30) a*=.3; return a; }, lam=()=>cl(2*Math.PI*Up()*.5144/.011/1000,4,22);
+  const amp=h0=>{ const b=inc?Math.exp(-Math.pow((h0-5)/3.6,2)):Math.exp(-Math.pow((h0-3.4)/1.8,2)); return 1.15*Af()*b; };
+  const sy=(x,h0)=>{ const tp=(ht(x,0)-BASE)*Math.exp(-(h0-BASE)/3), L=lam(), w=x>0?-amp(h0)*Math.sin(2*Math.PI*x/L)*Math.exp(-x/(4*L)):0; return Math.max(ht(x,0)+.12,h0+tp+w); };
+  const foehn=()=>{ const sp=Math.max(0,T-Td), hb=.125*sp, sat=hb<HR, tc=sat?T-10*hb-6*(HR-hb):T-10*HR; return {hb,sat,tc,tl:tc+10*HR}; };
+  const LV=[.8,1.6,2.6,3.6,4.8,6,7.4,9];
+  function draw(S,dt,ts){ const x=S.x, W=S.W, H=S.H, d=S.dp, nar=W/d<620, L=lam(), A=Af(), F=foehn();
+    const k=Math.min(W/(nar?105:128),H/(nar?62:56)); S.cam(k,W*.5,H*.6,[18,Y(4),0],600); const P=S.P;
+    g5bg(x,W,H,"#3d6f9e","#a9cbe6");
+    // terreno: cuadrículas ordenadas de lejos a cerca
+    const Q=[]; for(let i=-40;i<80;i+=2.5) for(let j=-20;j<20;j+=5){ const p=[[i,Y(ht(i,j)),j],[i+2.5,Y(ht(i+2.5,j)),j],[i+2.5,Y(ht(i+2.5,j+5)),j+5],[i,Y(ht(i,j+5)),j+5]]; const n=vnorm(vcross(vsub(p[2],p[0]),vsub(p[1],p[3]))), sh=.45+.55*Math.abs(vdot(n,vnorm([-.5,.8,.3]))), hh=ht(i+1.25,j+2.5); Q.push({p,z:P([i+1.25,Y(hh),j+2.5])[2],c:hh>2.2?[200,205,210]:hh>1.2?[110,120,95]:[85,120,70],sh}); }
+    Q.sort((a,b)=>a.z-b.z).forEach(q=>g5pg(x,P,q.p,`rgb(${q.c.map(v=>v*q.sh|0)})`,1));
+    // nube de estancamiento (muro de Föhn) y lluvia a barlovento
+    if(F.sat){ const cb=BASE+F.hb; for(let zz=-16;zz<=16;zz+=4){ const pts=[]; for(let xx=-16;xx<=2;xx+=1){ const g=ht(xx,zz); if(g>cb-.05) pts.push([xx,Y(Math.max(g,cb)),zz]); } for(let xx=2;xx>=-16;xx-=1) pts.push([xx,Y(CREST+.35-Math.max(0,xx)*.12),zz]); if(pts.length>4) g5pg(x,P,pts,"#eef3f7",.5); }
+      for(let xx=-14;xx<=-3;xx+=1.6) g5ln(x,P,[[xx,Y(BASE+F.hb),-2],[xx-.6,Y(ht(xx-.6,-2)),-2]],"rgba(200,220,240,.6)",1,d,[2,3]); }
+    // líneas de corriente (plano z = 0) y partículas
+    LV.forEach((h0,i)=>{ const pts=[]; for(let xx=-40;xx<=80;xx+=1) pts.push([xx,Y(sy(xx,h0)),0]); g5ln(x,P,pts,"rgba(255,255,255,.75)",1.3,d);
+      const sp=Up()*.12+1; for(let j=0;j<6;j++){ const xx=-40+(((ts*sp+j*20+i*7)%120)+120)%120; g5dot(x,P([xx,Y(sy(xx,h0)),0]),2*d,"#1f4f80",0,.9); } });
+    for(const h0 of [2.6,4.8]){ const pts=[]; for(let xx=-40;xx<=80;xx+=2) pts.push([xx,Y(sy(xx,h0)),-18]); g5ln(x,P,pts,"rgba(255,255,255,.35)",1,d); }
+    // lenticulares
+    if(hu&&A>.3) for(let n=0;n<3;n++){ const xc=.75*L+n*L; if(xc>75) break; for(const hc of [4.8,6.2]){ if(amp(hc)<.15) continue; const yc=sy(xc,hc)+.15; for(const zz of [-10,0,10]){ const q=P([xc,Y(yc),zz]); x.fillStyle="rgba(250,252,255,.9)"; x.beginPath(); x.ellipse(q[0],q[1],L*.13*k,.4*k,0,0,7); x.fill(); } } }
+    // rotor
+    if(A>.5){ const xr=.75*L, yr=ht(xr,0)+.7, q=P([xr,Y(yr),0]), rr=Math.min(1.3,L*.12)*VS*k*.25*4; x.strokeStyle="#ff6b6b"; x.lineWidth=2.4*d; const a0=-ts*2.5; x.beginPath(); x.arc(q[0],q[1],rr,a0,a0+4.6); x.stroke(); const ae=a0+4.6; x.fillStyle="#ff6b6b"; x.beginPath(); x.moveTo(q[0]+rr*Math.cos(ae),q[1]+rr*Math.sin(ae)); x.lineTo(q[0]+(rr-7*d)*Math.cos(ae-.35),q[1]+(rr-7*d)*Math.sin(ae-.35)); x.lineTo(q[0]+(rr+7*d)*Math.cos(ae-.35),q[1]+(rr+7*d)*Math.sin(ae-.35)); x.fill();
+      if(hu){ const qc=P([xr,Y(yr+.75),0]); x.fillStyle="rgba(240,244,248,.85)"; x.beginPath(); x.ellipse(qc[0],qc[1],rr*1.1,rr*.35,0,0,7); x.fill(); }
+      tag(x,q[0],q[1]+rr+12*d,"Rotor: turbulencia severa",{dp:d,fs:10.5,al:"c",c:"#ffb3ad",w:700}); }
+    // descendencia y avisos
+    if(A>.25){ let mx=0; for(let xx=0;xx<L;xx+=.2){ const s1=(sy(xx+.1,4)-sy(xx-.1,4))/.2; if(-s1>mx) mx=-s1; } const fpm=Math.round(mx*Up()*101.3/100)*100, q=P([L*.28,Y(sy(L*.28,6))+2,0]);
+      tag(x,q[0],q[1],"Descendencia ≈ "+f0(fpm)+" ft/min",{dp:d,fs:10.5,al:"c",c:"#ffe7a0",w:700}); if(!nar){ const q2=P([L*.28,Y(sy(L*.28,6))+5.5,0]); tag(x,q2[0],q2[1],"altímetro: puede sobreindicar ≈ 1 000 ft",{dp:d,fs:9.5,al:"c",c:"#ffe7a0"}); } }
+    // temperaturas (Föhn)
+    const tt=(xx,txt,c,dy)=>{ const q=P([xx,Y(ht(xx,0))+(dy||0),0]); tag(x,q[0],q[1],txt,{dp:d,fs:10,al:"c",c:c||"#12202f",bg:"rgba(255,255,255,.85)",w:700}); };
+    tt(-34,f0(T)+" °C",null,2); tt(0,f1(F.tc)+" °C",null,3); tt(34,f1(F.tl)+" °C"+(F.tl-T>=1?" · Föhn":""),F.tl-T>=1?"#b3261e":null,2);
+    if(F.sat){ const xb=-9*Math.sqrt(Math.max(.01,-Math.log(Math.min(.999,F.hb/HR)))), q=P([xb,Y(BASE+F.hb),0]); tag(x,q[0]-6*d,q[1],"base "+f0(F.hb*1000)+" m",{dp:d,fs:9.5,al:"r",c:"#12202f",bg:"rgba(255,255,255,.8)"}); }
+    // flecha de viento
+    { const b=[-38,Y(7.8),0], e=[-30,Y(7.8),0], qb=P(b), qe=P(e); x.strokeStyle="#12202f"; x.lineWidth=2.6*d; x.beginPath(); x.moveTo(qb[0],qb[1]); x.lineTo(qe[0],qe[1]); x.stroke(); x.fillStyle="#12202f"; x.beginPath(); x.moveTo(qe[0]+6*d,qe[1]); x.lineTo(qe[0]-4*d,qe[1]-6*d); x.lineTo(qe[0]-4*d,qe[1]+6*d); x.fill(); tag(x,qb[0],qb[1]-14*d,U+" kt"+(an?" · "+an+"° fuera de la perpendicular":""),{dp:d,fs:10,c:"#12202f",bg:"rgba(255,255,255,.8)"}); }
+    g5leg(x,[["#ffffff","Barlovento ← · → sotavento"]],d);
+    return true; }
+  const say=()=>{ if(qm) return; const A=Af(), F=foehn(), w=[]; if(!st) w.push("aire <b>inestable</b>"); if(an>30) w.push("viento a más de 30° de la perpendicular"); if(Up()<15) w.push("viento efectivo flojo ("+f0(Up())+" kt)");
+    u.out.innerHTML=(A>.25?`<b>Onda activa</b> (λ ≈ ${f0(lam())} km)${A>.5?": rotor bajo la primera cresta y descendencias fuertes a sotavento":""}. `:`<b>Sin onda organizada</b>${w.length?": "+w.join(", "):""}. `)
+     +(F.sat?`Föhn: base de nube a ${f0(F.hb*1000)} m sobre el valle; en la cima ${f1(F.tc)} °C; a sotavento <b>${f1(F.tl)} °C</b> (${F.tl-T>=0?"+":""}${f1(F.tl-T)} °C respecto a barlovento): sube saturado (0,6 °C/100 m) y baja seco (1 °C/100 m).`:`El aire no llega a saturarse: sube y baja en seco y llega a sotavento a la misma temperatura (${f0(T)} °C), sin Föhn.`); };
+  const SL={u:v=>v+" kt",an:v=>v+"°",t:v=>v+" °C",td:v=>v+" °C"};
+  const sv=(key,v)=>{ u.q(`[data-k="${key}"]`).value=v; u.q(`[data-o="${key}"]`).textContent=SL[key](+v); };
+  Object.keys(SL).forEach(key=>u.q(`[data-k="${key}"]`).addEventListener("input",e=>{ const v=+e.target.value; if(key==="u") U=v; else if(key==="an") an=v; else if(key==="t"){ T=v; if(Td>T){ Td=T; sv("td",Td); } } else { Td=Math.min(v,T); } sv(key,key==="td"?Td:v); say(); S.kick(); }));
+  const tg=(a,set)=>u.q(`[data-${a}]`).addEventListener("click",e=>{ const v=set(); e.currentTarget.setAttribute("aria-pressed",v?"true":"false"); say(); S.kick(); });
+  tg("st",()=>st=st?0:1); tg("inc",()=>inc=inc?0:1); tg("hu",()=>hu=hu?0:1);
+  const Q=quiz(u,QZ,c=>{ const s=c.s; U=s.u; an=s.an; st=s.st; inc=s.inc; if(s.hu!=null) hu=s.hu; if(s.t!=null){ T=s.t; Td=s.td; } ["u","an","t","td"].forEach(key=>sv(key,{u:U,an,t:T,td:Td}[key])); [["st",st],["inc",inc],["hu",hu]].forEach(([a,v])=>u.q(`[data-${a}]`).setAttribute("aria-pressed",v?"true":"false")); S.kick(); });
+  u.q('[data-m="quiz"]').addEventListener("click",e=>{ qm=!qm; e.currentTarget.setAttribute("aria-pressed",qm); if(qm) Q.start(); else { Q.stop(); say(); } });
+  ["u","an","t","td"].forEach(key=>sv(key,{u:U,an,t:T,td:Td}[key])); say();
+}};
+})();
+
+/* =====================================================================
+   34 · PRESURIZACIÓN EN 3D (021.06): fuselaje en corte con packs, válvula de salida (outflow), válvulas de seguridad y de alivio negativo.
+   Simulación: altitud del avión, altitud y régimen de cabina, ΔP; fallos (outflow cerrada, packs OFF) y descompresión rápida.
+   ISA; ΔP máxima 8,35 psi; ley de cabina ≈ 8 000 ft a FL410; seguridad a 9,0 psi; alivio negativo a −0,5 psi. Tiempo de simulación ×30.
+   ===================================================================== */
+V.press3d=(()=>{
+const HPA=1/0.0145038, DPM=8.35*HPA, DPS=9.0*HPA, DPN=.5*HPA, SP=30;
+const pI=h=>h<=36089?1013.25*Math.pow(1-6.8756e-6*h,5.2559):226.32*Math.exp(-(h-36089)/20806);
+const aP=p=>p>=226.32?(1-Math.pow(p/1013.25,1/5.2559))/6.8756e-6:36089-20806*Math.log(p/226.32);
+const FLt=h=>h>=10000?"FL"+String(Math.round(h/100)).padStart(3,"0"):f0(Math.round(h/10)*10)+" ft";
+const TUC=[[18000,"20–30 min"],[22000,"≈ 10 min"],[25000,"3–5 min"],[28000,"2,5–3 min"],[30000,"1–2 min"],[35000,"30–60 s"],[40000,"15–20 s"],[43000,"9–12 s"]];
+const QZ=[
+ {q:"¿Qué controla la <b>altitud de cabina</b>?",o:["La válvula de salida (outflow valve)","El caudal de los packs","La válvula de seguridad"],a:0,e:"Entra un caudal casi constante de los packs; la <b>outflow valve</b> regula cuánto sale y con ello la presión de cabina.",s:{h:35000}},
+ {q:"La presión diferencial (<b>ΔP</b>) es…",o:["Presión de cabina − presión exterior","Presión exterior − presión de cabina","Presión de cabina − presión al nivel del mar"],a:0,e:"<b>ΔP = cabina − exterior</b>. Es positiva en crucero y la estructura está diseñada para una ΔP máxima.",s:{h:35000}},
+ {q:"Altitud de cabina máxima en operación normal:",o:["8 000 ft","10 000 ft","14 000 ft"],a:0,e:"CS 25: <b>8 000 ft</b> como máximo a la altitud operativa máxima del avión.",s:{h:41000}},
+ {q:"El aviso de <b>altitud de cabina</b> salta a…",o:["10 000 ft","8 000 ft","14 000 ft"],a:0,e:"Aviso (CABIN ALTITUDE) a <b>10 000 ft</b> de cabina. A unos 14 000 ft caen las máscaras de los pasajeros.",s:{h:35000,m:"ofc0"}},
+ {q:"Las máscaras de los pasajeros caen solas con una altitud de cabina de unos…",o:["14 000 ft","10 000 ft","25 000 ft"],a:0,e:"Despliegue automático hacia <b>14 000 ft</b> de cabina.",s:{h:37000,m:"dec"}},
+ {q:"La <b>válvula de seguridad</b> (alivio de presión positiva) se abre cuando…",o:["La ΔP supera el máximo: protege la estructura","La cabina baja del nivel del mar","Hay una descompresión"],a:0,e:"Limita la ΔP (aquí a 9,0 psi) si la outflow falla cerrada.",s:{h:35000,m:"ofc"}},
+ {q:"La válvula de <b>alivio de presión negativa</b> se abre cuando…",o:["La presión exterior supera a la de cabina","La ΔP supera el máximo","Se apagan los packs en crucero"],a:0,e:"Evita una ΔP <b>negativa</b> (exterior mayor que cabina), por ejemplo en un descenso rápido con la cabina estanca.",s:{h:20000,m:"neg"}},
+ {q:"Signos de una <b>descompresión rápida</b>:",o:["Niebla, frío, ruido, polvo y altitud de cabina que sube hasta la del avión","Solo un aviso luminoso","La cabina se calienta"],a:0,e:"Expansión brusca: <b>niebla</b> por condensación, caída de temperatura, objetos sueltos. Máscaras, oxígeno y <b>descenso de emergencia</b>.",s:{h:37000,m:"dec"}},
+ {q:"Régimen de cabina típico de confort:",o:["≈ 500 ft/min subiendo y ≈ 300 ft/min bajando","≈ 2 000 ft/min subiendo","El mismo que el del avión"],a:0,e:"La cabina sube y baja mucho más despacio que el avión: unos <b>500 ft/min</b> en subida y <b>300 ft/min</b> en bajada.",s:{h:15000}},
+ {q:"Avión nivelado; la <b>altitud de cabina baja</b>. La ΔP…",o:["Aumenta","Disminuye","No cambia"],a:0,e:"Si la cabina baja, su presión sube; con la exterior constante, <b>ΔP aumenta</b>.",s:{h:35000}}];
+return {t:"3D · Presurización: altitud de cabina, ΔP y válvulas (outflow, seguridad y alivio negativo)",
+cap:"Avión de reacción esquemático. Ley de cabina simplificada (≈ 8 000 ft de cabina a FL410, ΔP máxima 8,35 psi); régimen de cabina limitado a 500 ft/min subiendo y 750 ft/min bajando. Tiempo de simulación ×30, salvo la descompresión. TUC orientativos (en reposo).",
+init(el){
+  const ctl=row("Vuelo",bt("data-a","up","Subir a FL410")+bt("data-a","down","Bajar y aterrizar")+bt("data-a","em","Descenso de emergencia (10 000 ft)")+bt("data-a","reset","Reiniciar en tierra"))
+   +row("Fallos",bt("data-f","ofc","Outflow atascada cerrada")+bt("data-f","neg","Packs OFF + outflow cerrada")+bt("data-f","dec","Descompresión rápida")+bt("data-m","quiz","Ponme a prueba"))
+   +`<div class="v3r v3q" data-qz hidden></div>`;
+  const u=shell(el,this.t,"Fuselaje en corte con la entrada de aire de los packs, la válvula de salida y las válvulas de seguridad y de alivio negativo; indicadores de altitud de cabina y presión diferencial",ctl,this.cap);
+  let h=0, ht=0, em=false, pc=1013.25, fl="", masks=false, fog=0, sv=false, nr=false, cvs=0, hist=[], ht0=0, qm=false, op=100, parts=[];
+  for(let i=0;i<34;i++) parts.push({t:Math.random(),z:(Math.random()-.5)*2.6,y:(Math.random()-.2)*1.4,j:Math.random()});
+  const S=orbit(u.c,{yaw:-28,pit:16,ar:w=>w<620?1:.56,hmin:320,hmax:500,pmin:-25,pmax:70,draw}); S.anim=true;
+  const ca=()=>aP(pc), dP=()=>(pc-pI(h))*0.0145038;
+  function step(dt){ const ds=dt*SP, po0=pI(h), c0=ca();
+    // avión
+    const rate=h<ht?2500:em?6000:3000; if(Math.abs(ht-h)>1){ const dh=Math.sign(ht-h)*Math.min(Math.abs(ht-h),rate*ds/60); h+=dh; } else { h=ht; if(em&&h<=10000) em=false; }
+    const po=pI(h); sv=false; nr=false;
+    if(fl==="dec"){ pc+=(po-pc)*(1-Math.exp(-dt/.7)); fog=Math.max(0,fog-dt*.12); }
+    else if(fl==="ofc"){ pc+=1.2*ds; }
+    else if(fl==="neg"){ }
+    else { const tgt=h<60?h:Math.max(h*8000/41000,aP(po+DPM)); let cn=c0; const up=500*ds/60, dn=750*ds/60; cn=tgt>c0?Math.min(tgt,c0+up):Math.max(tgt,c0-dn); pc=pI(cn); }
+    if(fl!=="dec"){ if(pc-po>DPS){ pc=po+DPS; sv=true; } if(po-pc>DPN){ pc=po-DPN; nr=true; } }
+    if(fl==="neg"&&po-pc>=DPN-.01) nr=true;
+    const c1=ca(); cvs=cvs*.8+.2*((c1-c0)/ds*60||0);
+    op=fl==="ofc"||fl==="neg"?0:fl==="dec"?op:cl(100-dP()/8.35*88,8,100);
+    if(c1>14000) masks=true;
+    ht0+=dt; if(ht0>.2){ ht0=0; hist.push([h,c1]); if(hist.length>220) hist.shift(); } }
+  // geometría del fuselaje
+  const RX=[[24,.05,0],[23.4,.9,.05],[22.4,1.45,.08],[21,1.85,.1],[19,2,.1],[17,2,0],[10,2,0],[3,2,0],[-4,2,0],[-11,2,0],[-18,2,0],[-21,1.75,.25],[-24,1.2,.7],[-27,.6,1.1],[-28.5,.2,1.3]], NS=18;
+  const ringPt=(i,j)=>{ const r=RX[i], a=j/NS*2*Math.PI; return [r[0],r[2]+r[1]*Math.sin(a),r[1]*Math.cos(a)]; };
+  let lsay=0;
+  function draw(S,dt,ts){ step(Math.min(.05,dt||.016)); if(!qm&&ts-lsay>.6){ lsay=ts; say(); }
+    const x=S.x, W=S.W, H=S.H, d=S.dp, nar=W/d<620, c1=ca(), dp=dP();
+    const k=Math.min(W/(nar?60:68),H/(nar?38:31)); S.cam(k,W*(nar?.5:.56),H*(nar?.48:.55),[-2,1,0],300); const P=S.P, E=S.eye;
+    const sky=h/41000; g5bg(x,W,H,`rgb(${(70-40*sky)|0},${(130-80*sky)|0},${(200-110*sky)|0})`,`rgb(${(170-110*sky)|0},${(205-110*sky)|0},${(235-90*sky)|0})`);
+    const cc=c1>10000?[255,90,77]:c1>8000?[255,201,77]:[63,167,255];
+    // caras
+    const F=[]; for(let i=0;i<RX.length-1;i++) for(let j=0;j<NS;j++){ const p=[ringPt(i,j),ringPt(i+1,j),ringPt(i+1,j+1),ringPt(i,j+1)], am=(j+.5)/NS*2*Math.PI, n=[0,Math.sin(am),Math.cos(am)], fc=vdot(n,E)>0, cz=P([(p[0][0]+p[1][0])/2,(p[0][1]+p[2][1])/2,(p[0][2]+p[2][2])/2])[2]; F.push({p,fc,z:cz,n}); }
+    const wing=s=>[[8,-1,s*2],[1,-1,s*2],[-6,-1,s*16.5],[-3.2,-1,s*16.5]], wz=s=>P([0,-1,s*9])[2];
+    const tail=[[-20,1.2,0],[-26.5,6.8,0],[-28.6,6.8,0],[-28,.9,0]], hst=s=>[[-23.5,.9,s*.5],[-27,.9,s*5.6],[-28.4,.9,s*5.6],[-27.8,.9,s*.5]];
+    const wn=wz(1)<wz(-1)?[1,-1]:[-1,1];
+    g5pg(x,P,wing(wn[0]),"#aeb8c3",1,"#6c7682",1,d); g5pg(x,P,hst(wn[0]),"#aeb8c3",1);
+    F.filter(f=>!f.fc).sort((a,b)=>a.z-b.z).forEach(f=>{ const sh=.55+.45*Math.max(0,-f.n[1]*.3+.7); g5pg(x,P,f.p,`rgb(${(110*sh+cc[0]*.35)|0},${(118*sh+cc[1]*.35)|0},${(128*sh+cc[2]*.35)|0})`,1); });
+    // suelo de cabina y máscaras
+    g5pg(x,P,[[-18,-.9,-1.75],[17,-.9,-1.75],[17,-.9,1.75],[-18,-.9,1.75]],"#3a3f47",1);
+    for(let a=-16;a<=15;a+=2.2) for(const z of [-1.1,1.1]){ g5pg(x,P,[[a-.35,-.9,z-.45],[a+.35,-.9,z-.45],[a+.35,-.1,z-.45],[a-.35,-.1,z-.45]],"#55606d",1); if(masks){ const t=P([a,1.6,z]), m=P([a,.6+Math.sin(ts*3+a)*.05,z]); x.strokeStyle="#ddd"; x.lineWidth=d; x.beginPath(); x.moveTo(t[0],t[1]); x.lineTo(m[0],m[1]); x.stroke(); g5dot(x,m,2.6*d,"#ffd24d",0,1); } }
+    // aire: packs → cabina → outflow (o seguridad / brecha)
+    const IN=[3,-1.8,0], OUT=[-17,-1.95,0], HOLE=[6,.6,1.95], SVP=[-15,1.6,1.05];
+    parts.forEach(pp=>{ pp.t+=(fl==="dec"?.9:(op>2?.12:.05))*(dt||.016); if(pp.t>1) pp.t-=1; const t=pp.t, mid=[3-21*pp.j,pp.y,pp.z*.6];
+      let q; if(fl==="dec"){ const a=[-14+28*pp.j,pp.y,pp.z*.6]; q=t<.7?vadd(a,vmul(vsub(HOLE,a),t/.7)):vadd(HOLE,vmul([2,.6,4],(t-.7)/.3*1.6)); }
+      else if(t<.25) q=vadd(IN,vmul(vsub([3,pp.y,pp.z*.6],IN),t/.25));
+      else if(t<.75||op<2) q=vadd([3,pp.y,pp.z*.6],vmul(vsub(mid,[3,pp.y,pp.z*.6]),cl((t-.25)/.5,0,1)));
+      else if(sv&&pp.j>.6) q=vadd(mid,vmul(vsub(vadd(SVP,[0,1.6,.8]),mid),(t-.75)/.25));
+      else q=vadd(mid,vmul(vsub(vadd(OUT,[-1.5,-1.4,0]),mid),(t-.75)/.25));
+      g5dot(x,P(q),1.8*d,fl==="dec"?"#ffffff":"#9fe0ff",0,.85); });
+    // válvulas
+    const LB=[], lab=(p,t,c,dy,al)=>LB.push(()=>{ const q=P(p); tag(x,q[0],q[1]+(dy||0)*d,t,{dp:d,fs:nar?9:10,al:al||"c",c:c||"#12202f",bg:"rgba(255,255,255,.88)",w:700}); });
+    { const a=op/100*50*R, hx=-16.4, L=1.2; g5pg(x,P,[[-17.6,-2.01,-.5],[hx,-2.01,-.5],[hx,-2.01,.5],[-17.6,-2.01,.5]],"#1c2128",1); g5pg(x,P,[[hx,-2.02,-.5],[hx-L*Math.cos(a),-2.02-L*Math.sin(a),-.5],[hx-L*Math.cos(a),-2.02-L*Math.sin(a),.5],[hx,-2.02,.5]],"#ffd24d",1,"#7a5d00",1,d); lab([-17,-3.2,0],"Outflow "+f0(op)+" %",null,6,"r"); }
+    for(const zs of [1,-1]){ const p=[-15,1.6,1.05*zs]; g5dot(x,P(p),3.4*d,sv?"#ff3b30":"#6c7682",sv?4:0,1); } lab([-15,2.3,1.05],"Seguridad ×2"+(sv?" · ABIERTA":""),sv?"#b3261e":null,-8);
+    { const p=[-12.5,-.9,1.82]; g5dot(x,P(p),3.2*d,nr?"#2ecc71":"#6c7682",nr?4:0,1); if(nr){ const q0=P([-12.5,-.9,3.4]), q1=P(p); x.strokeStyle="#2ecc71"; x.lineWidth=2*d; x.beginPath(); x.moveTo(q0[0],q0[1]); x.lineTo(q1[0],q1[1]); x.stroke(); } lab([-12.5,-1.7,2.2],"Alivio negativo"+(nr?" · ABIERTA":""),nr?"#146c2e":null,10,"l"); }
+    { const q0=P([3,-3.3,0]), q1=P(IN); x.strokeStyle="#2b7bd9"; x.lineWidth=3*d; x.beginPath(); x.moveTo(q0[0],q0[1]); x.lineTo(q1[0],q1[1]); x.stroke(); lab([3,-3.6,0],fl==="neg"?"Packs OFF":"Packs (entrada)",fl==="neg"?"#b3261e":null,4); }
+    if(fl==="dec"){ const q=P(HOLE); x.fillStyle="#12202f"; x.beginPath(); for(let i=0;i<9;i++){ const a=i/9*2*Math.PI, r=(i%2?5:9)*d; i?x.lineTo(q[0]+r*Math.cos(a),q[1]+r*Math.sin(a)):x.moveTo(q[0]+r*Math.cos(a),q[1]+r*Math.sin(a)); } x.closePath(); x.fill(); }
+    // caras delanteras translúcidas, deriva y ala cercana
+    g5pg(x,P,tail,"#c3ccd6",1,"#6c7682",1,d);
+    F.filter(f=>f.fc).sort((a,b)=>a.z-b.z).forEach(f=>g5pg(x,P,f.p,"#e3e8ee",.16));
+    g5pg(x,P,wing(wn[1]),"#c3ccd6",1,"#6c7682",1,d); g5pg(x,P,hst(wn[1]),"#c3ccd6",1);
+    LB.forEach(f=>f());
+    if(fog>0){ x.fillStyle=`rgba(240,244,248,${fog*.55})`; x.fillRect(0,0,W,H); }
+    // panel de indicadores
+    const L=[["AVIÓN",FLt(h)+(Math.abs(ht-h)>1?(ht>h?" ↑":" ↓"):"")],["CABINA",f0(Math.round(c1/10)*10)+" ft"],["V/S CABINA",(cvs>=0?"+":"")+f0(Math.round(cvs/10)*10)+" ft/min"],["ΔP",f1(dp)+" psi"]];
+    const fs=(nar?10:11)*d; x.font=`700 ${fs}px ui-monospace,Menlo,Consolas,monospace`; x.textBaseline="middle"; const bw=fs*13.2, bh=fs*1.5*L.length+fs*.8;
+    x.fillStyle="rgba(8,16,28,.84)"; x.fillRect(8*d,8*d,bw,bh); L.forEach(([a,b],i)=>{ const yy=8*d+fs*.9+i*fs*1.5; x.fillStyle="#8fa3b8"; x.fillText(a,14*d,yy); x.fillStyle=i===1?`rgb(${cc})`:"#e9f0f7"; x.textAlign="right"; x.fillText(b,8*d+bw-6*d,yy); x.textAlign="left"; });
+    let wy=8*d+bh+6*d; const warn=(t,c)=>{ x.font=`800 ${fs}px system-ui,sans-serif`; const w=x.measureText(t).width+14*d; x.fillStyle=c; x.fillRect(8*d,wy,w,fs*1.6); x.fillStyle="#fff"; x.fillText(t,15*d,wy+fs*.8); wy+=fs*1.9; };
+    if(c1>10000) warn("CABIN ALTITUDE","#c0251c"); if(masks) warn("MÁSCARAS FUERA","#b36b00"); if(sv) warn("SEGURIDAD ABIERTA","#c0251c"); if(nr) warn("ALIVIO NEGATIVO","#146c2e");
+    // gráfica altitud del avión / cabina
+    const gw=Math.min(250*d,W*.42), gh=66*d, gx=W-gw-8*d, gy=H-gh-8*d; x.fillStyle="rgba(8,16,28,.78)"; x.fillRect(gx,gy,gw,gh);
+    const pl=(idx,col)=>{ x.strokeStyle=col; x.lineWidth=1.6*d; x.beginPath(); hist.forEach((v,i)=>{ const px=gx+4*d+(gw-8*d)*i/219, py=gy+gh-5*d-(gh-12*d)*v[idx]/42000; i?x.lineTo(px,py):x.moveTo(px,py); }); x.stroke(); };
+    pl(0,"#e9f0f7"); pl(1,`rgb(${cc})`); x.font=`600 ${9*d}px system-ui,sans-serif`; x.fillStyle="#e9f0f7"; x.fillText("avión",gx+6*d,gy+8*d); x.fillStyle=`rgb(${cc})`; x.fillText("cabina",gx+44*d,gy+8*d);
+    return true; }
+  const say=()=>{ if(qm) return; const c1=ca(), tu=TUC.filter(t=>c1>=t[0]).pop();
+    u.out.innerHTML=fl==="dec"?`<b class="bad">Descompresión rápida</b>: la cabina sube hasta la altitud del avión; niebla y frío. Máscaras de oxígeno, ${h>10000?"<b>descenso de emergencia</b> a 10 000 ft o la altitud mínima de seguridad":"ya por debajo de 10 000 ft"}. TUC ${tu?"≈ <b>"+tu[1]+"</b> a esta altitud de cabina (con descompresión rápida, puede reducirse a la mitad)":"sin riesgo inmediato"}.`
+     :fl==="ofc"?`Outflow <b>atascada cerrada</b>: los packs siguen metiendo aire y la ΔP sube hasta que se abre la <b>válvula de seguridad</b> (aquí 9,0 psi), que protege la estructura.`
+     :fl==="neg"?`Packs OFF y outflow cerrada: la cabina queda estanca. Al bajar, la presión exterior supera a la de cabina y se abre la válvula de <b>alivio negativo</b> (−0,5 psi).`
+     :`Packs: entrada de aire casi constante. La <b>outflow</b> regula la salida: al subir se va cerrando (ΔP crece) y al bajar se abre. Altitud de cabina ≤ 8 000 ft; aviso a 10 000 ft; máscaras ≈ 14 000 ft. Pulsa «Subir a FL410».`; };
+  const setH=v=>{ ht=v; em=false; };
+  const reset=()=>{ h=ht=0; pc=1013.25; fl=""; masks=false; fog=0; em=false; hist=[]; op=100; press(u,"data-f","none"); };
+  u.qa("[data-a]").forEach(b=>b.addEventListener("click",()=>{ const a=b.dataset.a; if(a==="up") setH(41000); else if(a==="down") setH(0); else if(a==="em"){ ht=10000; em=true; } else reset(); say(); S.kick(); }));
+  u.qa("[data-f]").forEach(b=>b.addEventListener("click",()=>{ const f=b.dataset.f; if(fl===f){ fl=""; } else { fl=f; if(f==="dec"){ fog=1; } if(f==="neg"&&ht>=h) setH(Math.max(0,h-15000)); } press(u,"data-f",fl||"none"); say(); S.kick(); }));
+  const Q=quiz(u,QZ,c=>{ const s=c.s; reset(); h=ht=s.h; pc=pI(Math.max(s.h*8000/41000,aP(pI(s.h)+DPM))); if(s.m==="dec"){ fl="dec"; fog=1; } else if(s.m==="ofc"){ fl="ofc"; } else if(s.m==="ofc0"){ pc=pI(11000); } else if(s.m==="neg"){ fl="neg"; pc=pI(26000); ht=8000; em=true; } press(u,"data-f",fl||"none"); hist=[]; S.kick(); });
+  u.q('[data-m="quiz"]').addEventListener("click",e=>{ qm=!qm; e.currentTarget.setAttribute("aria-pressed",qm); if(qm) Q.start(); else { Q.stop(); say(); } });
+  say();
+}};
+})();
+}
+
 F.init();
 })();
