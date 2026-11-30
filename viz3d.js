@@ -1,4 +1,4 @@
-/* Láminas 3D (serie 3) y esquemas interactivos: globo, ILS/VOR, meteorología 3D, derecho de paso, CG, túnel, motor, estela, espacios aéreos A–G, METAR/TAF, en 010 señales, alturas mínimas con circuito e interceptación, proyecciones (061), oído interno (040), giróscopo y brújula (022), segmentos de despegue Clase A (032) y hélice completa (081/021).
+/* Láminas 3D (serie 3) y esquemas interactivos: globo, ILS/VOR, meteorología 3D, derecho de paso, CG, túnel, motor, estela, espacios aéreos A–G, METAR/TAF, en 010 señales, alturas mínimas con circuito e interceptación, proyecciones (061), oído interno (040), giróscopo y brújula (022), segmentos de despegue Clase A (032), hélice completa (081/021), vuelo transónico (081), drift-down (032) y radar/TCAS (062).
    Motor 3D propio en canvas 2D (sin WebGL ni librerías): ligero y funciona en cualquier móvil.
    Se registran en F0Viz (viz16.js) y se montan en <div class="f0viz" data-viz="…">. Solo dibujan mientras están en pantalla. */
 (function(){
@@ -1992,7 +1992,7 @@ init(el){
     // tren (patín de cola)
     for(const [a,b] of [[[-.3,-.7,1.1],[-.3,-1.25,1.25]],[[-.3,-.7,-1.1],[-.3,-1.25,-1.25]],[[-4,-.2,0],[-4.1,-.45,0]]]){ const q1=P(Tm(a)), q2=P(Tm(b)), left=b[2]<-1; items.push({z:q2[2],f:()=>{ x.strokeStyle="#2b3442"; x.lineWidth=2.5*d; x.beginPath(); x.moveTo(q1[0],q1[1]); x.lineTo(q2[0],q2[1]); x.stroke(); x.fillStyle=eff==="tq"&&left?"#ff6b6b":"#1b222c"; x.beginPath(); x.arc(q2[0],q2[1],(b[0]<-3?3:6)*d*(eff==="tq"&&left?1.35:1),0,7); x.fill(); }}); }
     items.sort((a,b)=>a.z-b.z).forEach(o=>o.f());
-    const A3=(a,b,col,w,dash)=>arw(x,P(a),P(b),col,d,w,dash), L3=(p,t,c)=>{ const q=P(p); tag(x,q[0],q[1],t,{dp:d,fs:10.5,al:"c",c}); };
+    const A3=(a,b,col,w,dash)=>arw(x,P(a),P(b),col,d,w,dash), nar=W/d<620, LEG=[], L3=(p,t,c)=>{ if(nar){ LEG.push([t,c]); return; } const q=P(p); tag(x,q[0],q[1],t,{dp:d,fs:10.5,al:"c",c}); };
     // guiñada a la izquierda (−z) del morro, común a los cuatro
     { const n0=Tm([5.6,1.5,0]), n1=Tm([5.2,1.5,-2.2]); A3(n0,n1,"#ff6b6b",3.6); L3(Tm([5.4,2.05,-1.4]),"morro a la IZQUIERDA","#ffb3ad"); }
     if(eff==="tq"){ const pts=[]; for(let i=0;i<=24;i++){ const a=(40-80*i/24)*R; pts.push(P(Tm([-1.2,2.3*Math.cos(a),2.3*Math.sin(a)]))); } x.strokeStyle="#c9a6ff"; x.lineWidth=3*d; x.beginPath(); pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.stroke(); arw(x,pts[22],pts[24],"#c9a6ff",d,3); L3(Tm([-1.2,2.6,0]),"reacción al par: alabea a la izquierda","#ddc9ff"); L3(Tm([-.3,-1.7,-1.6]),"más peso en la rueda izquierda","#ffb3ad"); }
@@ -2004,7 +2004,9 @@ init(el){
     if(eff==="gy"){ const up=Mb([0,.95,0]), rt=Mb([0,0,.95]); A3(up,Mb([1.2,.95,0]),"#ff8a80",3.4); L3(Mb([1.3,1.3,0]),"al levantar la cola: fuerza arriba del disco","#ffb3ad"); A3(rt,Mb([1.2,0,.95]),"#6ee7a0",3.4,true); L3(Mb([1.3,-.35,1.25]),"efecto: 90° después, en el sentido de giro","#b9f5cf"); }
     // sentido de giro de la hélice
     { const pts=[]; for(let i=0;i<=16;i++){ const a=(15+60*i/16)*R; pts.push(P(Mb([.05,1.25*Math.cos(a),1.25*Math.sin(a)]))); } x.strokeStyle="#ffd24d"; x.lineWidth=2*d; x.beginPath(); pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.stroke(); arw(x,pts[14],pts[16],"#ffd24d",d,2); }
-    tag(x,10*d,18*d,EF[eff]+" · hélice horaria vista desde cabina",{dp:d,fs:11.5,c:"#ffd24d"});
+    tag(x,10*d,18*d,EF[eff]+(nar?"":" · hélice horaria vista desde cabina"),{dp:d,fs:11.5,c:"#ffd24d"});
+    if(LEG.length){ const fs=10.5*d, lh=fs*1.55, bh=LEG.length*lh+10*d; x.fillStyle="rgba(8,16,28,.82)"; x.fillRect(6*d,H-bh-6*d,W-12*d,bh); x.font=`600 ${fs}px system-ui,sans-serif`; x.textBaseline="middle";
+      LEG.forEach(([t,c],i)=>{ const yy=H-bh-6*d+5*d+lh*(i+.5); x.fillStyle=c; x.beginPath(); x.arc(16*d,yy,4*d,0,7); x.fill(); x.fillStyle="#e9f0f7"; x.fillText(t,26*d,yy); }); }
     return true; }
   function draw(S,dt){ const x=S.x, W=S.W, H=S.H, d=S.dp; dt=Math.min(dt,.05); T+=dt; bg(x,W,H);
     const g=tgt(); beta+=(g.b-beta)*Math.min(1,dt*2.2); rcur+=(g.r-rcur)*Math.min(1,dt*2.5); if(!pz) th+=dt*(mode==="fx"?6:rcur/2700*5);
@@ -2053,6 +2055,275 @@ init(el){
   const Q=quiz(u,QZ,c=>{ const s=c.s; mode=s.m; if(s.lv) lv=s.lv; if(s.e) eff=s.e; if(s.tas!=null){ tas=s.tas; sv("tas",tas); } if(s.rpm){ rpm=s.rpm; sv("rpm",rpm); } T=0; setV(s.v||"iso"); });
   u.qa("[data-m]").forEach(b=>b.addEventListener("click",()=>{ const m=b.dataset.m; if(m==="quiz"){ qm=!qm; if(qm) Q.start(); else { Q.stop(); say(); } sync(); return; } if(qm){ qm=false; Q.stop(); } mode=m; if(m==="fx"&&view==="cut") view="iso"; if(m==="fx"&&view==="front") view="front"; T=0; setV(view); say(); }));
   sv("tas",tas); sv("rpm",rpm); sync(); say(); S.kick();
+}};
+})();
+
+/* =====================================================================
+   24 · VUELO TRANSÓNICO EN 3D (081.02/03): ala en flecha con perfil supercrítico, Mcrit, onda de choque, shock stall,
+   generadores de vórtices, Mach tuck con Mach trim y coffin corner.
+   Modelo didáctico: Mcrit = Mcrit del perfil ÷ √cos Λ (aprox.); la onda aparece algo por encima de Mcrit y se retrasa al subir el Mach.
+   ===================================================================== */
+V.mach3d=(()=>{
+const pr=h=>h<=36089?Math.pow(1-6.8756e-6*h,5.2559):.22336*Math.exp(-(h-36089)/20806);
+const tk=(h,dv)=>(h<=36089?288.15-1.98*h/1000:216.65)+dv, snd=(h,dv)=>38.945*Math.sqrt(tk(h,dv));
+const lsb=(h,n)=>.28*Math.sqrt(1/pr(h))*Math.sqrt(n), hsb=h=>.89-Math.max(0,h-30000)*2e-6, MMO=.82;
+const QZ=[
+ {q:"¿Qué es el <b>Mach crítico</b> (Mcrit)?",o:["El Mach de vuelo más bajo al que en algún punto del ala se alcanza M = 1","El Mach al que aparece el buffet de alta velocidad","Mach 1 sobre todo el avión"],a:0,e:"Mcrit: Mach de vuelo al que el aire, acelerado sobre el extradós, llega a <b>M = 1 en un punto</b>. La onda de choque se forma un poco por encima.",s:{m:.8}},
+ {q:"La velocidad del sonido depende solo de…",o:["La temperatura","La presión","La densidad"],a:0,e:"a = 38,94 · √T(K) kt. Por eso baja con la altitud (hasta la tropopausa) y con el aire frío: a la misma TAS, más Mach.",s:{m:.78}},
+ {q:"Al atravesar una <b>onda de choque normal</b>, el aire…",o:["Pasa a subsónico y suben la presión estática, la temperatura y la densidad","Se acelera a supersónico","Mantiene su velocidad y baja la presión"],a:0,e:"Detrás de la onda normal: velocidad <b>subsónica</b>, presión estática, temperatura y densidad <b>suben</b>, y se pierde presión total (energía).",s:{m:.86}},
+ {q:"<b>Mach tuck</b>: ¿por qué pica el avión?",o:["El centro de presiones se va atrás y baja el downwash en la cola","El centro de presiones avanza","Aumenta la sustentación de la cola"],a:0,e:"Con la onda en el extradós el <b>CP se retrasa</b> y la flecha reduce la sustentación en las raíces: momento de <b>picado</b>. Lo corrige el <b>Mach trim</b>.",s:{m:.9,trim:0}},
+ {q:"¿Cómo aumenta el Mcrit un ala en <b>flecha</b>?",o:["El aire solo «ve» la componente de velocidad perpendicular al borde de ataque","Aumenta el espesor relativo","Aumenta la curvatura"],a:0,e:"Solo cuenta la componente <b>normal al borde de ataque</b> (M·cos Λ): con flecha se llega más tarde a M = 1 local. También ayudan el perfil fino y el <b>supercrítico</b>.",s:{m:.84,sw:35}},
+ {q:"¿Qué hacen los <b>generadores de vórtices</b>?",o:["Energizan la capa límite y retrasan la separación detrás de la onda","Suben el Mcrit","Eliminan la onda de choque"],a:0,e:"Los VG mezclan aire rápido de fuera con la capa límite: <b>retrasan la separación</b> (shock stall) y el buffet. <b>No</b> cambian el Mcrit.",s:{m:.9,vg:1}},
+ {q:"<b>Coffin corner</b>:",o:["Altitud a la que se juntan el buffet de baja velocidad y el de alta (o MMO)","Altitud máxima por presurización","Mach al que se forma la primera onda"],a:0,e:"Al subir, el Mach de buffet de baja sube y el margen hasta el de alta (o MMO) se estrecha. Lo empeoran la <b>masa</b> y el <b>factor de carga</b> (virajes, turbulencia).",s:{m:.78,fl:430,n:1.3}},
+ {q:"¿Qué efecto <b>no</b> es del shock stall?",o:["Bajada del Mcrit","Buffet","Aumento brusco de la resistencia y pérdida de mando"],a:0,e:"La separación detrás de la onda da <b>buffet</b>, pérdida de sustentación, <b>wave drag</b> y menos eficacia de alerones y timones. El Mcrit es una propiedad del ala: no cambia.",s:{m:.94,vg:0}}];
+return {t:"3D · Vuelo transónico: Mach crítico, onda de choque, Mach tuck y coffin corner",
+cap:"Ala en flecha esquemática con perfil de unos 11 % de espesor. Mcrit aproximado como Mcrit del perfil ÷ √cos Λ (supercrítico 0,75 · convencional 0,68 sin flecha). Coffin corner de un reactor de ejemplo con MMO 0,82. La onda y la separación se dibujan sobre el extradós (y el intradós a más Mach). Arrastra para girar.",
+init(el){
+  const ctl=row("Vista",bt("data-v","34","3/4",1)+bt("data-v","pf","Perfil")+bt("data-v","pl","Planta")+bt("data-m","quiz","Ponme a prueba"))
+   +row("",sl("m","Número de Mach",.6,1.15,.8,.01)+sl("fl","Nivel de vuelo",250,450,370,10)+sl("dv","Temperatura (ISA ±)",-10,20,0,1))
+   +row("Ala",bt("data-sw","0","Recta")+bt("data-sw","25","Flecha 25°",1)+bt("data-sw","35","Flecha 35°")+`<label class="v3k"><input type="checkbox" data-sc checked> Perfil supercrítico</label><label class="v3k"><input type="checkbox" data-vg> Generadores de vórtices</label><label class="v3k"><input type="checkbox" data-tr> Mach trim</label><label class="v3k"><input type="checkbox" data-n> Viraje 40° (1,3 g)</label>`)
+   +`<div class="v3r v3q" data-qz hidden></div>`;
+  const u=shell(el,this.t,"Avión con ala en flecha en 3D, con la onda de choque sobre el extradós, la separación de la capa límite y el centro de presiones",ctl,this.cap);
+  let M=.8, fl=370, dv=0, sw=25, sc=true, vg=false, trim=false, n13=false, qm=false, view="34", th=0, T=0;
+  const S=orbit(u.c,{yaw:-35,pit:24,ar:w=>w<620?1.1:.6,hmin:330,hmax:540,pmin:-10,pmax:89,draw}); S.anim=true;
+  const st=()=>{ const mc0=sc?.75:.68, mc=mc0/Math.sqrt(Math.cos(sw*R)), dM=M-mc, xs=M>=1?1:cl(.38+2.2*Math.max(0,dM-.02),.38,1), up=dM>.02, lo=dM>.09, xl=M>=1?1:cl(.48+3*(dM-.09),.48,1), sep=up&&xs<.97&&dM>(vg?.1:.055), cp=.25+.3*cl(dM/.3,0,1), mdd=mc+.06, cdw=M>mdd?Math.pow((M-mdd)/.1,2):0, h=fl*100;
+    return {mc,dM,xs,up,lo,xl,sep,cp,mdd,cdw,a:snd(h,dv),tas:M*snd(h,dv),ls:lsb(h,n13?1.3:1),hs:hsb(h),sonic:dM>=0}; };
+  const B=2.4, yt=u2=>.11/.2*(.2969*Math.sqrt(u2)-.126*u2-.3516*u2*u2+.2843*u2**3-.1015*u2**4);
+  const ca=u2=>sc&&u2>.5?.03*Math.sin(Math.PI*(u2-.5)/.5):0;
+  const W3=(s,u2,top,h0)=>{ const z=s*B, c=1-.45*Math.abs(s), xl=.7+Math.abs(s)*B*Math.tan(sw*R)*.55+(1-c)*.25, y=(top?yt(u2)*(sc?.9:1)+ca(u2):-yt(u2)+ca(u2)*.7)*c+Math.abs(z)*.07+(h0||0)*c; return [xl+u2*c,y,z]; };
+  function draw(S,dt){ const x=S.x, W=S.W, H=S.H, d=S.dp, nar=W/d<620; dt=Math.min(dt,.05); T+=dt; const s0=st();
+    const tgt=trim?0:-(s0.cp-.25)*28; th+=(tgt-th)*Math.min(1,dt*1.5);
+    const k=Math.min(W,H)*(nar?.17:.17); S.cam(k,W*(nar?.5:.4),H*(nar?.32:.5),[1.3,0,0],12);
+    const c0=Math.cos(th*R), s1=Math.sin(th*R), CG=1.25, Rt=p=>{ const X=p[0]-CG, Y=p[1]; return [CG+X*c0+Y*s1,-X*s1+Y*c0,p[2]]; }, P=p=>S.P(Rt(p));   // th < 0: morro (−x) abajo
+    x.setTransform(1,0,0,1,0,0); const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,"#0b1626"); g.addColorStop(1,"#18304a"); x.fillStyle=g; x.fillRect(0,0,W,H);
+    const items=[], LIT=vnorm([.3,.9,.4]), poly=(w,col,a,zb)=>{ const q=w.map(P), wr=w.map(Rt), nn=vnorm(vcross(vsub(wr[1],wr[0]),vsub(wr[2],wr[0]))), sh=.5+.5*Math.abs(vdot(nn,LIT)); items.push({z:q.reduce((s,v)=>s+v[2],0)/q.length+(zb||0),f:()=>{ x.globalAlpha=a==null?1:a; x.fillStyle=typeof col==="string"?col:`rgb(${col.map(cc=>Math.min(255,cc*sh)|0)})`; x.beginPath(); q.forEach((v,i)=>i?x.lineTo(v[0],v[1]):x.moveTo(v[0],v[1])); x.closePath(); x.fill(); x.globalAlpha=1; }}); };
+    // fuselaje (morro hacia −x, el aire llega de −x) y cola
+    const FN=12; for(let i=0;i<FN;i++){ const a0=i/FN*2*Math.PI, a1=(i+1)/FN*2*Math.PI, r=.22; poly([[-1.6,r*Math.cos(a0),r*Math.sin(a0)],[4.2,r*Math.cos(a0)*.8,r*Math.sin(a0)*.8],[4.2,r*Math.cos(a1)*.8,r*Math.sin(a1)*.8],[-1.6,r*Math.cos(a1),r*Math.sin(a1)]],[190,198,210]); poly([[-1.6,r*Math.cos(a0),r*Math.sin(a0)],[-2.1,0,0],[-1.6,r*Math.cos(a1),r*Math.sin(a1)]],[200,208,220]); }
+    for(const sg of [1,-1]) poly([[3.5,.1,0],[4.1,.12,sg*.95],[4.35,.12,sg*.95],[4.25,.1,0]],[170,180,195]); poly([[3.4,.15,0],[4.15,1,0],[4.4,1,0],[4.3,.15,0]],[160,172,188]);
+    // ala: extradós coloreado por zonas
+    const NS=10, NU=16;
+    for(const sg of [1,-1]) for(let j=0;j<NS;j++){ const sa=sg*j/NS, sb=sg*(j+1)/NS; for(let i=0;i<NU;i++){ const ua=i/NU, ub=(i+1)/NU, um=(ua+ub)/2;
+        let col=[205,214,226]; if(s0.up&&um>.14&&um<s0.xs) col=[200,120,235]; else if(s0.sonic&&!s0.up&&um>.12&&um<.24) col=[230,170,250]; if(s0.sep&&um>s0.xs) col=[235,120,110];
+        poly([W3(sa,ua,1),W3(sb,ua,1),W3(sb,ub,1),W3(sa,ub,1)],col); poly([W3(sa,ua,0),W3(sb,ua,0),W3(sb,ub,0),W3(sa,ub,0)],s0.lo&&um>.2&&um<s0.xl?[160,110,210]:[150,160,175]); } }
+    // ondas de choque: lámina sobre el extradós (y en el intradós si toca)
+    const sheet=(u2,top,hgt,col,a)=>{ for(const sg of [1,-1]) for(let j=0;j<NS;j++){ const sa=sg*j/NS, sb=sg*(j+1)/NS; poly([W3(sa,u2,top),W3(sb,u2,top),W3(sb,u2,top,top?hgt:-hgt),W3(sa,u2,top,top?hgt:-hgt)],col,a,.02); } };
+    if(s0.up) sheet(s0.xs,1,.16+.25*cl(s0.dM/.2,0,1),"#e9f6ff",.55); if(s0.lo) sheet(s0.xl,0,.12,"#e9f6ff",.45);
+    if(M>1){ const dd=.08+.6*(1.15-M)/.15; for(let j=-NS;j<NS;j++){ const sa=j/NS, sb=(j+1)/NS, a=W3(sa,0,1), b=W3(sb,0,1); poly([[a[0]-dd,a[1]-.25,a[2]],[b[0]-dd,b[1]-.25,b[2]],[b[0]-dd,b[1]+.3,b[2]],[a[0]-dd,a[1]+.3,a[2]]],"#bfe4ff",.35,.03); } }
+    // generadores de vórtices: aletitas en la parte exterior del ala
+    if(vg) for(const sg of [1,-1]) for(let j=3;j<10;j++){ const s=sg*(j+.5)/NS, p=W3(s,.2,1), q=W3(s,.24,1); poly([p,q,[q[0],q[1]+.05,q[2]]],[255,200,80],1,.03); }
+    items.sort((a,b)=>a.z-b.z).forEach(o=>o.f());
+    // capa límite separada detrás de la onda
+    if(s0.sep) for(let i=0;i<60;i++){ const s=((i*.37)%2)-1, uu=s0.xs+(1-s0.xs)*((i*.61+T*.6)%1), p=W3(s,cl(uu,0,1),1,.03+.06*Math.abs(Math.sin(T*9+i))), q=P(p); x.fillStyle="rgba(255,120,100,.85)"; x.beginPath(); x.arc(q[0]+(Math.random()-.5)*3*d,q[1]+(Math.random()-.5)*3*d,2*d,0,7); x.fill(); }
+    // CG, centro de presiones y momento
+    const sm=.42, cpP=W3(sm,s0.cp,1,.02), cgP=[CG,.02,0], q1=P(cpP), q2=P(vadd(cpP,[0,.9,0]));
+    x.strokeStyle="#6ee7a0"; x.lineWidth=3.4*d; x.beginPath(); x.moveTo(q1[0],q1[1]); x.lineTo(q2[0],q2[1]); x.stroke(); x.fillStyle="#6ee7a0"; x.beginPath(); x.arc(q2[0],q2[1],4*d,0,7); x.fill(); tag(x,q2[0]+6*d,q2[1],`CP ${Math.round(s0.cp*100)} %`,{dp:d,fs:11,c:"#b9f5cf"});
+    { const q=P(cgP); x.fillStyle="#ffd24d"; x.beginPath(); x.arc(q[0],q[1],5*d,0,7); x.fill(); }
+    if(s0.cp>.27&&!trim){ const pts=[]; for(let i=0;i<=16;i++){ const a=(200+i*7)*R; pts.push(P([-1.2+.6*Math.cos(a),.6+.6*Math.sin(a),0])); } x.strokeStyle="#ff6b6b"; x.lineWidth=3*d; x.beginPath(); pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.stroke(); tag(x,pts[0][0],pts[0][1]-12*d,"MACH TUCK: pica",{dp:d,fs:11,al:"c",c:"#ffb3ad",w:800}); }
+    if(s0.up){ const q=P(W3(.5,s0.xs,1,.4)); tag(x,q[0],q[1],"onda de choque",{dp:d,fs:10.5,al:"c",c:"#e9f6ff"}); }
+    if(s0.sep&&!nar){ const q=P(W3(-.6,Math.min(.99,s0.xs+.12),1,.1)); tag(x,q[0],q[1],"shock stall: capa límite separada",{dp:d,fs:10.5,al:"c",c:"#ffb3ad"}); }
+    if(s0.up&&!nar){ const q=P(W3(.95,.3,1,.2)); tag(x,q[0],q[1],"zona supersónica",{dp:d,fs:10.5,al:"c",c:"#e8c4ff"}); }
+    { const q=P([-2.6,0,0]); tag(x,q[0],q[1],"aire →",{dp:d,fs:10.5,al:"c",c:"#9fe0ff"}); }
+    // cabecera con los números
+    tag(x,10*d,18*d,nar?`M ${f2(M)} · Mcrit ${f2(s0.mc)}`:`M ${f2(M)} · TAS ${f0(s0.tas)} kt · a ${f0(s0.a)} kt · Mcrit ${f2(s0.mc)}`,{dp:d,fs:11.5,c:"#ffd24d"});
+    // coffin corner
+    const pw=nar?W*.5:Math.min(W*.3,240*d), ph=pw*(nar?.62:.72), px=W-pw-8*d, py=H-ph-8*d; x.fillStyle="rgba(8,16,28,.86)"; x.fillRect(px,py,pw,ph);
+    const X=m=>px+22*d+(m-.4)/.6*(pw-30*d), Y=h=>py+ph-14*d-(h-25000)/20000*(ph-34*d);
+    x.font=`700 ${10*d}px system-ui,sans-serif`; x.fillStyle="#cfd8e3"; x.textBaseline="alphabetic"; x.fillText("Coffin corner",px+8*d,py+13*d);
+    const curve=(f,col,dash)=>{ x.strokeStyle=col; x.lineWidth=2*d; x.setLineDash(dash?[4*d,3*d]:[]); x.beginPath(); for(let h=25000;h<=45000;h+=500){ const m=f(h); h===25000?x.moveTo(X(m),Y(h)):x.lineTo(X(m),Y(h)); } x.stroke(); x.setLineDash([]); };
+    curve(h=>lsb(h,n13?1.3:1),"#ff8a80"); curve(hsb,"#ff8a80"); curve(()=>MMO,"#ffd24d",1);
+    const ok=M>s0.ls&&M<Math.min(s0.hs,MMO); x.fillStyle=ok?"#6ee7a0":"#ff6b6b"; x.beginPath(); x.arc(X(cl(M,.4,1)),Y(fl*100),4.5*d,0,7); x.fill();
+    x.font=`600 ${9*d}px system-ui,sans-serif`; x.fillStyle="#ffb3ad"; x.fillText("buffet baja",px+24*d,py+ph-18*d); x.fillText("buffet alta",X(.83),py+26*d); x.fillStyle="#ffd24d"; x.fillText("MMO",X(.82)-24*d,py+ph-18*d); x.fillStyle="#8fa3b8"; x.fillText("FL450",px+2*d,Y(45000)+3*d); x.fillText("FL250",px+2*d,Y(25000));
+    return true; }
+  const f2=v=>(Math.round(v*100)/100).toFixed(2).replace(".",",");
+  const say=()=>{ if(qm) return; const s0=st(); let t=`Mcrit de esta ala ≈ <b>${f2(s0.mc)}</b> (${sc?"supercrítico":"convencional"}, flecha ${sw}°). `;
+    t+=!s0.sonic?"Por debajo de Mcrit todo el flujo es subsónico: sin onda.":!s0.up?"<b>Mcrit alcanzado</b>: hay un punto a M = 1 en el extradós, pero aún no se forma la onda.":`<b>Onda de choque</b> en el extradós al ${Math.round(s0.xs*100)} % de la cuerda${s0.lo?" y otra en el intradós":""}: delante, zona supersónica; detrás, el aire vuelve a subsónico con más presión y temperatura. `;
+    if(s0.sep) t+="<b class=\"bad\">Shock stall</b>: la onda separa la capa límite → buffet, pérdida de sustentación y de mando. "; else if(s0.up&&vg) t+="Los <b>generadores de vórtices</b> mantienen pegada la capa límite detrás de la onda. ";
+    if(s0.cp>.27) t+=trim?"El <b>Mach trim</b> compensa el retraso del CP. ":`<b class="bad">Mach tuck</b>: el CP se va al ${Math.round(s0.cp*100)} % y el morro pica. `;
+    if(s0.cdw>0) t+=`Resistencia de onda: por encima de M<sub>DD</sub> ≈ ${f2(s0.mdd)}. `;
+    t+=`Coffin corner a FL${fl}: buffet de baja a M ${f2(s0.ls)}, techo M ${f2(Math.min(s0.hs,MMO))} → margen <b>${f2(Math.max(0,Math.min(s0.hs,MMO)-s0.ls))}</b>.`; u.out.innerHTML=t; };
+  const SL={m:v=>"M "+f2(v),fl:v=>"FL"+v,dv:v=>"ISA "+(v>=0?"+":"−")+Math.abs(v)};
+  const sv=(key,v)=>{ u.q(`[data-k="${key}"]`).value=v; u.q(`[data-o="${key}"]`).textContent=SL[key](+v); };
+  Object.keys(SL).forEach(key=>u.q(`[data-k="${key}"]`).addEventListener("input",e=>{ const v=+e.target.value; if(key==="m") M=v; else if(key==="fl") fl=v; else dv=v; sv(key,v); say(); }));
+  u.qa("[data-sw]").forEach(b=>b.addEventListener("click",()=>{ sw=+b.dataset.sw; press(u,"data-sw",sw); say(); }));
+  for(const [k2,f] of [["sc",v=>sc=v],["vg",v=>vg=v],["tr",v=>trim=v],["n",v=>n13=v]]) u.q(`[data-${k2}]`).addEventListener("change",e=>{ f(e.target.checked); say(); });
+  const VW={"34":[-35,24],pf:[0,4],pl:[-90,88]}; u.qa("[data-v]").forEach(b=>b.addEventListener("click",()=>{ view=b.dataset.v; const a=VW[view]; S.go(a[0],a[1]); press(u,"data-v",view); }));
+  const Q=quiz(u,QZ,c=>{ const s=c.s; M=s.m; sv("m",M); if(s.fl){ fl=s.fl; sv("fl",fl); } if(s.sw!=null){ sw=s.sw; press(u,"data-sw",sw); } if(s.vg!=null){ vg=!!s.vg; u.q("[data-vg]").checked=vg; } if(s.trim!=null){ trim=!!s.trim; u.q("[data-tr]").checked=trim; } if(s.n){ n13=true; u.q("[data-n]").checked=true; } });
+  u.q('[data-m="quiz"]').addEventListener("click",e=>{ qm=!qm; e.currentTarget.setAttribute("aria-pressed",qm); if(qm) Q.start(); else { Q.stop(); say(); } });
+  sv("m",M); sv("fl",fl); sv("dv",dv); say(); S.kick();
+}};
+})();
+
+/* =====================================================================
+   25 · DRIFT-DOWN CON UN MOTOR PARADO EN 3D (032.04.04): bimotor en crucero a FL370 sobre una cordillera
+   Modelo didáctico: gradiente bruto γ = k·(H_OEI − h) con k = 0,028 %/100 ft; neto = bruto − 1,1 % (bimotor; 1,4 % tri, 1,6 % cuatri).
+   Techo OEI bruto de ejemplo: 23 500 ft a 60 t en ISA, −600 ft por tonelada y −350 ft por °C sobre ISA.
+   Requisitos (CAT.POL.A.210): neta ≥ 2 000 ft sobre el terreno a 5 NM de la ruta durante el drift-down; con pendiente positiva
+   a 1 000 ft sobre el terreno si se nivela; y pendiente positiva a 1 500 ft sobre el aeródromo donde se aterriza.
+   ===================================================================== */
+V.dd3d=(()=>{
+const KG=.00028, DEC=1.1, CR=37000, L=300, EA=2200, EB=1500;
+const QZ=[
+ {q:"¿A qué velocidad se hace el <b>drift-down</b>?",o:["Cerca de la de mejor L/D (mínima resistencia), con empuje máximo continuo","A VMO para llegar antes","A la de máximo alcance con los dos motores"],a:0,e:"Con un motor parado se pone <b>MCT</b> y la velocidad de <b>mejor L/D</b>: así el descenso es el más tendido y se nivela lo más alto posible.",s:{m:65,t:0,o:11000,x:60}},
+ {q:"Trayectoria <b>neta</b> en ruta con un motor parado, bimotor:",o:["Bruta − 1,1 %","Bruta − 0,8 %","Bruta − 2,4 %"],a:0,e:"En ruta: <b>1,1 %</b> (2 motores), 1,4 % (3) y 1,6 % (4). El 0,8 % es el de la trayectoria de despegue.",s:{m:65,t:0,o:11000,x:60}},
+ {q:"Durante el drift-down, la trayectoria neta debe librar el terreno por…",o:["2 000 ft en vertical","1 000 ft","35 ft"],a:0,e:"<b>2 000 ft</b> sobre el terreno y obstáculos a ambos lados de la ruta hasta el aeródromo donde se aterrizaría.",s:{m:70,t:10,o:12000,x:60}},
+ {q:"Si el avión puede <b>nivelar</b> (net level-off), la neta debe tener pendiente positiva al menos…",o:["1 000 ft por encima del terreno","2 000 ft por encima del terreno","500 ft por encima del terreno"],a:0,e:"Opción de nivelar: gradiente neto <b>positivo a 1 000 ft</b> sobre el terreno. Opción de descender hacia un aeródromo: librar por <b>2 000 ft</b>.",s:{m:60,t:0,o:9000,x:60}},
+ {q:"Sobre el aeródromo donde se aterriza tras el fallo, la neta debe tener pendiente positiva a…",o:["1 500 ft","1 000 ft","2 000 ft"],a:0,e:"<b>1 500 ft</b> sobre el aeródromo donde se supone el aterrizaje (CAT.POL.A.210).",s:{m:60,t:0,o:9000,x:200}},
+ {q:"Más <b>masa</b> o más <b>temperatura</b>: el techo con un motor parado…",o:["Baja","Sube","No cambia"],a:0,e:"Con más masa hace falta más empuje y con más temperatura el motor da menos: la <b>altitud de estabilización baja</b>.",s:{m:76,t:15,o:11000,x:60}},
+ {q:"¿Qué anchura se mira a cada lado de la ruta?",o:["5 NM (10 NM si la precisión de navegación no llega al 95 %)","1 NM","25 NM siempre"],a:0,e:"Terreno dentro de <b>5 NM</b> a cada lado de la ruta prevista; <b>10 NM</b> si la navegación no cumple el 95 % de precisión.",s:{m:65,t:0,o:11000,x:60}},
+ {q:"Con tanta masa que la neta no libra la cordillera antes de pasarla, ¿qué se planifica?",o:["Un punto de decisión: antes de él se vuelve, después se sigue (o se reduce masa)","Nada: el ATC te desvía","Subir más en crucero"],a:0,e:"Se planifican <b>rutas de escape</b> y un <b>punto crítico</b>: si el fallo ocurre antes, se vuelve; si ocurre después, se sigue. La otra opción es bajar la masa.",s:{m:74,t:10,o:12000,x:110}}];
+return {t:"3D · Drift-down: fallo de motor en crucero sobre montañas",
+cap:"Bimotor de ejemplo a FL370 en una ruta de 300 NM con una cordillera hacia la mitad (perfil a lo Pirineos). Vertical muy exagerada. Banda naranja: terreno más alto a 5 NM de la ruta + 2 000 ft. Techos OEI y gradientes de ejemplo; los reales salen del AFM. Requisitos de CAT.POL.A.210.",
+init(el){
+  const ctl=row("",sl("m","Masa",55,78,66,1)+sl("t","Temperatura (ISA +)",0,20,0,1))+row("",sl("o","Cumbres más altas",6000,14000,11000,250)+sl("x","Punto del fallo (NM desde A)",20,280,90,5))
+   +row("Dirección",bt("data-d","f","Seguir hacia B",1)+bt("data-d","b","Volver hacia A")+bt("data-m","quiz","Ponme a prueba"))+`<div class="v3r v3q" data-qz hidden></div>`;
+  const u=shell(el,this.t,"Ruta 3D sobre una cordillera con la trayectoria de drift-down bruta y neta tras un fallo de motor",ctl,this.cap);
+  let m=66, tI=0, ob=11000, xf=90, dir="f", qm=false, T=0;
+  const S=orbit(u.c,{yaw:-18,pit:16,ar:w=>w<620?1:.55,hmin:320,hmax:500,pmin:0,pmax:80,draw}); S.anim=true;
+  const terr=(xn,zn)=>{ const r=Math.exp(-Math.pow((xn-150)/38,2)), w=.7+.3*Math.sin(xn*.21+zn*.5)*Math.cos(xn*.09-zn*.3); return Math.max(xn<15?EA:xn>285?EB:600+1200*Math.sin(xn*.05)**2,1500+(ob-1500)*r*w*(1-.25*Math.min(1,Math.abs(zn)/18))); };
+  const env=xn=>Math.max(terr(xn,0),terr(xn,2.5),terr(xn,-2.5),terr(xn,5),terr(xn,-5));
+  const calc=()=>{ const Hg=23500-600*(m-60)-350*tI, Hn=Hg-DEC/KG; const run=sg=>{ const g=[], n=[]; let hg=CR, hn=CR, ok=true, mg=1e9; for(let xx=xf;sg>0?xx<=L:xx>=0;xx+=sg){ g.push([xx,hg]); n.push([xx,hn]); const e=env(xx), dest=sg>0?xx>L-10:xx<10; if(!dest){ mg=Math.min(mg,hn-e); if(hn<e+2000) ok=false; } hg+=KG*(Hg-hg)*60.76; hn+=(KG*(Hg-hn)-DEC)*60.76; } const el=sg>0?EB:EA, land=Hn>=el+1500; return {g,n,ok:ok&&land,mg,land,el}; };
+    return {Hg,Hn,F:run(1),Bk:run(-1)}; };
+  function draw(S,dt){ const x=S.x, W=S.W, H=S.H, d=S.dp, nar=W/d<620; T+=Math.min(dt,.05); const c=calc(), XS=.1, YS=1/4000, Pk=p=>[p[0]*XS,p[1]*YS,p[2]*XS];
+    const k=Math.min(W/(L*XS+4),H/(CR*YS+4))*(nar?1.12:1); S.cam(k,W*.5,H*.6,[15,4.2,0],120); const P=p=>S.P(Pk(p));
+    x.setTransform(1,0,0,1,0,0); const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,"#0d1a2b"); g.addColorStop(1,"#1d3148"); x.fillStyle=g; x.fillRect(0,0,W,H);
+    // terreno
+    const items=[], ZS=[-20,-12,-5,0,5,12,20];
+    for(let xx=0;xx<L;xx+=6) for(let j=0;j<ZS.length-1;j++){ const a=[xx,terr(xx,ZS[j]),ZS[j]], b=[xx+6,terr(xx+6,ZS[j]),ZS[j]], c2=[xx+6,terr(xx+6,ZS[j+1]),ZS[j+1]], e=[xx,terr(xx,ZS[j+1]),ZS[j+1]], q=[a,b,c2,e].map(P), hh=(a[1]+b[1]+c2[1]+e[1])/4, f=cl((hh-1500)/(ob-1500),0,1);
+      items.push({z:q.reduce((s,v)=>s+v[2],0)/4,f:()=>{ x.fillStyle=`rgb(${80+110*f|0},${110+60*f|0},${70+150*f*f|0})`; x.beginPath(); q.forEach((v,i)=>i?x.lineTo(v[0],v[1]):x.moveTo(v[0],v[1])); x.closePath(); x.fill(); x.strokeStyle="rgba(0,0,0,.12)"; x.lineWidth=.5*d; x.stroke(); }}); }
+    items.sort((a,b)=>a.z-b.z).forEach(o=>o.f());
+    const ln=(pts,col,w,dash,a)=>{ x.globalAlpha=a==null?1:a; x.strokeStyle=col; x.lineWidth=w*d; x.setLineDash(dash?dash.map(v=>v*d):[]); x.beginPath(); pts.forEach((p,i)=>{ const q=P(p); i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]); }); x.stroke(); x.setLineDash([]); x.globalAlpha=1; };
+    const lb=(p,t,col,al)=>{ const q=P(p); tag(x,q[0],q[1],t,{dp:d,fs:10.5,al:al||"c",c:col}); };
+    // pasillo de 5 NM y banda de 2 000 ft
+    const band=[]; for(let xx=0;xx<=L;xx+=3) band.push([xx,env(xx)+2000,0]); ln(band,"#ff9f43",2,[5,4]);
+    ln([[0,0,5],[L,0,5]],"rgba(255,255,255,.25)",1,[3,4]); ln([[0,0,-5],[L,0,-5]],"rgba(255,255,255,.25)",1,[3,4]);
+    // techos OEI
+    ln([[0,c.Hg,0],[L,c.Hg,0]],"rgba(255,210,77,.45)",1,[6,5]); ln([[0,c.Hn,0],[L,c.Hn,0]],"rgba(255,107,107,.45)",1,[6,5]);
+    lb([L,c.Hg,0],`techo OEI bruto ${f0(c.Hg)} ft`,"#ffe7a0","r"); lb([L,c.Hn,0],`neto ${f0(c.Hn)} ft`,"#ffb3ad","r");
+    // crucero y trayectorias
+    ln([[0,CR,0],[xf,CR,0]],"#e9f0f7",2.5); const R0=dir==="f"?c.F:c.Bk, O=dir==="f"?c.Bk:c.F;
+    ln(O.g.map(p=>[p[0],p[1],0]),"rgba(255,210,77,.35)",1.5); ln(O.n.map(p=>[p[0],p[1],0]),"rgba(255,107,107,.3)",1.5,[5,4]);
+    ln(R0.g.map(p=>[p[0],p[1],0]),"#ffd24d",3); ln(R0.n.map(p=>[p[0],p[1],0]),"#ff6b6b",2.6,[7,5]);
+    // aeródromos
+    for(const [xx,el2,n] of [[4,EA,"A · origen"],[296,EB,"B · destino"]]){ const q=P([xx,el2,0]); x.fillStyle="#e9f0f7"; x.fillRect(q[0]-6*d,q[1]-2*d,12*d,4*d); ln([[xx,el2,0],[xx,el2+1500,0]],"#9fe0ff",2); lb([xx,el2+3200,0],n,"#cfe9ff"); }
+    // avión en el punto del fallo y moviéndose por la bruta
+    { const q=P([xf,CR,0]); x.fillStyle="#ff6b6b"; x.beginPath(); x.arc(q[0],q[1],6*d,0,7); x.fill(); tag(x,q[0],q[1]-14*d,"fallo de motor · FL370",{dp:d,fs:10.5,al:"c",c:"#ffb3ad",w:800}); const i=Math.floor((T*25)%R0.g.length), p=R0.g[i]; if(p){ const r=P([p[0],p[1],0]); x.fillStyle="#fff"; x.beginPath(); x.arc(r[0],r[1],4*d,0,7); x.fill(); } }
+    // margen mínimo
+    tag(x,10*d,18*d,`${dir==="f"?"Seguir":"Volver"}: margen ${nar?"":"neto mínimo sobre el terreno "}${f0(R0.mg)} ft · ${R0.ok?"CUMPLE":"NO CUMPLE"}`,{dp:d,fs:11.5,c:R0.ok?"#6ee7a0":"#ff8a80",w:700});
+    const fs=10.5*d; x.font=`600 ${fs}px system-ui,sans-serif`; let yy=H-10*d-2*fs*1.5; for(const [col,t] of [["#ffd24d","Drift-down bruto"],["#ff6b6b","Trayectoria neta (bruto − 1,1 %)"],["#ff9f43","Terreno a 5 NM + 2 000 ft"]]){ x.fillStyle="rgba(8,16,28,.75)"; x.fillRect(8*d,yy-fs*.85,x.measureText(t).width+30*d,fs*1.3); x.fillStyle=col; x.fillRect(12*d,yy-fs*.25,14*d,3*d); x.fillStyle="#e9f0f7"; x.textBaseline="middle"; x.fillText(t,30*d,yy); yy+=fs*1.5; }
+    return true; }
+  const say=()=>{ if(qm) return; const c=calc(), F=c.F, Bk=c.Bk, v=o=>o.ok?`<span class="ok">cumple</span> (margen neto mínimo ${f0(o.mg)} ft)`:o.land?`<b class="bad">no libra los 2 000 ft</b> (margen ${f0(o.mg)} ft)`:`<b class="bad">no llega con 1 500 ft sobre el aeródromo</b>`;
+    const rec=F.ok&&Bk.ok?"Las dos opciones son válidas: se sigue la planificada (o la más cercana).":F.ok?"<b>Decisión: seguir hacia B.</b>":Bk.ok?"<b>Decisión: volver hacia A.</b>":"<b class=\"bad\">Ninguna opción cumple</b>: hay que bajar la masa o planificar una ruta de escape.";
+    u.out.innerHTML=`${m} t e ISA +${tI}: techo OEI bruto <b>${f0(c.Hg)} ft</b>, neto <b>${f0(c.Hn)} ft</b> (neto = bruto − 1,1 % de gradiente). Fallo a ${xf} NM de A. Seguir hacia B: ${v(F)}. Volver a A: ${v(Bk)}. ${rec} Requisitos: neta 2 000 ft sobre el terreno a 5 NM durante el drift-down, pendiente positiva a 1 000 ft si se nivela y a 1 500 ft sobre el aeródromo de aterrizaje.`; };
+  const SL={m:v=>v+" t",t:v=>"ISA +"+v,o:v=>f0(v)+" ft",x:v=>v+" NM"};
+  const sv=(key,v)=>{ u.q(`[data-k="${key}"]`).value=v; u.q(`[data-o="${key}"]`).textContent=SL[key](+v); };
+  Object.keys(SL).forEach(key=>u.q(`[data-k="${key}"]`).addEventListener("input",e=>{ const v=+e.target.value; if(key==="m") m=v; else if(key==="t") tI=v; else if(key==="o") ob=v; else xf=v; sv(key,v); say(); }));
+  u.qa("[data-d]").forEach(b=>b.addEventListener("click",()=>{ dir=b.dataset.d; press(u,"data-d",dir); say(); }));
+  const Q=quiz(u,QZ,c=>{ const s=c.s; m=s.m; tI=s.t; ob=s.o; xf=s.x; ["m","t","o","x"].forEach(k2=>sv(k2,{m,t:tI,o:ob,x:xf}[k2])); });
+  u.q('[data-m="quiz"]').addEventListener("click",e=>{ qm=!qm; e.currentTarget.setAttribute("aria-pressed",qm); if(qm) Q.start(); else { Q.stop(); say(); } });
+  ["m","t","o","x"].forEach(k2=>sv(k2,{m,t:tI,o:ob,x:xf}[k2])); say(); S.kick();
+}};
+})();
+
+/* =====================================================================
+   26 · RADAR PRIMARIO, SECUNDARIO (SSR / Modo S) Y TCAS II EN 3D (062.03 · 021)
+   Escena esquemática: antena giratoria con PSR (grande) y SSR (encima); interrogación 1030 MHz y respuesta 1090 MHz.
+   TCAS II: avisos por tiempo hasta el punto de máxima aproximación (tau). Valores típicos en crucero: TA ≈ 40 s, RA ≈ 25 s.
+   ===================================================================== */
+V.radar3d=(()=>{
+const QZ=[
+ {q:"¿Qué información da el <b>radar primario</b> (PSR)?",o:["Solo distancia y marcación: el avión no tiene que llevar nada","Distancia, marcación, identidad y altitud","Solo la altitud"],a:0,e:"El PSR recibe el <b>eco</b> reflejado: distancia (por el tiempo) y marcación (por la antena). Ni identidad ni altitud. Detecta aviones <b>sin transpondedor</b>.",s:{m:"psr"}},
+ {q:"¿Por qué la antena del PSR es <b>mayor</b> que la del SSR?",o:["Emite mucha potencia y debe captar un eco muy débil","Porque trabaja en 1090 MHz","Para medir la altitud"],a:0,e:"El eco vuelve muy atenuado (ida y vuelta, ∝ 1/R⁴). El SSR recibe una <b>respuesta activa</b> fuerte del transpondedor: le basta una antena pequeña.",s:{m:"psr"}},
+ {q:"Frecuencias del SSR:",o:["Interroga en 1030 MHz y el transpondedor responde en 1090 MHz","Interroga en 1090 y responde en 1030","121,5 y 243 MHz"],a:0,e:"Tierra → avión <b>1030 MHz</b>; avión → tierra <b>1090 MHz</b>. Al revés que el DME, aquí pregunta la tierra.",s:{m:"ssr"}},
+ {q:"Códigos de emergencia:",o:["7500 interferencia ilícita · 7600 fallo de radio · 7700 emergencia","7500 emergencia · 7600 secuestro · 7700 radio","7000 emergencia · 7600 radio · 7700 secuestro"],a:0,e:"<b>75</b> «taking alive», <b>76</b> «radio fix», <b>77</b> «going to heaven»: 7500 secuestro, 7600 comunicaciones, 7700 emergencia.",s:{m:"ssr",code:"7700"}},
+ {q:"¿Qué es el <b>garbling</b> y qué lo resuelve?",o:["Respuestas de dos aviones próximos que se solapan; lo resuelve el Modo S (interrogación selectiva)","Respuestas a interrogaciones de otro radar; lo resuelve el PSR","Pérdida de la señal por lluvia"],a:0,e:"<b>Garbling</b>: dos aviones a menos de ~1,7 NM en distancia y en el mismo haz → respuestas mezcladas. <b>FRUIT</b>: respuestas a otro interrogador. El <b>Modo S</b> interroga a cada avión por su dirección de 24 bits.",s:{m:"ssr",gb:1}},
+ {q:"Modo C transmite la altitud…",o:["De presión (referida a 1013,25 hPa) en pasos de 100 ft","Corregida con el QNH","Radioaltimétrica"],a:0,e:"El Modo C envía la <b>altitud de presión</b> (1013,25 hPa) en incrementos de 100 ft; el Modo S, en pasos de 25 ft. El controlador la ve corregida con su QNH.",s:{m:"ssr"}},
+ {q:"Intruso con transpondedor en <b>Modo A</b> (sin altitud). ¿Qué puede darte el TCAS II?",o:["Solo un TA (aviso de tráfico), nunca un RA","TA y RA","Nada: no lo ve"],a:0,e:"Sin altitud el TCAS no puede calcular la separación vertical: <b>solo TA</b>. Sin transpondedor el TCAS <b>no lo ve</b>.",s:{m:"tcas",it:"a"}},
+ {q:"Recibes un <b>RA «CLIMB»</b> y el ATC te ordena descender. ¿Qué haces?",o:["Sigues el RA y lo comunicas al ATC","Sigues al ATC","Mantienes el nivel"],a:0,e:"El <b>RA manda</b> sobre las instrucciones del ATC: se sigue de inmediato y se notifica («TCAS RA»). Los RA son solo verticales y se coordinan con el otro TCAS por Modo S.",s:{m:"tcas",it:"s"}}];
+return {t:"3D · Radar: primario, secundario (Modo A/C/S) y TCAS II",
+cap:"Escena esquemática con la altura exagerada. PSR: antena grande y eco pasivo. SSR: la tierra interroga en 1030 MHz y el transpondedor responde en 1090 MHz. TCAS II: los avisos dependen del tiempo hasta el punto de máxima aproximación; en crucero, TA ≈ 35–48 s y RA ≈ 20–35 s según el nivel de sensibilidad (aquí 40 y 25 s).",
+init(el){
+  const ctl=row("Modo",bt("data-m","psr","PSR · primario",1)+bt("data-m","ssr","SSR · Modo A/C")+bt("data-m","ms","Modo S")+bt("data-m","tcas","TCAS II")+bt("data-m","quiz","Ponme a prueba"))
+   +row("Código",["4512","7500","7600","7700"].map(c=>bt("data-c",c,c,c==="4512")).join("")+`<label class="v3k"><input type="checkbox" data-gb> Dos aviones juntos (garbling)</label>`,'data-g="ssr" hidden')
+   +row("Intruso",bt("data-it","s","Modo C/S con TCAS",1)+bt("data-it","c","Modo C sin TCAS")+bt("data-it","a","Solo Modo A (sin altitud)")+bt("data-it","n","Sin transpondedor"),'data-g="tc" hidden')
+   +`<div class="v3r v3q" data-qz hidden></div>`;
+  const u=shell(el,this.t,"Estación radar en 3D con antena giratoria, aviones con y sin transpondedor y, en el modo TCAS, el volumen de protección alrededor del avión",ctl,this.cap);
+  let mode="psr", code="4512", gb=false, it="s", qm=false, az=0, T=0, tau=60, last={};
+  const S=orbit(u.c,{yaw:-30,pit:28,ar:w=>w<620?1.15:.6,hmin:330,hmax:540,pmin:2,pmax:89,draw}); S.anim=true;
+  const TG=()=>{ const t=[{id:"t1",r:6,b:40,h:1.2,xp:true,c:()=>code,fl:"FL120",adr:"3C4A21"},{id:"t2",r:4.2,b:150,h:.6,xp:false},{id:"t3",r:7.5,b:250,h:2,xp:true,c:()=>"2263",fl:"FL250",adr:"4CA1F3"}];
+    if(gb) t.push({id:"t4",r:6.25,b:42,h:1.4,xp:true,c:()=>"5011",fl:"FL140",adr:"3C66B9"}); return t; };
+  const pos=t=>[t.r*Math.sin(t.b*R),t.h,-t.r*Math.cos(t.b*R)];
+  function plane(x,P,p,yaw,col,d,s){ const c=Math.cos(yaw), sn=Math.sin(yaw), Tm=q=>{ const X=q[0]*c+q[2]*sn, Z=-q[0]*sn+q[2]*c; return P([p[0]+X*s,p[1]+q[1]*s,p[2]+Z*s]); };
+    const poly=pts=>{ const q=pts.map(Tm); x.beginPath(); q.forEach((v,i)=>i?x.lineTo(v[0],v[1]):x.moveTo(v[0],v[1])); x.closePath(); x.fill(); };
+    x.fillStyle=col; poly([[1,0,0],[-1,0,.12],[-1,0,-.12]]); poly([[.2,0,0],[-.3,0,.9],[-.45,0,.9],[-.25,0,0]]); poly([[.2,0,0],[-.3,0,-.9],[-.45,0,-.9],[-.25,0,0]]); poly([[-.75,0,0],[-.95,.4,0],[-1.05,.4,0],[-.95,0,0]]); }
+  function drawRadar(S,dt){ const x=S.x, W=S.W, H=S.H, d=S.dp, nar=W/d<620, k=Math.min(W,H)*(nar?.06:.052); S.cam(k,W*(nar?.5:.4),H*(nar?.4:.52),[0,.8,0],40); const P=S.P;
+    az=(az+dt*70)%360;
+    // suelo con anillos de distancia
+    for(let r=2;r<=8;r+=2){ const pts=[]; for(let i=0;i<=64;i++){ const a=i/64*2*Math.PI; pts.push(P([r*Math.sin(a),0,-r*Math.cos(a)])); } x.strokeStyle="rgba(110,231,160,.22)"; x.lineWidth=d; x.beginPath(); pts.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])); x.stroke(); }
+    // haz giratorio
+    const bw=mode==="psr"?3:2.5, A0=(az-bw)*R, A1=(az+bw)*R, top=mode==="psr"?2.4:3; const fan=[[0,.5,0],[9*Math.sin(A0),0,-9*Math.cos(A0)],[9*Math.sin(A0),top,-9*Math.cos(A0)],[9*Math.sin(A1),top,-9*Math.cos(A1)],[9*Math.sin(A1),0,-9*Math.cos(A1)]].map(P);
+    x.fillStyle=mode==="psr"?"rgba(255,170,60,.24)":"rgba(85,170,255,.24)"; x.beginPath(); fan.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])); x.closePath(); x.fill();
+    // antena: PSR grande y SSR pequeña encima
+    { const base=P([0,0,0]), mast=P([0,.45,0]); x.strokeStyle="#9aa6b2"; x.lineWidth=4*d; x.beginPath(); x.moveTo(base[0],base[1]); x.lineTo(mast[0],mast[1]); x.stroke();
+      const a=az*R, dir=[Math.sin(a),0,-Math.cos(a)], side=[Math.cos(a),0,Math.sin(a)], W1=.9, H1=.35, c0=[0,.6,0], quad=(cc,w,h,col)=>{ const q=[vadd(cc,vadd(vmul(side,-w),[0,-h,0])),vadd(cc,vadd(vmul(side,w),[0,-h,0])),vadd(cc,vadd(vmul(side,w),[0,h,0])),vadd(cc,vadd(vmul(side,-w),[0,h,0]))].map(P); x.fillStyle=col; x.beginPath(); q.forEach((v,i)=>i?x.lineTo(v[0],v[1]):x.moveTo(v[0],v[1])); x.closePath(); x.fill(); };
+      quad(c0,W1,H1,mode==="psr"?"#d9a35c":"#7b8794"); quad(vadd(c0,[0,.5,0]),W1*.85,.08,mode==="psr"?"#7b8794":"#5aa9ff"); const l1=P(vadd(c0,[0,-.5,0])); tag(x,l1[0],l1[1]+12*d,"PSR (grande) + SSR (barra encima)",{dp:d,fs:10,al:"c",c:"#cfd8e3"}); }
+    // blancos
+    const tg=TG(), now=T;
+    for(const t of tg){ const p=pos(t), q=P(p), hit=Math.abs(((az-t.b+540)%360)-180)<bw+1; if(hit) last[t.id]=now;
+      const vis=mode==="psr"?true:t.xp; plane(x,P,p,(t.b+90)*R,vis?"#e9f0f7":"rgba(233,240,247,.35)",d,.8);
+      const ag=now-(last[t.id]||-9);
+      if(ag<.7&&(mode==="psr"||t.xp)){ const f=ag/.7, src=[0,.9,0];
+        if(mode==="psr"){ const out=vadd(src,vmul(vsub(p,src),Math.min(1,f*2))), back=vadd(p,vmul(vsub(src,p),Math.max(0,f*2-1))); const o=P(out); x.fillStyle="rgba(255,170,60,.95)"; x.beginPath(); x.arc(o[0],o[1],4*d,0,7); x.fill(); if(f>.5){ const b=P(back); x.fillStyle="rgba(255,170,60,.35)"; x.beginPath(); x.arc(b[0],b[1],2.2*d,0,7); x.fill(); } }
+        else { const sel=mode!=="ms"||t.id===["t1","t3","t4"][Math.floor(now*1.2)%(gb?3:2)]; if(sel){ const out=vadd(src,vmul(vsub(p,src),Math.min(1,f*2))), back=vadd(p,vmul(vsub(src,p),Math.max(0,f*2-1))); const o=P(out); x.fillStyle="#5aa9ff"; x.beginPath(); x.arc(o[0],o[1],4*d,0,7); x.fill(); if(f>.5){ const b=P(back); x.fillStyle="#6ee7a0"; x.beginPath(); x.arc(b[0],b[1],5*d,0,7); x.fill(); } } } }
+      if(mode!=="psr"&&t.xp){ const e=t.c(), em=e==="7500"||e==="7600"||e==="7700"; tag(x,q[0]+10*d,q[1]-10*d,mode==="ms"?`${t.adr} · ${e} · ${t.fl}`:`${e} · ${t.fl}`,{dp:d,fs:10,c:em?"#ff8a80":"#b9f5cf",w:em?800:600}); }
+      if(!t.xp) tag(x,q[0]+10*d,q[1]-10*d,mode==="psr"?"eco PSR":"sin transpondedor: el SSR no lo ve",{dp:d,fs:10,c:mode==="psr"?"#ffd08a":"#8fa3b8"}); }
+    // pantalla del controlador (PPI)
+    const r=Math.min(W,H)*(nar?.2:.22), cx=nar?W-r-12*d:W-r-14*d, cy=nar?H-r-12*d:H*.5; x.fillStyle="#04110b"; x.beginPath(); x.arc(cx,cy,r,0,7); x.fill(); x.strokeStyle="#2c6b4a"; x.lineWidth=1.5*d; x.stroke();
+    for(const rr of [.25,.5,.75]){ x.strokeStyle="rgba(110,231,160,.18)"; x.beginPath(); x.arc(cx,cy,r*rr,0,7); x.stroke(); }
+    { const a=az*R; x.strokeStyle="rgba(110,231,160,.8)"; x.lineWidth=2*d; x.beginPath(); x.moveTo(cx,cy); x.lineTo(cx+Math.sin(a)*r,cy-Math.cos(a)*r); x.stroke(); }
+    const blip=[]; for(const t of tg){ const ag=now-(last[t.id]||-9), al=Math.max(0,1-ag/5); if(al<=0) continue; const bx=cx+Math.sin(t.b*R)*t.r/8.5*r, by=cy-Math.cos(t.b*R)*t.r/8.5*r;
+      if(mode==="psr"||!t.xp){ if(mode==="psr"){ x.fillStyle=`rgba(255,200,90,${al})`; x.beginPath(); x.arc(bx,by,3*d,0,7); x.fill(); } continue; }
+      x.fillStyle=`rgba(110,231,160,${al})`; x.fillRect(bx-3*d,by-3*d,6*d,6*d); blip.push([t,bx,by,al]); }
+    const garb=gb&&mode==="ssr";
+    for(const [t,bx,by,al] of blip){ const e=t.c(), em=["7500","7600","7700"].includes(e); let lab=garb&&(t.id==="t1"||t.id==="t4")?"???? · FL???":`${e} ${t.fl.replace("FL","")}`; if(mode==="ms") lab=`${e} ${t.fl.replace("FL","")}`; if(t.id==="t4"&&garb) continue;
+      x.font=`700 ${9.5*d}px ui-monospace,Menlo,monospace`; x.fillStyle=em?`rgba(255,120,110,${al})`:`rgba(170,255,200,${al})`; x.fillText(lab+(e==="7700"?" EMRG":e==="7600"?" RDO":e==="7500"?" HIJ":""),bx+5*d,by-4*d); }
+    x.font=`700 ${10*d}px system-ui,sans-serif`; x.fillStyle="#6ee7a0"; x.textAlign="center"; x.fillText(mode==="psr"?"PPI · PSR":mode==="ms"?"PPI · Modo S":"PPI · SSR",cx,cy+r+14*d); x.textAlign="left";
+    tag(x,10*d,18*d,mode==="psr"?"PSR: el avión solo refleja el pulso":mode==="ms"?"Modo S: interroga a cada avión por su dirección de 24 bits (1030 / 1090 MHz)":"SSR: interrogación 1030 MHz (azul) · respuesta 1090 MHz (verde)",{dp:d,fs:11,c:"#ffd24d"});
+    return true; }
+  function drawTcas(S,dt){ const x=S.x, W=S.W, H=S.H, d=S.dp, nar=W/d<620; tau-=dt*4; if(tau<-12) tau=60; const k=Math.min(W,H)*(nar?.055:.05); S.cam(k,W*(nar?.5:.38),H*(nar?.4:.52),[2,0,0],50); const P=S.P;
+    const CL=500/3600, TA=40, RA=25, alt=it==="s"||it==="c", seen=it!=="n", taOn=seen&&tau<=TA&&tau>-6, raOn=alt&&tau<=RA&&tau>-4, clr=alt&&tau<=-4&&tau>-12;
+    const own=[0,raOn||clr?Math.min(1.2,(RA-Math.min(RA,tau))*.05):0,0], dist=Math.max(-2,tau)*CL*.5*2.2, ivh=.3-(raOn&&it==="s"?Math.min(1,(RA-Math.min(RA,tau))*.04):0), intr=[dist,ivh,0];
+    // volúmenes de protección (cilindros por tiempo)
+    const cyl=(rr,hh,col,a)=>{ for(const yy of [-hh,hh]){ const pts=[]; for(let i=0;i<=48;i++){ const g=i/48*2*Math.PI; pts.push(P([own[0]+rr*Math.cos(g),own[1]+yy,own[2]+rr*Math.sin(g)])); } x.strokeStyle=col; x.globalAlpha=a; x.lineWidth=1.6*d; x.beginPath(); pts.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])); x.stroke(); x.globalAlpha=1; } for(let i=0;i<8;i++){ const g=i/8*2*Math.PI, a1=P([own[0]+rr*Math.cos(g),own[1]-hh,own[2]+rr*Math.sin(g)]), b1=P([own[0]+rr*Math.cos(g),own[1]+hh,own[2]+rr*Math.sin(g)]); x.strokeStyle=col; x.globalAlpha=a*.6; x.beginPath(); x.moveTo(a1[0],a1[1]); x.lineTo(b1[0],b1[1]); x.stroke(); x.globalAlpha=1; } };
+    cyl(TA*CL*2.2*.5,.85,"#ffb347",.8); cyl(RA*CL*2.2*.5,.6,"#ff5a4f",.9);
+    { const q=P([own[0],own[1]+.95,own[2]+TA*CL*1.1]); tag(x,q[0],q[1],"zona TA ≈ 40 s",{dp:d,fs:10,al:"c",c:"#ffcf8a"}); const q2=P([own[0],own[1]+.7,own[2]-RA*CL*1.1]); tag(x,q2[0],q2[1],"zona RA ≈ 25 s",{dp:d,fs:10,al:"c",c:"#ffb3ad"}); }
+    plane(x,P,own,0,"#6ee7a0",d,1.1); { const q=P(own); tag(x,q[0],q[1]+16*d,"tu avión",{dp:d,fs:10.5,al:"c",c:"#b9f5cf"}); }
+    plane(x,P,intr,Math.PI,raOn?"#ff6b6b":taOn?"#ffb347":"#e9f0f7",d,1.1); { const q=P(intr); tag(x,q[0],q[1]-14*d,it==="n"?"intruso sin transpondedor":it==="a"?"intruso Modo A":"intruso",{dp:d,fs:10.5,al:"c",c:"#e9f0f7"}); }
+    // pantalla TCAS
+    const r=Math.min(W,H)*(nar?.19:.21), cx=nar?W-r-12*d:W-r-16*d, cy=nar?H-r-14*d:H*.52; x.fillStyle="#05080d"; x.beginPath(); x.arc(cx,cy,r,0,7); x.fill(); x.strokeStyle="#3a4b5e"; x.lineWidth=1.5*d; x.stroke();
+    x.setLineDash([2*d,4*d]); x.strokeStyle="rgba(233,240,247,.5)"; x.beginPath(); x.arc(cx,cy,r*.35,0,7); x.stroke(); x.setLineDash([]);
+    x.fillStyle="#fff"; x.beginPath(); x.moveTo(cx,cy-8*d); x.lineTo(cx-6*d,cy+6*d); x.lineTo(cx+6*d,cy+6*d); x.closePath(); x.fill();
+    if(seen){ const rn=Math.max(0,tau)*CL/7*r, by=cy-Math.min(r*.92,rn), bx=cx, rel=Math.round((ivh-own[1])*10); x.save(); x.translate(bx,by);
+      if(raOn){ x.fillStyle="#ff3b30"; x.fillRect(-6*d,-6*d,12*d,12*d); } else if(taOn){ x.fillStyle="#ffb347"; x.beginPath(); x.arc(0,0,6*d,0,7); x.fill(); } else { x.strokeStyle="#e9f0f7"; x.lineWidth=1.6*d; x.beginPath(); x.moveTo(0,-6*d); x.lineTo(6*d,0); x.lineTo(0,6*d); x.lineTo(-6*d,0); x.closePath(); if(rn<r*.4) { x.fillStyle="#e9f0f7"; x.fill(); } else x.stroke(); }
+      x.restore(); if(alt){ x.font=`700 ${10*d}px ui-monospace,Menlo,monospace`; x.fillStyle=raOn?"#ff6b6b":taOn?"#ffb347":"#e9f0f7"; x.fillText((rel>=0?"+":"−")+String(Math.abs(rel)).padStart(2,"0")+(raOn&&it==="s"?"↓":""),bx+9*d,by+(rel>=0?-6:14)*d); } }
+    x.font=`800 ${12*d}px system-ui,sans-serif`; x.textAlign="center"; const voice=raOn?"«CLIMB, CLIMB»":taOn?"«TRAFFIC, TRAFFIC»":clr?"«CLEAR OF CONFLICT»":it==="n"?"El TCAS no ve al intruso":""; x.fillStyle=raOn?"#ff6b6b":taOn?"#ffb347":"#6ee7a0"; if(voice) x.fillText(voice,nar?Math.min(cx,W-x.measureText(voice).width/2-6*d):cx,nar?cy-r-8*d:cy+r+16*d); x.textAlign="left";
+    tag(x,10*d,18*d,`τ hasta la máxima aproximación: ${Math.max(0,Math.round(tau))} s · cierre 500 kt`,{dp:d,fs:11,c:"#ffd24d"});
+    if(raOn&&it==="s") tag(x,10*d,38*d,"RA coordinado por Modo S: tú CLIMB · él DESCEND",{dp:d,fs:11,c:"#ffb3ad",w:700});
+    return true; }
+  function draw(S,dt){ const x=S.x, W=S.W, H=S.H; dt=Math.min(dt,.05); T+=dt; x.setTransform(1,0,0,1,0,0); const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,"#0b1626"); g.addColorStop(1,"#14283c"); x.fillStyle=g; x.fillRect(0,0,W,H);
+    return mode==="tcas"?drawTcas(S,dt):drawRadar(S,dt); }
+  const say=()=>{ if(qm) return; u.out.innerHTML={
+    psr:"<b>Radar primario (PSR)</b>: la antena emite pulsos muy potentes y recibe el <b>eco</b> que rebota en el avión. Da <b>distancia y marcación</b>, nada más: ni identidad ni altitud. Ve aviones <b>sin transpondedor</b>, pero también lluvia y terreno (clutter; el MTI quita lo que no se mueve). Antena grande porque el eco es muy débil.",
+    ssr:`<b>Radar secundario (SSR)</b>: la tierra <b>interroga en 1030 MHz</b> y el transpondedor <b>responde en 1090 MHz</b> con una señal fuerte. Modo A = código (${code}${code==="7700"?": emergencia":code==="7600"?": fallo de radio":code==="7500"?": interferencia ilícita":""}); Modo C = altitud de presión (1013,25 hPa) en pasos de 100 ft. No sufre clutter. `+(gb?"<b class=\"bad\">Garbling</b>: los dos aviones juntos responden a la vez y las respuestas se mezclan («????»). Las respuestas a otros radares se llaman <b>FRUIT</b>.":"Activa «dos aviones juntos» para ver el garbling."),
+    ms:"<b>Modo S</b>: cada avión tiene una <b>dirección de 24 bits</b> y la estación lo interroga <b>selectivamente</b>, uno a uno: se acaban el garbling y el FRUIT. Altitud en pasos de 25 ft, enlace de datos (identificación de vuelo, ADS-B, datos del avión) y coordinación de RA entre TCAS.",
+    tcas:it==="n"?"<b>Intruso sin transpondedor</b>: el TCAS solo ve lo que responde a sus interrogaciones. Este tráfico es <b>invisible</b> para él: ni TA ni RA.":it==="a"?"<b>Intruso solo con Modo A</b>: el TCAS mide distancia y marcación, pero sin altitud no puede calcular la separación vertical: <b>solo TA</b> (círculo ámbar), nunca RA.":`<b>TCAS II</b> frente a un intruso ${it==="s"?"con Modo S y TCAS":"con Modo C"}: rombo blanco (otro tráfico), rombo relleno (próximo, a 6 NM y ±1 200 ft), <b>círculo ámbar TA</b> «Traffic, traffic» a unos 40 s y <b>cuadrado rojo RA</b> a unos 25 s con orden vertical «Climb, climb». ${it==="s"?"Por Modo S los dos TCAS se coordinan: a ti CLIMB y a él DESCEND.":"Sin TCAS el intruso no maniobra: solo tú."} El RA se sigue aunque el ATC diga lo contrario.`}[mode]; };
+  const sync=()=>{ u.qa("[data-g]").forEach(g=>{ g.hidden=g.dataset.g==="ssr"?!(mode==="ssr"||mode==="ms"):mode!=="tcas"; }); press(u,"data-m",qm?"quiz":mode); press(u,"data-c",code); press(u,"data-it",it); };
+  const setM=m=>{ mode=m; last={}; tau=60; if(m==="tcas") S.go(-25,22); else S.go(-30,28); sync(); say(); };
+  u.qa("[data-m]").forEach(b=>b.addEventListener("click",()=>{ const m=b.dataset.m; if(m==="quiz"){ qm=!qm; if(qm) Q.start(); else { Q.stop(); say(); } sync(); return; } if(qm){ qm=false; Q.stop(); } setM(m); }));
+  u.qa("[data-c]").forEach(b=>b.addEventListener("click",()=>{ code=b.dataset.c; sync(); say(); }));
+  u.q("[data-gb]").addEventListener("change",e=>{ gb=e.target.checked; say(); });
+  u.qa("[data-it]").forEach(b=>b.addEventListener("click",()=>{ it=b.dataset.it; tau=60; sync(); say(); }));
+  const Q=quiz(u,QZ,c=>{ const s=c.s; mode=s.m; if(s.code) code=s.code; gb=!!s.gb; u.q("[data-gb]").checked=gb; if(s.it) it=s.it; tau=60; last={}; sync(); });
+  setM("psr"); S.kick();
 }};
 })();
 

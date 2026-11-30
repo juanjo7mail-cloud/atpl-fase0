@@ -1206,6 +1206,7 @@ body .wrap .card{padding-left:14px;padding-right:14px}
 </svg><figcaption>★ Cada modo <b>añade</b> información al anterior. En Mode S el interrogador llama a <b>un solo avión</b> por su dirección de 24 bits: se evitan las respuestas que se pisan (<b>garbling</b>).</figcaption></figure>
 <div class="sq" id="fig-codes"><div><b>7500</b><span>HIJACK (secuestro)</span></div><div><b>7600</b><span>RADIO FAILURE (fallo de radio)</span></div><div><b>7700</b><span>EMERGENCY (emergencia)</span></div></div>
 <div class="comp"><b>ATPL · lo que se pregunta</b><ul><li>Mode A: <b>4.096</b> códigos · Mode C: altitud de presión cada <b>100 ft</b> · Mode S: dirección ICAO de <b>24 bits</b> y altitud cada <b>25 ft</b>.</li><li>El modo lo fija el <b>intervalo entre los pares de pulsos</b> de la interrogación. Al Mode S le interrogan el SSR y el <b>TCAS</b>.</li><li>Selector: OFF, STBY, ON (Mode A), <b>ALT (A, C y S)</b>, TEST. El pulso <b>SPI</b> solo sale al pulsar IDENT.</li><li>En la pantalla ATC: nivel de vuelo, indicativo o matrícula y GS. El SSR también sirve para <b>ADS-B</b>.</li><li>Distancia = tiempo entre la interrogación y la respuesta · marcación = hacia dónde apunta el haz. La antena del SSR va <b>encima</b> de la del PSR y gira con ella.</li><li>Si dos aviones están muy juntos, sus respuestas se pueden pisar (<b>garbling</b>); el Mode S lo evita porque interroga a <b>uno</b> a la vez.</li></ul><div class="scroll"><table><tr><th></th><th>PSR · primary</th><th>SSR · secondary</th></tr><tr><td>Avión</td><td>Pasivo: solo refleja</td><td>Activo: el transponder contesta</td></tr><tr><td>Da</td><td>Distancia y marcación</td><td>Además identidad, altitud y emergencias</td></tr><tr><td>Tiempo y clutter</td><td>Se degrada (lluvia, terreno)</td><td>No se degrada</td></tr><tr><td>Antena y potencia</td><td>Grande, mucha potencia</td><td>Pequeña, poca potencia</td></tr><tr><td>Sin transponder (OFF/STBY o averiado)</td><td>Te sigue viendo</td><td>No te ve</td></tr></table></div></div>
+<div class="f0viz" data-viz="radar3d"></div>
 </div>
 </details>
 
@@ -6332,7 +6333,7 @@ try{ LO_REFS["090.15"]=(LO_REFS["090.15"]||[]).concat(["smodes"]); LO_REFS["090.
 })();
 </script>
 <script src="../viz16.js?v=3f8f4cfe" defer></script>
-<script src="../viz3d.js?v=fcf63bef" defer></script>
+<script src="../viz3d.js?v=4005e477" defer></script>
 <script src="../std.js?v=3"></script>
 <script src="../sub.js?v=7"></script>
 </body>
