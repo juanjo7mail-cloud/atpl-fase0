@@ -1472,6 +1472,7 @@ body .wrap .card{padding-left:14px;padding-right:14px}
 <div class="body">
 <div class="key"><b>Clave</b>Brújula: no giroscópica; horizontal, sensible y aperiódica; fiable solo en vuelo recto, nivelado y sin acelerar.</div><ul><li>El <b>steering compass</b> indica el <b>heading</b>: hacia dónde apunta el avión.</li><li>El equipo magnético debe ser <b>horizontal</b>, <b>sensitive</b> y <b>aperiodic</b> (no oscila).</li><li>El <b>líquido</b> (alcohol u otro) debe tener bajo coeficiente de expansión, baja viscosidad, transparencia, bajo punto de congelación, alto punto de ebullición y ser no corrosivo.</li><li><b>Liquid swirl</b>: en un viraje largo el líquido arrastrado por la cubeta gira en el mismo sentido que el viraje y desvía el equipo magnético. Al virar por el norte en el hemisferio norte <b>aumenta</b> el error de viraje; en el hemisferio sur, el efecto es el contrario. Por eso la baja viscosidad.</li><li>Sufre muchos errores (virajes, aceleraciones, liquid swirl): por eso se usan virajes cronometrados. Se necesita la brújula para <b>ajustar el girodireccional</b>.</li><li>Más errores y correcciones: libro de Navegación General.</li></ul><div class="flag"><b>Trampa:</b> La brújula es el instrumento SIN giróscopo.</div><div class="mnemo"><b class="mt">💡 Truco · regla nemotécnica ATPL</b><ul><li><b>ANDS y UNOS (hemisferio Norte)</b> — <b>ANDS</b>: <i>Accelerate North, Decelerate South</i>: con rumbo Este u Oeste, al acelerar la brújula marca un giro hacia el Norte y al decelerar hacia el Sur. <b>UNOS</b>: <i>Undershoot North, Overshoot South</i>: en viraje, para salir al Norte corta antes y para salir al Sur, después. En el hemisferio Sur, al revés.</li></ul></div><div class="comp"><b>ATPL</b><ul><li>Comprobación antes del vuelo: aspecto, líquido sin burbujas, comparar con un rumbo conocido.</li></ul></div>
 <div class="flag f16t ejr"><b>Trampas habituales y reglas de oro</b><ul><li>Errores de aceleración (rumbos E y W, hemisferio norte): «<b>ANDS</b>», Acelera → Norte, Decelera → Sur.</li><li>Errores de viraje: «<b>UNOS</b>», Undershoot North, Overshoot South: hacia el norte, deja de virar antes; hacia el sur, pasa de largo.</li><li>En el hemisferio sur todo es al revés. En los rumbos N y S no hay error de aceleración; en E y W no hay error de viraje.</li></ul></div>
+<div class="f0viz" data-viz="comp3d"></div>
 </div>
 </details>
 
@@ -1489,6 +1490,7 @@ body .wrap .card{padding-left:14px;padding-right:14px}
 <summary><span class="lonum">022.04.01</span><span class="lotitle">Gyroscope: basic principles</span></summary>
 <div class="body">
 <div class="key"><b>Clave</b>Gyro = masa que gira muy deprisa. Rigidez en el espacio: más masa, más velocidad y masa lejos del eje. Precesión: la fuerza actúa 90° más allá, en el sentido de giro.</div><ul><li><b>Giroscópicos</b>: attitude indicator, directional gyro (heading) y turn coordinator. <b>De presión</b> (pitot-estática): anemómetro, altímetro y variómetro. Preguntan cuál es cuál.</li><li><b>Displacement gyro</b> (dos cardanes, 2 grados de libertad): horizonte y giro direccional. <b>Rate gyro</b> (un cardán, 1 grado): turn indicator.</li><li>Accionamiento: <b>vacuum pump</b> movida por el motor (o Venturi) o eléctrico. Los de succión <b>no dependen de la electricidad</b>; sufren humedad, polvo y aceite en el aire y poca succión en altura. El Venturi no da succión parado y puede helarse.</li><li>Si los principales son eléctricos, el <b>standby</b> suele ser neumático: otra fuente de energía de reserva.</li><li>Si el rotor gira más despacio de lo debido: menos rigidez y el instrumento marca de menos (under-rpm → under-read).</li></ul><div class="flag"><b>Trampa:</b> Trial 9: en un ligero, los giróscopos los mueve una bomba de vacío (aire), no el pitot. Horizonte, DI y turn coordinator = giróscopo; anemómetro, altímetro y VSI = presión.</div><div class="mnemo"><b class="mt">💡 Truco · regla nemotécnica ATPL</b><ul><li><b>Precesión: «90° más allá, en el sentido del giro»</b> — La fuerza aplicada a un giróscopo actúa como si estuviera 90° más adelante en el sentido de rotación. Rigidez: «<b>masa, radio y revoluciones</b>»: cuanto más de cada una, más rigidez.</li></ul></div><div class="comp"><b>ATPL</b><ul><li>Wander: real, aparente (rotación de la Tierra) y de transporte.</li></ul></div>
+<div class="f0viz" data-viz="gyro3d"></div>
 </div>
 </details>
 
@@ -5284,7 +5286,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 })();
 </script>
 <script src="../viz16.js?v=3f8f4cfe" defer></script>
-<script src="../viz3d.js?v=a302e12b" defer></script>
+<script src="../viz3d.js?v=f9dabd1a" defer></script>
 <script src="../labs.js?v=7496b38f" defer></script>
 <script src="../std.js?v=3"></script>
 <script src="../sub.js?v=7"></script>

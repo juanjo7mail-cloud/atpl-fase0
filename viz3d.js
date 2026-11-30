@@ -1,4 +1,4 @@
-/* Láminas 3D (serie 3) y esquemas interactivos: globo, ILS/VOR, meteorología 3D, derecho de paso, CG, túnel, motor, estela, espacios aéreos A–G, METAR/TAF, en 010 señales, alturas mínimas con circuito e interceptación, proyecciones (061) y oído interno (040).
+/* Láminas 3D (serie 3) y esquemas interactivos: globo, ILS/VOR, meteorología 3D, derecho de paso, CG, túnel, motor, estela, espacios aéreos A–G, METAR/TAF, en 010 señales, alturas mínimas con circuito e interceptación, proyecciones (061), oído interno (040), giróscopo y brújula (022) y segmentos de despegue Clase A (032).
    Motor 3D propio en canvas 2D (sin WebGL ni librerías): ligero y funciona en cualquier móvil.
    Se registran en F0Viz (viz16.js) y se montan en <div class="f0viz" data-viz="…">. Solo dibujan mientras están en pantalla. */
 (function(){
@@ -1610,6 +1610,255 @@ init(el){
   const Q=quiz(u,QZ,c=>{ go(c.s); press(u,"data-ph",""); });
   u.q('[data-m="quiz"]').addEventListener("click",e=>{ qm=!qm; e.currentTarget.setAttribute("aria-pressed",qm); if(qm) Q.start(); else { Q.stop(); press(u,"data-ph",ph); say(); } });
   go("in");
+}};
+})();
+
+/* =====================================================================
+   20 · GIRÓSCOPO EN 3D (022): rigidez en el espacio, precesión (la fuerza actúa 90° más allá) y deriva del DI
+   Deriva aparente: earth rate 15 × sen λ °/h, transport wander Vew × tg λ / 60 °/h y tuerca de latitud.
+   Signo: + = el eje del giróscopo gira en sentido horario visto desde arriba = la lectura del DI DISMINUYE.
+   ===================================================================== */
+V.gyro3d=(()=>{
+const ER=15.04, rotA=(v,k,a)=>{ const c=Math.cos(a), s=Math.sin(a), kv=vcross(k,v), kd=vdot(k,v); return [v[0]*c+kv[0]*s+k[0]*kd*(1-c),v[1]*c+kv[1]*s+k[1]*kd*(1-c),v[2]*c+kv[2]*s+k[2]*kd*(1-c)]; };
+const FOR={top:{a:[0,.7,0],n:"borde superior",tau:[0,0,1],b:[0,0,.7]},fr:{a:[0,0,.7],n:"borde delantero",tau:[0,-1,0],b:[0,-.7,0]}};
+const QZ=[
+ {q:"¿De qué depende la <b>rigidez</b> de un giróscopo?",o:["Masa, velocidad de giro y masa concentrada lejos del eje","Solo del tamaño de la caja","De la latitud y la velocidad del avión"],a:0,e:"Rigidez ∝ <b>momento de inercia × rpm</b>: más masa, más rpm y masa en el borde. Con el rotor parado no hay rigidez (pruébalo).",s:"rig"},
+ {q:"Aplicas una fuerza al borde de un rotor que gira. ¿Dónde se nota el efecto?",o:["90° más allá en el sentido de giro","En el mismo punto","90° antes, en contra del giro"],a:0,e:"<b>Precesión</b>: el rotor se mueve como si la fuerza se aplicara <b>90° más allá en el sentido de rotación</b>.",s:"pre"},
+ {q:"La velocidad de precesión es…",o:["Proporcional a la fuerza (par) e inversa a la rigidez","Independiente de las rpm","Proporcional a las rpm"],a:0,e:"ω<sub>prec</sub> = par ÷ (I·ω). Más rpm = <b>menos precesión</b> para la misma fuerza.",s:"pre"},
+ {q:"Deriva aparente (earth rate) de un DI parado a <b>30° N</b>:",o:["≈ 7,5 °/h","15 °/h","0 °/h"],a:0,e:"15 × sen 30° = <b>7,5 °/h</b>. Es 15 °/h en el polo y 0 en el ecuador.",s:"dri",la:30},
+ {q:"Hemisferio norte, DI sin corregir y avión parado. Con el tiempo, la lectura…",o:["Disminuye","Aumenta","No cambia"],a:0,e:"El eje se queda fijo en el espacio y la Tierra gira por debajo: visto desde arriba el giróscopo deriva en sentido horario y la <b>lectura baja</b>. En el hemisferio sur, sube.",s:"dri",la:50},
+ {q:"DI con la tuerca de latitud ajustada a <b>50° N</b>, avión parado a <b>30° N</b>. Deriva:",o:["≈ 4 °/h y la lectura aumenta","≈ 4 °/h y la lectura disminuye","0 °/h"],a:0,e:"Tuerca: +15 × sen 50 ≈ +11,5 °/h. Earth rate: −15 × sen 30 = −7,5 °/h. Total ≈ <b>+4 °/h, la lectura aumenta</b> (sobrecorrige).",s:"dri",la:30,nut:50},
+ {q:"<b>Transport wander</b> (vuelo hacia el este o el oeste) vale…",o:["Δlongitud × sen de la latitud media","Δlatitud × cos de la longitud","15 × cos λ"],a:0,e:"Es la convergencia de meridianos: <b>Δlong × sen λ</b> (por hora: Vew × tg λ ÷ 60). Hacia el este en el hemisferio norte se suma al earth rate.",s:"dri",la:50,gs:300},
+ {q:"¿Dónde es <b>nula</b> la deriva aparente (earth rate) de un DI?",o:["En el ecuador","En los polos","A 45° de latitud"],a:0,e:"sen 0° = 0: en el ecuador el plano horizontal no gira alrededor de la vertical local.",s:"dri",la:0}];
+return {t:"3D · Giróscopo: rigidez, precesión y deriva del DI",
+cap:"Rotor esquemático (eje de giro en blanco). En «Deriva del DI» el tiempo va acelerado: 1 h de vuelo cada 2 s. Signo: deriva horaria vista desde arriba = la lectura del DI disminuye. No se incluye la deriva real por rozamientos (random wander).",
+init(el){
+  const ctl=row("Modo",bt("data-m","rig","Rigidez",1)+bt("data-m","pre","Precesión")+bt("data-m","dri","Deriva del DI")+bt("data-m","quiz","Ponme a prueba"))
+   +row("",`<label class="v3k"><input type="checkbox" data-sp checked> Rotor girando</label>`,'data-g="rp"')
+   +row("Fuerza",`<button type="button" data-f="top">Empuja el borde superior</button><button type="button" data-f="fr">Empuja el borde delantero</button><button type="button" data-f0>⟲ Rotor recto</button>`,'data-g="p" hidden')
+   +row("",sl("la","Latitud (+N / −S)",-89,89,40,1)+sl("gs","Velocidad E (+) / O (−)",-600,600,0,10),'data-g="d" hidden')
+   +row("",`<label class="v3k"><input type="checkbox" data-nut> Tuerca de latitud</label>`+sl("nl","Tuerca ajustada a",-89,89,40,1),'data-g="d" hidden')
+   +`<div class="v3r v3q" data-qz hidden></div>`;
+  const u=shell(el,this.t,"Giróscopo en 3D: rotor con su eje, fuerzas aplicadas y la Tierra con la deriva aparente del indicador de dirección",ctl,this.cap);
+  let mode="rig", qm=false, spin=true, sa=0, T=0, cyaw=0, ryaw=0, L=[1,0,0], fk=null, ft=0, la=40, gs=0, nut=false, nl=40, hrs=0;
+  const S=orbit(u.c,{yaw:-28,pit:16,ar:w=>w<620?1.05:.6,hmin:320,hmax:520,pmin:-60,pmax:80,draw}); S.anim=true; let lastLon=0;
+  const rate=()=>{ const s=Math.sin(la*R), tr=gs*Math.tan(cl(la,-89,89)*R)/60, nc=nut?-ER*Math.sin(nl*R):0; return {er:ER*s,tr,nc,tot:ER*s+tr+nc}; };
+  function rotor(x,P,c,ax,rad,on,d){ ax=vnorm(ax); let u0=vcross(ax,[0,1,0]); if(Math.hypot(...u0)<.1) u0=vcross(ax,[0,0,1]); u0=vnorm(u0); const v0=vcross(ax,u0), th=.09;
+    const rim=(o)=>Array.from({length:49},(_,i)=>{ const a=i/48*2*Math.PI; return vadd(vadd(c,vmul(ax,o)),vadd(vmul(u0,rad*Math.cos(a)),vmul(v0,rad*Math.sin(a)))); });
+    const fr=rim(th), bk=rim(-th), fq=fr.map(P), bq=bk.map(P), front=vdot(ax,S.eye)>0;
+    const face=(q,col)=>{ x.fillStyle=col; x.beginPath(); q.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.closePath(); x.fill(); };
+    face(front?bq:fq,"#5b6f86");
+    for(let i=0;i<48;i++){ const a=front?bq:fq, b=front?fq:bq; x.fillStyle=i%6<3?"#8193a8":"#71849a"; x.beginPath(); x.moveTo(a[i][0],a[i][1]); x.lineTo(a[i+1][0],a[i+1][1]); x.lineTo(b[i+1][0],b[i+1][1]); x.lineTo(b[i][0],b[i][1]); x.closePath(); x.fill(); }
+    const fq2=front?fq:bq, o=front?th:-th; face(fq2,"#a9b8c9"); x.strokeStyle="#e9f0f7"; x.lineWidth=1.5*d; x.beginPath(); fq2.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.stroke();
+    for(let j=0;j<4;j++){ const a=sa+j*Math.PI/2, p=P(vadd(vadd(c,vmul(ax,o*1.02)),vadd(vmul(u0,rad*.92*Math.cos(a)),vmul(v0,rad*.92*Math.sin(a))))), q=P(vadd(c,vmul(ax,o*1.02))); x.strokeStyle=on?"#ffd24d":"#33475e"; x.lineWidth=3*d; x.beginPath(); x.moveTo(q[0],q[1]); x.lineTo(p[0],p[1]); x.stroke(); }
+    const e1=P(vadd(c,vmul(ax,1.15))), e0=P(vadd(c,vmul(ax,-1.15))); x.strokeStyle="#ffffff"; x.lineWidth=3*d; x.beginPath(); x.moveTo(e0[0],e0[1]); x.lineTo(e1[0],e1[1]); x.stroke(); x.fillStyle="#fff"; x.beginPath(); x.arc(e1[0],e1[1],4*d,0,7); x.fill();
+    return {u0,v0}; }
+  function arr(x,P,a,b,col,d,dash){ const p=P(a), q=P(b), g=Math.atan2(q[1]-p[1],q[0]-p[0]); x.strokeStyle=col; x.fillStyle=col; x.lineWidth=3*d; x.setLineDash(dash?[6*d,4*d]:[]); x.beginPath(); x.moveTo(p[0],p[1]); x.lineTo(q[0],q[1]); x.stroke(); x.setLineDash([]); x.beginPath(); x.moveTo(q[0],q[1]); x.lineTo(q[0]-11*d*Math.cos(g-.4),q[1]-11*d*Math.sin(g-.4)); x.lineTo(q[0]-11*d*Math.cos(g+.4),q[1]-11*d*Math.sin(g+.4)); x.closePath(); x.fill(); }
+  function bg(x,W,H){ x.setTransform(1,0,0,1,0,0); const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,"#0c1828"); g.addColorStop(1,"#14263a"); x.fillStyle=g; x.fillRect(0,0,W,H); }
+  function draw(S,dt){ const x=S.x, W=S.W, H=S.H, d=S.dp; dt=Math.min(dt,.05); T+=dt; if(spin) sa+=dt*9; bg(x,W,H);
+    if(mode==="dri") return drawDri(S,dt);
+    const k=Math.min(W,H)*.34; S.cam(k,W*.5,H*.5,[0,0,0],8); const P=S.P;
+    if(mode==="rig"){ cyaw=40*Math.sin(T*.7)*R; ryaw=spin?ryaw*Math.max(0,1-dt*.05):ryaw+(cyaw-ryaw)*Math.min(1,dt*8); L=[Math.cos(ryaw),0,-Math.sin(ryaw)];
+      // caja / avión que gira alrededor del rotor
+      const cy=Math.cos(cyaw), sy=Math.sin(cyaw), B=p=>[p[0]*cy+p[2]*sy,p[1],-p[0]*sy+p[2]*cy];
+      const bx=[[-1.1,-.9,-.9],[1.1,-.9,-.9],[1.1,-.9,.9],[-1.1,-.9,.9],[-1.1,.9,-.9],[1.1,.9,-.9],[1.1,.9,.9],[-1.1,.9,.9]].map(B), E=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+      x.strokeStyle="rgba(143,179,214,.7)"; x.lineWidth=1.5*d; for(const [a,b] of E){ const p=P(bx[a]), q=P(bx[b]); x.beginPath(); x.moveTo(p[0],p[1]); x.lineTo(q[0],q[1]); x.stroke(); }
+      arr(x,P,B([-.2,.9,0]),B([1.25,.9,0]),"#55d0ff",d); { const q=P(B([1.3,1.05,0])); tag(x,q[0],q[1],"morro (la caja gira con el avión)",{dp:d,fs:10.5,al:"c",c:"#9fe0ff"}); }
+      rotor(x,P,[0,0,0],L,.7,spin,d);
+      { const q=P(vmul(L,1.35)); tag(x,q[0],q[1],spin?"eje fijo en el espacio":"el rotor parado gira con la caja",{dp:d,fs:11,al:"c",c:spin?"#6ee7a0":"#ff8a80"}); }
+    } else {
+      if(fk){ ft=Math.min(2.5,ft+dt); const ph=sst(0,2.5,ft)*35*R, F=FOR[fk]; L=spin?vnorm(vadd(vmul([1,0,0],Math.cos(ph)),vmul(F.tau,Math.sin(ph)))):rotA([1,0,0],F.tau,ph); }
+      const g=x.createRadialGradient(W/2,H/2,0,W/2,H/2,k*1.4); g.addColorStop(0,"rgba(255,210,77,.06)"); g.addColorStop(1,"rgba(0,0,0,0)"); x.fillStyle=g; x.fillRect(0,0,W,H);
+      rotor(x,P,[0,0,0],L,.7,spin,d);
+      if(spin){ const pts=[]; for(let i=0;i<=20;i++){ const a=-.6+i/20*1.2; pts.push(P([.25,.85*Math.cos(a+Math.PI/2),.85*Math.sin(a+Math.PI/2)])); } x.strokeStyle="#ffd24d"; x.lineWidth=2*d; x.beginPath(); pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.stroke(); const q=pts[20]; tag(x,q[0],q[1]-10*d,"sentido de giro",{dp:d,fs:10.5,al:"c",c:"#ffd24d"}); }
+      for(const key of Object.keys(FOR)){ const F=FOR[key], on=key===fk||!fk; if(!on) continue; arr(x,P,vadd(F.a,[.65,0,0]),vadd(F.a,[.08,0,0]),"#ff6b6b",d); const q=P(vadd(F.a,[.7,.1,0])); tag(x,q[0],q[1],"fuerza ("+F.n+")",{dp:d,fs:10.5,al:"c",c:"#ffb3ad"});
+        if(spin&&fk){ arr(x,P,vadd(F.b,[.65,0,0]),vadd(F.b,[.08,0,0]),"#6ee7a0",d,true); const r=P(vadd(F.b,[.75,-.12,0])); tag(x,r[0],r[1],"efecto: 90° más allá",{dp:d,fs:10.5,al:"c",c:"#b9f5cf"}); } }
+    }
+    return true; }
+  function drawDri(S,dt){ const x=S.x, W=S.W, H=S.H, d=S.dp, nar=W/d<620; hrs+=dt*.5; if(hrs>8) hrs=0; const rt=rate(), sp=ER*hrs, lon=sp+(Math.abs(la)<89?gs*hrs/(60*Math.cos(la*R)):0);
+    const dL=lon-lastLon; lastLon=lon; S.yaw+=dL; S.tY=S.yaw;   // la cámara acompaña al punto, que gira con la Tierra
+    const k=Math.min(W*(nar?.36:.3),H*.36); S.cam(k,nar?W*.5:W*.4,nar?H*.42:H*.5,[0,0,0],9); const P=S.P, P3=(a,b)=>[Math.cos(a*R)*Math.sin(b*R),Math.sin(a*R),Math.cos(a*R)*Math.cos(b*R)];
+    const c0=P([0,0,0]), og=x.createRadialGradient(c0[0]-k*.3,c0[1]-k*.3,k*.1,c0[0],c0[1],k); og.addColorStop(0,"#2f6fae"); og.addColorStop(1,"#173f6d"); x.fillStyle=og; x.beginPath(); x.arc(c0[0],c0[1],k,0,7); x.fill();
+    const vis=p=>vdot(p,S.eye)>-.05, ln=(pts,c,w)=>{ x.strokeStyle=c; x.lineWidth=w*d; x.beginPath(); let on=false; for(const p of pts){ if(!vis(p)){ on=false; continue; } const q=P(p); on?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]); on=true; } x.stroke(); };
+    for(let lo=0;lo<360;lo+=30){ const pts=[]; for(let a=-90;a<=90;a+=5) pts.push(P3(a,lo+sp)); ln(pts,"rgba(160,200,235,.35)",1); }
+    for(let a=-60;a<=60;a+=30){ const pts=[]; for(let lo=0;lo<=360;lo+=5) pts.push(P3(a,lo)); ln(pts,a===0?"rgba(255,255,255,.7)":"rgba(160,200,235,.35)",a===0?1.6:1); }
+    { const pts=[]; for(let lo=0;lo<=360;lo+=4) pts.push(P3(la,lo)); ln(pts,"rgba(255,201,77,.8)",1.6); }
+    { const a=P([0,1.35,0]), b=P([0,-1.35,0]); x.strokeStyle="rgba(255,255,255,.5)"; x.setLineDash([4*d,4*d]); x.lineWidth=1.2*d; x.beginPath(); x.moveTo(a[0],a[1]); x.lineTo(b[0],b[1]); x.stroke(); x.setLineDash([]); tag(x,a[0],a[1]-8*d,"eje terrestre · gira 15 °/h hacia el E",{dp:d,fs:10.5,al:"c",c:"#cfd8e3"}); }
+    // plano horizontal local, norte verdadero y eje del giróscopo
+    const up=P3(la,lon), e=vnorm(vcross([0,1,0],up)), n=vcross(up,e), dl=rt.tot*hrs*R, gyr=vadd(vmul(n,Math.cos(dl)),vmul(e,Math.sin(dl))), cpt=vmul(up,1.02), sz=.42;
+    const sq=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>P(vadd(cpt,vadd(vmul(n,a*sz),vmul(e,b*sz)))));
+    x.fillStyle="rgba(233,240,247,.18)"; x.strokeStyle="rgba(233,240,247,.6)"; x.lineWidth=1.2*d; x.beginPath(); sq.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.closePath(); x.fill(); x.stroke();
+    arr(x,P,cpt,vadd(cpt,vmul(n,.55)),"#ffd24d",d); { const q=P(vadd(cpt,vmul(n,.66))); tag(x,q[0],q[1],"N verdadero",{dp:d,fs:10.5,al:"c",c:"#ffe7a0"}); }
+    arr(x,P,cpt,vadd(cpt,vmul(gyr,.5)),"#ff6b6b",d); { const q=P(vadd(cpt,vmul(gyr,.6))); tag(x,q[0],q[1]+12*d,"eje del giróscopo",{dp:d,fs:10.5,al:"c",c:"#ffb3ad"}); }
+    // DI: con el avión al 000 verdadero, la lectura es 000 − deriva acumulada
+    const rd=((-rt.tot*hrs)%360+360)%360, r=Math.min(W,H)*(nar?.13:.15), cx=nar?W-r-14*d:W*.82, cy=nar?H-r-18*d:H*.42;
+    x.fillStyle="#0d1724"; x.beginPath(); x.arc(cx,cy,r*1.08,0,7); x.fill(); x.strokeStyle="#5d6f84"; x.lineWidth=2*d; x.stroke();
+    x.save(); x.translate(cx,cy); x.rotate(-rd*R); for(let i=0;i<72;i++){ const a=i*5*R, l=i%6===0?r*.18:r*.09; x.strokeStyle="#e9f0f7"; x.lineWidth=(i%6===0?2:1)*d; x.beginPath(); x.moveTo(Math.sin(a)*r,-Math.cos(a)*r); x.lineTo(Math.sin(a)*(r-l),-Math.cos(a)*(r-l)); x.stroke(); }
+    x.font=`700 ${r*.2}px system-ui,sans-serif`; x.textAlign="center"; x.textBaseline="middle"; for(const [t,a] of [["N",0],["3",30],["6",60],["E",90],["12",120],["15",150],["S",180],["21",210],["24",240],["W",270],["30",300],["33",330]]){ x.save(); x.rotate(a*R); x.fillStyle=t.length===1?"#ffd24d":"#e9f0f7"; x.fillText(t,0,-r*.66); x.restore(); } x.restore();
+    x.fillStyle="#ffd24d"; x.beginPath(); x.moveTo(cx,cy-r*1.08); x.lineTo(cx-6*d,cy-r*1.08-9*d); x.lineTo(cx+6*d,cy-r*1.08-9*d); x.closePath(); x.fill(); x.strokeStyle="#ffd24d"; x.lineWidth=2.5*d; x.beginPath(); x.moveTo(cx,cy-r*.35); x.lineTo(cx,cy+r*.35); x.moveTo(cx-r*.35,cy+r*.05); x.lineTo(cx+r*.35,cy+r*.05); x.stroke(); x.textAlign="left";
+    tag(x,cx,cy+r*1.08+12*d,"DI: "+d3(rd)+"° · real 000°",{dp:d,fs:11.5,al:"c",c:"#ffd24d"}); tag(x,cx,cy-r*1.08-22*d,"t = "+f1(hrs)+" h",{dp:d,fs:11,al:"c",c:"#cfd8e3"});
+    return true; }
+  const sg=v=>(v>=0?"+":"−")+f1(Math.abs(v)), dir=v=>Math.abs(v)<.05?"no cambia":v>0?"<b>disminuye</b>":"<b>aumenta</b>";
+  const say=()=>{ if(qm) return; if(mode==="rig") u.out.innerHTML=spin?"<b>Rigidez en el espacio</b>: con el rotor girando, el eje <b>no se mueve</b> aunque la caja (el avión) gire a su alrededor. Es lo que usan el horizonte artificial y el DI como referencia. Más rigidez con más masa, más rpm y la masa en el borde.":"<b>Rotor parado</b>: sin giro no hay rigidez y el rozamiento lo arrastra con la caja. Vuelve a activar «Rotor girando» y compara.";
+    else if(mode==="pre") u.out.innerHTML=spin?"<b>Precesión</b>: empuja un borde y mira: el rotor reacciona como si la fuerza actuara <b>90° más allá en el sentido de giro</b> (flecha verde). Empujar el borde superior hace <b>girar el eje en horizontal</b>, no inclinarse. Velocidad de precesión = par ÷ (I·ω).":"<b>Rotor parado</b>: ahora el rotor se inclina justo hacia donde lo empujas, como cualquier objeto. Con giro, el efecto aparece 90° más allá.";
+    else if(mode==="dri"){ const r=rate(); u.out.innerHTML=`Earth rate 15 × sen ${la}° = <b>${sg(r.er)} °/h</b>${gs?` · transport wander ${gs} × tg ${la}° ÷ 60 = <b>${sg(r.tr)} °/h</b>`:""}${nut?` · tuerca (${nl}°) <b>${sg(r.nc)} °/h</b>`:""} → deriva total <b>${sg(r.tot)} °/h</b>: la lectura del DI ${dir(r.tot)}. En el hemisferio norte el earth rate hace <b>bajar</b> la lectura; la tuerca de latitud la corrige para una latitud concreta.`; } };
+  const sync=()=>{ u.qa("[data-g]").forEach(g=>{ const k=g.dataset.g; g.hidden=!(k==="rp"?(mode==="rig"||mode==="pre"):k==="p"?mode==="pre":mode==="dri"); }); };
+  const setM=m=>{ mode=m; press(u,"data-m",m); T=0; if(m==="pre"){ fk=null; ft=0; L=[1,0,0]; } if(m==="rig"){ ryaw=0; } if(m==="dri"){ hrs=0; lastLon=0; } S.go(m==="dri"?-20:m==="pre"?-62:-28,m==="dri"?cl(la*.55,-45,60):m==="pre"?24:16); sync(); say(); S.kick(); };
+  const sv=(key,v)=>{ const I=u.q(`[data-k="${key}"]`), O=u.q(`[data-o="${key}"]`); I.value=v; O.textContent=key==="gs"?(v>0?v+" kt E":v<0?(-v)+" kt O":"0 kt"):(Math.abs(v)+"° "+(v>=0?"N":"S")); };
+  ["la","gs","nl"].forEach(key=>{ const I=u.q(`[data-k="${key}"]`); I.addEventListener("input",()=>{ const v=+I.value; if(key==="la"){ la=v; if(mode==="dri") S.go(S.tY,cl(la*.55,-45,60)); } else if(key==="gs") gs=v; else nl=v; sv(key,v); hrs=0; say(); S.kick(); }); });
+  u.q("[data-sp]").addEventListener("change",e=>{ spin=e.target.checked; fk=null; ft=0; L=[1,0,0]; ryaw=0; say(); S.kick(); });
+  u.q("[data-nut]").addEventListener("change",e=>{ nut=e.target.checked; hrs=0; say(); S.kick(); });
+  u.qa("[data-f]").forEach(b=>b.addEventListener("click",()=>{ fk=b.dataset.f; ft=0; L=[1,0,0]; S.kick(); }));
+  u.q("[data-f0]").addEventListener("click",()=>{ fk=null; ft=0; L=[1,0,0]; S.kick(); });
+  const Q=quiz(u,QZ,c=>{ mode=c.s; if(c.la!=null){ la=c.la; sv("la",la); } gs=c.gs||0; sv("gs",gs); nut=c.nut!=null; u.q("[data-nut]").checked=nut; if(nut){ nl=c.nut; sv("nl",nl); } spin=true; u.q("[data-sp]").checked=true; fk=null; ft=0; L=[1,0,0]; hrs=0; lastLon=0; sync(); S.go(mode==="dri"?-20:mode==="pre"?-62:-28,mode==="dri"?cl(la*.55,-45,60):mode==="pre"?24:16); S.kick(); });
+  u.qa("[data-m]").forEach(b=>b.addEventListener("click",()=>{ const m=b.dataset.m; if(m==="quiz"){ qm=!qm; b.setAttribute("aria-pressed",qm); if(qm){ Q.start(); } else { Q.stop(); setM(mode); } return; } if(qm){ qm=false; Q.stop(); } setM(m); }));
+  sv("la",la); sv("gs",gs); sv("nl",nl); setM("rig");
+}};
+})();
+
+/* =====================================================================
+   21 · BRÚJULA MAGNÉTICA EN 3D (022): campo terrestre e inclinación (dip), errores de viraje (UNOS) y de aceleración (ANDS)
+   Modelo esquemático: error de viraje ∝ cos(rumbo), error de aceleración ∝ sen(rumbo); ambos crecen con el dip y cambian de signo en el hemisferio sur.
+   ===================================================================== */
+V.comp3d=(()=>{
+const DIP=ml=>Math.atan(2*Math.tan(ml*R))/R;
+const QZ=[
+ {q:"Hemisferio norte, viras <b>hacia el norte</b> con la brújula. ¿Cuándo nivelas?",o:["Antes de que marque el N (undershoot)","Cuando marque exactamente el N","Después de que pase el N (overshoot)"],a:0,e:"<b>UNOS</b>: Undershoot North. Pasando por el norte la brújula <b>se retrasa</b> (perezosa): nivela antes de que marque el rumbo.",s:{m:"turn",t:"N",ml:50}},
+ {q:"Hemisferio norte, viras <b>hacia el sur</b>. La brújula…",o:["Se adelanta: nivela después de que marque el S (overshoot)","Se retrasa: nivela antes","No tiene error en el sur"],a:0,e:"<b>UNOS</b>: Overshoot South. Pasando por el sur la brújula <b>se adelanta</b> (viva).",s:{m:"turn",t:"S",ml:50}},
+ {q:"Hemisferio norte, rumbo <b>270°</b> y aceleras. La brújula indica…",o:["Un viraje aparente hacia el norte","Un viraje aparente hacia el sur","Nada"],a:0,e:"<b>ANDS</b>: Accelerate North. En el 270 eso es que la lectura <b>sube</b> hacia 360.",s:{m:"acc",h:270,a:1,ml:50}},
+ {q:"Hemisferio <b>sur</b>, rumbo 090° y aceleras. La brújula indica…",o:["Un viraje aparente hacia el sur","Un viraje aparente hacia el norte","Nada"],a:0,e:"En el hemisferio sur todo va al revés: acelerar da un viraje aparente hacia el <b>sur</b>.",s:{m:"acc",h:90,a:1,ml:-45}},
+ {q:"¿En qué rumbos son <b>máximos</b> los errores de aceleración?",o:["Este y oeste","Norte y sur","En todos por igual"],a:0,e:"Aceleración: máximos en <b>E/W</b>, nulos en N/S. Viraje: máximos en <b>N/S</b>, nulos en E/W.",s:{m:"acc",h:90,a:1,ml:50}},
+ {q:"Inclinación (dip) a 45° de latitud magnética:",o:["≈ 63°","45°","≈ 27°"],a:0,e:"tg dip = 2 × tg (latitud magnética) = 2 → dip ≈ <b>63°</b>.",s:{m:"dip",ml:45}},
+ {q:"¿Por qué la brújula no es fiable cerca de los polos magnéticos?",o:["La componente horizontal H del campo tiende a cero","El campo total desaparece","La variación es siempre 0"],a:0,e:"La brújula solo usa <b>H</b>, que es máxima en el ecuador magnético y casi nula en los polos (dip ≈ 90°).",s:{m:"dip",ml:70}},
+ {q:"¿Qué causa los errores de viraje y aceleración?",o:["El dip: el CG del imán está desplazado hacia el ecuador respecto al pivote","El desvío del avión","La variación magnética"],a:0,e:"Para compensar el dip el imán es <b>pendular</b>: su CG queda del lado del ecuador. En virajes y aceleraciones la inercia sobre ese CG y la componente Z lo hacen girar.",s:{m:"dip",ml:50}}];
+return {t:"3D · Brújula magnética: dip y errores de viraje y aceleración",
+cap:"Campo de un dipolo: tg dip = 2 × tg(latitud magnética). Errores de la brújula de forma esquemática (proporcionales al dip; los reales dependen del avión, del alabeo y del líquido). Escena acelerada. Arrastra para girar.",
+init(el){
+  const ctl=row("Modo",bt("data-m","dip","Campo y dip",1)+bt("data-m","turn","Viraje (UNOS)")+bt("data-m","acc","Aceleración (ANDS)")+bt("data-m","quiz","Ponme a prueba"))
+   +row("",sl("ml","Latitud magnética (+N / −S)",-70,70,45,1),'data-g="l"')
+   +row("Virar hacia",bt("data-t","N","Norte",1)+bt("data-t","S","Sur")+bt("data-dr","1","A la derecha",1)+bt("data-dr","-1","A la izquierda"),'data-g="t" hidden')
+   +row("Rumbo",bt("data-h","90","090° (E)",1)+bt("data-h","270","270° (W)")+bt("data-a","1","Acelera",1)+bt("data-a","-1","Decelera"),'data-g="a" hidden')
+   +`<div class="v3r v3q" data-qz hidden></div>`;
+  const u=shell(el,this.t,"Avión con brújula magnética en 3D, vector del campo terrestre con su inclinación y comparación entre el rumbo real y el que marca la brújula",ctl,this.cap);
+  let mode="dip", qm=false, ml=45, tg="N", dr=1, hd=90, ac=1, T=0, hr=0, err=0, bank=0, done=false;
+  const S=orbit(u.c,{yaw:28,pit:24,ar:w=>w<620?1.05:.6,hmin:320,hmax:520,pmin:-5,pmax:85,draw}); S.anim=true;
+  const amp=()=>{ const dp=DIP(ml); return {dp,A:30*Math.sin(Math.abs(dp)*R),B:20*Math.sin(Math.abs(dp)*R),hs:ml>0?1:ml<0?-1:0}; };
+  function step(dt){ T+=dt; const a=amp();
+    if(mode==="turn"){ const st=(tg==="N"?360:180)-90*dr, tt=3, rl=T<.6?T/.6:T<.6+tt?1:Math.max(0,1-(T-.6-tt)/.6), p=cl((T-.3)/(tt+.6),0,1); hr=st+90*dr*sst(0,1,p); bank=25*dr*rl;
+      const e0=-a.A*Math.cos(hr*R)*dr*a.hs; err=T<.6+tt+.3?e0*Math.min(1,T/.6):err*Math.max(0,1-dt*1.6); if(T>.6+tt+3.6){ T=0; err=0; } }
+    else if(mode==="acc"){ hr=hd; bank=0; const on=T<3?sst(0,.8,T):0; err=on?-a.B*Math.sin(hd*R)*ac*a.hs*on:err*Math.max(0,1-dt*1.8); if(T>6){ T=0; err=0; } }
+    else { hr=30; bank=0; err=0; } }
+  function plane(x,P,psi,phi,d){ const f=[Math.sin(psi*R),0,-Math.cos(psi*R)], rt0=[Math.cos(psi*R),0,Math.sin(psi*R)], up0=[0,1,0], c=Math.cos(phi*R), s=Math.sin(phi*R), rt=vadd(vmul(rt0,c),vmul(up0,-s)), up=vadd(vmul(up0,c),vmul(rt0,s));
+    const Wp=(a,b,cc)=>vmul(vadd(vadd(vmul(f,a),vmul(rt,b)),vmul(up,cc)),.72), poly=(pts,col)=>{ const q=pts.map(P); x.fillStyle=col; x.beginPath(); q.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.closePath(); x.fill(); };
+    poly([Wp(.15,-1,0),Wp(.25,0,.02),Wp(.15,1,0),Wp(-.05,1,0),Wp(-.05,-1,0)],"#c9d6e3"); poly([Wp(-.75,-.35,0),Wp(-.65,0,.02),Wp(-.75,.35,0),Wp(-.85,.35,0),Wp(-.85,-.35,0)],"#aebdcc");
+    poly([Wp(1,0,.03),Wp(-.9,.06,.03),Wp(-.9,-.06,.03)],"#e9f0f7"); poly([Wp(-.6,0,.03),Wp(-.88,0,.32),Wp(-.9,0,.03)],"#8fa3b8"); }
+  function draw(S,dt){ const x=S.x, W=S.W, H=S.H, d=S.dp, nar=W/d<620; step(Math.min(dt,.05)); const a=amp(), k=Math.min(W*(nar?.42:.34),H*.36);
+    S.cam(k,nar?W*.5:W*.42,nar?H*.56:H*.56,[0,.3,0],9); const P=S.P;
+    x.setTransform(1,0,0,1,0,0); const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,"#0c1828"); g.addColorStop(1,"#162a3e"); x.fillStyle=g; x.fillRect(0,0,W,H);
+    x.strokeStyle="rgba(143,179,214,.22)"; x.lineWidth=1*d; for(let i=-4;i<=4;i++){ let p=P([i*.5,-.6,-2]), q=P([i*.5,-.6,2]); x.beginPath(); x.moveTo(p[0],p[1]); x.lineTo(q[0],q[1]); x.stroke(); p=P([-2,-.6,i*.5]); q=P([2,-.6,i*.5]); x.beginPath(); x.moveTo(p[0],p[1]); x.lineTo(q[0],q[1]); x.stroke(); }
+    for(const [t,v] of [["N",[0,-.6,-2.25]],["S",[0,-.6,2.25]],["E",[2.25,-.6,0]],["W",[-2.25,-.6,0]]]){ const q=P(v); tag(x,q[0],q[1],t,{dp:d,fs:12,al:"c",c:t==="N"?"#ffd24d":"#cfd8e3"}); }
+    const ar=(A,B,col,w,dash)=>{ const p=P(A), q=P(B), gg=Math.atan2(q[1]-p[1],q[0]-p[0]); x.strokeStyle=col; x.fillStyle=col; x.lineWidth=(w||3)*d; x.setLineDash(dash?[6*d,4*d]:[]); x.beginPath(); x.moveTo(p[0],p[1]); x.lineTo(q[0],q[1]); x.stroke(); x.setLineDash([]); x.beginPath(); x.moveTo(q[0],q[1]); x.lineTo(q[0]-11*d*Math.cos(gg-.4),q[1]-11*d*Math.sin(gg-.4)); x.lineTo(q[0]-11*d*Math.cos(gg+.4),q[1]-11*d*Math.sin(gg+.4)); x.closePath(); x.fill(); };
+    // campo terrestre: total, H (horizontal, al norte magnético) y Z (vertical)
+    const dp=a.dp*R, o=[-1.75,1.25,.5], Fv=[0,-Math.sin(dp)*1.2,-Math.cos(dp)*1.2], Hv=[0,0,Fv[2]], Zv=[0,Fv[1],0];
+    ar(o,vadd(o,Hv),"#6ee7a0",2.2,true); if(Math.abs(Fv[1])>.05) ar(vadd(o,Hv),vadd(o,Fv),"#55d0ff",2.2,true); ar(o,vadd(o,Fv),"#ff6b6b",3.2);
+    { const q=P(vadd(o,vmul(Fv,1.08))); tag(x,q[0],q[1]+14*d,"campo total · dip "+f0(Math.abs(a.dp))+"°",{dp:d,fs:10.5,al:"c",c:"#ffb3ad"}); const h=P(vadd(o,vmul(Hv,.5))); tag(x,h[0],h[1]-12*d,"H",{dp:d,fs:11,al:"c",c:"#b9f5cf"}); if(Math.abs(Fv[1])>.05){ const z=P(vadd(vadd(o,Hv),vmul(Zv,.5))); tag(x,z[0]+12*d,z[1],"Z",{dp:d,fs:11,al:"c",c:"#9fe0ff"}); } }
+    // avión y aguja de la brújula (marca el norte que «cree» la brújula)
+    plane(x,P,hr,bank,d);
+    const nd=-err*R, nv=[Math.sin(nd)*.75,0,-Math.cos(nd)*.75], c0=[0,.55,0];
+    ar(c0,vadd(c0,[0,0,-.8]),"rgba(255,210,77,.55)",1.6,true); ar(vadd(c0,vmul(nv,-.6)),vadd(c0,nv),"#ff4d4d",3.4);
+    { const q=P(vadd(c0,vmul(nv,1.15))); tag(x,q[0],q[1],"N de la brújula",{dp:d,fs:10.5,al:"c",c:"#ffb3ad"}); }
+    if(mode==="acc"&&T<3){ const fv=[Math.sin(hr*R),0,-Math.cos(hr*R)]; ar([0,-.2,0],vadd([0,-.2,0],vmul(fv,ac>0?1.1:-1.1)),"#ffd24d",3); const q=P(vadd([0,-.2,0],vmul(fv,ac>0?1.25:-1.25))); tag(x,q[0],q[1],ac>0?"acelera":"decelera",{dp:d,fs:10.5,al:"c",c:"#ffe7a0"}); }
+    // panel: rumbo real y lo que marca la brújula
+    const rd=((hr%360)+360)%360, cd=(((hr+err)%360)+360)%360, bw=nar?W-16*d:Math.min(W*.3,260*d), bx=nar?8*d:W-bw-10*d, by=10*d, bh=(mode==="dip"?3:2)*24*d+14*d;
+    x.fillStyle="rgba(8,16,28,.82)"; x.fillRect(bx,by,bw,bh); x.font=`700 ${13*d}px ui-monospace,Menlo,Consolas,monospace`; x.textBaseline="middle";
+    if(mode==="dip"){ const hr0=Math.cos(ml*R); [["Dip",f0(Math.abs(a.dp))+"°"],["H (fuerza directriz)",Math.round(hr0*100)+" %"],["Hemisferio",ml>0?"norte":ml<0?"sur":"ecuador magnético"]].forEach(([l,v],i)=>{ x.fillStyle="#8fa3b8"; x.fillText(l,bx+10*d,by+19*d+i*24*d); x.fillStyle="#ffd24d"; x.textAlign="right"; x.fillText(v,bx+bw-10*d,by+19*d+i*24*d); x.textAlign="left"; }); }
+    else { [["Rumbo real",d3(rd)+"°","#e9f0f7"],["Brújula",d3(cd)+"°",Math.abs(err)>2?"#ff8a80":"#6ee7a0"]].forEach(([l,v,c],i)=>{ x.fillStyle="#8fa3b8"; x.fillText(l,bx+10*d,by+19*d+i*24*d); x.fillStyle=c; x.textAlign="right"; x.fillText(v,bx+bw-10*d,by+19*d+i*24*d); x.textAlign="left"; }); }
+    return true; }
+  const say=()=>{ if(qm) return; const a=amp(), hs=ml>0?"norte":"sur";
+    if(mode==="dip") u.out.innerHTML=`Latitud magnética <b>${Math.abs(ml)}° ${ml>=0?"N":"S"}</b>: tg dip = 2 × tg ${Math.abs(ml)}° → <b>dip ${f0(Math.abs(a.dp))}°</b>. La brújula solo usa la componente horizontal <b>H</b> (verde), que aquí es el <b>${Math.round(Math.cos(ml*R)*100)} %</b> de la del ecuador: cuanto más cerca del polo, menos fuerza directriz y más errores.`;
+    else if(mode==="turn") u.out.innerHTML=ml===0?"En el <b>ecuador magnético</b> no hay dip y, por tanto, no hay error de viraje.":`Hemisferio ${hs}, viraje hacia el <b>${tg==="N"?"norte":"sur"}</b>: la brújula ${(tg==="N")===(ml>0)?"<b>se retrasa</b> (perezosa): nivela <b>antes</b> de que marque el rumbo":"<b>se adelanta</b> (viva): nivela <b>después</b> de que marque el rumbo"}. Error máximo en los rumbos N y S, nulo en E y W. Regla <b>UNOS</b> (norte): Undershoot North, Overshoot South; en el sur, al revés.`;
+    else u.out.innerHTML=ml===0?"En el <b>ecuador magnético</b> no hay dip y no hay error de aceleración.":`Hemisferio ${hs}, rumbo <b>${d3(hd)}°</b>: al ${ac>0?"acelerar":"decelerar"} la brújula marca un viraje aparente hacia el <b>${(ac>0)===(ml>0)?"norte":"sur"}</b>. Regla <b>ANDS</b> (norte): Accelerate North, Decelerate South. Máximo en E y W, nulo en N y S.`; };
+  const sync=()=>{ u.qa("[data-g]").forEach(g=>{ const k=g.dataset.g; g.hidden=!(k==="l"||(k==="t"&&mode==="turn")||(k==="a"&&mode==="acc")); }); };
+  const setMl=v=>{ ml=+v; const I=u.q('[data-k="ml"]'), O=u.q('[data-o="ml"]'); I.value=ml; O.textContent=Math.abs(ml)+"° "+(ml>=0?"N":"S"); T=0; err=0; say(); S.kick(); };
+  const setM=m=>{ mode=m; press(u,"data-m",m); T=0; err=0; sync(); say(); S.kick(); };
+  u.q('[data-k="ml"]').addEventListener("input",e=>setMl(e.target.value));
+  u.qa("[data-t]").forEach(b=>b.addEventListener("click",()=>{ tg=b.dataset.t; press(u,"data-t",tg); T=0; err=0; say(); }));
+  u.qa("[data-dr]").forEach(b=>b.addEventListener("click",()=>{ dr=+b.dataset.dr; press(u,"data-dr",dr); T=0; err=0; say(); }));
+  u.qa("[data-h]").forEach(b=>b.addEventListener("click",()=>{ hd=+b.dataset.h; press(u,"data-h",hd); T=0; err=0; say(); }));
+  u.qa("[data-a]").forEach(b=>b.addEventListener("click",()=>{ ac=+b.dataset.a; press(u,"data-a",ac); T=0; err=0; say(); }));
+  const Q=quiz(u,QZ,c=>{ const s=c.s; mode=s.m; if(s.t){ tg=s.t; press(u,"data-t",tg); dr=1; press(u,"data-dr",1); } if(s.h){ hd=s.h; press(u,"data-h",hd); ac=s.a; press(u,"data-a",ac); } setMl(s.ml); sync(); T=0; err=0; S.kick(); });
+  u.qa("[data-m]").forEach(b=>b.addEventListener("click",()=>{ const m=b.dataset.m; if(m==="quiz"){ qm=!qm; b.setAttribute("aria-pressed",qm); if(qm) Q.start(); else { Q.stop(); setM(mode); } return; } if(qm){ qm=false; Q.stop(); } setM(m); }));
+  setMl(45); setM("dip");
+}};
+})();
+
+/* =====================================================================
+   22 · TRAYECTORIA DE DESPEGUE CLASE A EN 3D (032): segmentos con un motor parado, trayectoria bruta y neta, franqueamiento de obstáculos
+   CS-25: gradientes mínimos brutos 1.º/2.º/final = 0/2,4/1,2 % (2 mot.), 0,3/2,7/1,5 % (3), 0,5/3,0/1,7 % (4); neto = bruto − 0,8/0,9/1,0 %.
+   La neta libra los obstáculos por 35 ft. Aceleración horizontal: en la neta se resta la aceleración equivalente al decremento (tramo más largo).
+   ===================================================================== */
+V.tos3d=(()=>{
+const EN={2:{m:[0,2.4,1.2],dec:.8,g1:.4},3:{m:[.3,2.7,1.5],dec:.9,g1:.7},4:{m:[.5,3,1.7],dec:1,g1:.9}}, FT=.3048, AG=.545, VS=150;
+const QZ=[
+ {q:"Gradiente bruto mínimo del <b>2.º segmento</b> de un bimotor con un motor parado:",o:["2,4 %","1,2 %","3,0 %"],a:0,e:"2,4 % (bimotor) · 2,7 % (tri) · 3,0 % (cuatri). Suele ser el segmento que <b>limita la masa</b> por ascenso.",s:{n:2}},
+ {q:"Trayectoria <b>neta</b> de un bimotor:",o:["Bruta − 0,8 %","Bruta − 1,0 %","Bruta × 0,8"],a:0,e:"Decremento: <b>0,8 %</b> (2 motores), 0,9 % (3), 1,0 % (4). Es un margen por si el avión real rinde menos.",s:{n:2}},
+ {q:"La trayectoria neta debe librar los obstáculos por al menos…",o:["35 ft en vertical","50 ft","1 000 ft"],a:0,e:"<b>35 ft</b> (50 ft si se vira con más de 15° de alabeo).",s:{n:2}},
+ {q:"Configuración del <b>2.º segmento</b>:",o:["Tren arriba, flaps de despegue, V2 y empuje de despegue","Tren abajo, flaps de despegue y VLOF","Limpio, VFTO y empuje máximo continuo"],a:0,e:"1.º: tren <b>abajo</b> (hasta recogerlo) · 2.º: tren <b>arriba</b>, flaps de despegue, <b>V2</b> · 3.º: aceleración y recogida de flaps · final: limpio, VFTO, MCT.",s:{n:2}},
+ {q:"Altura mínima para empezar a acelerar y recoger flaps (3.er segmento):",o:["400 ft","35 ft","1 500 ft"],a:0,e:"Al menos <b>400 ft</b> sobre la pista. La trayectoria de despegue termina a <b>1 500 ft</b> o al completar la configuración de ruta, lo que sea más alto.",s:{n:2}},
+ {q:"Gradiente bruto mínimo del <b>segmento final</b> (bimotor):",o:["1,2 %","2,4 %","0 %"],a:0,e:"Final: <b>1,2 %</b> (2) · 1,5 % (3) · 1,7 % (4), limpio y a VFTO con empuje máximo continuo.",s:{n:2}},
+ {q:"Obstáculo de <b>300 ft</b> a <b>3 000 m</b> del final de la TODR (35 ft). Gradiente neto mínimo aproximado:",o:["3,05 %","2,25 %","1,2 %"],a:0,e:"(300 + 35 − 35) ft = 300 ft = 91,4 m; 91,4 ÷ 3 000 = <b>3,05 %</b>. Bruto necesario (bimotor): 3,05 + 0,8 = 3,85 %.",s:{n:2,od:3,oh:300}},
+ {q:"En el 1.<sup>er</sup> segmento de un <b>cuatrimotor</b>, el gradiente bruto mínimo es…",o:["0,5 %","0 % (solo positivo)","3,0 %"],a:0,e:"1.º segmento: positivo (2 mot.), <b>0,3 %</b> (3) y <b>0,5 %</b> (4).",s:{n:4}}];
+return {t:"3D · Despegue Clase A: segmentos, trayectoria neta y obstáculos",
+cap:"Escala vertical muy exagerada. Distancias desde el final de la TODR (35 ft, «reference zero»). Ejemplo simplificado: 1.er segmento de 500 m, aceleración de 3,5 km en la bruta (en la neta se alarga) y sin virajes. Valores mínimos de CS-25; los reales salen del AFM.",
+init(el){
+  const ctl=row("Motores",bt("data-n","2","Bimotor",1)+bt("data-n","3","Trimotor")+bt("data-n","4","Cuatrimotor")+bt("data-m","quiz","Ponme a prueba"))
+   +row("",sl("g2","Gradiente bruto 2.º segmento (%)",1.5,6,3,.1)+sl("g4","Gradiente bruto final (%)",.8,4,2,.1))
+   +row("",sl("ha","Altura de aceleración (ft)",400,1200,400,50))
+   +row("Obstáculo",sl("od","Distancia (km)",.5,20,4,.5)+sl("oh","Altura (ft)",50,1200,200,10))
+   +`<div class="v3r v3q" data-qz hidden></div>`;
+  const u=shell(el,this.t,"Trayectoria de despegue con un motor parado en 3D: pista, segmentos, trayectoria bruta y neta y un obstáculo",ctl,this.cap);
+  let n=2, g2=3, g4=2, ha=400, od=4, oh=200, qm=false;
+  const S=orbit(u.c,{yaw:-14,pit:10,ar:w=>w<620?.95:.5,hmin:300,hmax:480,pmin:-5,pmax:60,draw});
+  // trayectoria: lista de puntos [x km, h ft, segmento]; dec en %
+  function path(dec){ const E=EN[n], pts=[[0,35,0]]; let X=0, h=35; const climb=(g,len)=>{ X+=len; h+=g/100*len*1000/FT; pts.push([X,h]); };
+    climb(E.g1-dec,.5); const ga=g2-dec; if(ga<=.01){ climb(ga,Math.max(8,22-X)); return {pts,lvl:null,ok:false}; } const L2=(ha-h)*FT/(ga/100)/1000; if(L2>0) climb(ga,L2); else { h=Math.max(h,ha); }
+    const lvl=X, fa=AG/(AG-9.81*dec/100); X+=3.5*fa; pts.push([X,h]); const gf=g4-dec; if(gf<=.01){ X+=6; pts.push([X,h]); return {pts,lvl,ok:false}; } const top=Math.max(1500,h); climb(gf,(top-h)*FT/(gf/100)/1000); return {pts,lvl,ok:true}; }
+  const clip=(pts,L)=>{ const o=[]; for(let i=0;i<pts.length;i++){ if(pts[i][0]<=L){ o.push(pts[i]); continue; } const a=pts[i-1]; o.push([L,a[1]+(pts[i][1]-a[1])*(L-a[0])/(pts[i][0]-a[0])]); break; } return o; };
+  const hAt=(pts,x)=>{ if(x<=pts[0][0]) return pts[0][1]; for(let i=1;i<pts.length;i++) if(x<=pts[i][0]){ const a=pts[i-1], b=pts[i]; return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]); } return pts[pts.length-1][1]; };
+  function draw(S){ const x=S.x, W=S.W, H=S.H, d=S.dp, G=path(0), N0=path(EN[n].dec), Lx=Math.max(G.pts[G.pts.length-1][0],od+2), N={pts:clip(N0.pts,Lx)}, Y=h=>h/VS, nar=W/d<620;
+    const k=Math.min(W/(Lx+5),H/(Y(1700)+4))*(nar?1.05:1); S.cam(k,W*.5,H*.58,[Lx/2-1.2,Y(700),0],Lx*3); const P=S.P;
+    x.setTransform(1,0,0,1,0,0); const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,"#0d1a2b"); g.addColorStop(.7,"#1a3149"); g.addColorStop(1,"#203a2c"); x.fillStyle=g; x.fillRect(0,0,W,H);
+    const q4=(pts,col,a)=>{ const q=pts.map(P); x.globalAlpha=a==null?1:a; x.fillStyle=col; x.beginPath(); q.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.closePath(); x.fill(); x.globalAlpha=1; };
+    const ln=(pts,col,w,dash)=>{ x.strokeStyle=col; x.lineWidth=w*d; x.setLineDash(dash?dash.map(v=>v*d):[]); x.beginPath(); pts.forEach((p,i)=>{ const q=P(p); i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]); }); x.stroke(); x.setLineDash([]); };
+    q4([[-3.5,0,-2],[Lx+1,0,-2],[Lx+1,0,2],[-3.5,0,2]],"#24402f"); q4([[-3,0,-.18],[0,0,-.18],[0,0,.18],[-3,0,.18]],"#3a4452"); ln([[-2.9,0,0],[-.1,0,0]],"#e9f0f7",1.2,[6,6]);
+    // alturas de referencia
+    for(const [h,t,c] of [[35,"35 ft",null],[ha,ha+" ft · aceleración","#9fe0ff"],[1500,"1 500 ft · fin de la trayectoria de despegue","#cfd8e3"]]){ if(!c) continue; ln([[0,Y(h),0],[Lx,Y(h),0]],"rgba(207,216,227,.35)",1,[4,5]); const q=P([Lx,Y(h),0]); tag(x,q[0],q[1]-9*d,t,{dp:d,fs:10,al:"r",c}); }
+    { const a=P([0,0,0]), b=P([0,Y(35),0]); x.strokeStyle="#ffd24d"; x.lineWidth=2*d; x.beginPath(); x.moveTo(a[0],a[1]); x.lineTo(b[0],b[1]); x.stroke(); tag(x,b[0],a[1]+14*d,"35 ft · fin TODR",{dp:d,fs:10,al:"c",c:"#ffe7a0"}); }
+    // cortina bajo la bruta, por segmentos
+    const SC=["#ff9f43","#ffd24d","#55d0ff","#6ee7a0"], NM=["1.º","2.º","3.º acelera","final"];
+    for(let i=1;i<G.pts.length&&i<=4;i++){ const a=G.pts[i-1], b=G.pts[i]; q4([[a[0],0,0],[b[0],0,0],[b[0],Y(b[1]),0],[a[0],Y(a[1]),0]],SC[i-1],.18); const m=P([(a[0]+b[0])/2,Y((a[1]+b[1])/2),0]); tag(x,m[0],m[1]-16*d,NM[i-1],{dp:d,fs:10.5,al:"c",c:SC[i-1]}); }
+    // obstáculo
+    const oz=.25, ox=od, ot=Y(oh), nh=hAt(N.pts,od), mg=nh-oh, okO=mg>=35;
+    q4([[ox-.12,0,-oz],[ox+.12,0,-oz],[ox+.12,ot,-oz],[ox-.12,ot,-oz]],"#7a5a3a"); q4([[ox+.12,0,-oz],[ox+.12,0,oz],[ox+.12,ot,oz],[ox+.12,ot,-oz]],"#5d4530"); q4([[ox-.12,ot,-oz],[ox+.12,ot,-oz],[ox+.12,ot,oz],[ox-.12,ot,oz]],"#9a7650");
+    ln([[ox,Y(oh+35),0],[ox,Y(Math.max(oh+35,nh)),0]],okO?"#6ee7a0":"#ff6b6b",2.5); ln([[ox-.35,Y(oh+35),0],[ox+.35,Y(oh+35),0]],"rgba(255,255,255,.7)",1.2,[3,3]);
+    { const q=P([ox,ot,0]); tag(x,q[0],q[1]+14*d,"obstáculo "+oh+" ft",{dp:d,fs:10.5,al:"c",c:"#e8d2b8"}); const r=P([ox,Y(Math.max(nh,oh+35)),0]); tag(x,r[0]+8*d,r[1]-12*d,mg>=35?"libra por "+f0(mg)+" ft":mg>=0?"solo "+f0(mg)+" ft":"choca: faltan "+f0(-mg)+" ft",{dp:d,fs:11,c:okO?"#b9f5cf":"#ffb3ad"}); }
+    ln(G.pts.map(p=>[p[0],Y(p[1]),0]),"#ffd24d",3.2); ln(N.pts.map(p=>[p[0],Y(p[1]),0]),"#ff6b6b",2.6,[7,5]);
+    const fs=11*d; x.font=`600 ${fs}px system-ui,sans-serif`; let yy=12*d+fs*.6; for(const [c,t] of [["#ffd24d","Trayectoria bruta (gross)"],["#ff6b6b","Trayectoria neta = bruta − "+f1(EN[n].dec)+" %"]]){ x.fillStyle="rgba(8,16,28,.75)"; x.fillRect(8*d,yy-fs*.85,x.measureText(t).width+30*d,fs*1.3); x.fillStyle=c; x.fillRect(12*d,yy-fs*.25,14*d,3*d); x.fillStyle="#e9f0f7"; x.textBaseline="middle"; x.fillText(t,30*d,yy); yy+=fs*1.5; }
+    return false; }
+  const say=()=>{ if(qm) return; const E=EN[n], N=path(E.dec), nh=hAt(N.pts,od), mg=nh-oh, req=oh*FT/(od*1000)*100, w=[];
+    if(g2<E.m[1]) w.push(`el 2.º segmento (${f1(g2)} %) <b class="bad">no llega al mínimo de ${f1(E.m[1])} %</b>: hay que bajar la masa (limitada por ascenso)`);
+    if(g4<E.m[2]) w.push(`el segmento final (${f1(g4)} %) <b class="bad">no llega al mínimo de ${f1(E.m[2])} %</b>`);
+    u.out.innerHTML=`<b>${n} motores</b>, uno parado. Mínimos brutos: 1.º ${E.m[0]?f1(E.m[0])+" %":"positivo"} · 2.º <b>${f1(E.m[1])} %</b> · final <b>${f1(E.m[2])} %</b>; neto = bruto − <b>${f1(E.dec)} %</b>. `
+     +(w.length?"Ojo: "+w.join("; ")+". ":"")
+     +`Obstáculo de ${oh} ft a ${f1(od)} km: la neta pasa a ${f0(nh)} ft → ${mg>=35?`<span class="ok">libra por ${f0(mg)} ft (≥ 35 ft)</span>`:(mg>=0?`<b class="bad">solo ${f0(mg)} ft: no libra los 35 ft</b>`:`<b class="bad">va ${f0(-mg)} ft por debajo del obstáculo</b>`)}. En línea recta desde la pantalla haría falta un neto de (${oh} + 35 − 35) ft ÷ ${f0(od*1000)} m ≈ <b>${f1(req)} %</b> (bruto ≈ ${f1(req+E.dec)} %).`; };
+  const SL={g2:v=>f1(v)+" %",g4:v=>f1(v)+" %",ha:v=>v+" ft",od:v=>f1(v)+" km",oh:v=>v+" ft"};
+  const sv=(key,v)=>{ const I=u.q(`[data-k="${key}"]`), O=u.q(`[data-o="${key}"]`); I.value=v; O.textContent=SL[key](+v); };
+  Object.keys(SL).forEach(key=>u.q(`[data-k="${key}"]`).addEventListener("input",e=>{ const v=+e.target.value; if(key==="g2") g2=v; else if(key==="g4") g4=v; else if(key==="ha") ha=v; else if(key==="od") od=v; else oh=v; sv(key,v); say(); S.kick(); }));
+  const setN=v=>{ n=v; press(u,"data-n",v); const E=EN[n]; if(g2<E.m[1]){ g2=Math.round((E.m[1]+.6)*10)/10; sv("g2",g2); } if(g4<E.m[2]){ g4=Math.round((E.m[2]+.6)*10)/10; sv("g4",g4); } say(); S.kick(); };
+  u.qa("[data-n]").forEach(b=>b.addEventListener("click",()=>setN(+b.dataset.n)));
+  const Q=quiz(u,QZ,c=>{ const s=c.s; n=s.n; press(u,"data-n",n); if(s.od){ od=s.od; sv("od",od); } if(s.oh){ oh=s.oh; sv("oh",oh); } S.kick(); });
+  u.q('[data-m="quiz"]').addEventListener("click",e=>{ qm=!qm; e.currentTarget.setAttribute("aria-pressed",qm); if(qm) Q.start(); else { Q.stop(); say(); } });
+  ["g2","g4","ha","od","oh"].forEach(key=>sv(key,{g2,g4,ha,od,oh}[key])); setN(2);
 }};
 })();
 
