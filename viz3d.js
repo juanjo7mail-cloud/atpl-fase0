@@ -1,4 +1,4 @@
-/* Láminas 3D (serie 3) y esquemas interactivos: globo, ILS/VOR, meteorología 3D, derecho de paso, CG, túnel, motor, estela, espacios aéreos A–G, METAR/TAF, en 010 señales, alturas mínimas con circuito e interceptación, proyecciones (061), oído interno (040), giróscopo y brújula (022), segmentos de despegue Clase A (032), hélice completa (081/021), vuelo transónico (081), drift-down (032) y radar/TCAS (062).
+/* Láminas 3D (serie 3) y esquemas interactivos: globo, ILS/VOR, meteorología 3D, derecho de paso, CG, túnel, motor, estela, espacios aéreos A–G, METAR/TAF, en 010 señales, alturas mínimas con circuito e interceptación, proyecciones (061), oído interno (040), giróscopo y brújula (022), segmentos de despegue Clase A (032), hélice completa (081/021), vuelo transónico (081), drift-down (032), radar/TCAS (062), chorros y CAT (050), piloto automático y autoland (022) y LMT/UTC (061).
    Motor 3D propio en canvas 2D (sin WebGL ni librerías): ligero y funciona en cualquier móvil.
    Se registran en F0Viz (viz16.js) y se montan en <div class="f0viz" data-viz="…">. Solo dibujan mientras están en pantalla. */
 (function(){
@@ -2324,6 +2324,239 @@ init(el){
   u.qa("[data-it]").forEach(b=>b.addEventListener("click",()=>{ it=b.dataset.it; tau=60; sync(); say(); }));
   const Q=quiz(u,QZ,c=>{ const s=c.s; mode=s.m; if(s.code) code=s.code; gb=!!s.gb; u.q("[data-gb]").checked=gb; if(s.it) it=s.it; tau=60; last={}; sync(); });
   setM("psr"); S.kick();
+}};
+})();
+
+/* =====================================================================
+   27 · CORRIENTES EN CHORRO Y CAT EN 3D (050.02.07): corte atmosférico mirando al este (hemisferio norte)
+   Rotura de la tropopausa, jet del frente polar y subtropical con sus isotacas, zona de CAT en el lado frío y salida.
+   Modelo didáctico: V = Vnúcleo · exp(−(Δlat/6°)² − (ΔFL/45)²) + 20 kt de fondo del oeste.
+   ===================================================================== */
+V.jet3d=(()=>{
+const QZ=[
+ {q:"¿Desde qué velocidad se habla de <b>corriente en chorro</b>?",o:["60 kt en el núcleo","30 kt","120 kt"],a:0,e:"Jet stream: banda estrecha de viento fuerte con núcleo de <b>60 kt o más</b>. En la SIGWX se dibujan desde 80 kt.",s:{la:45,fl:300}},
+ {q:"El <b>jet del frente polar</b> se encuentra típicamente…",o:["Hacia FL300, entre 40° y 60° de latitud","Hacia FL450, a 25–30°","En superficie, en el frente"],a:0,e:"Jet polar: unos <b>FL300</b>, 40–60°, serpenteante y discontinuo. El <b>subtropical</b>, más alto (≈ FL400) y a 25–30°, más continuo.",s:{la:50,fl:300}},
+ {q:"¿Hacia dónde sopla el jet stream?",o:["De oeste a este, en los dos hemisferios","De este a oeste","Hacia el polo"],a:0,e:"Siempre <b>del oeste</b>: el vuelo hacia el este lo aprovecha y el que va al oeste lo evita.",s:{la:45,fl:300}},
+ {q:"¿Dónde es más probable la <b>CAT</b> asociada al jet?",o:["En el lado frío (polar) del núcleo, algo por debajo de la tropopausa","En el centro del núcleo","En el lado cálido, muy por encima de la tropopausa"],a:0,e:"La cizalladura es máxima en el <b>lado frío</b> (de bajas presiones) y junto a la rotura de la tropopausa. El núcleo suele ser liso.",s:{la:45.5,fl:285}},
+ {q:"Estás en CAT cerca de un jet. ¿Qué haces?",o:["Cambiar de nivel y apartarte hacia el lado cálido","Mantener nivel y rumbo","Subir hasta el núcleo"],a:0,e:"Salir de la zona de cizalladura: <b>cambio de nivel</b> (unos miles de pies) y/o desplazarse hacia el <b>lado cálido</b>; velocidad de penetración en turbulencia.",s:{la:45.5,fl:285}},
+ {q:"¿Qué origina el jet stream?",o:["Un fuerte gradiente horizontal de temperatura entre dos masas de aire","La rotación del Sol","El rozamiento con las montañas"],a:0,e:"El contraste térmico hace que el gradiente de presión crezca con la altura: <b>viento térmico</b>. Sin contraste de masas no hay jet.",s:{la:45,fl:300}},
+ {q:"En <b>invierno</b> el jet polar…",o:["Es más fuerte y está más al sur","Es más débil y más al norte","Desaparece"],a:0,e:"En invierno el contraste térmico es mayor: chorro <b>más fuerte</b> y desplazado hacia el <b>ecuador</b>.",s:{la:42,fl:300,w:1}},
+ {q:"El núcleo del jet está…",o:["En el aire cálido, justo bajo la tropopausa, en su rotura","En el aire frío, sobre la tropopausa polar","En la estratosfera"],a:0,e:"El núcleo queda en el <b>aire cálido</b>, bajo la tropopausa, donde ésta se rompe entre la polar (baja) y la de latitudes medias o tropical (alta).",s:{la:42,fl:310}}];
+return {t:"3D · Corrientes en chorro y turbulencia en aire claro (CAT)",
+cap:"Corte esquemático del hemisferio norte mirando hacia el este (el norte queda a la izquierda). Vertical muy exagerada; el chorro serpentea a lo largo de su recorrido. Isotacas de 60, 100 y 140 kt. Datos típicos de los manuales: el real se lee en las cartas de viento y SIGWX.",
+init(el){
+  const ctl=row("Vista",bt("data-v","cut","Corte (mirando al este)",1)+bt("data-v","34","3/4")+bt("data-v","pl","Planta")+bt("data-m","quiz","Ponme a prueba"))
+   +row("",bt("data-s","w","Invierno",1)+bt("data-s","s","Verano")+`<label class="v3k"><input type="checkbox" data-st checked> Jet subtropical</label>`)
+   +row("Tu avión",sl("la","Latitud",22,66,48,.5)+sl("fl","Nivel de vuelo",200,450,330,5))+`<div class="v3r v3q" data-qz hidden></div>`;
+  const u=shell(el,this.t,"Corte atmosférico en 3D con la tropopausa, los chorros polar y subtropical y la zona de turbulencia en aire claro",ctl,this.cap);
+  let win=true, stj=true, la=48, fl=330, qm=false, view="cut", T=0;
+  const S=orbit(u.c,{yaw:180,pit:6,ar:w=>w<620?1.05:.58,hmin:320,hmax:520,pmin:-5,pmax:89,draw}); S.anim=true;
+  const PJ=()=>win?{lat:42,fl:300,v:170}:{lat:54,fl:310,v:110}, ST=()=>({lat:28,fl:395,v:win?140:100});
+  const wind=(lat,f)=>{ let v=20; const js=[PJ()]; if(stj) js.push(ST()); for(const j of js) v+=j.v*Math.exp(-Math.pow((lat-j.lat)/6,2)-Math.pow((f-j.fl)/45,2)); return v; };
+  const CAT=()=>{ const p=PJ(), c=[{lat:p.lat+3.2,fl:p.fl-18,rl:3.6,rf:38}]; if(stj){ const s=ST(); c.push({lat:s.lat+2.5,fl:s.fl-20,rl:2.6,rf:28}); } return c; };
+  const inCat=()=>CAT().some(c=>((la-c.lat)/c.rl)**2+((fl-c.fl)/c.rf)**2<=1);
+  const X=lat=>(lat-45)/7, Y=f=>f/75, Z0=-4, Z1=4, mz=z=>1.2*Math.sin(z*.55);
+  const W3=(lat,f,z)=>[X(lat+mz(z)),Y(f),z];
+  function draw(S,dt){ const x=S.x, W=S.W, H=S.H, d=S.dp, nar=W/d<620; dt=Math.min(dt,.05); T+=dt;
+    const k=Math.min(W/(nar?7:9),H/8.5); S.cam(k,W*.5,H*.56,[0,3.2,0],30); const P=S.P;
+    x.setTransform(1,0,0,1,0,0); const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,"#0a1424"); g.addColorStop(1,"#1a3350"); x.fillStyle=g; x.fillRect(0,0,W,H);
+    const items=[], poly=(w,col,a,zb)=>{ const q=w.map(P); items.push({z:q.reduce((s,v)=>s+v[2],0)/q.length+(zb||0),f:()=>{ x.globalAlpha=a==null?1:a; x.fillStyle=col; x.beginPath(); q.forEach((v,i)=>i?x.lineTo(v[0],v[1]):x.moveTo(v[0],v[1])); x.closePath(); x.fill(); x.globalAlpha=1; }}); };
+    const p=PJ(), s=ST();
+    // suelo
+    poly([[X(70),0,Z0],[X(20),0,Z0],[X(20),0,Z1],[X(70),0,Z1]],"#2d4a33",1,-50);
+    // masas de aire en el fondo
+    const trop=lat=>lat>=p.lat+1.5?(win?265:285):stj&&lat<=s.lat-1.5?480:(stj?355:355+Math.max(0,p.lat-lat)*1.4);
+    const back=Z1, cold=[], warm=[]; for(let l=70;l>=p.lat+1.5;l-=2) cold.push([X(l),Y(trop(l)),back]); cold.push([X(p.lat+1.5),0,back],[X(70),0,back]);
+    poly(cold,"#3a78d0",.22,-40); const wpts=[]; for(let l=p.lat-1.5;l>=20;l-=1){ const t2=trop(l); if(t2!=null) wpts.push([X(l),Y(t2),back]); } wpts.push([X(20),0,back],[X(p.lat-1.5),0,back]); poly(wpts,"#e08a3a",.18,-40);
+    // tropopausas (superficies a lo largo del recorrido, con su rotura)
+    const tsurf=(l0,l1,f0,f1,col)=>{ for(let z=Z0;z<Z1;z+=1){ poly([W3(l0,f0,z),W3(l1,f1,z),W3(l1,f1,z+1),W3(l0,f0,z+1)],col,.28,-1); } };
+    tsurf(70,p.lat-1,win?265:285,win?265:285,"#c9a6ff"); if(stj){ tsurf(p.lat+1.5,s.lat-1,355,365,"#c9a6ff"); tsurf(s.lat+1.5,20,480,480,"#c9a6ff"); } else tsurf(p.lat+1.5,20,355,420,"#c9a6ff");
+    // isotacas: tubos de 60 y 100 kt y núcleo
+    const tube=(j,V,col,a)=>{ const r=Math.sqrt(Math.log(j.v/V)); if(!isFinite(r)||r<=0) return; const al=6*r, af=45*r, N=18; for(let z=Z0;z<Z1;z+=.8){ for(let i=0;i<N;i++){ const t0=i/N*2*Math.PI, t1=(i+1)/N*2*Math.PI, e=(t,zz)=>W3(j.lat+al*Math.cos(t),j.fl+af*Math.sin(t),zz); poly([e(t0,z),e(t1,z),e(t1,z+.8),e(t0,z+.8)],col,a); } } };
+    const jets=[p]; if(stj) jets.push(s); for(const j of jets){ tube(j,60,"#55d0ff",.07); tube(j,100,"#55d0ff",.12); }
+    // CAT (lado frío)
+    for(const c of CAT()) for(let z=Z0;z<Z1;z+=.8){ const N=14; for(let i=0;i<N;i++){ const t0=i/N*2*Math.PI, t1=(i+1)/N*2*Math.PI, e=(t,zz)=>W3(c.lat+c.rl*Math.cos(t),c.fl+c.rf*Math.sin(t),zz); poly([e(t0,z),e(t1,z),e(t1,z+.8),e(t0,z+.8)],"#ff5a4f",.07); } }
+    items.sort((a,b)=>a.z-b.z).forEach(o=>o.f());
+    // corte frontal: elipses de isotacas y núcleo
+    const ell=(cl0,cf,al,af,col,w,dash,z)=>{ x.strokeStyle=col; x.lineWidth=w*d; x.setLineDash(dash?[4*d,3*d]:[]); x.beginPath(); for(let i=0;i<=40;i++){ const t=i/40*2*Math.PI, q=P(W3(cl0+al*Math.cos(t),cf+af*Math.sin(t),z)); i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]); } x.stroke(); x.setLineDash([]); };
+    for(const j of jets){ for(const [V,col] of [[60,"#9fe0ff"],[100,"#55d0ff"],[140,"#ffffff"]]){ const r=Math.sqrt(Math.log(j.v/V)); if(r>0) ell(j.lat,j.fl,6*r,45*r,col,V===140?2.4:1.6,false,Z0); }
+      const q=P(W3(j.lat,j.fl,Z0)); x.fillStyle="#fff"; x.beginPath(); x.arc(q[0],q[1],4*d,0,7); x.fill();
+      const lab=j===p?`jet polar · ${j.v} kt · FL${j.fl}`:`jet subtropical · ${j.v} kt · FL${j.fl}`, qq=P(W3(j.lat,j.fl+70,Z0)); tag(x,qq[0],qq[1],lab,{dp:d,fs:10.5,al:"c",c:"#cfeeff"}); }
+    for(const c of CAT()) ell(c.lat,c.fl,c.rl,c.rf,"#ff6b6b",2,true,Z0);
+    { const c=CAT()[0], q=P(W3(c.lat+c.rl+.5,c.fl-c.rf-12,Z0)); tag(x,q[0],q[1],"CAT: lado frío, junto a la tropopausa",{dp:d,fs:10.5,al:"c",c:"#ffb3ad"}); }
+    // partículas del flujo en el núcleo (del oeste: hacia +z, alejándose)
+    for(const j of jets) for(let i=0;i<18;i++){ const zz=Z0+((i/18+T*.12*j.v/150)%1)*(Z1-Z0), a=i*2.4, q=P(W3(j.lat+2.2*Math.cos(a),j.fl+14*Math.sin(a),zz)); x.fillStyle="rgba(200,240,255,.9)"; x.beginPath(); x.arc(q[0],q[1],2.2*d,0,7); x.fill(); }
+    // rótulos de masas y orientación
+    const L2=(lat,f,t,c)=>{ const q=P(W3(lat,f,Z0)); tag(x,q[0],q[1],t,{dp:d,fs:10.5,al:"c",c}); };
+    L2(63,140,"aire polar frío","#9fc8ff"); L2(27,170,"aire tropical cálido","#ffcf9a"); L2(64,(win?265:285)+18,"tropopausa polar","#e0ccff"); if(stj) L2(22,495,"tropopausa tropical","#e0ccff");
+    if(!nar){ L2(70,25,"N ←","#fff"); L2(20,25,"→ S","#fff"); }
+    // tu avión
+    const ic=inCat(), a3=W3(la,fl,Z0+.5), q=P(a3), sh=ic?(Math.random()-.5)*5*d:0; x.fillStyle=ic?"#ff6b6b":"#ffd24d"; x.beginPath(); x.arc(q[0]+sh,q[1]+sh,6*d,0,7); x.fill(); x.strokeStyle="#12202f"; x.lineWidth=1.5*d; x.stroke();
+    tag(x,10*d,18*d,`Tu avión: FL${fl} a ${f1(la)}° N · viento del oeste ${f0(wind(la,fl))} kt${ic?" · EN CAT":""}`,{dp:d,fs:11.5,c:ic?"#ff8a80":"#ffd24d",w:700});
+    return true; }
+  const say=()=>{ if(qm) return; const v=wind(la,fl), ic=inCat(), p=PJ();
+    u.out.innerHTML=`<b>${win?"Invierno":"Verano"}</b>: jet polar de <b>${p.v} kt</b> a FL${p.fl} y ${p.lat}° N, en la <b>rotura de la tropopausa</b>, en el aire cálido y justo por debajo de la tropopausa${stj?"; jet subtropical más alto (FL395) a 28° N":""}. Sopla <b>del oeste</b>. En tu posición, viento ≈ <b>${f0(v)} kt</b>${v>=60?" (dentro del chorro)":""}. `+(ic?`<b class="bad">Estás en la zona de CAT</b>: lado frío del chorro, donde la cizalladura es máxima. Sal <b>cambiando de nivel</b> (unos miles de pies) y/o <b>apartándote hacia el lado cálido</b> (al sur en el hemisferio norte), a velocidad de penetración en turbulencia.`:"Fuera de la zona de CAT. La peor turbulencia está en el <b>lado frío</b> del núcleo, cerca de la tropopausa; el núcleo suele ser liso."); };
+  const SL={la:v=>f1(v)+"° N",fl:v=>"FL"+v}, sv=(k2,v)=>{ u.q(`[data-k="${k2}"]`).value=v; u.q(`[data-o="${k2}"]`).textContent=SL[k2](+v); };
+  ["la","fl"].forEach(k2=>u.q(`[data-k="${k2}"]`).addEventListener("input",e=>{ if(k2==="la") la=+e.target.value; else fl=+e.target.value; sv(k2,e.target.value); say(); }));
+  u.qa("[data-s]").forEach(b=>b.addEventListener("click",()=>{ win=b.dataset.s==="w"; press(u,"data-s",b.dataset.s); say(); }));
+  u.q("[data-st]").addEventListener("change",e=>{ stj=e.target.checked; say(); });
+  const VW={cut:[180,6],"34":[148,22],pl:[180,89]}; u.qa("[data-v]").forEach(b=>b.addEventListener("click",()=>{ view=b.dataset.v; const a=VW[view]; S.go(a[0],a[1]); press(u,"data-v",view); }));
+  const Q=quiz(u,QZ,c=>{ const s=c.s; la=s.la; fl=s.fl; sv("la",la); sv("fl",fl); win=true; press(u,"data-s","w"); });
+  u.q('[data-m="quiz"]').addEventListener("click",e=>{ qm=!qm; e.currentTarget.setAttribute("aria-pressed",qm); if(qm) Q.start(); else { Q.stop(); say(); } });
+  sv("la",la); sv("fl",fl); say(); S.kick();
+}};
+})();
+
+/* =====================================================================
+   28 · PILOTO AUTOMÁTICO, FMA Y AUTOLAND (022.06 · 022.09): perfil del vuelo en 3D + MCP y PFD con el FMA
+   Terminología tipo Boeing (entre paréntesis el equivalente Airbus). Qué canal controla la velocidad y cuál la trayectoria en cada fase.
+   ===================================================================== */
+V.afcs3d=(()=>{
+const PH=[
+ {k:"clb",n:"Ascenso · FLCH",at:"THR",rl:"LNAV",pt:"FLCH SPD",arm:["","","ALT"],ap:"CMD",btn:["FLCH","LNAV","CMD A"],pitch:12,spd:"280",alt:"FL180 ↑",who:"<b>Empuje fijo</b> (THR, empuje de ascenso) y la <b>velocidad la mantiene el cabeceo</b>: si sobra velocidad, el morro sube. Es el «open climb» de Airbus (THR CLB + OP CLB).",seg:[.06,.24]},
+ {k:"vclb",n:"Ascenso · VNAV",at:"THR REF",rl:"LNAV",pt:"VNAV SPD",arm:["","",""],ap:"CMD",btn:["VNAV","LNAV","CMD A"],pitch:10,spd:"300",alt:"FL280 ↑",who:"Igual que FLCH pero gestionado por el FMS: <b>empuje de referencia</b> y velocidad por cabeceo, respetando las restricciones de la SID (CLB en Airbus).",seg:[.06,.24]},
+ {k:"cru",n:"Crucero · ALT HOLD",at:"SPD",rl:"LNAV",pt:"ALT HOLD",arm:["","",""],ap:"CMD",btn:["ALT HLD","LNAV","CMD A","SPD"],pitch:2,spd:"M .78",alt:"FL370",who:"Ahora se intercambian: el <b>cabeceo mantiene la altitud</b> y el <b>autothrottle mantiene la velocidad</b> (SPD/MACH). En VNAV sería VNAV PTH.",seg:[.24,.52]},
+ {k:"des",n:"Descenso · VNAV",at:"IDLE → HOLD",rl:"LNAV",pt:"VNAV PTH",arm:["","","G/S"],ap:"CMD",btn:["VNAV","LNAV","CMD A"],pitch:-2,spd:"280",alt:"FL220 ↓",who:"Descenso gestionado: gases a <b>IDLE</b> y luego <b>HOLD</b> (el piloto puede moverlos); el <b>cabeceo sigue la senda</b> calculada por el FMS (DES / managed en Airbus). Si la velocidad se escapa, el FMS avisa (DRAG REQUIRED).",seg:[.52,.76]},
+ {k:"app",n:"Aproximación ILS · LOC / G/S",at:"SPD",rl:"LOC",pt:"G/S",arm:["","",""],ap:"CMD",btn:["APP","CMD A","CMD B","SPD"],pitch:-1,spd:"140",alt:"2 000 ft",who:"Con APP se <b>arman</b> LOC y G/S (en blanco o azul) y pasan a <b>activos</b> (verde) al capturarlos. El <b>cabeceo sigue la senda</b> y el autothrottle mantiene la velocidad de aproximación.",seg:[.76,.9]},
+ {k:"land",n:"Autoland · LAND / FLARE / ROLLOUT",at:"SPD",rl:"LOC",pt:"G/S",arm:["","","FLARE"],ap:"LAND 3",btn:["APP","CMD A","CMD B","CMD C"],pitch:-1,spd:"140",alt:"",who:"",seg:[.9,1]}];
+const QZ=[
+ {q:"En <b>FLCH</b> (o OP CLB) durante el ascenso, ¿quién mantiene la velocidad?",o:["El cabeceo (elevador); el empuje queda fijo en THR","El autothrottle","Nadie: la velocidad cambia libremente"],a:0,e:"FLCH: <b>empuje fijo</b> de ascenso y <b>velocidad por cabeceo</b>. Por eso, si baja la velocidad, el morro baja.",s:"clb"},
+ {q:"En crucero con <b>ALT HOLD</b>, ¿quién mantiene la velocidad?",o:["El autothrottle (SPD)","El cabeceo","El FMS mediante el elevador"],a:0,e:"El cabeceo mantiene la <b>altitud</b> y el <b>autothrottle</b> la velocidad: los papeles cambian respecto a FLCH.",s:"cru"},
+ {q:"En el FMA, un modo escrito en <b>blanco</b> (Boeing) o <b>azul</b> (Airbus) está…",o:["Armado: se activará cuando se cumplan sus condiciones","Activo","Fallado"],a:0,e:"<b>Armado</b> = preparado (blanco/azul); <b>activo</b> = en verde. Ej.: LOC y G/S armados al pulsar APP.",s:"app"},
+ {q:"Sistema de autoland <b>fail-passive</b>: tras un fallo…",o:["Se desconecta sin desviar el avión de forma significativa y el piloto toma el mando","Sigue aterrizando solo","Hace motor y al aire automáticamente"],a:0,e:"Fail-passive: el fallo <b>no provoca desviaciones peligrosas</b>, pero el sistema deja de aterrizar: aterrizas tú (si tienes referencias) o motor y al aire.",s:"land",fp:1},
+ {q:"Sistema <b>fail-operational</b>: un fallo por debajo de la <b>alert height</b>…",o:["No obliga a hacer motor y al aire: el autoland continúa","Obliga siempre a motor y al aire","Desconecta el autothrottle"],a:0,e:"Fail-operational (p. ej. LAND 3, tres AP): por debajo de la <b>alert height</b> (unos 100 ft) un fallo no impide completar el aterrizaje automático.",s:"land"},
+ {q:"¿Qué ocurre hacia <b>50 ft</b> de radioaltímetro en un autoland?",o:["FLARE: el AP levanta el morro y luego RETARD lleva los gases a ralentí","LOC: captura el localizador","ROLLOUT: frena el avión"],a:0,e:"Secuencia típica: LAND 3/2 a 1 500 ft → <b>FLARE</b> a ~50 ft → <b>RETARD</b> a ~25 ft → <b>ROLLOUT</b> al tocar (sigue el eje con el LOC).",s:"land"},
+ {q:"En descenso <b>VNAV PTH</b> con los gases en IDLE/HOLD, ¿qué mantiene el cabeceo?",o:["La senda vertical calculada por el FMS","La velocidad","El rumbo"],a:0,e:"VNAV PTH: el <b>cabeceo sigue la senda</b>. La velocidad queda libre dentro de márgenes; si se sale, hay que añadir resistencia.",s:"des"},
+ {q:"¿Qué necesita un <b>autoland CAT III</b>?",o:["Varios AP y receptores ILS independientes, radioaltímetros y autothrottle","Un solo AP y un GPS","Solo el flight director"],a:0,e:"Redundancia: <b>2–3 pilotos automáticos</b>, <b>2 o más</b> receptores ILS y radioaltímetros, <b>autothrottle</b> y, en tierra, un ILS de categoría III.",s:"land"}];
+return {t:"Piloto automático: FMA, modos de cabeceo y empuje, y autoland CAT III",
+cap:"Simulador visual con nombres tipo Boeing (Airbus usa otros: OP CLB, CLB, DES, EXPED…). Colores del FMA: verde activo, blanco armado, ámbar aviso. Perfil del vuelo en 3D con la vertical exagerada; arrástralo para girarlo. Alturas del autoland orientativas: cada avión tiene las suyas.",
+init(el){
+  const ctl=row("Fase",PH.map((p,i)=>bt("data-p",p.k,p.n,!i)).join(""))
+   +row("Autoland",bt("data-fo","op","Fail-operational (3 AP · LAND 3)",1)+bt("data-fo","fp","Fail-passive (2 AP · LAND 2)")+`<button type="button" data-fail>⚠ Falla un canal</button><button type="button" data-rs>⟲ Repetir</button>`,'data-g="ld" hidden')
+   +row("",bt("data-m","quiz","Ponme a prueba"))+`<div class="v3r v3q" data-qz hidden></div>`;
+  const u=shell(el,this.t,"Perfil de vuelo en 3D con el avión y, al lado, el panel de modos (MCP) y el PFD con el anunciador de modos (FMA)",ctl,this.cap);
+  let ph="clb", fop=true, fail=null, ra=1500, qm=false, T=0;
+  const S=orbit(u.c,{yaw:-30,pit:18,ar:w=>w<620?1.45:.6,hmin:380,hmax:560,pmin:0,pmax:85,draw}); S.anim=true;
+  // perfil: x a lo largo de la ruta, y altitud (exagerada), z con los virajes de LNAV
+  const prof=t=>{ const xx=t*20, z=Math.sin(xx*.33)*1.1*(t>.06&&t<.88?1:0); let a; if(t<.06) a=0; else if(t<.24) a=(t-.06)/.18*6; else if(t<.52) a=6; else if(t<.76) a=6-(t-.52)/.24*5.4; else if(t<.79) a=.6; else a=.6*(1-(t-.79)/.21); return [xx,a,z]; };
+  const land=()=>{ const P0=PH.find(p=>p.k==="land"); let at="SPD", rl="LOC", pt="G/S", arm=["","","FLARE"], ap=fop?"LAND 3":"LAND 2", apc="#6ee7a0", warn="";
+    if(ra<=1500&&ra>50) { pt="G/S"; }
+    if(ra<=50){ pt="FLARE"; arm=["","",""]; } if(ra<=25){ at="RETARD"; } if(ra<=0){ rl="ROLLOUT"; at="IDLE"; }
+    if(fail!=null){ if(fop){ if(fail<100){ ap="LAND 2"; apc="#ffd24d"; warn="NO LAND 3 · sigue el autoland"; } else { ap="LAND 2"; apc="#ffd24d"; warn="NO LAND 3 · manda la DH"; } } else { ap="AP OFF"; apc="#ff5a4f"; at=ra>0?"A/T":at; rl=""; pt=""; arm=["","",""]; warn="AUTOPILOT DISCONNECT"; } }
+    return {at,rl,pt,arm,ap,apc,warn,btn:P0.btn,pitch:ra<=50&&ra>0?3:-2.5,spd:"140",alt:Math.max(0,Math.round(ra))+" RA"}; };
+  function panel(x,bx,by,bw,bh,d,M){ x.fillStyle="#05080d"; x.fillRect(bx,by,bw,bh);
+    // FMA
+    const fh=Math.min(46*d,bh*.17), cw=bw/4, col=[M.at,M.rl,M.pt,M.ap], arm=[...M.arm,""], cc=["#6ee7a0","#6ee7a0","#6ee7a0",M.apc||"#6ee7a0"];
+    for(let i=0;i<4;i++){ x.strokeStyle="#3a4b5e"; x.lineWidth=d; x.strokeRect(bx+i*cw,by,cw,fh); x.textAlign="center"; x.font=`700 ${Math.min(13*d,cw/7.2)}px ui-monospace,Menlo,monospace`; x.fillStyle=cc[i]; x.textBaseline="middle"; if(col[i]) x.fillText(col[i],bx+i*cw+cw/2,by+fh*.36); if(arm[i]){ x.font=`600 ${Math.min(11*d,cw/8)}px ui-monospace,Menlo,monospace`; x.fillStyle="#e9f0f7"; x.fillText(arm[i],bx+i*cw+cw/2,by+fh*.76); } }
+    x.font=`600 ${9*d}px system-ui,sans-serif`; x.fillStyle="#8fa3b8"; ["EMPUJE · A/THR","LATERAL","CABECEO","AP / AUTOLAND"].forEach((t,i)=>x.fillText(t,bx+i*cw+cw/2,by+fh+9*d));
+    // ADI
+    const ay=by+fh+18*d, ah=bh*.5, acx=bx+bw/2, acy=ay+ah/2, r=Math.min(ah*.46,bw*.26);
+    x.save(); x.beginPath(); x.arc(acx,acy,r,0,7); x.clip(); const off=M.pitch*r/20; x.fillStyle="#3f78b8"; x.fillRect(acx-r,acy-r,2*r,r+off); x.fillStyle="#7a5a3a"; x.fillRect(acx-r,acy+off,2*r,r*2); x.strokeStyle="#fff"; x.lineWidth=1.4*d; x.beginPath(); x.moveTo(acx-r,acy+off); x.lineTo(acx+r,acy+off); x.stroke(); x.restore();
+    x.strokeStyle="#ffd24d"; x.lineWidth=3*d; x.beginPath(); x.moveTo(acx-r*.6,acy); x.lineTo(acx-r*.18,acy); x.moveTo(acx+r*.18,acy); x.lineTo(acx+r*.6,acy); x.stroke(); x.fillStyle="#ffd24d"; x.fillRect(acx-2*d,acy-2*d,4*d,4*d);
+    // cintas de velocidad y altitud
+    const tw=Math.min(54*d,bw*.2); x.fillStyle="#1b2633"; x.fillRect(bx+6*d,acy-14*d,tw,28*d); x.fillRect(bx+bw-tw-6*d,acy-14*d,tw,28*d); x.font=`700 ${12*d}px ui-monospace,Menlo,monospace`; x.fillStyle="#fff"; x.fillText(M.spd,bx+6*d+tw/2,acy); x.fillText(M.alt,bx+bw-tw/2-6*d,acy);
+    if(M.warn){ x.font=`800 ${11*d}px system-ui,sans-serif`; x.fillStyle=M.apc==="#ff5a4f"?"#ff5a4f":"#ffb347"; x.fillText(M.warn,acx,ay+ah+8*d); }
+    // MCP
+    const my=by+bh*.78, mh=bh*.2; x.fillStyle="#2b333d"; x.fillRect(bx,my,bw,mh); const BT=["A/T","SPD","FLCH","VNAV","LNAV","ALT HLD","APP","CMD A","CMD B","CMD C"], per=5, bw2=bw/per;
+    BT.forEach((t,i)=>{ const cx2=bx+(i%per)*bw2+bw2/2, cy2=my+mh*(i<per?.3:.74), on=t==="A/T"||M.btn.includes(t)||(t==="SPD"&&M.at==="SPD"); x.fillStyle=on?"#1f3b2a":"#1a2029"; x.fillRect(cx2-bw2*.44,cy2-mh*.18,bw2*.88,mh*.36); x.font=`700 ${Math.min(10*d,bw2/6)}px system-ui,sans-serif`; x.fillStyle=on?"#6ee7a0":"#8fa3b8"; x.fillText(t,cx2,cy2); if(on){ x.fillStyle="#6ee7a0"; x.fillRect(cx2-bw2*.12,cy2-mh*.16,bw2*.24,2*d); } });
+    x.textAlign="left"; }
+  function draw(S,dt){ const x=S.x, W=S.W, H=S.H, d=S.dp, nar=W/d<620; dt=Math.min(dt,.05); T+=dt;
+    x.setTransform(1,0,0,1,0,0); const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,"#0b1626"); g.addColorStop(1,"#17304a"); x.fillStyle=g; x.fillRect(0,0,W,H);
+    const P0=PH.find(p=>p.k===ph); if(ph==="land"){ if(ra>-20) ra-=dt*(ra>200?160:ra>60?60:25); else { ra=1500; fail=null; } }
+    // escena 3D
+    const k=nar?Math.min(W/22,H*.4/8):Math.min(W*.55/22,H/9); S.cam(k,nar?W*.5:W*.3,nar?H*.26:H*.58,[10,2.5,0],80); const P=S.P;
+    const pts=[]; for(let i=0;i<=200;i++) pts.push(prof(i/200));
+    x.fillStyle="rgba(60,90,60,.5)"; { const q=[[-1,0,-3],[21,0,-3],[21,0,3],[-1,0,3]].map(P); x.beginPath(); q.forEach((v,i)=>i?x.lineTo(v[0],v[1]):x.moveTo(v[0],v[1])); x.closePath(); x.fill(); }
+    for(const rx of [0,19.4]){ const q=[[rx-.5,0,-.08],[rx+.6,0,-.08],[rx+.6,0,.08],[rx-.5,0,.08]].map(P); x.fillStyle="#3c4046"; x.beginPath(); q.forEach((v,i)=>i?x.lineTo(v[0],v[1]):x.moveTo(v[0],v[1])); x.closePath(); x.fill(); }
+    if(ph==="app"||ph==="land"){ const a=P([20,0,0]), b=P([14,2.2,0]), c=P([14,.2,0]); x.fillStyle="rgba(110,231,160,.12)"; x.beginPath(); x.moveTo(a[0],a[1]); x.lineTo(b[0],b[1]); x.lineTo(c[0],c[1]); x.closePath(); x.fill(); }
+    x.lineWidth=2*d; for(let i=0;i<pts.length-1;i++){ const t=i/200, on=t>=P0.seg[0]&&t<=P0.seg[1]; const a=P(pts[i]), b=P(pts[i+1]); x.strokeStyle=on?"#ffd24d":"rgba(233,240,247,.35)"; x.lineWidth=(on?3.4:1.6)*d; x.beginPath(); x.moveTo(a[0],a[1]); x.lineTo(b[0],b[1]); x.stroke(); }
+    let tt; if(ph==="land") tt=P0.seg[0]+(1-Math.max(0,ra)/1500)*(P0.seg[1]-P0.seg[0]); else tt=P0.seg[0]+((T*.08)%1)*(P0.seg[1]-P0.seg[0]); const ac=P(prof(tt)); x.fillStyle="#fff"; x.beginPath(); x.arc(ac[0],ac[1],5*d,0,7); x.fill();
+    for(const [t,lab] of [[.15,"FLCH / VNAV SPD"],[.38,"ALT HOLD"],[.64,"VNAV PTH"],[.84,"LOC · G/S"],[.97,"LAND"]]){ const q=P(vadd(prof(t),[0,.9,0])); if(!nar||t===.38||t===.84) tag(x,q[0],q[1],lab,{dp:d,fs:10,al:"c",c:Math.abs(t-(P0.seg[0]+P0.seg[1])/2)<.13?"#ffd24d":"#cfd8e3"}); }
+    // panel
+    const M=ph==="land"?land():P0, bx=nar?8*d:W*.6, by=nar?H*.46:12*d, bw=nar?W-16*d:W*.38, bh=nar?H*.52:H-24*d; panel(x,bx,by,bw,bh,d,M);
+    return true; }
+  const say=()=>{ if(qm) return; const P0=PH.find(p=>p.k===ph);
+    if(ph!=="land"){ u.out.innerHTML=`<b>${P0.n}</b> · FMA: <b>${P0.at}</b> | <b>${P0.rl}</b> | <b>${P0.pt}</b>${P0.arm[2]?` (armado: ${P0.arm[2]})`:""}. ${P0.who}`; return; }
+    u.out.innerHTML=`<b>Autoland ${fop?"fail-operational (LAND 3)":"fail-passive (LAND 2)"}</b>: a 1 500 ft RA aparece ${fop?"LAND 3":"LAND 2"}; hacia 50 ft <b>FLARE</b>, a ~25 ft <b>RETARD</b> y al tocar <b>ROLLOUT</b>. `+(fail==null?"Pulsa «Falla un canal» en cualquier momento.":fop?(fail<100?`Fallo a ${f0(fail)} ft, <b>por debajo de la alert height</b> (~100 ft): pasa a LAND 2 y el autoland <b>continúa</b>.`:`Fallo a ${f0(fail)} ft, por encima de la alert height: degrada a <b>LAND 2</b> (fail-passive) y manda la <b>DH</b>; sin referencias visuales, motor y al aire.`):`Fallo a ${f0(fail)} ft: el AP <b>se desconecta sin desviar el avión</b> (fail-passive). Aterrizas tú con referencias visuales o <b>motor y al aire</b>.`); };
+  u.qa("[data-p]").forEach(b=>b.addEventListener("click",()=>{ ph=b.dataset.p; press(u,"data-p",ph); u.q('[data-g="ld"]').hidden=ph!=="land"; ra=1500; fail=null; T=0; say(); }));
+  u.qa("[data-fo]").forEach(b=>b.addEventListener("click",()=>{ fop=b.dataset.fo==="op"; press(u,"data-fo",b.dataset.fo); ra=1500; fail=null; say(); }));
+  u.q("[data-fail]").addEventListener("click",()=>{ if(ph==="land"&&fail==null&&ra>0){ fail=ra; say(); } });
+  u.q("[data-rs]").addEventListener("click",()=>{ ra=1500; fail=null; say(); });
+  const Q=quiz(u,QZ,c=>{ ph=c.s; press(u,"data-p",ph); u.q('[data-g="ld"]').hidden=ph!=="land"; fop=!c.fp; press(u,"data-fo",fop?"op":"fp"); ra=1500; fail=null; });
+  u.q('[data-m="quiz"]').addEventListener("click",e=>{ qm=!qm; e.currentTarget.setAttribute("aria-pressed",qm); if(qm) Q.start(); else { Q.stop(); say(); } });
+  say(); S.kick();
+}};
+})();
+
+/* =====================================================================
+   29 · HORA SOLAR MEDIA (LMT), UTC Y LÍNEA DE CAMBIO DE FECHA EN 3D (061.05): globo visto desde el Polo Norte
+   LMT = UTC + longitud/15 h (Este +, Oeste −). Subsolar: (12 − UTC) × 15°. La fecha local se obtiene sumando la longitud a UTC.
+   ===================================================================== */
+V.time3d=(()=>{
+const D0=Date.UTC(2026,11,1);
+const CITY=[["Madrid",-3.7],["Nueva York",-74],["Los Ángeles",-118.4],["Honolulu",-157.9],["Tokio",139.7],["Auckland",174.8],["Sídney",151.2]];
+const QZ=[
+ {q:"¿Cuánto tiempo equivale a <b>1° de longitud</b>?",o:["4 minutos","15 minutos","1 hora"],a:0,e:"360° en 24 h → 15° = 1 h y <b>1° = 4 min</b> (1' de arco = 4 s).",s:{u:12,a:-3.7,b:139.7}},
+ {q:"Son las 12:00 UTC. ¿Qué LMT hay en <b>45° W</b>?",o:["09:00","15:00","12:00"],a:0,e:"45° × 4 min = 3 h. Longitud <b>Oeste</b> → la hora local va por detrás: 12 − 3 = <b>09:00</b>.",s:{u:12,a:-45,b:30}},
+ {q:"1 de diciembre, 22:00 UTC. ¿LMT en <b>120° E</b>?",o:["06:00 del 2 de diciembre","14:00 del 1 de diciembre","06:00 del 1 de diciembre"],a:0,e:"120° = 8 h. Este → se suma: 22:00 + 8 h = <b>06:00 del día siguiente</b>.",s:{u:22,a:120,b:-3.7}},
+ {q:"LMT 10:00 en <b>30° E</b>. ¿UTC?",o:["08:00","12:00","10:00"],a:0,e:"«Longitude East, Greenwich time least»: UTC = LMT − 2 h = <b>08:00</b>.",s:{u:8,a:30,b:-3.7}},
+ {q:"Cruzas el <b>antimeridiano (180°)</b> volando hacia el <b>Este</b>. La fecha…",o:["Retrocede un día","Avanza un día","No cambia"],a:0,e:"Al pasar de 180° E (UTC+12) a 180° W (UTC−12) la hora local salta 24 h atrás: <b>se resta un día</b>.",s:{u:23,a:175,b:-175}},
+ {q:"Cruzas el antimeridiano hacia el <b>Oeste</b>. La fecha…",o:["Avanza un día","Retrocede un día","No cambia"],a:0,e:"De 180° W a 180° E: <b>se suma un día</b> (te «saltas» un día).",s:{u:23,a:-175,b:175}},
+ {q:"Dos lugares en <b>75° W</b> y <b>105° E</b>. Diferencia de LMT:",o:["12 h","2 h","6 h"],a:0,e:"Δlongitud = 75 + 105 = 180° → 180/15 = <b>12 h</b>.",s:{u:12,a:-75,b:105}},
+ {q:"¿Qué es <b>UTC</b> respecto a la hora solar media?",o:["La LMT de Greenwich (0°)","La hora del país en invierno","La hora solar aparente"],a:0,e:"UTC es, a efectos del examen, la <b>LMT del meridiano de Greenwich</b>. La hora oficial de cada país (hora estándar) puede no coincidir con su LMT.",s:{u:12,a:0,b:-3.7}}];
+return {t:"3D · Hora solar media (LMT), UTC y línea de cambio de fecha",
+cap:"Globo visto desde el Polo Norte: el Sol ilumina medio planeta y la Tierra gira hacia el este (sentido antihorario). Meridianos cada 15° = 1 hora. Fechas a partir del 1 de diciembre de 2026 a 00:00 UTC. LMT exacta por longitud: la hora oficial de cada país sigue su huso y puede diferir. Arrastra para girar.",
+init(el){
+  const ctl=row("",sl("ut","Hora UTC",0,24,10,.25)+`<button type="button" data-run aria-pressed="false">▶ Pasar el tiempo</button>`)
+   +row("Punto A",sl("a","Longitud A (− W · + E)",-180,180,-3.7,.1)+`<select data-ca aria-label="Ciudad A">${CITY.map((c,i)=>`<option value="${i}"${i===0?" selected":""}>${c[0]}</option>`).join("")}</select>`)
+   +row("Punto B",sl("b","Longitud B (− W · + E)",-180,180,139.7,.1)+`<select data-cb aria-label="Ciudad B">${CITY.map((c,i)=>`<option value="${i}"${i===4?" selected":""}>${c[0]}</option>`).join("")}</select>`)
+   +row("Vuelo",bt("data-f","e","✈ De A a B hacia el Este")+bt("data-f","w","✈ De A a B hacia el Oeste")+bt("data-s","0","Equinoccio",1)+bt("data-s","1","21 de diciembre")+bt("data-s","2","21 de junio")+bt("data-m","quiz","Ponme a prueba"))+`<div class="v3r v3q" data-qz hidden></div>`;
+  const u=shell(el,this.t,"Globo terrestre visto desde el Polo Norte con la zona de día y de noche, los meridianos horarios, Greenwich y la línea de cambio de fecha",ctl,this.cap);
+  let ut=10, A=-3.7, B=139.7, run=false, fly=null, sea=0, qm=false, T=0;
+  const S=orbit(u.c,{yaw:0,pit:89,ar:w=>w<620?1.15:.62,hmin:330,hmax:540,pmin:-30,pmax:89,draw}); S.anim=true;
+  const P3=(la,lo,r)=>{ r=r||1; return [r*Math.cos(la*R)*Math.sin(lo*R),r*Math.sin(la*R),r*Math.cos(la*R)*Math.cos(lo*R)]; };
+  const wr=l=>((l+540)%360)-180;
+  const loc=(lon,uh)=>{ const t=D0+uh*36e5+lon*4*6e4, dt=new Date(t); return {h:dt.getUTCHours(),m:dt.getUTCMinutes(),day:dt.getUTCDate(),mon:dt.getUTCMonth()}; };
+  const fmt=o=>`${String(o.h).padStart(2,"0")}:${String(o.m).padStart(2,"0")} · ${o.day} ${["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"][o.mon]}`;
+  const lonS=l=>`${f1(Math.abs(l))}° ${l>=0?"E":"W"}`, off=l=>{ const mm=Math.round(Math.abs(l)*4); return `${l>=0?"+":"−"}${Math.floor(mm/60)} h ${String(mm%60).padStart(2,"0")} min`; };
+  function draw(S,dt){ const x=S.x, W=S.W, H=S.H, d=S.dp, nar=W/d<620; dt=Math.min(dt,.05); T+=dt; if(run){ ut+=dt*1.2; if(ut>=48) ut=0; sv("ut",ut%24); }
+    if(run&&Math.floor(T*3)!==Math.floor((T-dt)*3)) say(); if(fly){ fly.p+=dt*.18; if(fly.p>=1){ fly=null; press(u,"data-f",""); } }
+    const k=Math.min(W,H)*(nar?.36:.4); S.cam(k,nar?W*.5:W*.42,H*(nar?.44:.5),[0,0,0],9); const P=S.P;
+    x.setTransform(1,0,0,1,0,0); x.fillStyle="#050b18"; x.fillRect(0,0,W,H); for(let i=0;i<60;i++){ x.globalAlpha=.25+.5*((i*37)%11)/11; x.fillStyle="#cfe0ff"; x.fillRect(((i*97.3)%W+i*13)%W,((i*53.7)%H),d,d); } x.globalAlpha=1;
+    const dec=[0,-23.44,23.44][sea]*R, sl=(12-ut)*15, sun=[Math.cos(dec)*Math.sin(sl*R),Math.sin(dec),Math.cos(dec)*Math.cos(sl*R)];
+    const c0=P([0,0,0]); x.fillStyle="#1f5e9a"; x.beginPath(); x.arc(c0[0],c0[1],k,0,7); x.fill();
+    // día y noche por celdas
+    for(let la=-84;la<90;la+=6) for(let lo=-180;lo<180;lo+=6){ const n=P3(la+3,lo+3); if(vdot(n,S.eye)<0) continue; const q=[P3(la,lo),P3(la,lo+6),P3(la+6,lo+6),P3(la+6,lo)].map(p=>P(p)), lit=vdot(n,sun);
+      x.fillStyle=lit>0?`rgba(255,240,190,${.08+.2*lit})`:"rgba(0,4,20,.62)"; x.beginPath(); q.forEach((v,i)=>i?x.lineTo(v[0],v[1]):x.moveTo(v[0],v[1])); x.closePath(); x.fill(); }
+    const ln=(pts,col,w,dash)=>{ x.strokeStyle=col; x.lineWidth=w*d; x.setLineDash(dash?dash.map(v=>v*d):[]); x.beginPath(); let on=false; for(const p of pts){ if(vdot(p,S.eye)<-.02){ on=false; continue; } const q=P(p); on?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]); on=true; } x.stroke(); x.setLineDash([]); };
+    for(let lo=-165;lo<=180;lo+=15){ const pts=[]; for(let la=-90;la<=90;la+=3) pts.push(P3(la,lo)); ln(pts,lo===0?"#ffffff":lo===180?"#ff6b6b":"rgba(200,225,255,.3)",lo===0||lo===180?2.2:1,lo===180?[6,4]:null); }
+    for(const la of [0,30,60]){ const pts=[]; for(let lo=-180;lo<=180;lo+=3) pts.push(P3(la,lo)); ln(pts,la===0?"rgba(255,255,255,.55)":"rgba(200,225,255,.22)",1); }
+    // horas de cada meridiano (LMT en ese meridiano) en el borde
+    for(let lo=-165;lo<=180;lo+=15){ const p=P3(4,lo,1.12); if(vdot(P3(4,lo),S.eye)<.05) continue; const q=P(p), o=loc(lo,ut); if(nar&&lo%30) continue; tag(x,q[0],q[1],`${String(o.h).padStart(2,"0")}h`,{dp:d,fs:9.5,al:"c",c:lo===0?"#fff":lo===180?"#ffb3ad":"#cfe0ff",bg:"rgba(5,11,24,.6)"}); }
+    { const q=P(P3(4,0,1.3)); if(vdot(P3(4,0),S.eye)>.02) tag(x,q[0],q[1]+(nar?0:14*d),"0° Greenwich · UTC",{dp:d,fs:10.5,al:"c",c:"#fff"}); const q2=P(P3(4,180,1.3)); if(vdot(P3(4,180),S.eye)>.02) tag(x,q2[0],q2[1],"180° · cambio de fecha",{dp:d,fs:10.5,al:"c",c:"#ffb3ad"}); }
+    // Sol
+    { const sp=P(vmul(sun,1.22)); const gr=x.createRadialGradient(sp[0],sp[1],0,sp[0],sp[1],22*d); gr.addColorStop(0,"#fff6c0"); gr.addColorStop(.4,"#ffd24d"); gr.addColorStop(1,"rgba(255,210,77,0)"); x.fillStyle=gr; x.beginPath(); x.arc(sp[0],sp[1],22*d,0,7); x.fill(); tag(x,sp[0],sp[1]+26*d,`Sol: mediodía en ${lonS(wr(sl))}`,{dp:d,fs:10,al:"c",c:"#ffe7a0"}); }
+    // polo y sentido de giro
+    { const pc=P([0,1,0]); x.fillStyle="#fff"; x.beginPath(); x.arc(pc[0],pc[1],3*d,0,7); x.fill(); const pts=[]; for(let i=0;i<=20;i++){ const lo=-40+i*4; pts.push(P(P3(78,lo))); } x.strokeStyle="#ffd24d"; x.lineWidth=2*d; x.beginPath(); pts.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])); x.stroke(); arw0(x,pts[18],pts[20],"#ffd24d",d); }
+    // puntos A y B
+    for(const [lon,lab,col,la] of [[A,"A","#6ee7a0",40],[B,"B","#55d0ff",35]]){ const p=P3(la,lon); if(vdot(p,S.eye)<0) continue; const q=P(p); x.fillStyle=col; x.beginPath(); x.arc(q[0],q[1],6*d,0,7); x.fill(); x.strokeStyle="#081018"; x.lineWidth=1.5*d; x.stroke(); tag(x,q[0]+9*d,q[1]-9*d,`${lab} · ${fmt(loc(lon,ut))}`,{dp:d,fs:10.5,c:col,w:700}); }
+    // vuelo
+    if(fly){ let dl=fly.dir==="e"?((B-A)%360+360)%360:-(((A-B)%360+360)%360); const lon=wr(A+dl*fly.p), u2=ut+fly.p*fly.h, q=P(P3(45,lon)); x.fillStyle="#fff"; x.beginPath(); x.arc(q[0],q[1],5*d,0,7); x.fill(); const o=loc(lon,u2); tag(x,q[0],q[1]-14*d,`✈ ${lonS(lon)} · ${fmt(o)}`,{dp:d,fs:10.5,al:"c",c:"#fff",w:800});
+      const pts=[]; for(let i=0;i<=40;i++) pts.push(P3(45,wr(A+dl*i/40))); ln(pts,"rgba(255,255,255,.6)",1.4,[4,3]); }
+    tag(x,10*d,18*d,`${String(Math.floor(ut%24)).padStart(2,"0")}:${String(Math.round((ut%1)*60)%60).padStart(2,"0")} UTC · ${loc(0,ut).day} dic`,{dp:d,fs:12,c:"#ffd24d",w:800});
+    return true; }
+  function arw0(x,a,b,col,d){ const g=Math.atan2(b[1]-a[1],b[0]-a[0]); x.fillStyle=col; x.beginPath(); x.moveTo(b[0],b[1]); x.lineTo(b[0]-9*d*Math.cos(g-.45),b[1]-9*d*Math.sin(g-.45)); x.lineTo(b[0]-9*d*Math.cos(g+.45),b[1]-9*d*Math.sin(g+.45)); x.closePath(); x.fill(); }
+  const say=()=>{ if(qm) return; const a=loc(A,ut), b=loc(B,ut), dl=B-A, mm=Math.round(Math.abs(dl)*4);
+    u.out.innerHTML=`<b>${String(Math.floor(ut)).padStart(2,"0")}:${String(Math.round((ut%1)*60)%60).padStart(2,"0")} UTC</b>. A (${lonS(A)}): LMT = UTC ${off(A)} = <b>${fmt(a)}</b>. B (${lonS(B)}): LMT = UTC ${off(B)} = <b>${fmt(b)}</b>. Diferencia de longitud ${f1(Math.abs(dl))}° → <b>${Math.floor(mm/60)} h ${String(mm%60).padStart(2,"0")} min</b>. Regla: 15° = 1 h, 1° = 4 min; <b>Este suma, Oeste resta</b> («longitude East, Greenwich time least»). Al cruzar 180° hacia el <b>este</b> se resta un día; hacia el <b>oeste</b>, se suma.`; };
+  const sv=(k2,v)=>{ const I=u.q(`[data-k="${k2}"]`), O=u.q(`[data-o="${k2}"]`); I.value=v; O.textContent=k2==="ut"?`${String(Math.floor(v)).padStart(2,"0")}:${String(Math.round((v%1)*60)%60).padStart(2,"0")}`:lonS(+v); };
+  ["ut","a","b"].forEach(k2=>u.q(`[data-k="${k2}"]`).addEventListener("input",e=>{ const v=+e.target.value; if(k2==="ut") ut=v; else if(k2==="a") A=v; else B=v; sv(k2,v); say(); }));
+  u.q("[data-ca]").addEventListener("change",e=>{ A=CITY[+e.target.value][1]; sv("a",A); say(); }); u.q("[data-cb]").addEventListener("change",e=>{ B=CITY[+e.target.value][1]; sv("b",B); say(); });
+  u.q("[data-run]").addEventListener("click",e=>{ run=!run; e.currentTarget.setAttribute("aria-pressed",run); e.currentTarget.textContent=run?"⏸ Parar":"▶ Pasar el tiempo"; });
+  u.qa("[data-f]").forEach(b=>b.addEventListener("click",()=>{ fly={dir:b.dataset.f,p:0,h:10}; press(u,"data-f",b.dataset.f); }));
+  u.qa("[data-s]").forEach(b=>b.addEventListener("click",()=>{ sea=+b.dataset.s; press(u,"data-s",sea); }));
+  const Q=quiz(u,QZ,c=>{ const s=c.s; ut=s.u; A=s.a; B=s.b; sv("ut",ut); sv("a",A); sv("b",B); });
+  u.q('[data-m="quiz"]').addEventListener("click",e=>{ qm=!qm; e.currentTarget.setAttribute("aria-pressed",qm); if(qm) Q.start(); else { Q.stop(); say(); } });
+  sv("ut",ut); sv("a",A); sv("b",B); say(); S.kick();
 }};
 })();
 
