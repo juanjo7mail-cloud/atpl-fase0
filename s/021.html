@@ -719,6 +719,7 @@ body .wrap .card{padding-left:14px;padding-right:14px}
 <div class="body">
 <div class="key"><b>Clave</b>Fluido prácticamente incompresible; bypass si el filtro se obstruye; low-pressure switch en la salida de la bomba.</div><div class="flag"><b>Trampa:</b> lo que el fluido NO debe ser es «compressible».</div><div class="scroll"><table><tr><th>Componente</th><th>Función</th></tr><tr><td>Reservoir</td><td>Guarda el fluido; presurizado para que la bomba no cavite</td></tr><tr><td>Pump</td><td>Da caudal y presión (EDP del motor, eléctrica, neumática, RAT)</td></tr><tr><td>Accumulator</td><td>Reserva de presión, amortigua picos, presión de emergencia (frenos)</td></tr><tr><td>Filter + bypass</td><td>Limpia el fluido; si se obstruye, el bypass deja pasar</td></tr><tr><td>Relief valve</td><td>Limita la presión máxima</td></tr><tr><td>Low-pressure switch</td><td>En la salida de la bomba: avisa si no da presión</td></tr></table></div><div class="comp"><b>ATPL</b><ul><li>Fluido: estable con la temperatura, poco corrosivo, <b>flash point alto</b>, poco volátil, viscosidad estable. <b>Sintético</b> (fosfato-éster) o <b>mineral</b>: nunca se mezclan. Irrita piel y ojos.</li><li>Alta presión típica <b>3000 psi</b> (algunos 4000–5000); baja presión hasta 2000 psi.</li><li>Sistema de presión constante o a demanda; <b>demand pump</b> que ayuda cuando la demanda es alta.</li><li>Redundancia: varios sistemas independientes (p. ej. verde, amarillo y azul) y <b>PTU</b> entre ellos.</li><li>Avisos: nivel bajo (fuga), presión baja, temperatura alta.</li></ul></div>
 </div>
+<div class="f0viz" data-viz="gear3d" data-mode="hidr"></div>
 </details>
 
 <h2 id="ch-021.04">021.04 · Landing gear, wheels, tyres, brakes <span class="wtag">5 preg. · 6 %</span></h2>
@@ -727,6 +728,7 @@ body .wrap .card{padding-left:14px;padding-right:14px}
 <div class="body">
 <div class="profe"><b>★ IMPORTANTE</b><ul><li>Misión principal: <b>absorber las cargas</b> del aterrizaje y soportar el avión (puede llevar ruedas o no: esquís, flotadores).</li><li>Dos configuraciones: <b>triciclo</b> (principal + rueda de morro delante; la estándar, más manejable) y <b>patín de cola</b> (más difícil, menos manejable en tierra).</li><li><b>Fijo</b> (más barato y simple) o <b>retráctil</b>.</li></ul></div><div class="f0viz" data-viz="parts3d" data-part="gear"></div><div class="key"><b>Clave</b>Oleo: nitrógeno = muelle, aceite = amortiguación. Triciclo: principal justo detrás del CG (≈ 90 % del peso).</div><ul><li>Tren <b>fijo</b>: ballesta de acero, cuerda elástica u oleoneumático. <b>Retráctil</b>: menos resistencia.</li><li><b>Triciclo</b>: principal justo detrás del CG; de patín de cola, al revés.</li><li>Cargas del tren: compresión, flexión hacia atrás, laterales, hacia delante y torsión.</li><li>Extensión de emergencia: depósito hidráulico de reserva, <b>nitrógeno comprimido</b> o <b>gravedad</b>.</li></ul><div class="flag"><b>Trampa:</b> en el oleo, el aceite amortigua y el nitrógeno hace de muelle (lo diste al revés).</div><div class="comp"><b>ATPL</b><ul><li>Componentes: shock strut, drag struts, side stays, <b>torsion links</b>, <b>downlocks</b> (over-centre).</li><li><b>VLO</b>: máx. para subir o bajar el tren · <b>VLE</b>: máx. volando con él fuera.</li><li><b>Squat switch</b> (weight-on-wheels) y <b>ground locks</b> contra la retracción en tierra.</li><li>Secuencia de emergencia: desbloquear (uplocks) → bajar → blocar abajo. Tres verdes = abajo y blocado.</li></ul></div>
 </div>
+<div class="f0viz" data-viz="gear3d" data-mode="tren"></div>
 </details>
 
 <details class="lo atpl" id="lo-021.04.02" data-lo="021.04.02">
@@ -969,6 +971,7 @@ body .wrap .card{padding-left:14px;padding-right:14px}
 <div class="key"><b>Clave</b>Detectores: por presión o por resonancia (la sonda vibra a otra frecuencia con hielo).</div><div class="comp"><b>ATPL</b><ul><li>Mecánicos (orificios que se tapan y cambia la presión) y electromecánicos (vibrating probe). Avisan a la tripulación o activan la protección.</li></ul></div>
 <div class="flag f16t"><b>Trampas de examen</b><ul><li>Los detectores avisan de que hay hielo acumulándose, pero no sustituyen la vigilancia visual (limpiaparabrisas, bordes de ataque).</li><li>El hielo más peligroso se forma con <b>gotas grandes subfundidas</b> (SLD) y puede acumularse detrás de las zonas protegidas.</li></ul></div>
 </div>
+<div class="f0viz" data-viz="ice3d"></div>
 </details>
 
 <h2 id="ch-021.08">021.08 · Fuel system <span class="wtag">5 preg. · 6 %</span></h2>
@@ -1193,6 +1196,7 @@ body .wrap .card{padding-left:14px;padding-right:14px}
 <div class="body">
 <div class="key"><b>Clave</b>Empuje = acelerar aire hacia atrás. Bypass ratio = frío / caliente.</div><div class="comp"><b>ATPL</b><ul><li>Turbojet, <b>turbofan</b>, <b>turboprop</b>; uno o varios ejes (spools). <b>Free turbine</b> en turbohélices.</li><li>Empuje ≈ constante en el rango subsónico. ESHP = THP + SHP.</li><li>Más bypass → más <b>eficiencia propulsiva</b> y menos ruido a velocidad subsónica. Más relación de compresión → más <b>eficiencia térmica</b>.</li><li>Bypass ratio: 400 kg/s frío ÷ 50 kg/s caliente = <b>8:1</b>.</li></ul></div>
 <div class="f0viz" data-viz="turbine"></div>
+<div class="f0viz" data-viz="fan3d"></div>
 <div class="flag f16t"><b>Trampas de examen</b><ul><li>Empuje = <b>masa de aire × (velocidad de salida − velocidad de entrada)</b>. Un turbofán mueve mucha masa con poco incremento de velocidad: mejor rendimiento propulsivo.</li><li><b>Relación de derivación</b> (bypass ratio) = aire frío del fan ÷ aire caliente del núcleo.</li></ul></div>
 </div>
 </details>
@@ -1474,6 +1478,7 @@ body .wrap .card{padding-left:14px;padding-right:14px}
 <div class="body">
 <div class="key"><b>Clave</b>Brújula: no giroscópica; horizontal, sensible y aperiódica; fiable solo en vuelo recto, nivelado y sin acelerar.</div><ul><li>El <b>steering compass</b> indica el <b>heading</b>: hacia dónde apunta el avión.</li><li>El equipo magnético debe ser <b>horizontal</b>, <b>sensitive</b> y <b>aperiodic</b> (no oscila).</li><li>El <b>líquido</b> (alcohol u otro) debe tener bajo coeficiente de expansión, baja viscosidad, transparencia, bajo punto de congelación, alto punto de ebullición y ser no corrosivo.</li><li><b>Liquid swirl</b>: en un viraje largo el líquido arrastrado por la cubeta gira en el mismo sentido que el viraje y desvía el equipo magnético. Al virar por el norte en el hemisferio norte <b>aumenta</b> el error de viraje; en el hemisferio sur, el efecto es el contrario. Por eso la baja viscosidad.</li><li>Sufre muchos errores (virajes, aceleraciones, liquid swirl): por eso se usan virajes cronometrados. Se necesita la brújula para <b>ajustar el girodireccional</b>.</li><li>Más errores y correcciones: libro de Navegación General.</li></ul><div class="flag"><b>Trampa:</b> La brújula es el instrumento SIN giróscopo.</div><div class="mnemo"><b class="mt">💡 Truco · regla nemotécnica ATPL</b><ul><li><b>ANDS y UNOS (hemisferio Norte)</b> — <b>ANDS</b>: <i>Accelerate North, Decelerate South</i>: con rumbo Este u Oeste, al acelerar la brújula marca un giro hacia el Norte y al decelerar hacia el Sur. <b>UNOS</b>: <i>Undershoot North, Overshoot South</i>: en viraje, para salir al Norte corta antes y para salir al Sur, después. En el hemisferio Sur, al revés.</li></ul></div><div class="comp"><b>ATPL</b><ul><li>Comprobación antes del vuelo: aspecto, líquido sin burbujas, comparar con un rumbo conocido.</li></ul></div>
 <div class="flag f16t ejr"><b>Trampas habituales y reglas de oro</b><ul><li>Errores de aceleración (rumbos E y W, hemisferio norte): «<b>ANDS</b>», Acelera → Norte, Decelera → Sur.</li><li>Errores de viraje: «<b>UNOS</b>», Undershoot North, Overshoot South: hacia el norte, deja de virar antes; hacia el sur, pasa de largo.</li><li>En el hemisferio sur todo es al revés. En los rumbos N y S no hay error de aceleración; en E y W no hay error de viraje.</li></ul></div>
+<div class="f0viz" data-viz="mag3d"></div>
 <div class="f0viz" data-viz="comp3d"></div>
 </div>
 </details>
@@ -5289,7 +5294,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 })();
 </script>
 <script src="../viz16.js?v=3f8f4cfe" defer></script>
-<script src="../viz3d.js?v=8178ffbe" defer></script>
+<script src="../viz3d.js?v=cdb2fbf4" defer></script>
 <script src="../labs.js?v=7496b38f" defer></script>
 <script src="../std.js?v=3"></script>
 <script src="../sub.js?v=7"></script>

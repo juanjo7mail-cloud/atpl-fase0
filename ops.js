@@ -525,7 +525,7 @@ function brief(fetchWx){
     const w=m.wind, wt=!w?"—":(w.spd===0&&!w.gst?"Viento calma":(w.vrb?"VRB":pad3(w.dir)+"º")+" "+w.spd+(w.gst?"G"+w.gst:"")+" kt"),
       vv=m.vis==null||m.vis>=9999?"≥10 km":(m.vis>=1000?(Math.round(m.vis/100)/10)+" km":m.vis+" m");
     const cv=(m.raw.split(/\s+(?:TEMPO|BECMG|NOSIG|RMK)\b/)[0].match(/\b(FEW|SCT|BKN|OVC)\d{3}/g)||[]).reduce((x,c)=>Math.max(x,{FEW:.25,SCT:.45,BKN:.7,OVC:1}[c.slice(0,3)]),0);
-    const wx=wxOf(m); return {cov:(wx.rain||wx.snow)?Math.max(cv,.9):cv,wx,wnd:m.wind||null,cat:flightCat(m),temp:m.temp,wind:wt,vis:vv,qnh:m.qnh,ad:st.adOpen,adTxt:st.adOpen?"abierto":"cerrado",age:od?Math.round((now-od)/6e4):null};
+    const wx=wxOf(m); return {cov:(wx.rain||wx.snow)?Math.max(cv,.9):cv,wx,wnd:m.wind||null,cat:flightCat(m),temp:m.temp,wind:wt,vis:vv,qnh:m.qnh,vm:m.vis==null?9999:m.vis,ceil:m.ceil,ad:st.adOpen,adTxt:st.adOpen?"abierto":"cerrado",age:od?Math.round((now-od)/6e4):null};
   });
 }
 function load(){

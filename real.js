@@ -8,6 +8,8 @@ const mix=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
 const css=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a==null?1:a})`;
 const mul=(c,k)=>[c[0]*k,c[1]*k,c[2]*k];
 const tint=(c,l)=>[c[0]*l[0]/255,c[1]*l[1]/255,c[2]*l[2]/255];
+/* tiempo real de LECU (METAR vía F0Ops.brief → setWx): nubes, techo, visibilidad, precipitación y viento. null = escena simulada */
+let WX=null;
 let seed=7; const rnd=()=>{ seed=(seed*1664525+1013904223)>>>0; return seed/4294967296; };
 
 /* ---------- ruido fractal en mosaico ---------- */
@@ -285,7 +287,13 @@ let CYC=null;
    Cada unidad se ve blanca por encima de su ángulo y roja por debajo; la más cercana a la pista tiene el reglaje más alto. */
 const PAPI={x:170, z0:-18.2, dz:2.3, G:3, eye:1.5, hf:1.2, S:[3.5,3.17,2.83,2.5]}, TG=Math.tan(PAPI.G*D2R);
 /* viento: velocidad (kt) y dirección hacia la que sopla (rad, en el plano del suelo: 0 = +x, π/2 = hacia la cámara); racheado y lento */
-function windAt(t){ const k=7.5+4*Math.sin(t/37)+2.2*Math.sin(t/11.3+1.7)+3*(noise(t*.031,.37)-.5), d=Math.PI/2+.95*Math.sin(t/53+2.2)+.12*Math.sin(t/7.1);
+/* con METAR: x = rumbo 274° (despegue por la 27), z = norte (hacia la cámara); el viento sopla hacia (dirección METAR + 180°). Rachas con ruido suave; VRB gira despacio */
+function windAt(t){
+  const W=WX&&WX.wind&&Date.now()-WX.t<3*36e5?WX.wind:null;
+  if(W){ const base=W.spd||0, g=W.gst>base?W.gst-base:0, k=base+(g?g*Math.pow(clamp(noise(t*.06,.71)*1.35-.2,0,1),1.4):1.6*(noise(t*.05,.3)-.5)*Math.min(1,base/4));
+    const D=(W.vrb||W.dir==null?(t*4)%360:W.dir+7*Math.sin(t/9.3)+8*(noise(t*.035,.93)-.5))*D2R+Math.PI;
+    return {kt:base<1&&!g?.6:clamp(k,.6,45), d:Math.atan2(Math.cos(D),-Math.sin(D)), real:1}; }
+  const k=7.5+4*Math.sin(t/37)+2.2*Math.sin(t/11.3+1.7)+3*(noise(t*.031,.37)-.5), d=Math.PI/2+.95*Math.sin(t/53+2.2)+.12*Math.sin(t/7.1);
   return {kt:clamp(k,1.5,18), d}; }
 /* capas de nubes bajas en el horizonte: una tira suave que se repite y se desplaza */
 function hbands(env){ const c=document.createElement("canvas"), W=512, Hh=40; c.width=W; c.height=Hh; const x=c.getContext("2d"), im=x.createImageData(W,Hh), d=im.data, L=env.lit, S=env.shade, Hz=env.hor;
@@ -384,7 +392,8 @@ function drawTakeoff(cv,env,t,tt,o){
         if(s<AP_){ const q=1-s/AP_; xp=xtd+29*(AP_-s);
           if(s<sf){ alt=(xp-PAPI.x)*TG-PAPI.eye+1.3*(1-sstep(0,2.2,s)); pitch=.5*D2R; }
           else{ const p=(s-sf)/(AP_-sf); alt=PAPI.hf*(.9*Math.pow(1-p,2.6)+.1*(1-p)); pitch=lerp(.5,7,sstep(0,.85,p))*D2R; }
-          v=29; roll=4.5*D2R*Math.sin(s*2.3)*q*(1-sstep(sf-.6,sf,s)); psi=Math.PI-5*D2R*(1-sstep(AP_-1.3,AP_-.1,s)); z=-1.2*q; }
+          v=29; const W0=windAt(tt), wz=Math.sin(W0.d)*W0.kt*.514, gk=clamp(W0.kt/15,0,1.3), crab=clamp(Math.atan2(wz,29),-.2,.2)*(1-sstep(AP_-.7,AP_-.05,s));
+          roll=4.5*D2R*Math.sin(s*2.3)*q*(1-sstep(sf-.6,sf,s))+3.2*D2R*(noise(tt*.8,.55)-.5)*gk*(1-sstep(AP_-.5,AP_,s)); psi=Math.PI-5*D2R*(1-sstep(AP_-1.3,AP_-.1,s))+crab; z=-1.2*q; }
         else{ const r=s-AP_, zf=x=>-10*sstep(RO_-6.6,RO_-.7,x); xp=xtd-(vd*r-.5*ad*r*r); pitch=7*(1-sstep(.2,1.8,r))*D2R; v=vd-ad*r; z=zf(r); psi=Math.atan2((zf(r+.05)-z)/.05,-Math.max(.4,v)); roll=1.2*D2R*Math.sin(r*5)*Math.exp(-r*1.4);
           cmp=r<1.6?.12*Math.exp(-r*3.4)*Math.sin(r*13):0; if(cmp<0) cmp*=.5;
           const rn=r-1.75; if(rn>0&&rn<1) cmp+=.035*Math.exp(-rn*4)*Math.sin(rn*12); }   // el morro baja: pequeño rebote del tren de morro
@@ -397,11 +406,14 @@ function drawTakeoff(cv,env,t,tt,o){
   const yb1=H*(o.y1||.72), yb2=H*(o.y2||.9), dy=o.cycle?Math.max(0,alt*pm-((yb1+yb2)/2+K.z*(yb2-yb1)/RW-H*.27)):0, hz=hz0+dy;
   const y1=yb1+dy, y2=yb2+dy, yc=(y1+y2)/2, kz=(y2-y1)/(RW*pm), GP=(x,z)=>[X(x)+z*pm*PS,yc+z*pm*kz];
   const N=sstep(.12,.7,env.night), day=1-N;
+  const Wx=WX&&Date.now()-WX.t<3*36e5?WX:null, VIS=Wx&&Wx.vis!=null?Wx.vis:9999, FOG=Wx?clamp(Math.max(Wx.fog*.9,VIS<8000?1-VIS/8000:0),0,.92):0, RAIN=Wx?Math.max(Wx.rain,Wx.ts?.6:0):0, SNOW=Wx?Wx.snow:0,
+    LOW=Wx&&Wx.ceil!=null&&Wx.ceil<4000?1-Wx.ceil/4000:0, LVb=Math.max(N,FOG*.85);
   // cielo
   skyBase(ctx,w,hz,env,t);
   const sxp=w*lerp(.1,.9,clamp((env.az-60)/240,0,1)); sunDisc(ctx,sxp,hz-(env.el/38)*hz,Math.max(3,h*.035),env,hz);
   if(env.night>.05) moon(ctx,w*(.58+.3*((env.date.getHours()+6)%12)/12),hz*.34,Math.max(3,h*.045),env);
   clouds(ctx,-w*.05,dy*.5,w*1.1,hz0,env,t*.004+cam*.00012,h>150?3:2,150);
+  if(LOW>.02){ const cc=mul(mix(env.shade,[128,134,142],.5),.5+.5*env.amb), gL=ctx.createLinearGradient(0,0,0,hz); gL.addColorStop(0,css(cc,.78*LOW)); gL.addColorStop(.7,css(cc,.6*LOW)); gL.addColorStop(1,css(mix(cc,env.hor,.6),.28*LOW)); ctx.fillStyle=gL; ctx.fillRect(0,0,w,hz); }   // techo bajo (BKN/OVC por debajo de 4 000 ft): base gris y difusa
   // estela de condensación de un reactor en crucero (FL300–FL400): de día o al atardecer y con poco cielo cubierto; una cada ~50 s con rumbo y altura distintos
   if(env.night<.6&&env.cover<.85){ const PER=50, kq=Math.floor(t/PER), uq=(t%PER)/PER, r1=Math.abs(Math.sin(kq*12.9898+3.1)*43758.5453)%1, r2=(r1*7.13)%1, r3=(r1*13.7)%1;
     const dir=r1<.5?1:-1, y0=(hz0-dy*0)*(.08+.2*r2)+dy*.3, sl=(r3-.5)*.16, xh=lerp(dir>0?-.15:1.15,dir>0?1.15:-.15,uq)*w, yh=y0+(xh-w/2)*sl*dir;
@@ -421,7 +433,7 @@ function drawTakeoff(cv,env,t,tt,o){
   const CYL=cycleModel().UE+APP+RO+TU, TS_={u:o.cycle?tt%CYL:-1,CY:CYL,cyc:Math.floor(tt/CYL)};
   // hierba lejana
   const G=(c,k)=>css(mul(tint(c,mix([255,255,255],env.sun,.3)),env.amb*k));
-  let g=ctx.createLinearGradient(0,hz,0,y1); g.addColorStop(0,css(mix(haze,mul([112,124,80],env.amb),.55))); g.addColorStop(1,G([104,118,66],.95)); ctx.fillStyle=g; ctx.fillRect(0,hz,w,y1-hz+1);
+  let g=ctx.createLinearGradient(0,hz,0,y1); g.addColorStop(0,css(mix(haze,mul([124,124,84],env.amb),.55))); g.addColorStop(1,G([112,116,68],.95)); ctx.fillStyle=g; ctx.fillRect(0,hz,w,y1-hz+1);
   // aeródromo lejano (torre, terminal, hangares, plataforma)
   const u=pm*.115, FP=.15, ax0=w*.14-cam*pm*FP, key=(u*100|0)+"|"+(env.amb*24|0)+"|"+(N*12|0)+"|"+(env.el|0);
   let ab=cv._ab; if(!ab) ab=cv._ab=document.createElement("canvas"); if(cv._abk!==key){ cv._abk=key; buildApron(ab,u,env); }
@@ -474,7 +486,16 @@ function drawTakeoff(cv,env,t,tt,o){
           const on=((t*1.5)%1)<.45, bxm=X0+L*.51, bym=Y0-Hb-1.2*sc; ctx.fillStyle=on?"#ffb020":"#7a5410"; ctx.fillRect(bxm-.18*sc,bym-.12*sc,.36*sc,.22*sc);
           ctx.save(); ctx.globalCompositeOperation="lighter"; if(on) glow(ctx,bxm,bym,Math.max(4,sc*(1.4+1.6*N)),"255,170,30",.55+.4*N);
           if(N>.2){ glow(ctx,X0+L*1.02,Y0-Hb*.45,Math.max(3,sc*(.8+1.2*N)),"255,246,214",.6*N); glow(ctx,X0-L*.02,Y0-Hb*.45,Math.max(2,sc*.6),"255,40,30",.6*N); }
-          ctx.restore(); ctx.globalAlpha=1; } } } }
+          ctx.restore(); ctx.globalAlpha=1; } } }
+    // vehículo de extinción (SSEI) aparcado más allá de la calle de rodaje: rojo con franja reflectante y rotativo azul
+    { const z=GT.zT-GT.w/2-5.5, sc=pm*sOf(z), xm=Math.floor((cam+30)/520)*520+64, p=GM(xm,z), L=7.2*sc, Hb=2.4*sc, X0=p[0]-L/2, Y0=p[1]-.3*sc, A=.3+.7*env.amb;
+      if(p[0]>-L*2&&p[0]<w+L*2&&sc>.5){ ctx.fillStyle=`rgba(0,0,0,${.22*env.amb})`; ctx.beginPath(); ctx.ellipse(p[0],p[1],L*.55,.4*sc,0,0,7); ctx.fill();
+        ctx.fillStyle=css(mul([196,28,26],A)); ctx.fillRect(X0,Y0-Hb,L*.72,Hb); ctx.fillRect(X0+L*.72,Y0-Hb*.82,L*.28,Hb*.82);
+        ctx.fillStyle=css(mul([70,96,120],A)); ctx.fillRect(X0+L*.76,Y0-Hb*.74,L*.2,Hb*.3);
+        ctx.fillStyle=css(mul([236,226,90],A)); ctx.fillRect(X0,Y0-Hb*.42,L,Math.max(1,Hb*.1));
+        ctx.fillStyle=css(mul([150,150,152],A)); ctx.fillRect(X0+L*.08,Y0-Hb-.25*sc,L*.5,.25*sc);
+        ctx.fillStyle="#15171a"; for(const fx of [.14,.42,.84]){ ctx.beginPath(); ctx.arc(X0+L*fx,Y0,.42*sc,0,7); ctx.fill(); }
+        if(N>.2||FOG>.3){ ctx.save(); ctx.globalCompositeOperation="lighter"; if(((t*1.1)%1)<.35) glow(ctx,X0+L*.86,Y0-Hb*.86,Math.max(3,sc*1.4),"80,140,255",.45*Math.max(N,FOG)); ctx.restore(); ctx.globalAlpha=1; } } } }
   // PAPI (4 unidades junto al punto de visada): el color de cada una depende del ángulo real con que la ve el piloto del avión en final
   { const px0=PAPI.x, th=K.pth; if(X(px0)>-60&&X(px0)<w+60){ for(let i=0;i<4;i++){ const p=GP(px0,PAPI.z0-i*PAPI.dz); ctx.fillStyle="#1d2024"; ctx.fillRect(p[0]-pm*.55,p[1]-pm*.62,pm*1.1,pm*.62); }
       ctx.save(); ctx.globalCompositeOperation="lighter";
@@ -497,7 +518,8 @@ function drawTakeoff(cv,env,t,tt,o){
   ctx.save(); ctx.beginPath(); ctx.rect(0,y1,w,y2-y1); ctx.clip();
   const sc=(y2-y1)/64; ctx.save(); { const P=256*sc*4; ctx.translate(-((((cam*pm)%P)+P)%P),y1); } ctx.scale(sc*4,sc); ctx.fillStyle=ctx.createPattern(asph,"repeat"); ctx.fillRect(0,0,(w/(sc*4))+260,64); ctx.restore();
   ctx.fillStyle=css(mul(tint([36,38,42],mix([255,255,255],env.sun,.25)),.35+.65*env.amb),lerp(.95,.62,env.amb)); ctx.fillRect(0,y1,w,y2-y1);
-  if(X(THR)>0){ ctx.fillStyle=G([98,112,62],.95); ctx.beginPath(); const p1=GP(THR,-RW/2), p2=GP(THR,RW/2); ctx.moveTo(0,y1); ctx.lineTo(p1[0],y1); ctx.lineTo(p2[0],y2); ctx.lineTo(0,y2); ctx.closePath(); ctx.fill(); }   // antes del umbral: hierba
+  if(RAIN>.05||SNOW>.05){ const gw=ctx.createLinearGradient(0,y1,0,y2); gw.addColorStop(0,css(mix(env.hor,[255,255,255],.15),.26*Math.max(RAIN,SNOW))); gw.addColorStop(1,css(env.top,.12*Math.max(RAIN,SNOW))); ctx.fillStyle=gw; ctx.fillRect(0,y1,w,y2-y1); }   // asfalto mojado: refleja el cielo
+  if(X(THR)>0){ ctx.fillStyle=G([104,110,64],.95); ctx.beginPath(); const p1=GP(THR,-RW/2), p2=GP(THR,RW/2); ctx.moveTo(0,y1); ctx.lineTo(p1[0],y1); ctx.lineTo(p2[0],y2); ctx.lineTo(0,y2); ctx.closePath(); ctx.fill(); }   // antes del umbral: hierba
   // marcas: todo en metros sobre el suelo (x a lo largo, z a lo ancho)
   ctx.save(); ctx.transform(pm,0,pm*PS,pm*kz,X(0),yc);
   ctx.fillStyle="rgba(12,12,14,.36)"; for(let m=Math.floor((cam-40)/90)*90;m<cam+viewM+90;m+=90){ if(m<THR+30) continue; ctx.fillRect(m+8,-2.6,46,1.5); ctx.fillRect(m+30,1.4,38,1.3); }
@@ -511,17 +533,17 @@ function drawTakeoff(cv,env,t,tt,o){
   [[75,3],[240,2],[330,2],[420,1],[510,1]].forEach(q=>{ for(let k=0;k<q[1];k++){ const z0=3.5+k*3.3; ctx.fillRect(q[0],-z0-1.8,22.5,1.8); ctx.fillRect(q[0],z0,22.5,1.8); } });   // TDZ: pares de 3, 2, 2, 1, 1 franjas
   ctx.restore(); ctx.restore();
   // hierba cercana
-  g=ctx.createLinearGradient(0,y2,0,H); g.addColorStop(0,G([92,108,56],.9)); g.addColorStop(1,G([66,82,40],.85)); ctx.fillStyle=g; ctx.fillRect(0,y2,w,H-y2);
+  g=ctx.createLinearGradient(0,y2,0,H); g.addColorStop(0,G([100,104,58],.9)); g.addColorStop(1,G([72,80,44],.85)); ctx.fillStyle=g; ctx.fillRect(0,y2,w,H-y2);
   // luces de pista
   { ctx.save(); ctx.globalCompositeOperation="lighter"; const A=.16+.84*N, x0=Math.max(THR+13,Math.floor(cam/30)*30-30);
-    for(let m=x0;m<xb;m+=30){ const p=GP(m,-RW/2-.6); glow(ctx,p[0],p[1],pm*(.45+.9*N),"255,246,214",.75*A); }                      // borde lejano
+    for(let m=x0;m<xb;m+=30){ const p=GP(m,-RW/2-.6); glow(ctx,p[0],p[1],pm*(.45+.9*N),"255,246,214",.75*A); if(RAIN>.1) for(let k=1;k<=3;k++) glow(ctx,p[0],p[1]+pm*.9*k,pm*(.4+.5*N),"255,246,214",.22*RAIN*A/k); }                      // borde lejano
     for(let m=Math.max(THR+28,Math.floor(cam/15)*15-15);m<xb;m+=15){ glow(ctx,X(m+7),yc,pm*(.3+.5*N),"255,255,235",.65*N); }      // eje
     if(X(THR)>-pm*120){ for(let i=0;i<10;i++){ const p=GP(THR,-13.5+i*3); glow(ctx,p[0],p[1],pm*(.4+.7*N),"60,255,120",.25+.7*N); }   // umbral: verdes
       [-22,-19.5,-17,17,19.5,22].forEach(z=>{ const p=GP(THR,z); glow(ctx,p[0],p[1],pm*(.4+.7*N),"60,255,120",.2+.7*N); });         // barras de ala
       const fi=Math.floor(((t*1.6)%1)*9);
-      for(let k=1;k<=7;k++){ const xm=THR-k*12; for(let j=-1;j<=1;j++){ const p=GP(xm,j*1.6); glow(ctx,p[0],p[1],pm*(.35+.6*N),"255,250,235",.15+.75*N); }
-        if(k===3) for(let j=-4;j<=4;j++){ if(!j) continue; const p=GP(xm,j*3); glow(ctx,p[0],p[1],pm*(.35+.6*N),"255,250,235",.15+.75*N); }
-        if(7-k===fi){ const p=GP(xm,0); glow(ctx,p[0],p[1],pm*(1.4+2.4*N),"255,255,255",.5+.5*N); } } }                                // destellos secuenciales de aproximación
+      for(let k=1;k<=7;k++){ const xm=THR-k*12; for(let j=-1;j<=1;j++){ const p=GP(xm,j*1.6); glow(ctx,p[0],p[1],pm*(.35+.6*LVb),"255,250,235",.15+.75*LVb); }
+        if(k===3) for(let j=-4;j<=4;j++){ if(!j) continue; const p=GP(xm,j*3); glow(ctx,p[0],p[1],pm*(.35+.6*LVb),"255,250,235",.15+.75*LVb); }
+        if(7-k===fi){ const p=GP(xm,0); glow(ctx,p[0],p[1],pm*(1.4+2.4*LVb),"255,255,255",.5+.5*LVb); } } }                                // destellos secuenciales de aproximación
     ctx.restore(); ctx.globalAlpha=1; }
   // sombra del avión (sobre el suelo, con su rumbo real)
   const gp=GP(xw,K.z), px=gp[0], py=gp[1]-alt*pm, sh=clamp(1-alt/14,0,1);
@@ -556,6 +578,8 @@ function drawTakeoff(cv,env,t,tt,o){
       glow(ctx,q[0],q[1]-pm*(.35+.8*k),r*1.15,"120,124,132",.30*A);   // borde gris: contraste sobre el asfalto claro
       glow(ctx,q[0],q[1]-pm*(.35+.8*k),r,"248,248,246",.85*A); }
     ctx.globalAlpha=1; }
+  if(FOG>.02){ const fc=mul(mix(env.hor,[214,218,222],.45),.3+.7*env.amb), gf=ctx.createLinearGradient(0,0,0,H);   // niebla/bruma por visibilidad: más densa hacia el horizonte (exponencial con la distancia)
+    gf.addColorStop(0,css(fc,FOG*.5)); gf.addColorStop(clamp(hz/H,.01,.98),css(fc,FOG*.93)); gf.addColorStop(clamp(y2/H,.02,.99),css(fc,FOG*.42)); gf.addColorStop(1,css(fc,FOG*.25)); ctx.fillStyle=gf; ctx.fillRect(0,0,w,H); }
   // avión
   const fade=o.cycle?1:sstep(0,.8,tt)*(1-sstep(T-1,T-.2,tt))*(tt<T?1:0);
   const drawMain=()=>{ ctx.globalAlpha=fade; if(fade>0&&px>-14*pm&&px<w+14*pm&&py>-6*pm) plane3D(ctx,px,py,pm,K,env,t,o.lift); ctx.globalAlpha=1; ctx.globalCompositeOperation="source-over"; };
@@ -574,6 +598,12 @@ function drawTakeoff(cv,env,t,tt,o){
   if(!mainDone) drawMain();
   // calima sobre el horizonte
   const hg=ctx.createLinearGradient(0,hz-h*.1,0,hz+h*.05); hg.addColorStop(0,css(haze,0)); hg.addColorStop(.7,css(haze,.32)); hg.addColorStop(1,css(haze,0)); ctx.fillStyle=hg; ctx.fillRect(0,hz-h*.1,w,h*.15);
+  if(RAIN>.03||SNOW>.03){ const sl=clamp(Math.cos(WD.d)*WD.kt/22,-.7,.7), n=Math.round((RAIN?150:90)*Math.max(RAIN,SNOW)*Math.min(1,w/900))+18; ctx.save(); ctx.lineCap="round";
+    for(let i=0;i<n;i++){ const r1=(i*.6180339)%1, r2=(i*.7548776)%1, sp=RAIN?(1.5+r2)*H:(.10+.08*r2)*H, yy=((r1*(H+40)+t*sp)%(H+40))-20, xx=(((r2*w+yy*sl+(SNOW&&!RAIN?Math.sin(t*1.3+i)*h*.02:0))%w)+w)%w;
+      if(RAIN){ const L=(7+11*r2)*Math.max(1,h*.004); ctx.strokeStyle=`rgba(212,224,238,${((.16+.22*r2)*Math.min(1,RAIN*1.2)).toFixed(3)})`; ctx.lineWidth=Math.max(.6,h*.0017); ctx.beginPath(); ctx.moveTo(xx,yy); ctx.lineTo(xx-sl*L,yy-L); ctx.stroke(); }
+      else{ ctx.fillStyle=`rgba(255,255,255,${((.45+.45*r2)*SNOW).toFixed(3)})`; ctx.beginPath(); ctx.arc(xx,yy,Math.max(.8,h*.004*(.5+r2)),0,7); ctx.fill(); } }
+    ctx.restore(); }
+  if(Wx&&Wx.ts){ const ph=t%9.5; if(ph<.1||(ph>.2&&ph<.27)){ ctx.fillStyle="rgba(235,240,255,.22)"; ctx.fillRect(0,0,w,H); } }
   return {kt:v*1.944, alt:alt*3.281, cam, hz, dy, y1, y2, pm};
 }
 
@@ -598,5 +628,8 @@ function sky(c,o){
   const draw=()=>{ if(document.hidden||!c.isConnected||!fit(c)) return; try{ drawSky(c,envAt(new Date(),c._cov!=null?c._cov:cover),performance.now()/1000); }catch(e){} };
   draw(); if(c._iv) clearInterval(c._iv); c._iv=setInterval(()=>{ if(!c.isConnected){ clearInterval(c._iv); return; } draw(); },still()?30000:300);
 }
-window.F0Real={plane3D,PD,GL:GLIDER,header,sky,setCover:v=>{ if(v!=null&&isFinite(v)) cover=clamp(+v,0,1); },envAt,drawTakeoff,drawSky};
+/* datos de F0Ops.brief(): cov 0–1, wx {rain,snow,fog,ts,dark}, wnd {dir,spd,gst,vrb}, vm (m), ceil (ft) */
+function setWx(d){ if(!d) return; const w=d.wnd||null, x=d.wx||{}; WX={rain:+x.rain||0,snow:+x.snow||0,fog:+x.fog||0,ts:+x.ts||0,vis:d.vm!=null?+d.vm:null,ceil:d.ceil!=null?+d.ceil:null,
+  wind:w?{dir:w.dir,spd:+w.spd||0,gst:+w.gst||0,vrb:!!w.vrb}:null,t:Date.now()}; if(d.cov!=null&&isFinite(d.cov)) cover=clamp(+d.cov,0,1); }
+window.F0Real={plane3D,PD,GL:GLIDER,header,sky,setCover:v=>{ if(v!=null&&isFinite(v)) cover=clamp(+v,0,1); },setWx,envAt,drawTakeoff,drawSky};
 })();

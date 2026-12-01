@@ -702,9 +702,9 @@ html body .sfoot .slang{display:inline-flex;align-items:center;gap:8px;margin:0 
 .plate .pv{margin-left:auto;position:relative}
 .plate .pv .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .plate .pv select{appearance:none;-webkit-appearance:none;font:700 10.5px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:#13263a;background:linear-gradient(#fbfcfd,#e1e6eb);border:1px solid #9aa6b2;border-radius:4px;padding:5px 20px 5px 7px;cursor:pointer;box-shadow:inset 0 1px 0 #fff;background-image:linear-gradient(45deg,transparent 50%,#4c5d6e 50%),linear-gradient(135deg,#4c5d6e 50%,transparent 50%),linear-gradient(#fbfcfd,#e1e6eb);background-position:calc(100% - 10px) 50%,calc(100% - 6px) 50%,0 0;background-size:4px 4px,4px 4px,100% 100%;background-repeat:no-repeat}
-.plate .pv select option{color:#13263a;background:#fff;text-transform:none;letter-spacing:0;font-weight:600}
+.plate .pv select{color-scheme:light}.plate .pv select option,.plate .pv select.set option{color:#13263a!important;background-color:#fff!important;text-transform:none;letter-spacing:0;font-weight:600}.plate .pv select option:checked{color:#fff!important;background-color:#1d3a5c!important}
 .plate .pv select:focus-visible{outline:2px solid #1D6FB0;outline-offset:1px}
-.plate .pv select.set{color:#fff;background-image:linear-gradient(45deg,transparent 50%,#fff 50%),linear-gradient(135deg,#fff 50%,transparent 50%),linear-gradient(#1d3a5c,#0B2545);border-color:#0B2545}
+.plate .pv select.set{color:#fff;background-color:#0B2545;background-image:linear-gradient(45deg,transparent 50%,#fff 50%),linear-gradient(135deg,#fff 50%,transparent 50%),linear-gradient(#1d3a5c,#0B2545);border-color:#0B2545}
 .plate h3{margin:2px 8px 0;font:700 15.5px/1.25 var(--display);letter-spacing:.02em;text-transform:uppercase;color:#13263a}
 .plate .pe{margin:0 8px;font-size:12px;color:#5b6b7b}
 .plate dl{display:grid;grid-template-columns:repeat(2,1fr);gap:0;margin:6px 8px 2px;border:1px solid #b9c3cd;border-radius:4px;background:rgba(255,255,255,.45)}
@@ -1263,9 +1263,13 @@ function drawBrief(){
       `<span class="b1"><span class="bt">${ico}BRIEFING · LECU</span><span class="bz" title="Zulu time (UTC)">${zulu()}</span>`+(ok?`<span class="bc ${d.cat}">${d.cat}</span><span class="ba ${d.ad?"":"no"}"><i></i>AD ${d.ad?"OPEN":"CLOSED"}</span>`:"")+`</span>`+
       `<span class="b2">`+(ok?`<span class="bd"><b>${d.temp!=null?Math.round(d.temp)+" °C":"—"}</b> · ${esc(d.wind)} · ${esc(d.vis)}${d.age!=null&&d.age>60?` · <span class="old">${Math.round(d.age/60)} h ago</span>`:""}</span>`:`<span class="bd">Weather, runway & charts for 23 aerodromes</span>`)+`<span class="bg"><i>OPEN </i>→</span></span></button>`; el.hidden=false; skyApply(); };
   paint();
-  if(Date.now()-BR.t>5*6e4&&!BR.busy){ BR.busy=true;
-    window.F0Ops.brief(()=>fetch("/api/wx",{cache:"no-store"}).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); })).then(d=>{ BR.d=d; BR.t=Date.now(); }).catch(()=>{}).then(()=>{ BR.busy=false; if(current==="test") paint(); }); }
+  if(Date.now()-BR.t>5*6e4&&!BR.busy) wxPull(()=>{ if(current==="test") paint(); });
 }
+/* METAR de LECU también para la cabecera animada (real.js): cielo, nubes, niebla, lluvia y viento reales, en cualquier pestaña */
+function wxPull(cb){ if(BR.busy||!(window.F0Ops&&window.F0Ops.brief)){ if(cb) cb(); return; } BR.busy=true;
+  window.F0Ops.brief(()=>fetch("/api/wx",{cache:"no-store"}).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); })).then(d=>{ BR.d=d; BR.t=Date.now(); try{ if(window.F0Real&&window.F0Real.setWx) window.F0Real.setWx(d); }catch(e){} }).catch(()=>{}).then(()=>{ BR.busy=false; if(cb) cb(); }); }
+setTimeout(()=>{ if(Date.now()-BR.t>5*6e4) wxPull(); },2500);
+setInterval(()=>{ if(!document.hidden&&Date.now()-BR.t>10*6e4) wxPull(); },60000);
 
 /* ===================== «Mis temas flojos» (EN PRUEBAS, solo administrador): marcados a mano en los apuntes ===================== */
 const F0Weak=(function(){

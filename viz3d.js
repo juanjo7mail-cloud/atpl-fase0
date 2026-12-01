@@ -3093,5 +3093,433 @@ init(el){
 })();
 }
 
+/* =====================================================================
+   SERIE 6 · utilidades (copia local de las de la serie 5)
+   ===================================================================== */
+{
+const g6bg=(x,W,H,a,b)=>{ x.setTransform(1,0,0,1,0,0); const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,a); g.addColorStop(1,b); x.fillStyle=g; x.fillRect(0,0,W,H); };
+const g6ln=(x,P,pts,col,w,d,dash,a)=>{ x.globalAlpha=a==null?1:a; x.strokeStyle=col; x.lineWidth=w*d; x.setLineDash(dash?dash.map(v=>v*d):[]); x.beginPath(); pts.forEach((p,i)=>{ const q=P(p); i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]); }); x.stroke(); x.setLineDash([]); x.globalAlpha=1; };
+const g6pg=(x,P,pts,col,a,sc,sw,d)=>{ const q=pts.map(P); x.globalAlpha=a==null?1:a; x.fillStyle=col; x.beginPath(); q.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.closePath(); x.fill(); if(sc){ x.globalAlpha=1; x.strokeStyle=sc; x.lineWidth=(sw||1)*(d||1); x.stroke(); } x.globalAlpha=1; };
+const g6dot=(x,q,r,col,a)=>{ if(!q) return; x.globalAlpha=a==null?1:a; x.fillStyle=col; x.beginPath(); x.arc(q[0],q[1],r,0,7); x.fill(); x.globalAlpha=1; };
+const g6arr=(x,a,b,col,w,d)=>{ x.strokeStyle=col; x.fillStyle=col; x.lineWidth=w*d; x.beginPath(); x.moveTo(a[0],a[1]); x.lineTo(b[0],b[1]); x.stroke(); const an=Math.atan2(b[1]-a[1],b[0]-a[0]), L=(5+2*w)*d; x.beginPath(); x.moveTo(b[0],b[1]); x.lineTo(b[0]-L*Math.cos(an-.42),b[1]-L*Math.sin(an-.42)); x.lineTo(b[0]-L*Math.cos(an+.42),b[1]-L*Math.sin(an+.42)); x.closePath(); x.fill(); };
+const ip6=(X,Y,v)=>{ if(v<=X[0]) return Y[0]; for(let i=1;i<X.length;i++) if(v<=X[i]){ const t=(v-X[i-1])/(X[i]-X[i-1]); return Y[i-1]+(Y[i]-Y[i-1])*t; } return Y[Y.length-1]; };
+const f2=x=>(Math.round(x*100)/100).toFixed(2).replace(".",",");
+const mixc=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+const isa6=h=>{ const T=h<=36089?288.15-.0019812*h:216.65, P=h<=36089?101.325*Math.pow(T/288.15,5.2559):22.632*Math.exp(-(h-36089)/20806); return {T,P,rho:P*1000/(287.05*T)}; };
+
+/* =====================================================================
+   35 · TURBOFÁN DE DOBLE EJE EN 3D (021.11): corte longitudinal con fan, compresor de baja (booster) y de alta, cámara, turbinas de alta y de baja y toberas;
+   flujo frío (bypass) y caliente (núcleo); curvas de presión, temperatura y velocidad estación a estación (ciclo Brayton); N1, N2, EGT y empuje.
+   Modelo de ciclo didáctico: rendimientos 0,88 (compresión) y 0,90 (expansión), cp 1 005/1 150 J/kg K, TIT 950–1 600 K. Valores orientativos.
+   ===================================================================== */
+V.fan3d=(()=>{
+const NAC_O=[[-6,2.15],[-5,2.32],[-2,2.38],[1,2.22],[1.8,2.0]], NAC_I=[[-6,1.95],[-5,2.0],[0,2.0],[1.8,1.86]];
+const CC_O=[[-3.9,1.0],[-2.5,1.12],[.5,1.16],[2.5,1.06],[4,.88],[5.8,.66]], CC_I=[[-3.9,.95],[-2.6,.95],[.2,.72],[.3,.86],[1.5,.86],[1.6,.8],[2,.86],[3.4,1],[4,.84],[5.8,.62]];
+const HUB=[[-5.6,0],[-5.1,.32],[-4.5,.45],[-3.8,.5],[-2.6,.5],[.2,.55],[.3,.45],[1.5,.45],[1.6,.5],[3.4,.5],[4.4,.36],[6.6,0]];
+const SX=[-6,-4.2,-2.6,.2,1.5,2,3.4,6], SN=["Entrada","Fan","LPC","HPC","Cámara","HPT","LPT","Tobera"];
+const STG={fan:[-4.5],lpc:[-3.6,-3.2,-2.8],hpc:[-2.3,-1.98,-1.66,-1.34,-1.02,-.7,-.38,-.06],hpt:[1.68,1.88],lpt:[2.2,2.5,2.8,3.1]};
+const QZ=[
+ {q:"¿Dónde es <b>máxima la presión</b> en un turborreactor?",o:["A la salida del compresor de alta (entrada a la cámara)","En la cámara de combustión","En la tobera"],a:0,e:"La presión sube en cada etapa del compresor y es máxima a su salida. En la cámara baja un poco (≈ 3-6 %) y luego cae en las turbinas y la tobera.",s:{n1:95}},
+ {q:"¿Dónde es <b>máxima la temperatura</b>?",o:["En la cámara de combustión / entrada de la turbina","A la salida del compresor","En la tobera"],a:0,e:"La temperatura de entrada a la turbina (TIT) es el límite del motor; se vigila indirectamente con la EGT.",s:{n1:95}},
+ {q:"¿Dónde es <b>máxima la velocidad</b> del gas?",o:["En la tobera de escape","En el compresor","En la cámara de combustión"],a:0,e:"La tobera convierte presión y temperatura en velocidad: ahí es máxima. En el difusor antes de la cámara la velocidad baja para que la llama sea estable.",s:{n1:95}},
+ {q:"La <b>relación de derivación</b> (bypass ratio) es…",o:["Masa de aire del flujo frío / masa del flujo caliente","Presión del fan / presión de entrada","Empuje del fan / empuje total"],a:0,e:"BPR = caudal másico secundario (frío) / primario (caliente). Los turbofanes modernos: 5 a 12.",s:{n1:90,bpr:6}},
+ {q:"En un motor de doble eje, <b>N1</b> es la velocidad de…",o:["El eje de baja: fan, compresor de baja y turbina de baja","El eje de alta: compresor y turbina de alta","Solo el fan"],a:0,e:"N1 = eje de baja (LP): fan + booster + turbina de baja. N2 = eje de alta (HP): compresor y turbina de alta, el que mueve el arranque y la caja de accesorios.",s:{n1:80}},
+ {q:"¿Qué turbina mueve el <b>fan</b>?",o:["La de baja presión (LPT)","La de alta presión (HPT)","Ninguna: lo mueve el motor de arranque"],a:0,e:"El fan va en el eje de baja, movido por la LPT, la última turbina.",s:{n1:80}},
+ {q:"¿Por qué un BPR alto es más <b>eficiente</b>?",o:["Acelera mucha masa de aire un poco: más rendimiento propulsivo y menos ruido","Porque quema más deprisa","Porque la tobera es más pequeña"],a:0,e:"El rendimiento propulsivo mejora cuanto más se acerca la velocidad de salida a la de vuelo: mejor mucha masa despacio que poca masa muy rápida.",s:{n1:85,bpr:10}},
+ {q:"Con N1 constante, al <b>subir</b>, el empuje…",o:["Disminuye: el aire es menos denso","Aumenta","No cambia"],a:0,e:"El empuje depende del caudal másico, que baja con la densidad. Compénsalo solo en parte el frío de altura.",s:{n1:90,alt:35000,m:.78}},
+ {q:"En el ciclo de <b>Brayton</b> ideal, la combustión se hace a…",o:["Presión constante","Volumen constante","Temperatura constante"],a:0,e:"Compresión adiabática → combustión a <b>presión constante</b> → expansión adiabática → cesión de calor a presión constante.",s:{n1:95}},
+ {q:"En el difusor entre el compresor y la cámara…",o:["La velocidad baja y la presión sube un poco","La velocidad sube y la presión baja","La temperatura sube mucho"],a:0,e:"El difusor frena el aire para que la llama no se apague (flame-out) y recupera algo de presión.",s:{n1:95}}];
+return {t:"3D · Turbofán de doble eje: flujo frío y caliente, N1/N2 y ciclo de Brayton",
+cap:"Corte longitudinal esquemático de un turbofán de dos ejes. Ciclo calculado con un modelo didáctico (rendimientos y caudales aproximados); la velocidad entre estaciones es la axial típica. Úsalo para comparar, no como datos de un motor real.",
+init(el){
+  const ctl=row("Motor",sl("n1","N1 (%)",20,100,90,1)+sl("bpr","Relación de derivación (BPR)",0,12,6,.5))
+   +row("Vuelo",sl("alt","Altitud (ft)",0,41000,0,1000)+sl("m","Mach",0,.85,0,.01)+bt("data-m","quiz","Ponme a prueba"))
+   +`<div class="v3r v3q" data-qz hidden></div>`;
+  const u=shell(el,this.t,"Turbofán en corte: fan, compresores, cámara de combustión, turbinas y toberas con el aire frío y caliente y las curvas de presión, temperatura y velocidad",ctl,this.cap);
+  let n1=90, bpr=6, alt=0, M=0, qm=false, a1=0, a2=0, CY=null;
+  const S=orbit(u.c,{yaw:-22,pit:14,ar:w=>w<620?1.15:.66,hmin:340,hmax:560,pmin:-40,pmax:70,draw}); S.anim=true;
+  const parts=[]; for(let i=0;i<90;i++) parts.push({c:i<50?1:0,f:Math.random(),a:Math.PI+Math.random()*Math.PI,r:Math.random(),s:.7+Math.random()*.6});
+  function cycle(){ const A=isa6(alt), th=cl((n1-20)/80,0,1), a0=Math.sqrt(1.4*287*A.T), V0=M*a0, T2=A.T*(1+.2*M*M), P2=A.P*Math.pow(1+.2*M*M,3.5);
+    const cmp=(T,pr)=>T*(1+(Math.pow(pr,.2857)-1)/.88), FPR=1+.65*Math.pow(th,1.3), LPR=1+.8*th, OPR=Math.max(FPR*LPR*1.2,4+28*Math.pow(th,1.2)), HPR=OPR/(FPR*LPR);
+    const T21=cmp(T2,FPR), T25=cmp(T21,LPR), T3=cmp(T25,HPR), P21=P2*FPR, P25=P21*LPR, P3=P2*OPR, T4=950+650*th, P4=P3*.95;
+    const T45=T4-(T3-T25)/1.07, T5=Math.max(T45*.55,T45-((T25-T21)+(1+bpr)*(T21-T2))/1.07);
+    const ex=(r)=>Math.pow(Math.max(.05,1-(1-r)/.9),4), P45=P4*ex(T45/T4), P5=Math.max(A.P*1.02,P45*ex(T5/T45));
+    const V9=Math.sqrt(2*1150*T5*Math.max(0,1-Math.pow(A.P/P5,.25))), T9=T5*Math.pow(A.P/P5,.25), V19=Math.sqrt(2*1005*T21*Math.max(0,1-Math.pow(A.P/P21,.2857)));
+    const md=420*(A.rho/1.225)*(.25+.75*th)*(1+.25*M), mc=md/(1+bpr), mb=md-mc, Fc=Math.max(0,mc*(V9-V0)), Fb=Math.max(0,mb*(V19-V0));
+    const Vax=[Math.max(V0,130),170+30*th,160,140,70+40*th,250+60*th,230+50*th,V9];
+    return {th,V0,A,P:[P2,P21,P25,P3,P4,P45,P5,A.P],T:[T2,T21,T25,T3,T4,T45,T5,T9],V:Vax,V19,F:(Fc+Fb)/1000,fb:Fb/Math.max(1,Fc+Fb),n2:58+42*Math.pow(th,.75),egt:T5-273.15,OPR,FPR}; }
+  function rev(x,S,prof,col,alp,lit){ const P=S.P, E=S.eye, n=22; for(let i=0;i<prof.length-1;i++){ const a=prof[i], b=prof[i+1]; for(let j=0;j<n;j++){ const t0=Math.PI+j/n*Math.PI, t1=Math.PI+(j+1)/n*Math.PI, tm=(t0+t1)/2;
+      const q=[[a[0],a[1]*Math.cos(t0),a[1]*Math.sin(t0)],[b[0],b[1]*Math.cos(t0),b[1]*Math.sin(t0)],[b[0],b[1]*Math.cos(t1),b[1]*Math.sin(t1)],[a[0],a[1]*Math.cos(t1),a[1]*Math.sin(t1)]];
+      const nn=[0,Math.cos(tm),Math.sin(tm)], sh=lit?.55+.45*Math.max(0,vdot(nn,vnorm([.2,.8,.5]))):1; g6pg(x,P,q,`rgb(${col.map(v=>v*sh|0)})`,alp); } } }
+  const sect=(x,P,o,i,col)=>{ for(const s of [1,-1]){ const pts=o.map(p=>[p[0],s*p[1],0]).concat(i.slice().reverse().map(p=>[p[0],s*p[1],0])); g6pg(x,P,pts,col,1,"rgba(20,30,40,.6)",.8,S.dp); } };
+  function draw(S,dt,ts){ const x=S.x, W=S.W, H=S.H, d=S.dp, nar=W/d<620, C=CY||(CY=cycle());
+    const k=Math.min(W/(nar?15.5:17.5),H/(nar?11:8.8)); S.cam(k,W*.5,H*(nar?.36:.38),[.3,0,0],60); const P=S.P;
+    g6bg(x,W,H,"#0d1b2a","#1d3247");
+    // mitad trasera (corte por el plano z = 0)
+    rev(x,S,NAC_O,[150,160,172],1,1); rev(x,S,NAC_I,[110,120,132],1,1); rev(x,S,CC_O,[128,136,146],1,1); rev(x,S,CC_I,[86,92,100],1,1); rev(x,S,HUB,[160,166,176],1,1);
+    // cámara de combustión (brillo según TIT)
+    { const g=cl((C.T[4]-900)/700,0,1); for(const s of [1,-1]) g6pg(x,P,[[.3,s*.47,0],[1.5,s*.47,0],[1.5,s*.84,0],[.3,s*.84,0]],`rgb(${mixc([120,60,30],[255,170,60],g)})`,.85); }
+    // ejes: N2 (tubo naranja) y N1 (eje azul)
+    g6ln(x,P,[[-2.3,.27,0],[2,.27,0]],"#ff9f43",3,d); g6ln(x,P,[[-2.3,-.27,0],[2,-.27,0]],"#ff9f43",3,d); g6ln(x,P,[[-4.5,0,0],[3.2,0,0]],"#55a8ff",4,d);
+    // etapas (álabes girando)
+    a1+=(dt||.016)*n1*.18; a2+=(dt||.016)*C.n2*.26;
+    const rotor=(xx,r0,r1,nb,ang,col,w)=>{ for(let b=0;b<nb;b++){ const t=ang+b/nb*2*Math.PI; if(Math.sin(t)>.15) continue; g6ln(x,P,[[xx,r0*Math.cos(t),r0*Math.sin(t)],[xx+.06,r1*Math.cos(t),r1*Math.sin(t)]],col,w,d); } };
+    STG.fan.forEach(xx=>rotor(xx,.45,1.96,22,a1,"#dfe6ee",2.2)); STG.lpc.forEach(xx=>rotor(xx,.5,ip6(CC_I.map(p=>p[0]),CC_I.map(p=>p[1]),xx),16,a1,"#9fd0ff",1.4));
+    STG.hpc.forEach(xx=>rotor(xx,ip6(HUB.map(p=>p[0]),HUB.map(p=>p[1]),xx),ip6(CC_I.map(p=>p[0]),CC_I.map(p=>p[1]),xx),16,a2,"#ffc78a",1.2));
+    STG.hpt.forEach(xx=>rotor(xx,.5,.82,16,a2,"#ff9f43",1.6)); STG.lpt.forEach(xx=>rotor(xx,.5,ip6(CC_I.map(p=>p[0]),CC_I.map(p=>p[1]),xx),16,a1,"#55a8ff",1.6));
+    // partículas: núcleo (color por temperatura) y bypass (azul)
+    const sp=(dt||.016)*(.25+.75*C.th);
+    parts.forEach(p=>{ const xx=-6+p.f*12.5; let r, col;
+      if(p.c){ const ri=ip6(HUB.map(q=>q[0]),HUB.map(q=>q[1]),xx), ro=ip6(CC_I.map(q=>q[0]),CC_I.map(q=>q[1]),xx); r=xx<-3.9?.55+p.r*1.3*(xx<-4.6?1:.7):ri+(ro-ri)*(.2+.6*p.r); if(xx>5.8) r=.62*(1-(xx-5.8)/2)*(.2+.6*p.r)+.05;
+        const T=ip6(SX,C.T,xx), g=cl((T-280)/1300,0,1); col=`rgb(${mixc(g<.35?[120,200,255]:[255,210,90],g<.35?[255,230,140]:[255,70,40],g<.35?g/.35:(g-.35)/.65)})`;
+        p.f+=sp*ip6(SX,C.V,xx)/2600*p.s; }
+      else{ r=xx<-4.5?.6+p.r*1.3:1.2+p.r*.7; if(xx>1.8) r=1.15+p.r*.6+(xx-1.8)*.02; col="#7cc4ff"; p.f+=sp*(C.V19+60)/2600*p.s; if(xx>4){ p.f=0; } }
+      if(p.f>1) p.f=0; g6dot(x,P([xx,r*Math.cos(p.a),r*Math.sin(p.a)]),(p.c?1.9:1.6)*d,col,.9); });
+    // secciones cortadas (paredes)
+    sect(x,P,NAC_O,NAC_I,"#c9d1da"); sect(x,P,CC_O,CC_I,"#aab4bf");
+    { const hp=HUB.map(p=>[p[0],p[1],0]).concat(HUB.slice().reverse().map(p=>[p[0],-p[1],0])); g6pg(x,P,hp,"#d7dde4",1,"rgba(20,30,40,.6)",.8,d); }
+    // rótulos
+    const lb=(p,t,c,al)=>{ const q=P(p); tag(x,q[0],q[1],t,{dp:d,fs:nar?9:10,al:al||"c",c:c||"#e9f0f7",bg:"rgba(8,16,28,.82)",w:700}); };
+    lb(nar?[-5.4,-2.75,0]:[-4.5,2.75,0],"Fan · N1 "+f0(n1)+" %","#dfe6ee"); if(!nar) lb([-3.2,-1.35,0],"LPC (booster)","#9fd0ff"); lb([-1.2,1.45,0],"HPC · N2 "+f0(C.n2)+" %","#ffc78a"); lb([.9,-1.3,0],"Cámara","#ffb070"); lb([1.8,1.45,0],"HPT","#ff9f43"); lb([2.7,-1.45,0],"LPT","#55a8ff");
+    lb([-.8,2.65,0],"Flujo frío (bypass) · "+f0(C.V19)+" m/s","#7cc4ff"); lb([5.2,-1.1,0],"Flujo caliente · "+f0(C.V[7])+" m/s","#ffb070");
+    // gráfica P, T, V por estaciones
+    const gx=10*d, gw=W-20*d, gy=H*(nar?.66:.7), gh=H-gy-24*d; x.fillStyle="rgba(8,16,28,.82)"; x.fillRect(gx,gy,gw,gh+18*d);
+    const px=i=>gx+22*d+(gw-44*d)*i/7; x.font=`600 ${(nar?8.5:10)*d}px system-ui,sans-serif`; x.textAlign="center"; x.fillStyle="#8fa3b8"; SN.forEach((n,i)=>{ if(nar&&i%2&&i!==7) return; x.fillText(n,px(i),gy+gh+10*d); }); x.textAlign="left";
+    const curve=(arr,col,lab,unit,fmt)=>{ const mx=Math.max(...arr); x.strokeStyle=col; x.lineWidth=2.2*d; x.beginPath(); arr.forEach((v,i)=>{ const yy=gy+gh-(gh-14*d)*v/mx; i?x.lineTo(px(i),yy):x.moveTo(px(i),yy); }); x.stroke(); arr.forEach((v,i)=>{ const yy=gy+gh-(gh-14*d)*v/mx; x.fillStyle=col; x.beginPath(); x.arc(px(i),yy,2.6*d,0,7); x.fill(); }); const im=arr.indexOf(mx); return lab+" máx. "+fmt(mx)+unit+" ("+SN[im]+")"; };
+    const l1=curve(C.P,"#55a8ff","P",""+" kPa",v=>f0(v)), l2=curve(C.T,"#ff6b6b","T"," K",v=>f0(v)), l3=curve(C.V,"#6ee7a0","V"," m/s",v=>f0(v));
+    x.font=`700 ${(nar?8.5:10)*d}px system-ui,sans-serif`; [[l1,"#55a8ff"],[l2,"#ff6b6b"],[l3,"#6ee7a0"]].forEach(([t,c],i)=>{ x.fillStyle=c; x.fillText(t,gx+8*d+(nar?0:i*gw/3),gy+12*d+(nar?i*11*d:0)); });
+    return true; }
+  const say=()=>{ if(qm) return; const C=CY=cycle();
+    u.out.innerHTML=`N1 <b>${f0(n1)} %</b> · N2 <b>${f0(C.n2)} %</b> · EGT ≈ <b>${f0(C.egt)} °C</b> · relación de compresión total ${f1(C.OPR)} · empuje ≈ <b>${f0(C.F)} kN</b>, el <b>${f0(C.fb*100)} %</b> del flujo frío${bpr<.5?" (turborreactor puro: todo del núcleo)":""}. `
+     +`${alt>0?`A ${f0(alt)} ft el aire tiene el ${f0(C.A.rho/1.225*100)} % de la densidad al nivel del mar: menos caudal, menos empuje. `:""}P máxima a la salida del compresor, T máxima en la cámara/entrada de turbina, V máxima en la tobera.`; };
+  const SL={n1:v=>f0(v)+" %",bpr:v=>f1(v),alt:v=>f0(v)+" ft",m:v=>"M"+f2(v)};
+  const sv=(key,v)=>{ u.q(`[data-k="${key}"]`).value=v; u.q(`[data-o="${key}"]`).textContent=SL[key](+v); };
+  Object.keys(SL).forEach(key=>u.q(`[data-k="${key}"]`).addEventListener("input",e=>{ const v=+e.target.value; if(key==="n1") n1=v; else if(key==="bpr") bpr=v; else if(key==="alt") alt=v; else M=v; sv(key,v); say(); S.kick(); }));
+  const Q=quiz(u,QZ,c=>{ const s=c.s; n1=s.n1; if(s.bpr!=null) bpr=s.bpr; alt=s.alt||0; M=s.m||0; ["n1","bpr","alt","m"].forEach(key=>sv(key,{n1,bpr,alt,m:M}[key])); CY=cycle(); S.kick(); });
+  u.q('[data-m="quiz"]').addEventListener("click",e=>{ qm=!qm; e.currentTarget.setAttribute("aria-pressed",qm); if(qm) Q.start(); else { Q.stop(); say(); } });
+  ["n1","bpr","alt","m"].forEach(key=>sv(key,{n1,bpr,alt,m:M}[key])); say();
+}};
+})();
+
+/* =====================================================================
+   36 · TREN DE ATERRIZAJE, HIDRÁULICO E HIDROPLANEO (021.03 y 021.04)
+   Tren principal articulado en 3D (amortiguador oleoneumático, tijeras de torsión, contrafuerte, actuador, blocajes arriba y abajo, extensión por gravedad),
+   circuito hidráulico (depósito, bomba, filtro, antirretorno, acumulador, alivio, selectora, actuador) e hidroplaneo dinámico, viscoso y por goma revertida.
+   Vp = 9 √P (kt, P en psi) con la rueda girando; 7,7 √P sin girar (toma de contacto). Valores orientativos.
+   ===================================================================== */
+V.gear3d=(()=>{
+const LG=2.5, TH=88*R;
+const QZ=[
+ {q:"El amortiguador <b>oleoneumático</b> contiene…",o:["Nitrógeno (muelle) y aceite hidráulico (amortigua al pasar por un orificio)","Solo aceite","Aire comprimido y agua"],a:0,e:"El <b>gas</b> hace de muelle y el <b>aceite</b>, al pasar por el orificio, disipa la energía: sin aceite el avión rebotaría.",s:{m:"tren"}},
+ {q:"Las <b>tijeras de torsión</b> (torque links)…",o:["Impiden que el pistón gire dentro del cilindro y limitan su extensión","Bloquean el tren abajo","Frenan la rueda"],a:0,e:"Unen cilindro y pistón: mantienen la rueda alineada con el eje del amortiguador y limitan la extensión total.",s:{m:"tren"}},
+ {q:"Función principal del <b>acumulador</b> hidráulico:",o:["Almacenar fluido a presión, absorber picos y dar presión de emergencia","Enfriar el fluido","Filtrar el fluido"],a:0,e:"Con precarga de nitrógeno: guarda energía, amortigua golpes de ariete y da presión si falla la bomba (por ejemplo, para frenos).",s:{m:"hidr"}},
+ {q:"La <b>válvula de alivio</b> (pressure relief)…",o:["Protege el sistema contra sobrepresiones devolviendo fluido al depósito","Envía fluido al lado de subir o bajar del actuador","Impide que el fluido vuelva a la bomba"],a:0,e:"Alivio = protección por sobrepresión. La <b>selectora</b> dirige el fluido; la <b>antirretorno</b> deja pasar en un solo sentido.",s:{m:"hidr"}},
+ {q:"En la <b>extensión por gravedad</b>…",o:["Se liberan los blocajes de arriba y el tren cae por su peso y el aire hasta blocarse abajo","Una bomba eléctrica baja el tren","El tren no se puede bloquear abajo"],a:0,e:"Se sueltan los uplocks (mecánicamente o con otro sistema) y el tren baja por <b>gravedad</b> y la resistencia del aire; los downlocks lo bloquean.",s:{m:"tren",grav:1}},
+ {q:"Hidroplaneo <b>dinámico</b> con neumáticos a 200 psi (rueda girando): velocidad aproximada…",o:["≈ 127 kt","≈ 109 kt","≈ 180 kt"],a:0,e:"Vp = 9 √P = 9 × √200 ≈ <b>127 kt</b>. Sin girar (toma de contacto): 7,7 √P ≈ 109 kt.",s:{m:"hidro",v:130,p:200,dep:5,wh:"roll",sf:"n"}},
+ {q:"El hidroplaneo por <b>goma revertida</b> se produce…",o:["Con la rueda bloqueada: el calor genera vapor y la goma vuelve a su estado sin vulcanizar","Con mucha agua y velocidad alta","Solo en pistas con goma depositada"],a:0,e:"Rueda <b>bloqueada</b> patinando (sin antiskid): vapor bajo el neumático y marcas blancas en la pista.",s:{m:"hidro",v:90,p:200,dep:2,wh:"lock",sf:"n"}},
+ {q:"El hidroplaneo <b>viscoso</b>…",o:["Se da con una película muy fina sobre superficies lisas o con goma, incluso a velocidades bajas","Necesita más de 3 mm de agua","Solo ocurre con la rueda bloqueada"],a:0,e:"Basta una película fina en una superficie lisa (zona de toma con goma, pintura): puede aparecer muy por debajo de la Vp dinámica.",s:{m:"hidro",v:70,p:200,dep:.3,wh:"roll",sf:"g"}},
+ {q:"¿Desde qué profundidad de agua se considera posible el hidroplaneo <b>dinámico</b>?",o:["Unos 3 mm","0,1 mm","15 mm"],a:0,e:"Hace falta agua suficiente para formar la cuña: del orden de <b>3 mm</b> (pista inundada o charcos).",s:{m:"hidro",v:140,p:200,dep:3,wh:"roll",sf:"n"}},
+ {q:"Una rueda que <b>no gira</b> (justo al tocar) hidroplanea a…",o:["Menos velocidad que una que gira: 7,7 √P","La misma: 9 √P","Más velocidad: 12 √P"],a:0,e:"Rueda sin girar: <b>7,7 √P</b>. Por eso el riesgo es mayor en la toma que en el despegue.",s:{m:"hidro",v:115,p:200,dep:5,wh:"td",sf:"n"}},
+ {q:"Indicación del tren <b>abajo y blocado</b>:",o:["Tres luces verdes","Una luz roja","Luces apagadas"],a:0,e:"Verde = abajo y blocado; rojo = en tránsito o sin blocar (o en desacuerdo con la palanca); apagado = arriba y blocado.",s:{m:"tren"}}];
+return {t:"3D · Tren de aterrizaje, sistema hidráulico e hidroplaneo",
+cap:"Tren principal esquemático de avión de transporte con escala vertical real. Circuito hidráulico a 3 000 psi con acumulador; el hidroplaneo sigue las fórmulas de examen (Vp = 9 √P y 7,7 √P) y umbrales orientativos.",
+init(el){
+  const m0=el.dataset.mode||"tren";
+  const ctl=row("Ver",bt("data-md","tren","Tren 3D",m0==="tren")+bt("data-md","hidr","Circuito hidráulico",m0==="hidr")+bt("data-md","hidro","Hidroplaneo",m0==="hidro")+bt("data-m","quiz","Ponme a prueba"))
+   +`<div data-pt>`+row("Tren",bt("data-a","up","Palanca arriba")+bt("data-a","down","Palanca abajo")+bt("data-a","grav","Extensión por gravedad")+bt("data-a","td","Toma de contacto")+bt("data-a","pump","Falla la bomba")+bt("data-a","oil","Sin aceite (solo gas)"))+`</div>`
+   +`<div data-ph hidden>`+row("Rueda",sl("v","Velocidad (kt)",0,200,120,1)+sl("p","Presión del neumático (psi)",50,250,200,5)+sl("dep","Agua (mm)",0,10,4,.1))
+     +row("",bt("data-wh","roll","Girando",1)+bt("data-wh","td","Sin girar (toma)")+bt("data-wh","lock","Bloqueada (sin antiskid)")+bt("data-sf","n","Pista normal",1)+bt("data-sf","g","Lisa o con goma"))+`</div>`
+   +`<div class="v3r v3q" data-qz hidden></div>`;
+  const u=shell(el,this.t,"Tren de aterrizaje en 3D con amortiguador, tijeras, contrafuerte y actuador; esquema hidráulico; neumático sobre pista mojada",ctl,this.cap);
+  let md=m0, g=1, gT=1, gv=0, grav=false, upl=false, c=.45, ct=0, oil=true, pump=true, acc=3000, P=3000, sel="down", moving=false, qm=false;
+  let V0=120, PS=200, DEP=4, WH="roll", SF="n", rot=0, flow=0;
+  const S=orbit(u.c,{yaw:-38,pit:12,ar:w=>w<620?1.1:.6,hmin:340,hmax:540,pmin:-20,pmax:80,draw}); S.anim=true;
+  const vp=()=>(WH==="roll"?9:7.7)*Math.sqrt(PS);
+  const hstate=()=>{ if(DEP<.05) return {k:"dry",n:"Pista seca: sin hidroplaneo",mu:.7,lift:0}; const Vp=vp();
+    if(WH==="lock"&&V0>25) return {k:"rev",n:"Hidroplaneo por goma revertida",mu:.12,lift:.15};
+    if(DEP>=3&&V0>=Vp) return {k:"dyn",n:"Hidroplaneo dinámico total",mu:.04,lift:1};
+    if(DEP>=3&&V0>=.85*Vp) return {k:"part",n:"Hidroplaneo dinámico parcial",mu:.15,lift:.5};
+    if(SF==="g"&&V0>=.45*Vp) return {k:"visc",n:"Hidroplaneo viscoso",mu:.1,lift:.3};
+    return {k:"wet",n:"Pista mojada: adherencia reducida",mu:.4,lift:0}; };
+  const L=(p,th)=>[p[0],p[1]*Math.cos(th)-p[2]*Math.sin(th),p[1]*Math.sin(th)+p[2]*Math.cos(th)];   // local → mundo (giro sobre el eje x; el tren se recoge hacia z negativo)
+  const cyl=(x,P,a,b,r,col,d,lw)=>{ g6ln(x,P,[a,b],col,lw||r*2*S.k/d,d); };
+  function step(dt){ // tren
+    if(grav){ if(!upl){ upl=true; } gv+=dt*1.3; g=Math.min(1,g+gv*dt); if(g>=1){ g=1; grav=false; gv=0; } moving=g<1; }
+    else if(g!==gT){ const can=pump||acc>1200; if(can){ const s=dt*.3; g=gT>g?Math.min(gT,g+s):Math.max(gT,g-s); moving=true; if(!pump) acc=Math.max(1000,acc-dt*500); } else moving=false; if(g===gT) moving=false; }
+    else moving=false;
+    P=pump?3000:acc; flow=(flow+dt*(moving?1:0))%1e3;
+    // amortiguador
+    ct+=dt; const W=g>=1?1:0, base=.45*W, im=ct<3?(oil?.42*Math.exp(-ct/.28)*(1-Math.exp(-ct/.04)):.42*Math.exp(-ct/1.6)*Math.abs(Math.sin(ct*6.5))):0; c=clamp(base+im,0,1);
+    rot+=dt*(WH==="roll"&&hstate().k!=="dyn"?V0*.05:WH==="roll"?V0*.012:0); }
+  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+  function drawGear(x,S,d,nar){ const k=Math.min(S.W/(nar?8.6:12),S.H/(nar?6.6:5.8)); S.cam(k,S.W*(nar?.46:.44),S.H*(nar?.36:.34),[0,-1.2,-1.1],30); const P=S.P, th=(1-g)*TH;
+    g6bg(x,S.W,S.H,"#2a4058","#7fa2c4");
+    // ala/barquilla y pozo del tren
+    g6pg(x,P,[[-1.6,.1,1.2],[1.6,.1,1.2],[1.6,.1,-3.2],[-1.6,.1,-3.2]],"#8d98a5",1); g6pg(x,P,[[-.8,.1,-.2],[.8,.1,-.2],[.8,.1,-3],[-.8,.1,-3]],"#2b3138",1);
+    g6pg(x,P,[[-1.6,.1,1.2],[1.6,.1,1.2],[1.6,.55,1.2],[-1.6,.55,1.2]],"#a7b1bc",1);
+    const sA=1.5, ax=LG-.32*c, pt=(xx,s,zz)=>P(L([xx,-s,zz||0],-th)), W3=(xx,s,zz)=>L([xx,-s,zz||0],-th);
+    // ruedas (la lejana primero)
+    const wheel=zc=>{ const pts=f=>{ const o=[]; for(let i=0;i<20;i++){ const a=i/20*2*Math.PI+rot*.2; o.push(W3(.55*Math.cos(a),ax+.55*Math.sin(a),zc+f)); } return o; };
+      const A=pts(-.15), B=pts(.15); for(let i=0;i<20;i++){ const j=(i+1)%20; g6pg(x,P,[A[i],A[j],B[j],B[i]],i%2?"#1b1d21":"#26292e",1); } g6pg(x,P,A,"#202327",1); g6pg(x,P,B,"#2a2e33",1);
+      const hub=[]; for(let i=0;i<14;i++){ const a=i/14*2*Math.PI; hub.push(W3(.3*Math.cos(a),ax+.3*Math.sin(a),zc+.16)); } g6pg(x,P,hub,"#b7c0ca",1,"#6c7682",1,d);
+      const br=[]; for(let i=0;i<14;i++){ const a=i/14*2*Math.PI; br.push(W3(.2*Math.cos(a),ax+.2*Math.sin(a),zc+.17)); } g6pg(x,P,br,"#c0504d",.9); };
+    const zs=[.38,-.38].sort((a,b)=>P(W3(0,ax,a))[2]-P(W3(0,ax,b))[2]); wheel(zs[0]);
+    // actuador de retracción y contrafuerte plegable
+    { const s0=[0,.25,.9], e=W3(0,.5,0), mid=vadd(s0,vmul(vsub(e,s0),.55)); g6ln(x,P,[s0,mid],"#5b6573",6,d); g6ln(x,P,[mid,e],"#d9dfe6",3,d); }
+    { const sb=[0,.1,-1.7], e=W3(0,1.05,0), dd=vsub(e,sb), Ld=Math.hypot(dd[1],dd[2]), L0=Math.hypot(1.15,1.7)+.005, h=Math.sqrt(Math.max(0,L0*L0/4*1.0-Ld*Ld/4)), m=vadd(sb,vmul(dd,.5)), n=vnorm([0,-dd[2],dd[1]]), kn=vadd(m,vmul(n,h*(n[1]>0?1:-1)));
+      g6ln(x,P,[sb,kn,e],"#7a8696",4.5,d); g6dot(x,P(kn),3.4*d,g>=1?"#2ecc71":"#ffd24d"); }
+    // amortiguador: cilindro (nitrógeno arriba, aceite abajo) y pistón
+    { const top=W3(0,.15), bot=W3(0,1.55); g6ln(x,P,[top,bot],"#9aa6b4",13,d); const oilT=.95-.3*c; g6ln(x,P,[W3(0,.22),W3(0,oilT)],oil?"#7cb8ff":"#7cb8ff",7,d,null,.9); if(oil) g6ln(x,P,[W3(0,oilT),W3(0,1.5)],"#d9534f",7,d,null,.9); g6ln(x,P,[W3(-.09,oilT+.2),W3(.09,oilT+.2)],"#222",2,d);
+      g6ln(x,P,[W3(0,1.35),W3(0,ax)],"#e6ebf0",8,d); }
+    // tijeras de torsión
+    { const sB=ax-.12, h=(sB-sA)/2, kx=.12+Math.sqrt(Math.max(0,.25-h*h)); g6ln(x,P,[W3(.12,sA),W3(kx,(sA+sB)/2),W3(.12,sB)],"#ffd24d",3.2,d); g6dot(x,pt(kx,(sA+sB)/2),3*d,"#ffd24d"); }
+    // eje y rueda cercana
+    g6ln(x,P,[W3(0,ax,-.42),W3(0,ax,.42)],"#c9d1da",4,d); wheel(zs[1]);
+    // blocaje arriba
+    { const q=P([0,.1,-2.45]); x.fillStyle=g<=0.001?"#2ecc71":upl?"#ff9f43":"#9aa6b4"; x.fillRect(q[0]-5*d,q[1]-3*d,10*d,6*d); }
+    const lb=(p,t,c,al)=>{ const q=P(p); tag(x,q[0],q[1],t,{dp:d,fs:nar?9:10,al:al||"l",c:c||"#12202f",bg:"rgba(255,255,255,.88)",w:700}); };
+    if(g>.6){ lb(vadd(W3(0,.55),[0,0,.2]),"Nitrógeno",null,"l"); if(oil) lb(vadd(W3(0,1.25),[0,0,.25]),"Aceite + orificio",null,"l"); lb(vadd(W3(.6,1.85),[0,0,.2]),"Tijeras de torsión",null,"l"); lb([0,.6,-1.9],"Contrafuerte "+(g>=1?"(blocado abajo)":""),null,"r"); lb([0,.55,.9],"Actuador",null,"l"); }
+    if(g<.4) lb([0,.4,-2.5],"Blocaje arriba"+(g<=0.001?" (cerrado)":upl?" (liberado)":""),null,"l");
+    // indicador del tren
+    const s=nar?.85:1, ix=S.W-150*d*s, iy=12*d; x.fillStyle="rgba(8,16,28,.86)"; x.fillRect(ix,iy,140*d*s,60*d*s); x.font=`700 ${9.5*d*s}px system-ui,sans-serif`; x.fillStyle="#cfd8e3"; x.fillText("TREN · palanca "+(sel==="up"?"ARRIBA":"ABAJO"),ix+6*d,iy+11*d*s);
+    for(let i=0;i<3;i++){ const on=g>=.999?"#2ecc71":g>.001?"#ff3b30":"#1f262e"; x.fillStyle=on; x.beginPath(); x.arc(ix+20*d*s+i*30*d*s,iy+34*d*s,9*d*s,0,7); x.fill(); }
+    x.fillStyle="#9fb0c2"; x.fillText(g>=.999?"ABAJO Y BLOCADO":g>.001?"EN TRÁNSITO":"ARRIBA",ix+6*d,iy+54*d*s); }
+  function drawHyd(x,S,d,nar){ const W=S.W, H=S.H; g6bg(x,W,H,"#0f1c2b","#18293b"); const X=f=>W*f, Y=f=>H*f, fs=(nar?9:11)*d;
+    x.font=`700 ${fs}px system-ui,sans-serif`; x.textBaseline="middle";
+    const box=(cx,cy,w,h,t,col,sub)=>{ x.fillStyle=col||"#24384d"; x.strokeStyle="#7fa2c4"; x.lineWidth=1.4*d; x.fillRect(X(cx)-w*d/2,Y(cy)-h*d/2,w*d,h*d); x.strokeRect(X(cx)-w*d/2,Y(cy)-h*d/2,w*d,h*d); x.fillStyle="#e9f0f7"; x.textAlign="center"; x.fillText(t,X(cx),Y(cy)-(sub?6*d:0)); if(sub){ x.font=`600 ${fs*.85}px system-ui,sans-serif`; x.fillStyle="#9fb0c2"; x.fillText(sub,X(cx),Y(cy)+8*d); x.font=`700 ${fs}px system-ui,sans-serif`; } x.textAlign="left"; };
+    const line=(pts,col,on)=>{ x.strokeStyle=col; x.lineWidth=3*d; x.setLineDash(on?[8*d,6*d]:[]); x.lineDashOffset=on?-flow*60*d:0; x.beginPath(); pts.forEach((p,i)=>i?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1]))); x.stroke(); x.setLineDash([]); };
+    const pr="#ff5a4d", rt="#55a8ff", on=moving&&!grav, up=sel==="up";
+    line([[.13,.2],[.13,.55]],rt,on&&pump);                                   // aspiración: depósito → bomba
+    line([[.13,.55],[.46,.55],[.62,.55]],pr,on);                              // presión: bomba → filtro → selectora
+    line([[.46,.55],[.46,.8]],pr,false); line([[.46,.55],[.46,.32]],pr,false); line([[.46,.32],[.46,.12],[.13,.12],[.13,.2]],rt,false);   // acumulador y alivio (vuelve al depósito)
+    line([[.62,.5],[.76,.5],[.76,.36],[.85,.36]],up?pr:rt,on); line([[.62,.6],[.78,.6],[.78,.7],[.85,.7]],up?rt:pr,on);   // dos lados del actuador
+    line([[.62,.55],[.62,.9],[.05,.9],[.05,.2],[.13,.2]],rt,on);                // retorno al depósito
+    box(.13,.2,nar?74:96,40,"Depósito","#1e3a55","presurizado"); box(.13,.55,nar?66:86,38,"Bomba",pump?"#24384d":"#5a2420",pump?"EDP · 3 000 psi":"FALLO");
+    box(.3,.55,nar?50:64,26,"Filtro"); box(.46,.8,nar?74:94,40,"Acumulador","#2b3550",f0(acc)+" psi"); box(.46,.32,nar?60:80,34,"Alivio","#24384d","≈ 3 500 psi");
+    box(.62,.55,nar?66:90,44,"Selectora",null,up?"SUBIR":"BAJAR");
+    { const ax=.85*W, y0=.32*H, y1=.74*H, cw=(nar?40:54)*d; x.fillStyle="#24384d"; x.strokeStyle="#7fa2c4"; x.lineWidth=1.4*d; x.fillRect(ax-cw/2,y0,cw,y1-y0); x.strokeRect(ax-cw/2,y0,cw,y1-y0);
+      const py=y0+(y1-y0)*(.15+.7*g); x.fillStyle="#d9dfe6"; x.fillRect(ax-cw/2,py-3*d,cw,6*d); x.fillRect(ax-2*d,py,4*d,y1-py+30*d); x.fillStyle="#e9f0f7"; x.textAlign="center"; x.fillText("Actuador",ax,y0-10*d); x.font=`600 ${fs*.85}px system-ui,sans-serif`; x.fillStyle="#9fb0c2"; x.fillText(g>=1?"tren abajo":g<=0?"tren arriba":"moviéndose",ax,y1+42*d); x.font=`700 ${fs}px system-ui,sans-serif`; x.textAlign="left"; }
+    box(.33,.9,nar?62:80,26,"Retorno","#1e3a55");
+    x.fillStyle="#e9f0f7"; x.textAlign="left"; x.font=`800 ${fs*1.15}px system-ui,sans-serif`; x.fillText("Presión del sistema: "+f0(P)+" psi",X(.03),Y(.94)); x.textAlign="left";
+    x.font=`600 ${fs*.9}px system-ui,sans-serif`; x.fillStyle="#ff8a80"; x.fillText("— presión",X(.62),Y(.94)); x.fillStyle="#8cc4ff"; x.fillText("— retorno",X(.79),Y(.94));
+    if(grav){ x.fillStyle="#ffd24d"; x.fillText("Extensión por gravedad: uplocks liberados, el tren cae solo",X(.03),Y(.06)); } }
+  function drawHydro(x,S,d,nar,dt){ const k=Math.min(S.W/(nar?4.4:6.5),S.H/(nar?3.6:3)); S.cam(k,S.W*.5,S.H*.62,[0,.55,0],30); const P=S.P, st=hstate(), Rw=.55, lift=st.lift*Math.min(.12,DEP*.012+.03);
+    g6bg(x,S.W,S.H,"#5d7894","#b9cddf");
+    g6pg(x,P,[[-4,0,-1.2],[4,0,-1.2],[4,0,1.2],[-4,0,1.2]],SF==="g"?"#4a4d52":"#3b3f45",1); if(SF==="g") for(let i=-3;i<3;i+=.7) g6pg(x,P,[[i,.001,-.35],[i+.4,.001,-.35],[i+.4,.001,.35],[i,.001,.35]],"#1d1e20",.8);
+    if(DEP>.05){ const hw=Math.min(.18,DEP*.018); g6pg(x,P,[[-4,hw,-1.2],[4,hw,-1.2],[4,hw,1.2],[-4,hw,1.2]],"#3f8ed8",.35); }
+    // neumático (el avión avanza hacia +x)
+    const cy=Rw+lift, rim=f=>{ const o=[]; for(let i=0;i<24;i++){ const a=i/24*2*Math.PI; o.push([Rw*Math.cos(a),cy+Rw*Math.sin(a),f]); } return o; };
+    const A=rim(-.2), B=rim(.2); for(let i=0;i<24;i++){ const j=(i+1)%24, sh=(i+Math.floor(rot*4))%2; g6pg(x,P,[A[i],A[j],B[j],B[i]],sh?"#1c1e22":"#2a2d33",1); } g6pg(x,P,B,"#2a2d33",1);
+    { const hb=[]; for(let i=0;i<14;i++){ const a=i/14*2*Math.PI-rot; hb.push([.3*Math.cos(a),cy+.3*Math.sin(a),.21]); } g6pg(x,P,hb,"#b7c0ca",1,"#6c7682",1,d); g6ln(x,P,[[0,cy,.22],[.28*Math.cos(-rot),cy+.28*Math.sin(-rot),.22]],"#6c7682",2,d); }
+    // cuña de agua, rociones y vapor
+    if(DEP>.05&&V0>20){ const wl=.25+st.lift*.6; g6pg(x,P,[[Rw*.2,0,0],[Rw*.2+wl,0,0],[Rw*.2,Math.min(.2,DEP*.02)+lift*.9,0]],"#2f7fcf",.8); for(let i=0;i<14;i++){ const t=((performance.now()/1000*1.6+i/14)%1), a=[.4+t*1.6,.05+Math.sin(t*Math.PI)*.5*Math.min(1,V0/120),(i%2?1:-1)*(.25+t*.6)]; g6dot(x,P(a),2.2*d*(1-t*.6),"rgba(220,236,255,.85)"); } }
+    if(st.k==="rev"){ for(let i=0;i<10;i++){ const t=((performance.now()/1000+i/10)%1); g6dot(x,P([-.2-t*1.4,.05+t*.6,(i%3-1)*.2]),(4+8*t)*d,"rgba(245,245,245,"+(.5*(1-t))+")"); } g6pg(x,P,[[-3.5,.002,-.12],[0,.002,-.12],[0,.002,.12],[-3.5,.002,.12]],"#d9dde2",.8); }
+    if(st.lift>0){ const q=P([.05,lift*.5,0]); for(let i=0;i<3;i++){ g6arr(x,[q[0]+(i-1)*14*d,q[1]+8*d],[q[0]+(i-1)*14*d,q[1]-16*d],"#ffd24d",2,d); } }
+    const lb=(p,t,c,bg)=>{ const q=P(p); tag(x,q[0],q[1],t,{dp:d,fs:nar?10:11.5,al:"c",c:c||"#12202f",bg:bg||"rgba(255,255,255,.9)",w:800}); };
+    lb([0,cy+Rw+.35,0],st.n,st.k==="dry"||st.k==="wet"?"#12202f":"#fff",st.k==="dry"||st.k==="wet"?null:"#c0251c");
+    lb([0,cy+Rw+.7,0],"Vp = "+(WH==="roll"?"9":"7,7")+" × √"+PS+" = "+f0(vp())+" kt · vas a "+V0+" kt");
+    g6arr(x,P([-2.2,1.6,0]),P([-1.2,1.6,0]),"#12202f",2.4,d); }
+  function draw(S,dt){ step(Math.min(.05,dt||.016)); const x=S.x, d=S.dp, nar=S.W/d<620; if(md==="tren") drawGear(x,S,d,nar); else if(md==="hidr") drawHyd(x,S,d,nar); else drawHydro(x,S,d,nar,dt); return true; }
+  const say=()=>{ if(qm) return; const st=hstate();
+    u.out.innerHTML=md==="tren"?`Amortiguador: el <b>nitrógeno</b> hace de muelle y el <b>aceite</b> frena el movimiento al pasar por el orificio${oil?"":" — <b>sin aceite el tren rebota</b>"}. Tijeras: mantienen la rueda alineada. Contrafuerte y blocaje abajo: el tren no se pliega en tierra. ${pump?"":"<b>Bomba fallada</b>: queda el acumulador ("+f0(acc)+" psi); si no basta, extensión por gravedad."}`
+     :md==="hidr"?`La bomba (3 000 psi) envía fluido por el filtro y la antirretorno al acumulador y a la <b>selectora</b>, que lo dirige al lado de subir o bajar del actuador; el otro lado vuelve al depósito. El <b>alivio</b> protege contra sobrepresión y el <b>acumulador</b> absorbe picos y da presión de reserva.`
+     :`${st.n}. Vp ${WH==="roll"?"(rueda girando) = 9":"(rueda sin girar) = 7,7"} √${PS} ≈ <b>${f0(vp())} kt</b>. Dinámico: agua ≥ ≈ 3 mm y V ≥ Vp. Viscoso: película fina en superficie lisa o con goma, a menos velocidad. Goma revertida: rueda bloqueada, vapor y marcas blancas.`; };
+  const setMd=m=>{ md=m; press(u,"data-md",m); u.q("[data-pt]").hidden=m==="hidro"; u.q("[data-ph]").hidden=m!=="hidro"; if(m==="tren") S.go(-38,12); if(m==="hidro") S.go(-20,10); say(); S.kick(); };
+  u.qa("[data-md]").forEach(b=>b.addEventListener("click",()=>setMd(b.dataset.md)));
+  u.qa("[data-a]").forEach(b=>b.addEventListener("click",()=>{ const a=b.dataset.a;
+    if(a==="up"){ sel="up"; gT=0; grav=false; upl=false; } else if(a==="down"){ sel="down"; gT=1; } else if(a==="grav"){ if(g<1){ grav=true; gv=0; sel="down"; gT=1; } }
+    else if(a==="td"){ if(g>=1) ct=0; } else if(a==="pump"){ pump=!pump; if(pump) acc=3000; b.setAttribute("aria-pressed",!pump); } else if(a==="oil"){ oil=!oil; b.setAttribute("aria-pressed",!oil); ct=0; }
+    say(); S.kick(); }));
+  const SL={v:v=>v+" kt",p:v=>v+" psi",dep:v=>f1(v)+" mm"};
+  const sv=(key,v)=>{ u.q(`[data-k="${key}"]`).value=v; u.q(`[data-o="${key}"]`).textContent=SL[key](+v); };
+  Object.keys(SL).forEach(key=>u.q(`[data-k="${key}"]`).addEventListener("input",e=>{ const v=+e.target.value; if(key==="v") V0=v; else if(key==="p") PS=v; else DEP=v; sv(key,v); say(); S.kick(); }));
+  u.qa("[data-wh]").forEach(b=>b.addEventListener("click",()=>{ WH=b.dataset.wh; press(u,"data-wh",WH); say(); }));
+  u.qa("[data-sf]").forEach(b=>b.addEventListener("click",()=>{ SF=b.dataset.sf; press(u,"data-sf",SF); say(); }));
+  const Q=quiz(u,QZ,q=>{ const s=q.s; setMd(s.m); if(s.m==="hidro"){ V0=s.v; PS=s.p; DEP=s.dep; WH=s.wh; SF=s.sf; ["v","p","dep"].forEach(key=>sv(key,{v:V0,p:PS,dep:DEP}[key])); press(u,"data-wh",WH); press(u,"data-sf",SF); }
+    if(s.grav){ g=0; gT=0; sel="up"; pump=false; acc=1000; grav=true; gv=0; gT=1; sel="down"; } S.kick(); });
+  u.q('[data-m="quiz"]').addEventListener("click",e=>{ qm=!qm; e.currentTarget.setAttribute("aria-pressed",qm); if(qm) Q.start(); else { Q.stop(); say(); } });
+  ["v","p","dep"].forEach(key=>sv(key,{v:V0,p:PS,dep:DEP}[key])); setMd(md);
+}};
+})();
+
+/* =====================================================================
+   37 · ENGELAMIENTO EN 3D (050.09.01 y 021.07): gotas sobreenfriadas contra el borde de ataque; hielo claro, opaco (rime), mixto y escarcha;
+   efecto en CL y CD; botas neumáticas (deshielo) y calefacción térmica (antihielo) con hielo de retroceso (runback).
+   Rangos de examen: claro 0 a −10 °C (gotas grandes, cumuliformes, lluvia engelante); mixto −10 a −15 °C; opaco −10 a −40 °C (gotas pequeñas, estratiformes);
+   por debajo de −40 °C no hay agua sobreenfriada. Formas y pérdidas aerodinámicas orientativas.
+   ===================================================================== */
+V.ice3d=(()=>{
+const AF=(()=>{ const up=[], lo=[], t=.13, m=.02, n=34; for(let i=0;i<=n;i++){ const b=i/n*Math.PI, xi=(1-Math.cos(b))/2, yt=5*t*(.2969*Math.sqrt(xi)-.126*xi-.3516*xi*xi+.2843*xi*xi*xi-.1015*xi*xi*xi*xi), yc=xi<.4?m/.16*(.8*xi-xi*xi):m/.36*(.2+.8*xi-xi*xi); up.push([xi*2,(yc+yt)*2]); lo.push([xi*2,(yc-yt)*2]); } return {up,lo}; })();
+const TYP={clear:{n:"Hielo claro (glaze)",c:"rgba(190,225,255,.72)",loss:.3,cd:1.0},mixed:{n:"Hielo mixto",c:"rgba(225,238,250,.86)",loss:.22,cd:.7},rime:{n:"Hielo opaco (rime)",c:"rgba(246,249,252,.97)",loss:.15,cd:.45},hoar:{n:"Escarcha (hoar frost)",c:"rgba(255,255,255,.9)",loss:.1,cd:.15},warm:{n:"Sin hielo: temperatura positiva",loss:0,cd:0},cold:{n:"Sin hielo: por debajo de −40 °C no hay gotas sobreenfriadas",loss:0,cd:0}};
+const QZ=[
+ {q:"El <b>hielo claro</b> (glaze) se forma sobre todo…",o:["Entre 0 y −10 °C con gotas grandes (cúmulos, lluvia engelante)","Entre −20 y −40 °C con gotas pequeñas","Por debajo de −40 °C"],a:0,e:"Las gotas grandes no se congelan del todo al chocar: el agua corre hacia atrás antes de helarse y forma un hielo transparente, duro y pesado.",s:{t:-5,sz:"large"}},
+ {q:"El hielo <b>opaco</b> (rime) es blanco porque…",o:["Las gotas pequeñas se congelan al instante y atrapan aire","Lleva polvo","Se forma por encima de 0 °C"],a:0,e:"Gotas pequeñas que se hielan al momento en el borde de ataque: hielo poroso, quebradizo y blanco. Típico de nubes estratiformes, de −10 a −40 °C.",s:{t:-20,sz:"small"}},
+ {q:"¿Por qué no hay engelamiento en nube por debajo de unos <b>−40 °C</b>?",o:["No quedan gotas sobreenfriadas: todo son cristales de hielo","Porque el aire es demasiado seco","Porque el avión va más rápido"],a:0,e:"Por debajo de ≈ −40 °C el agua se congela espontáneamente: los cristales rebotan y no se adhieren.",s:{t:-42,sz:"small"}},
+ {q:"La <b>escarcha</b> (hoar frost) se forma…",o:["Por deposición del vapor sobre una superficie por debajo de 0 °C, en aire claro y húmedo","Por gotas sobreenfriadas grandes","Solo dentro de cumulonimbos"],a:0,e:"Vapor → hielo directamente (deposición): avión aparcado de noche o que baja frío desde altura a aire húmedo. Hay que quitarla antes de despegar.",s:{hoar:1}},
+ {q:"Efecto aerodinámico del hielo en el ala:",o:["Baja el CL máximo, entra en pérdida a menos ángulo y sube la resistencia","Sube el CL máximo","Solo aumenta el peso"],a:0,e:"La forma y la rugosidad del hielo rompen el flujo: <b>CLmáx ↓</b>, ángulo de pérdida ↓, <b>CD ↑</b> y además más peso.",s:{t:-5,sz:"large"}},
+ {q:"Las <b>botas neumáticas</b> son un sistema de…",o:["Deshielo: rompen el hielo ya formado al inflarse","Antihielo: impiden que se forme","Detección de hielo"],a:0,e:"Deshielo (de-icing): se inflan por ciclos y quiebran el hielo. Los sistemas térmicos suelen usarse como antihielo (anti-icing).",s:{t:-15,sz:"small",prot:"boot"}},
+ {q:"El hielo de <b>retroceso</b> (runback) aparece…",o:["Detrás de la zona calentada, cuando el agua fundida vuelve a helarse","En el borde de ataque sin calefacción","Solo con botas neumáticas"],a:0,e:"El agua no evaporada corre hacia atrás y se congela fuera de la zona protegida: típico con antihielo térmico y gotas grandes cerca de 0 °C.",s:{t:-4,sz:"large",prot:"heat"}},
+ {q:"La <b>lluvia engelante</b> se produce cuando…",o:["La lluvia de una capa cálida cae a través de una capa bajo cero (inversión)","Hay cristales de hielo a −30 °C","Hay niebla a +5 °C"],a:0,e:"Gotas grandes sobreenfriadas bajo una inversión: hielo claro <b>severo</b> que se acumula muy deprisa. Sal de ella (normalmente subiendo a la capa cálida si es posible).",s:{t:-3,sz:"sld"}},
+ {q:"Comparadas con gotas pequeñas, las gotas <b>grandes</b> (SLD)…",o:["Impactan más atrás en el perfil, incluso fuera de la zona protegida","Impactan solo en el punto de remanso","No se congelan nunca"],a:0,e:"Tienen más inercia: no siguen las líneas de corriente y chocan más atrás, donde no hay protección.",s:{t:-6,sz:"sld"}},
+ {q:"Rango típico del hielo <b>mixto</b>:",o:["−10 a −15 °C","0 a −5 °C","−30 a −40 °C"],a:0,e:"Entre −10 y −15 °C conviven gotas grandes y pequeñas: mezcla de claro y opaco.",s:{t:-12,sz:"large"}}];
+return {t:"3D · Engelamiento: hielo claro, opaco y escarcha, efecto en CL/CD y protección",
+cap:"Perfil alar esquemático con gotas sobreenfriadas. El tipo de hielo depende de la temperatura y del tamaño de las gotas (rangos de examen); la forma, el ritmo de acumulación y la pérdida de CL son orientativos.",
+init(el){
+  const ctl=row("Nube",sl("t","Temperatura (°C)",-45,5,-5,1)+bt("data-sz","small","Gotas pequeñas (estratos)")+bt("data-sz","large","Gotas grandes (cúmulos)",1)+bt("data-sz","sld","Lluvia engelante / SLD"))
+   +row("",bt("data-hoar","1","Escarcha (aire claro)")+bt("data-pr","boot","Botas neumáticas")+bt("data-pr","heat","Antihielo térmico")+bt("data-a","clean","Quitar hielo")+bt("data-m","quiz","Ponme a prueba"))
+   +`<div class="v3r v3q" data-qz hidden></div>`;
+  const u=shell(el,this.t,"Perfil de ala en 3D con gotas que impactan y forman hielo claro, opaco o escarcha, con botas neumáticas y antihielo térmico",ctl,this.cap);
+  let T=-5, sz="large", hoar=false, prot="", ice=0, rb=0, boot=0, qm=false, frag=[];
+  const drops=[]; for(let i=0;i<70;i++) drops.push({x:-4+Math.random()*4,y:(Math.random()-.5)*1.4,z:(Math.random()-.5)*2.2,s:.8+Math.random()*.5});
+  const S=orbit(u.c,{yaw:-20,pit:9,ar:w=>w<620?1.05:.58,hmin:330,hmax:520,pmin:-30,pmax:70,draw}); S.anim=true;
+  const typ=()=>hoar?"hoar":T>0?"warm":T<=-40?"cold":sz==="sld"?(T>-15?"clear":"mixed"):sz==="large"?(T>-10?"clear":T>-15?"mixed":"rime"):(T>-5?"mixed":"rime");
+  const rate=()=>{ const ty=typ(); if(ty==="warm"||ty==="cold") return 0; if(ty==="hoar") return .05; return {small:.035,large:.07,sld:.12}[sz]*(1-Math.abs(T+8)/60); };
+  const sev=()=>{ const r=rate(); return r>.09?"severo":r>.05?"moderado":r>0?"ligero":"—"; };
+  const ALPHA=4*R, rotA=p=>[p[0]*Math.cos(ALPHA)+p[1]*Math.sin(ALPHA)-1,-p[0]*Math.sin(ALPHA)+p[1]*Math.cos(ALPHA)];
+  const iceShape=(ty,th)=>{ if(th<.01) return null; const U=AF.up, Lo=AF.lo, h=th;
+    if(ty==="hoar"){ const pts=U.slice(2,30).map(p=>[p[0],p[1]+.025*h]); return pts.concat(U.slice(2,30).reverse()); }
+    if(ty==="rime") return [U[5],[U[2][0]-.05*h,U[2][1]+.02*h],[-.34*h,-.01],[Lo[2][0]-.05*h,Lo[2][1]-.02*h],Lo[5],Lo[2],Lo[0],U[2]];
+    if(ty==="clear") return [U[7],[U[4][0]-.1*h,U[4][1]+.26*h],[U[2][0]-.16*h,U[2][1]+.18*h],[-.07*h,0],[Lo[2][0]-.14*h,Lo[2][1]-.16*h],[Lo[4][0]-.08*h,Lo[4][1]-.22*h],Lo[7],Lo[2],Lo[0],U[2]];
+    return [U[6],[U[3][0]-.08*h,U[3][1]+.15*h],[-.2*h,.03],[Lo[3][0]-.08*h,Lo[3][1]-.13*h],Lo[6],Lo[2],Lo[0],U[2]]; };
+  function draw(S,dt){ dt=Math.min(.05,dt||.016); const x=S.x, W=S.W, H=S.H, d=S.dp, nar=W/d<620, ty=typ();
+    const k=Math.min(W/(nar?3.6:4.6),H/(nar?3:2.5)); S.cam(k,W*(nar?.5:.42),H*.44,[-.2,0,0],30); const P=S.P;
+    g6bg(x,W,H,ty==="warm"?"#6f8aa6":"#56708c","#c3d2e0");
+    // acumulación y protección
+    if(prot==="heat"){ ice=Math.max(0,ice-dt*.5); if(rate()>0&&ty!=="hoar"&&T>-10) rb=Math.min(1,rb+dt*.04); }
+    else ice=Math.min(1,ice+dt*rate());
+    if(prot==="boot"){ boot+=dt; const ph=boot%3; if(ph<.6&&ice>.25){ for(let i=0;i<6;i++) frag.push({x:-.2,y:(Math.random()-.5)*.3,z:(Math.random()-.5)*2,vx:1.5+Math.random()*2,vy:(Math.random()-.5)*.8,t:0}); ice=.12; } }
+    // perfil extruido (tramo z −2,2 … 2,2)
+    const Z0=-1.1, Z1=1.1, prof=AF.up.slice().reverse().concat(AF.lo.slice(1)).map(rotA), sec=z=>prof.map(p=>[p[0],p[1],z]);
+    const near=P([0,0,Z1])[2]>P([0,0,Z0])[2]?Z1:Z0, far=near===Z1?Z0:Z1;
+    g6pg(x,P,sec(far),"#7f8a96",1);
+    const Q=[]; for(let i=0;i<prof.length-1;i++){ const a=prof[i], b=prof[i+1], q=[[a[0],a[1],Z0],[b[0],b[1],Z0],[b[0],b[1],Z1],[a[0],a[1],Z1]], n=vnorm([b[1]-a[1],-(b[0]-a[0]),0]); Q.push({q,z:P([(a[0]+b[0])/2,(a[1]+b[1])/2,0])[2],sh:.55+.45*Math.max(0,vdot(n,vnorm([.3,.9,.3]))),le:Math.min(a[0],b[0])<-.85}); }
+    Q.sort((a,b)=>a.z-b.z).forEach(f=>{ const hot=prot==="heat"&&f.le; g6pg(x,P,f.q,hot?`rgb(${230*f.sh|0},${120*f.sh|0},${70*f.sh|0})`:`rgb(${180*f.sh|0},${188*f.sh|0},${198*f.sh|0})`,1); });
+    // botas neumáticas (inflándose)
+    if(prot==="boot"){ const inf=(boot%3)<.6?Math.sin((boot%3)/.6*Math.PI):0; for(const zz of [-.6,.5]) g6ln(x,P,[[-1.02-.03*inf,-.05,zz-.5],[-1.02-.03*inf,-.05,zz+.5]],"#2a2e33",7+6*inf,d); }
+    // hielo
+    const sh=iceShape(ty,ice); if(sh){ const s2=sh.map(rotA), cap=z=>s2.map(p=>[p[0],p[1],z]); g6pg(x,P,cap(far),TYP[ty].c,1); for(let i=0;i<s2.length-1;i++){ const a=s2[i], b=s2[i+1]; g6pg(x,P,[[a[0],a[1],Z0],[b[0],b[1],Z0],[b[0],b[1],Z1],[a[0],a[1],Z1]],TYP[ty].c,.55); } g6pg(x,P,cap(near),TYP[ty].c,1,"rgba(120,150,180,.6)",1,d); }
+    if(rb>.02){ const p=rotA(AF.up[9]); g6ln(x,P,[[p[0],p[1]+.02*rb,Z0],[p[0],p[1]+.02*rb,Z1]],"rgba(200,230,255,.9)",3+5*rb,d); }
+    g6pg(x,P,sec(near),"#a9b3bf",1,"#59636f",1,d);
+    // gotas sobreenfriadas
+    if(ty!=="warm"&&ty!=="cold"&&ty!=="hoar"){ const lim={small:.06,large:.2,sld:.38}[sz], rad={small:1.2,large:2,sld:2.8}[sz];
+      drops.forEach(p=>{ p.x+=dt*2.6*p.s; let y=p.y; const hit=Math.abs(p.y)<lim; if(p.x>-1.6&&!hit){ const f=cl((p.x+1.6)/.6,0,1); y=p.y+Math.sign(p.y||1)*.35*f*(sz==="small"?1.4:sz==="large"?.8:.4)*(1-Math.abs(p.y)/1); }
+        if(hit&&p.x>-1.05){ p.x=-4; p.y=(Math.random()-.5)*1.4; } if(p.x>1.4){ p.x=-4; p.y=(Math.random()-.5)*1.4; } g6dot(x,P([p.x,y,p.z]),rad*d,"#2f7fcf",.85); }); }
+    if(ty==="hoar"){ for(let i=0;i<30;i++){ const p=rotA(AF.up[3+i%26]); g6dot(x,P([p[0],p[1]+.03,-1+i*.07]),1.4*d,"#fff",.9); } }
+    frag=frag.filter(f=>{ f.t+=dt; f.x+=f.vx*dt; f.y+=f.vy*dt; const q=P(rotA([f.x+1,f.y]).concat([f.z])); g6pg(x,p=>p,[[q[0],q[1]],[q[0]+5*d,q[1]+2*d],[q[0]+2*d,q[1]+5*d]],"#f4f8fb",1-f.t); return f.t<1; });
+    const lb=(p,t,c,bg,al)=>{ const q=P(p); tag(x,q[0],q[1],t,{dp:d,fs:nar?10:11,al:al||"c",c:c||"#12202f",bg:bg||"rgba(255,255,255,.9)",w:800}); };
+    lb([-1,.62,Z1],TYP[ty].n+(rate()>0&&ty!=="hoar"?" · "+sev():""),"#12202f");
+    if(prot==="heat") lb([-.6,-.45,Z1],"Borde calentado (antihielo)"+(rb>.05?" · hielo de retroceso detrás":""),"#fff","#b3261e");
+    if(prot==="boot") lb([-.6,-.45,Z1],"Botas: se inflan por ciclos y rompen el hielo (deshielo)","#fff","#24384d");
+    // gráfica CL–α: limpio y con hielo
+    const loss=(TYP[ty].loss||0)*ice, gw=Math.min(210*d,W*.4), gh=Math.min(120*d,H*.32), gx=W-gw-10*d, gy=H-gh-10*d; x.fillStyle="rgba(8,16,28,.84)"; x.fillRect(gx,gy,gw,gh);
+    const cx=a=>gx+16*d+(gw-26*d)*a/22, cy=c=>gy+gh-16*d-(gh-30*d)*c/1.7, curv=(cm,as,col)=>{ x.strokeStyle=col; x.lineWidth=2*d; x.beginPath(); for(let a=0;a<=22;a+=.5){ const c=a<=as?cm*a/as:cm*Math.max(.55,1-.09*(a-as)); a?x.lineTo(cx(a),cy(c)):x.moveTo(cx(a),cy(c)); } x.stroke(); };
+    curv(1.55,16,"#9fb0c2"); if(loss>.005) curv(1.55*(1-loss),16-14*loss,"#55d0ff");
+    x.font=`700 ${9*d}px system-ui,sans-serif`; x.fillStyle="#cfd8e3"; x.fillText("CL–α  · limpio",gx+6*d,gy+11*d); if(loss>.005){ x.fillStyle="#55d0ff"; x.fillText("con hielo: CLmáx −"+f0(loss*100)+" % · CD +"+f0((TYP[ty].cd||0)*ice*100)+" %",gx+6*d,gy+23*d); }
+    return true; }
+  const say=()=>{ if(qm) return; const ty=typ();
+    u.out.innerHTML=ty==="warm"?"Temperatura positiva: las gotas no se congelan en el ala (salvo que el avión venga muy frío de altura)."
+     :ty==="cold"?"A −40 °C o menos la nube es de <b>cristales de hielo</b>: rebotan y no se adhieren. No hay engelamiento estructural."
+     :ty==="hoar"?"<b>Escarcha</b>: el vapor se deposita directamente como hielo sobre una superficie bajo 0 °C, en aire claro y húmedo. Fina pero rugosa: reduce el CLmáx. Quítala antes del despegue."
+     :`<b>${TYP[ty].n}</b> a ${T} °C con ${sz==="small"?"gotas pequeñas":sz==="large"?"gotas grandes":"gotas muy grandes (SLD / lluvia engelante)"}: engelamiento ${sev()}. `
+      +(ty==="clear"?"Las gotas tardan en congelarse y el agua corre hacia atrás: hielo transparente, duro, pesado, con <b>cuernos</b> que destrozan el flujo.":ty==="rime"?"Las gotas se hielan al momento y atrapan aire: hielo blanco, quebradizo, en punta en el borde de ataque.":"Mezcla de claro y opaco.")
+      +(sz==="sld"?" Las gotas grandes impactan <b>más atrás</b>, incluso fuera de la zona protegida.":""); };
+  const sv=v=>{ u.q('[data-k="t"]').value=v; u.q('[data-o="t"]').textContent=v+" °C"; };
+  u.q('[data-k="t"]').addEventListener("input",e=>{ T=+e.target.value; sv(T); say(); });
+  u.qa("[data-sz]").forEach(b=>b.addEventListener("click",()=>{ sz=b.dataset.sz; hoar=false; u.q("[data-hoar]").setAttribute("aria-pressed","false"); press(u,"data-sz",sz); say(); }));
+  u.q("[data-hoar]").addEventListener("click",e=>{ hoar=!hoar; e.currentTarget.setAttribute("aria-pressed",hoar); ice=0; say(); });
+  u.qa("[data-pr]").forEach(b=>b.addEventListener("click",()=>{ prot=prot===b.dataset.pr?"":b.dataset.pr; press(u,"data-pr",prot||"none"); rb=0; boot=0; say(); }));
+  u.q('[data-a="clean"]').addEventListener("click",()=>{ ice=0; rb=0; frag=[]; });
+  const Q=quiz(u,QZ,q=>{ const s=q.s; hoar=!!s.hoar; if(s.t!=null){ T=s.t; sv(T); } if(s.sz){ sz=s.sz; press(u,"data-sz",sz); } u.q("[data-hoar]").setAttribute("aria-pressed",hoar); prot=s.prot||""; press(u,"data-pr",prot||"none"); ice=s.prot==="heat"?0:.7; rb=s.prot==="heat"?.8:0; boot=0; });
+  u.q('[data-m="quiz"]').addEventListener("click",e=>{ qm=!qm; e.currentTarget.setAttribute("aria-pressed",qm); if(qm) Q.start(); else { Q.stop(); say(); } });
+  sv(T); say();
+}};
+})();
+
+/* =====================================================================
+   38 · MAGNETISMO TERRESTRE EN 3D (061 y 022.03): globo con el dipolo inclinado, líneas de campo, ecuador magnético (aclínica) y agónica;
+   en el punto elegido: campo total, componentes H y Z, inclinación (dip) y variación, con la aguja suspendida. Modelo de dipolo:
+   polo geomagnético norte ≈ 80,8° N 72,7° W; tan(dip) = 2·tan(latitud magnética). Variaciones reales distintas (el campo no es un dipolo puro).
+   ===================================================================== */
+V.mag3d=(()=>{
+const PLA=80.8*R, PLO=-72.7*R;
+const sph=(la,lo)=>[Math.cos(la)*Math.sin(lo),Math.sin(la),Math.cos(la)*Math.cos(lo)];
+const M3=sph(PLA,PLO), E1=vnorm(vcross([0,1,0],M3)), E2=vcross(M3,E1);
+const mag=(lm,pm,r)=>vadd(vadd(vmul(E1,r*Math.cos(lm)*Math.cos(pm)),vmul(E2,r*Math.cos(lm)*Math.sin(pm))),vmul(M3,r*Math.sin(lm)));
+const LINES=(()=>{ const o=[]; for(const L of [1.35,1.8,2.6]) for(let k=0;k<8;k++){ const pm=k/8*2*Math.PI, l0=Math.acos(Math.sqrt(1/L)), pts=[]; for(let i=0;i<=40;i++){ const lm=-l0+2*l0*i/40; pts.push(mag(lm,pm,L*Math.cos(lm)*Math.cos(lm))); } o.push(pts); } return o; })();
+const CITIES=[["Madrid",40.4,-3.7],["Ecuador magnético (Perú)",-11,-75],["Oslo",59.9,10.7],["Resolute (Canadá)",74.7,-95],["Sídney",-33.9,151.2],["Singapur",1.3,103.8]];
+const QZ=[
+ {q:"En el <b>ecuador magnético</b> la inclinación (dip) es…",o:["0°","45°","90°"],a:0,e:"Ecuador magnético = línea <b>aclínica</b>: dip 0°, la aguja queda horizontal y H es máxima.",s:{la:-11,lo:-75}},
+ {q:"La componente horizontal <b>H</b> del campo es máxima…",o:["En el ecuador magnético","En los polos magnéticos","A 45° de latitud"],a:0,e:"H = T·cos(dip): máxima con dip 0° (ecuador magnético) y nula en los polos magnéticos.",s:{la:-11,lo:-75}},
+ {q:"Las líneas que unen puntos de igual <b>variación</b> se llaman…",o:["Isogónicas (la de variación 0: agónica)","Isoclinas","Isodinámicas"],a:0,e:"Isogónicas = igual variación; agónica = variación 0. Isoclinas = igual inclinación; aclínica = dip 0.",s:{la:40.4,lo:-3.7}},
+ {q:"Cerca de los polos magnéticos la brújula es poco fiable porque…",o:["La componente horizontal H es muy pequeña","La componente vertical Z es nula","La variación es siempre 0"],a:0,e:"Con dip grande casi todo el campo es vertical: la fuerza que orienta la aguja (H) es muy débil y los errores crecen.",s:{la:74.7,lo:-95}},
+ {q:"Con un campo dipolar, la inclinación se relaciona con la latitud magnética así:",o:["tan(dip) = 2·tan(latitud magnética)","dip = latitud magnética","sen(dip) = 2·sen(latitud)"],a:0,e:"Por eso el dip crece deprisa: a 45° de latitud magnética ya es ≈ 63°.",s:{la:45,lo:-73}},
+ {q:"La <b>variación</b> (declinación) es…",o:["El ángulo entre el norte verdadero y el magnético en un lugar","El ángulo entre el norte magnético y el de la brújula","El ángulo de la aguja con la horizontal"],a:0,e:"Variación: verdadero ↔ magnético (depende del lugar y cambia con los años). Desvío: magnético ↔ brújula (lo causa el propio avión). Dip: con la horizontal.",s:{la:40.4,lo:-3.7}},
+ {q:"En el hemisferio <b>norte</b>, el extremo norte de una aguja libre…",o:["Apunta hacia abajo (dip positivo)","Apunta hacia arriba","Queda horizontal"],a:0,e:"En el norte el campo entra en la Tierra: el extremo norte de la aguja baja. Por eso la brújula de avión es pendular, con el centro de gravedad desplazado.",s:{la:59.9,lo:10.7}},
+ {q:"El <b>desvío</b> (deviation) de la brújula…",o:["Lo producen los campos magnéticos del propio avión y cambia con el rumbo","Es igual en todos los rumbos","Es la diferencia entre norte verdadero y magnético"],a:0,e:"Se compensa en la compensación de la brújula (compass swing) y lo residual va en la tablilla de desvíos.",s:{la:40.4,lo:-3.7}},
+ {q:"¿Coinciden los polos magnéticos con los geográficos?",o:["No, y además se desplazan con el tiempo","Sí, siempre","Solo el polo sur"],a:0,e:"El eje magnético está inclinado ≈ 10° respecto al de giro y los polos se mueven cada año: por eso las cartas indican la variación y su cambio anual.",s:{la:80.8,lo:-72.7}},
+ {q:"En el ecuador magnético, los errores de aceleración y viraje de la brújula…",o:["Son nulos (no hay componente Z)","Son máximos","Solo hay error de viraje"],a:0,e:"Los errores ANDS y UNOS nacen de la componente vertical Z, que es nula en el ecuador magnético. Practícalos en el visor de la brújula.",s:{la:-11,lo:-75}}];
+return {t:"3D · Magnetismo terrestre: líneas de campo, inclinación (dip), H y Z, y variación",
+cap:"Modelo de dipolo inclinado (polo geomagnético norte ≈ 80,8° N 72,7° W). Sirve para entender el dip, H/Z y la idea de variación; la variación real del modelo mundial (WMM) es distinta. Errores ANDS/UNOS: visor de la brújula.",
+init(el){
+  const ctl=row("Lugar",sl("la","Latitud (°)",-85,85,40.4,.1)+sl("lo","Longitud (°)",-180,180,-3.7,.1))
+   +row("",`<select data-sel aria-label="Lugar">${CITIES.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join("")}</select>`+bt("data-ly","1","Líneas de campo",1)+bt("data-m","quiz","Ponme a prueba"))
+   +`<div class="v3r v3q" data-qz hidden></div>`;
+  const u=shell(el,this.t,"Globo terrestre en 3D con el dipolo magnético inclinado, líneas de campo y la aguja de una brújula en el lugar elegido",ctl,this.cap);
+  let la=40.4, lo=-3.7, fl=true, qm=false;
+  const S=orbit(u.c,{yaw:10,pit:18,ar:w=>w<620?1.05:.6,hmin:340,hmax:540,pmin:-80,pmax:80,draw});
+  const field=()=>{ const r=sph(la*R,lo*R), md=vdot(M3,r), B=vmul(vsub(vmul(r,3*md),M3),-1), Zd=-vdot(B,r), Hv=vsub(B,vmul(r,vdot(B,r))), Hm=Math.hypot(...Hv), nn=[-Math.sin(la*R)*Math.sin(lo*R),Math.cos(la*R),-Math.sin(la*R)*Math.cos(lo*R)], ee=[Math.cos(lo*R),0,-Math.sin(lo*R)];
+    return {r,B,Hv,Hm,Zd,T:Math.hypot(...B),lm:Math.asin(md)/R,dip:Math.atan2(Zd,Hm)/R,vr:Math.atan2(vdot(Hv,ee),vdot(Hv,nn))/R,nn,ee}; };
+  function draw(S){ const x=S.x, W=S.W, H=S.H, d=S.dp, nar=W/d<620, F=field();
+    const k=Math.min(W,H)/(nar?6.8:6.2); S.cam(k,W*(nar?.6:.56),H*.54,[0,0,0],40); const P=S.P, E=S.eye;
+    g6bg(x,W,H,"#050b16","#0f1d30");
+    const fr=p=>vdot(p,E)>0;   // cara visible
+    const vis=p=>{ const dd=vdot(p,E); if(Math.hypot(...p)<=1.001) return dd>0; return !(dd<0&&Math.hypot(...vsub(p,vmul(E,dd)))<1); };
+    const seg=(pts,col,w,front,dash)=>{ let cur=[]; const flush=()=>{ if(cur.length>1) g6ln(x,P,cur,col,w,d,dash); cur=[]; }; pts.forEach(p=>{ const v=vis(p); if(v===front) cur.push(p); else flush(); }); flush(); };
+    // líneas de campo (detrás del globo)
+    if(fl) LINES.forEach(L=>{ seg(L,"rgba(255,140,90,.25)",1.2,false); });
+    // globo
+    { const c=P([0,0,0]), r=k*1; const g=x.createRadialGradient(c[0]-r*.35,c[1]-r*.35,r*.1,c[0],c[1],r); g.addColorStop(0,"#3c7fbf"); g.addColorStop(1,"#0d2b4d"); x.fillStyle=g; x.beginPath(); x.arc(c[0],c[1],r,0,7); x.fill(); }
+    for(let a=-60;a<=60;a+=30){ const pts=[]; for(let o=-180;o<=180;o+=6) pts.push(sph(a*R,o*R)); seg(pts,"rgba(200,220,240,.28)",1,true); }
+    for(let o=-180;o<180;o+=30){ const pts=[]; for(let a=-90;a<=90;a+=6) pts.push(sph(a*R,o*R)); seg(pts,"rgba(200,220,240,.22)",1,true); }
+    // ecuador magnético (aclínica) y agónica (dipolo: meridiano que pasa por ambos polos)
+    { const pts=[]; for(let i=0;i<=72;i++) pts.push(mag(0,i/72*2*Math.PI,1.003)); seg(pts,"#ffd24d",2.2,true); }
+    { const pts=[]; for(let a=-90;a<=90;a+=4) pts.push(sph(a*R,PLO)); for(let a=90;a>=-90;a-=4) pts.push(sph(a*R,PLO+Math.PI)); seg(pts,"#6ee7a0",1.8,true,[5,4]); }
+    // ejes
+    g6ln(x,P,[[0,-1.35,0],[0,1.35,0]],"#e9f0f7",1.5,d,[4,3]); g6ln(x,P,[vmul(M3,-1.35),vmul(M3,1.35)],"#ff6b6b",2,d);
+    const lb=(p,t,c,al,bg)=>{ const q=P(p); tag(x,q[0],q[1],t,{dp:d,fs:nar?9:10,al:al||"c",c:c||"#e9f0f7",bg:bg||"rgba(8,16,28,.82)",w:700}); };
+    lb([0,1.48,0],"N geográfico"); lb(vmul(M3,1.5),"N magnético","#ff8a80"); if(!nar){ const q=mag(0,1.2,1.08); lb(q,"Ecuador magnético (dip 0°)","#ffd24d"); lb(sph(-30*R,PLO),"Agónica (variación 0)","#6ee7a0"); }
+    // líneas de campo (delante)
+    if(fl) LINES.forEach(L=>{ seg(L,"rgba(255,140,90,.75)",1.4,true); const m=L[20], n=L[22]; if(vis(m)){ const a=P(L[19]), b=P(n); g6arr(x,a,b,"rgba(255,160,110,.9)",1.2,d); } });
+    // lugar elegido: vectores
+    { const r=F.r, s=.5/Math.max(.6,F.T), p0=vmul(r,1.0), q0=P(p0), vis=fr(r);
+      g6dot(x,q0,4.2*d,vis?"#ffffff":"rgba(255,255,255,.4)");
+      if(vis){ const pH=vadd(p0,vmul(F.Hv,s)), pZ=vadd(p0,vmul(r,-F.Zd*s)), pB=vadd(p0,vmul(F.B,s)), pN=vadd(p0,vmul(F.nn,.4));
+        g6arr(x,q0,P(pN),"#ffd24d",1.6,d); g6arr(x,q0,P(pH),"#6ee7a0",2.4,d); g6arr(x,q0,P(pZ),"#ff6b6b",2.4,d); g6arr(x,q0,P(pB),"#ffffff",2.8,d);
+        if(!nar){ lb(vadd(pH,vmul(F.Hv,.12)),"H","#6ee7a0"); lb(vadd(pZ,vmul(r,-.08)),"Z","#ff6b6b"); lb(vadd(pN,vmul(F.nn,.1)),"N verdadero","#ffd24d"); } } }
+    // recuadro: aguja suspendida (vista lateral) y brújula (vista desde arriba)
+    { const s=nar?.68:1, bw=150*d*s, bh=118*d*s, bx=8*d, by=8*d; x.fillStyle="rgba(8,16,28,.86)"; x.fillRect(bx,by,bw,bh*2+8*d);
+      x.font=`700 ${9.5*d*s}px system-ui,sans-serif`; x.fillStyle="#cfd8e3"; x.fillText("Aguja libre (de lado)",bx+8*d,by+12*d*s); x.fillText("Brújula (desde arriba)",bx+8*d,by+bh+20*d*s);
+      const cx=bx+bw/2, cy=by+bh*.58, L=bw*.36, I=F.dip*R; x.strokeStyle="rgba(200,220,240,.4)"; x.lineWidth=d; x.beginPath(); x.moveTo(cx-L*1.1,cy); x.lineTo(cx+L*1.1,cy); x.stroke();
+      x.lineWidth=4*d; x.strokeStyle="#ff6b6b"; x.beginPath(); x.moveTo(cx,cy); x.lineTo(cx+L*Math.cos(I),cy+L*Math.sin(I)); x.stroke(); x.strokeStyle="#cfd8e3"; x.beginPath(); x.moveTo(cx,cy); x.lineTo(cx-L*Math.cos(I),cy-L*Math.sin(I)); x.stroke();
+      g6dot(x,[cx,cy],3*d,"#fff"); x.fillStyle="#ffd24d"; x.font=`800 ${11*d*s}px system-ui,sans-serif`; x.fillText("dip "+f1(F.dip)+"°",bx+8*d,by+bh-6*d);
+      const c2=[bx+bw/2,by+bh+8*d+bh*.56], r2=bw*.3, vr=F.vr*R; x.strokeStyle="rgba(200,220,240,.5)"; x.lineWidth=1.2*d; x.beginPath(); x.arc(c2[0],c2[1],r2,0,7); x.stroke();
+      g6arr(x,c2,[c2[0],c2[1]-r2],"#ffd24d",1.6,d); g6arr(x,c2,[c2[0]+r2*Math.sin(vr),c2[1]-r2*Math.cos(vr)],"#6ee7a0",2.4,d);
+      x.font=`800 ${11*d*s}px system-ui,sans-serif`; x.fillStyle="#6ee7a0"; x.fillText("var. "+f1(Math.abs(F.vr))+"° "+(F.vr>=0?"E":"W"),bx+8*d,by+bh*2+2*d); }
+    return false; }
+  const say=()=>{ if(qm) return; const F=field(), hr=Math.cos(F.lm*R), use=Math.abs(F.dip)>80?"<b>brújula inutilizable</b>":Math.abs(F.dip)>70?"<b>brújula lenta y poco fiable</b>":"brújula utilizable";
+    u.out.innerHTML=`Latitud magnética ${f1(F.lm)}° → <b>dip ${f1(F.dip)}°</b> (tan dip = 2·tan ${f1(F.lm)}°), extremo norte de la aguja ${F.dip>=0?"hacia abajo":"hacia arriba"}. H = ${f0(hr*100)} % de la del ecuador; Z ${Math.abs(F.dip)<1?"≈ 0":F.dip>0?"hacia abajo":"hacia arriba"}: ${use}. Variación del modelo dipolar: <b>${f1(Math.abs(F.vr))}° ${F.vr>=0?"E":"W"}</b> (la real, del modelo mundial WMM, es distinta: en Madrid hoy está muy cerca de 0°). Los errores de aceleración (ANDS) y de viraje (UNOS) dependen de Z: practícalos en el visor de la brújula.`; };
+  const sv=(key,v)=>{ u.q(`[data-k="${key}"]`).value=v; u.q(`[data-o="${key}"]`).textContent=f1(Math.abs(v))+"° "+(key==="la"?(v>=0?"N":"S"):(v>=0?"E":"W")); };
+  u.q('[data-k="la"]').addEventListener("input",e=>{ la=+e.target.value; sv("la",la); say(); S.kick(); });
+  u.q('[data-k="lo"]').addEventListener("input",e=>{ lo=+e.target.value; sv("lo",lo); say(); S.kick(); });
+  const goTo=(a,o)=>{ la=a; lo=o; sv("la",la); sv("lo",lo); S.go(o,Math.max(-60,Math.min(60,a*.6))); say(); S.kick(); };
+  u.q("[data-sel]").addEventListener("change",e=>{ const c=CITIES[+e.target.value]; goTo(c[1],c[2]); });
+  u.q("[data-ly]").addEventListener("click",e=>{ fl=!fl; e.currentTarget.setAttribute("aria-pressed",fl); S.kick(); });
+  const Q=quiz(u,QZ,q=>goTo(q.s.la,q.s.lo));
+  u.q('[data-m="quiz"]').addEventListener("click",e=>{ qm=!qm; e.currentTarget.setAttribute("aria-pressed",qm); if(qm) Q.start(); else { Q.stop(); say(); } });
+  goTo(la,lo);
+}};
+})();
+}
+
 F.init();
 })();
