@@ -1099,6 +1099,7 @@ body .wrap .card{padding-left:14px;padding-right:14px}
 </div>
 <div class="comp"><b>ATPL · lo que se pregunta</b><ul><li>Línea de posición: un <b>círculo</b> centrado en la estación.</li><li>Ident del DME con un VOR: tono <b>más agudo</b>, cada ≈ <b>40 s</b>. Emparejado con VOR o ILS: al sintonizar uno se sintoniza el otro.</li><li>Con más de 100 aviones, se queda sin respuesta el de interrogación <b>más débil</b> (el más lejano). Un <b>TACAN</b> sirve como DME.</li></ul></div>
 <div class="key ejr"><b>Ejemplo resuelto · distancia oblicua del DME</b>El DME mide la distancia <b>oblicua</b>. A FL360 (≈ 5,9 NM de altura) con lectura de 10 NM:<br>Distancia horizontal = √(10² − 5,9²) ≈ <b>8,1 NM</b>.<br>Sobre la vertical de la estación el DME marca la altura (≈ 5,9 NM), nunca cero. Error despreciable a más de 1 NM por cada 1 000 ft de altura.</div>
+<div class="f0viz" data-viz="ssrdme3d" data-tab="dme"></div>
 </div>
 </details>
 
@@ -1208,6 +1209,7 @@ body .wrap .card{padding-left:14px;padding-right:14px}
 <div class="sq" id="fig-codes"><div><b>7500</b><span>HIJACK (secuestro)</span></div><div><b>7600</b><span>RADIO FAILURE (fallo de radio)</span></div><div><b>7700</b><span>EMERGENCY (emergencia)</span></div></div>
 <div class="comp"><b>ATPL · lo que se pregunta</b><ul><li>Mode A: <b>4.096</b> códigos · Mode C: altitud de presión cada <b>100 ft</b> · Mode S: dirección ICAO de <b>24 bits</b> y altitud cada <b>25 ft</b>.</li><li>El modo lo fija el <b>intervalo entre los pares de pulsos</b> de la interrogación. Al Mode S le interrogan el SSR y el <b>TCAS</b>.</li><li>Selector: OFF, STBY, ON (Mode A), <b>ALT (A, C y S)</b>, TEST. El pulso <b>SPI</b> solo sale al pulsar IDENT.</li><li>En la pantalla ATC: nivel de vuelo, indicativo o matrícula y GS. El SSR también sirve para <b>ADS-B</b>.</li><li>Distancia = tiempo entre la interrogación y la respuesta · marcación = hacia dónde apunta el haz. La antena del SSR va <b>encima</b> de la del PSR y gira con ella.</li><li>Si dos aviones están muy juntos, sus respuestas se pueden pisar (<b>garbling</b>); el Mode S lo evita porque interroga a <b>uno</b> a la vez.</li></ul><div class="scroll"><table><tr><th></th><th>PSR · primary</th><th>SSR · secondary</th></tr><tr><td>Avión</td><td>Pasivo: solo refleja</td><td>Activo: el transponder contesta</td></tr><tr><td>Da</td><td>Distancia y marcación</td><td>Además identidad, altitud y emergencias</td></tr><tr><td>Tiempo y clutter</td><td>Se degrada (lluvia, terreno)</td><td>No se degrada</td></tr><tr><td>Antena y potencia</td><td>Grande, mucha potencia</td><td>Pequeña, poca potencia</td></tr><tr><td>Sin transponder (OFF/STBY o averiado)</td><td>Te sigue viendo</td><td>No te ve</td></tr></table></div></div>
 <div class="f0viz" data-viz="radar3d"></div>
+<div class="f0viz" data-viz="ssrdme3d" data-tab="ssr"></div>
 </div>
 </details>
 
@@ -1244,6 +1246,7 @@ body .wrap .card{padding-left:14px;padding-right:14px}
 <div class="scroll"><table><tr><th>Segmento</th><th>Qué hace</th></tr><tr><td>Espacial</td><td>Satélites con relojes atómicos; señales en L1 y L2</td></tr><tr><td>Control</td><td>Estación maestra, antenas y monitorización: corrige órbitas y sube datos</td></tr><tr><td>Usuario</td><td>El receptor: posición 3D, velocidad y hora</td></tr></table></div>
 <div class="scroll"><table><tr><th>Constelación</th><th>País</th><th>Satélites</th><th>Órbita</th></tr><tr><td><b>GPS</b> (NAVSTAR)</td><td>EE. UU.</td><td>24 nominales</td><td>6 planos · 55° · ≈ 20.200 km · ≈ 12 h</td></tr><tr><td><b>GLONASS</b></td><td>Rusia</td><td>24</td><td>3 planos · 64,8° · ≈ 19.100 km</td></tr><tr><td><b>Galileo</b></td><td>Unión Europea</td><td>24 + 6 de reserva</td><td>3 planos · 56° · ≈ 23.200 km</td></tr><tr><td><b>BeiDou</b></td><td>China</td><td>≈ 35</td><td>MEO, GEO e IGSO</td></tr></table></div>
 <div class="comp"><b>ATPL · ampliación: lo que se pregunta</b><ul><li>GPS: portadoras <b>L1 1575,42 MHz</b> y <b>L2 1227,60 MHz</b> · referencia <b>WGS-84</b>.</li><li><b>SPS</b> (civil) en L1 con el código C/A · <b>PPS</b> (autorizados) en L1 y L2 · cada satélite tiene su código PRN.</li><li>Mensaje de navegación: correcciones de reloj, parámetros UTC, <b>modelo ionosférico</b> y salud del satélite.</li><li>Cada rango es una esfera centrada en el satélite. GS por Doppler o por el cambio de posición.</li><li>Errores: ionosfera (el mayor), <b>GDOP</b> (geometría y número de satélites), reloj, órbitas (viento solar, Sol y Luna), multipath. UERE + GDOP estiman la precisión.</li></ul></div>
+<div class="f0viz" data-viz="ssrdme3d" data-tab="gnss"></div>
 </div>
 </details>
 
@@ -6336,9 +6339,9 @@ try{ LO_REFS["090.15"]=(LO_REFS["090.15"]||[]).concat(["smodes"]); LO_REFS["090.
 })();
 </script>
 <script src="../viz16.js?v=3f8f4cfe" defer></script>
-<script src="../viz3d.js?v=77e4bc18" defer></script>
+<script src="../viz3d.js?v=6c694226" defer></script>
 <script src="../std.js?v=3"></script>
-<script src="../sub.js?v=9"></script>
+<script src="../sub.js?v=10"></script>
 </body>
 </html>
 

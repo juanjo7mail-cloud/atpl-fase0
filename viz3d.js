@@ -4425,5 +4425,218 @@ init(el){
 })();
 }
 
+/* SERIE 10 · 010 IFR/ATC · 062 SSR, DME y GNSS */
+{
+const g7bg=(x,W,H,a,b)=>{ x.setTransform(1,0,0,1,0,0); const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,a); g.addColorStop(1,b); x.fillStyle=g; x.fillRect(0,0,W,H); };
+const g7ln=(x,P,pts,col,w,d,dash,a)=>{ x.globalAlpha=a==null?1:a; x.strokeStyle=col; x.lineWidth=w*d; x.setLineDash(dash?dash.map(v=>v*d):[]); x.beginPath(); pts.forEach((p,i)=>{ const q=P(p); i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]); }); x.stroke(); x.setLineDash([]); x.globalAlpha=1; };
+const g7pg=(x,P,pts,col,a,sc,sw,d)=>{ const q=pts.map(P); x.globalAlpha=a==null?1:a; x.fillStyle=col; x.beginPath(); q.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.closePath(); x.fill(); if(sc){ x.globalAlpha=1; x.strokeStyle=sc; x.lineWidth=(sw||1)*(d||1); x.stroke(); } x.globalAlpha=1; };
+const g7dot=(x,q,r,col,a)=>{ if(!q) return; x.globalAlpha=a==null?1:a; x.fillStyle=col; x.beginPath(); x.arc(q[0],q[1],r,0,7); x.fill(); x.globalAlpha=1; };
+const g7arr=(x,a,b,col,w,d)=>{ x.strokeStyle=col; x.fillStyle=col; x.lineWidth=w*d; x.beginPath(); x.moveTo(a[0],a[1]); x.lineTo(b[0],b[1]); x.stroke(); const an=Math.atan2(b[1]-a[1],b[0]-a[0]), L=(5+2*w)*d; x.beginPath(); x.moveTo(b[0],b[1]); x.lineTo(b[0]-L*Math.cos(an-.42),b[1]-L*Math.sin(an-.42)); x.lineTo(b[0]-L*Math.cos(an+.42),b[1]-L*Math.sin(an+.42)); x.closePath(); x.fill(); };
+const f2=v=>(Math.round(v*100)/100).toFixed(2).replace(".",",");
+const f3=v=>(Math.round(v*1000)/1000).toFixed(3).replace(".",",");
+/* rota un punto: alabeo (eje x), cabeceo (eje z) y guiñada (eje y) */
+const rot=(p,yaw,pit,rol)=>{ let [X,Y,Z]=p; const cr=Math.cos(rol), sr=Math.sin(rol); let y1=Y*cr-Z*sr, z1=Y*sr+Z*cr; const cp=Math.cos(pit), sp=Math.sin(pit); let x2=X*cp-y1*sp, y2=X*sp+y1*cp; const cy=Math.cos(yaw), sy=Math.sin(yaw); return [x2*cy+z1*sy,y2,-x2*sy+z1*cy]; };
+/* caras con profundidad: se ordenan y se pintan con luz plana */
+const LGT=vnorm([.35,.9,.45]);
+function faces(x,P,F,d,edge){ const L=F.map(f=>{ const q=f.p.map(P); let z=0; q.forEach(v=>z+=v[2]); const a=vsub(f.p[1],f.p[0]), b=vsub(f.p[2],f.p[0]); let n=vnorm(vcross(a,b)); const sh=.5+.5*Math.abs(vdot(n,LGT)); return {q,z:z/q.length,c:f.c,sh,a:f.a}; }).sort((a,b)=>a.z-b.z);
+  L.forEach(f=>{ const c=f.c; x.globalAlpha=f.a==null?1:f.a; x.fillStyle=typeof c==="string"?c:`rgb(${c[0]*f.sh|0},${c[1]*f.sh|0},${c[2]*f.sh|0})`; x.beginPath(); f.q.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.closePath(); x.fill(); if(edge){ x.strokeStyle=edge; x.lineWidth=.6*d; x.stroke(); } }); x.globalAlpha=1; }
+
+/* =====================================================================
+   46 · 010 · IFR: ALTITUDES MÍNIMAS (MOCA, MEA, MORA, MSA) Y SEPARACIONES ATC EN 3D
+   Pestaña A: perfil de una ruta de montaña entre dos VOR con el terreno, el corredor de protección, la cobertura VOR (línea de vista),
+   MOCA, MEA, MORA de ruta y MSA de 25 NM; niveles IFR por la regla semicircular. Pestaña B: separación radar (5 / 3 NM),
+   estela turbulenta (Doc 4444) y vertical (1.000 ft, RVSM FL290–FL410, 2.000 ft).
+   ===================================================================== */
+V.ifr3d=(()=>{
+const WK={J:{J:6,H:6,M:7,L:8},H:{J:4,H:4,M:5,L:6},M:{J:0,H:0,M:0,L:5},L:{J:0,H:0,M:0,L:0}}, CAT={J:"Super (A380)",H:"Heavy",M:"Medium",L:"Light"};
+const QZ=[
+ {q:"La <b>MOCA</b> garantiza…",o:["El margen sobre obstáculos del tramo, pero no la recepción de las radioayudas","Margen y recepción de señal en todo el tramo","Solo la comunicación con ATC"],a:0,e:"MOCA: margen sobre obstáculos (normalmente 1.000 ft; más en montaña). La <b>MEA</b> añade la garantía de recepción de las radioayudas (y suele coincidir con la MOCA o ser mayor).",s:{tab:"min",alt:7000}},
+ {q:"La <b>MSA</b> da 1.000 ft de margen dentro de un radio de…",o:["25 NM de la radioayuda o del IAF","10 NM","50 NM"],a:0,e:"MSA: 1.000 ft sobre el obstáculo más alto en 25 NM (con un margen adicional de 5 NM), puede dividirse en sectores. Es solo para emergencias, no para navegar.",s:{tab:"min"}},
+ {q:"La <b>MORA</b> de ruta (Jeppesen) da 1.000 ft de margen dentro de…",o:["10 NM a cada lado del eje de la ruta","25 NM alrededor del VOR","5 NM del obstáculo"],a:0,e:"Route MORA: 1.000 ft sobre lo más alto en 10 NM del eje (2.000 ft si el terreno pasa de 5.000 ft). La Grid MORA hace lo mismo por cuadrículas de latitud y longitud.",s:{tab:"min"}},
+ {q:"¿Por qué la MEA puede ser mayor que la MOCA a mitad de ruta?",o:["Para recibir los VOR, que llegan por línea de vista","Por la turbulencia","Por el ruido"],a:0,e:"Lejos de las estaciones, la recepción VHF exige más altura (línea de vista). La MEA asegura señal en todo el tramo.",s:{tab:"min",alt:6000}},
+ {q:"IFR con derrota magnética <b>270°</b>, por debajo de FL290: nivel correcto…",o:["FL80","FL90","FL85"],a:0,e:"IFR: 000°–179° miles impares (FL70, 90…), 180°–359° pares (FL60, 80…). Sin los +500 ft del VFR.",s:{tab:"min",trk:270}},
+ {q:"Separación radar mínima habitual <b>en ruta</b>…",o:["5 NM","3 NM","10 NM"],a:0,e:"5 NM en ruta; puede reducirse a 3 NM en áreas terminales cuando lo autoriza la autoridad (capacidad del radar).",s:{tab:"sep",env:"ruta"}},
+ {q:"Separación por estela (radar): <b>Light detrás de Heavy</b>…",o:["6 NM","4 NM","5 NM"],a:0,e:"Doc 4444: Heavy-Heavy 4, Heavy-Medium 5, Heavy-Light 6, Medium-Light 5 NM. Detrás de un Super (A380): 6 / 7 / 8 NM.",s:{tab:"sep",ld:"H",fw:"L"}},
+ {q:"Separación por estela: <b>Medium detrás de Heavy</b>…",o:["5 NM","4 NM","3 NM"],a:0,e:"5 NM. Recuerda: 4 / 5 / 6 para Heavy, Medium y Light detrás de un Heavy.",s:{tab:"sep",ld:"H",fw:"M"}},
+ {q:"Separación vertical entre FL290 y FL410 en espacio <b>RVSM</b> (ambos aprobados)…",o:["1.000 ft","2.000 ft","500 ft"],a:0,e:"RVSM permite 1.000 ft entre FL290 y FL410 con aviones aprobados. Un avión no aprobado recibe 2.000 ft.",s:{tab:"sep",fl:350,rvsm:1}},
+ {q:"Por encima de <b>FL410</b> la separación vertical es…",o:["2.000 ft","1.000 ft","4.000 ft"],a:0,e:"Fuera de RVSM y por encima de FL290 (o de FL410): 2.000 ft.",s:{tab:"sep",fl:430,rvsm:1}}];
+return {t:"3D · IFR: altitudes mínimas (MOCA, MEA, MORA, MSA) y separaciones ATC",
+cap:"Ruta y terreno de ejemplo; la cobertura VOR se calcula por línea de vista (1,23·√h). Margen de 1.000 ft (los Estados pueden exigir más en montaña). Separaciones según ICAO Doc 4444 (categorías de estela OACI; RECAT-EU usa otros valores).",
+init(el){
+  const t0=el.dataset.tab==="sep"?"sep":"min";
+  const ctl=row("Lámina",bt("data-tab","min","A · Altitudes mínimas",t0==="min")+bt("data-tab","sep","B · Separaciones ATC",t0==="sep")+bt("data-m","quiz","Ponme a prueba"))
+   +row("Ruta",sl("pk","Pico más alto (ft)",3000,12000,7400,100)+sl("alt","Altitud del avión (ft)",2000,16000,9000,100)+sl("trk","Derrota magnética (°)",0,359,90,1),'data-pa')
+   +row("Radar",bt("data-env","ruta","En ruta · 5 NM",1)+bt("data-env","tma","TMA · 3 NM")+sl("dx","Distancia entre aviones (NM)",1,12,6,.5),'data-pb hidden')
+   +row("Estela",["J","H","M","L"].map(c=>bt("data-ld",c,"Delante "+CAT[c].split(" ")[0],c==="H")).join("")+["H","M","L"].map(c=>bt("data-fw",c,"Detrás "+CAT[c],c==="M")).join(""),'data-pb hidden')
+   +row("Vertical",sl("fl","Nivel del primero (FL)",50,450,330,10)+sl("dv","Diferencia vertical (ft)",0,4000,1000,100)+bt("data-a","rvsm","Ambos aprobados RVSM",1),'data-pb hidden')
+   +`<div class="v3r v3q" data-qz hidden></div>`;
+  const u=shell(el,this.t,"Corte 3D de una ruta IFR de montaña con MOCA, MEA, MORA y MSA, y escena de separaciones radar, por estela y vertical",ctl,this.cap);
+  let tab=t0, pk=7400, alt=9000, trk=90, env="ruta", dx=6, ld="H", fw="M", fl=330, dv=1000, rvsm=true, qm=false, ph=0;
+  const S=orbit(u.c,{yaw:-24,pit:20,ar:w=>w<620?1.05:.54,hmin:330,hmax:520,pmin:-5,pmax:80,draw}); S.anim=true;
+  // terreno de la ruta (NM a lo largo, NM lateral) y cálculos
+  const terr=(x,z)=>{ const p=pk*Math.exp(-Math.pow((x-34)/7,2)-Math.pow((z+2)/4,2)), r=2600*Math.exp(-Math.pow((x-14)/9,2)-Math.pow((z-6)/7,2)), s=4300*Math.exp(-Math.pow((x-48)/6,2)-Math.pow((z-14)/5,2)); return 900+p+r+s+300*Math.sin(x*.7+z*.4); };
+  const maxIn=(zw,xs)=>{ let m=0; for(let x=xs?xs[0]:0;x<=(xs?xs[1]:60);x+=.5) for(let z=-zw;z<=zw;z+=.5) m=Math.max(m,terr(x,z)); return m; };
+  const up=(v,s)=>Math.ceil(v/s)*s;
+  const vis1=(xa,h,xv)=>{ const dd=Math.abs(xa-xv); if(dd<.5) return true; if(dd>1.23*(Math.sqrt(50)+Math.sqrt(Math.max(0,h-950)))) return false; for(let t=.05;t<.97;t+=.05){ const xi=xv+(xa-xv)*t, yl=950+(h-950)*t; if(terr(xi,0)>yl) return false; } return true; };
+  const recv=(xa,h)=>vis1(xa,h,0)||vis1(xa,h,60);
+  let CM=null, CK=-1; const calc=()=>{ if(CK===pk) return CM; CK=pk; CM=calc0(); return CM; };
+  const calc0=()=>{ const moca=up(maxIn(5)+1000,100), mt=maxIn(10), mora=up(mt+(mt>5000?2000:1000),100); let msa=0; for(let a=0;a<360;a+=10) for(let r=0;r<=30;r+=1){ msa=Math.max(msa,terr(r*Math.cos(a*R),r*Math.sin(a*R))); } msa=up(msa+1000,100);
+    // recepción VOR: al menos un VOR a la vista (horizonte radio 1,23·√h y sin que el relieve tape la línea de vista)
+    let mea=moca; for(;mea<30000;mea+=100){ let all=true; for(let xa=0;xa<=60;xa+=1){ if(!recv(xa,mea)){ all=false; break; } } if(all) break; }
+    return {moca,mea,mora,msa}; };
+  const ifrLv=()=>{ const e=trk<180, L=[]; for(let f=e?10:20;f<=410;f+=20){ L.push(f); } return {e,L}; };
+  function draw(S,dt,now){ dt=Math.min(.05,dt||.016); ph=(ph+dt*.06)%1; const x=S.x, W=S.W, H=S.H, d=S.dp, nar=W/d<620; return tab==="min"?dA(S,x,W,H,d,nar):dB(S,x,W,H,d,nar,dt); }
+  function dA(S,x,W,H,d,nar){ g7bg(x,W,H,"#5d86ad","#cfdcea"); const c=calc();
+    const k=Math.min(W/(nar?4.4:5.6),H/(nar?3.9:3.5)); S.cam(k,W*.5,H*.6,[1.5,.8,0],40); const P=S.P, G=(nm,ft,z)=>[nm/20,ft/8500,(z||0)/20];
+    // terreno en malla (corredor ±16 NM)
+    const F=[]; for(let i=0;i<60;i+=3) for(let j=-16;j<16;j+=4){ const p=[[i,j],[i+3,j],[i+3,j+4],[i,j+4]].map(([a,b])=>G(a,terr(a,b),b)); const h=terr(i+1.5,j+2), t=cl((h-900)/9000,0,1); F.push({p,c:[lerp(110,180,t)|0,lerp(140,150,t)|0,lerp(90,140,t)|0]}); }
+    faces(x,P,F,d,"rgba(40,50,30,.18)");
+    // corredor de protección ±5 NM y MSA
+    const lvl=(v,col,lab,w2,xr,oy)=>{ g7pg(x,P,[G(xr?xr[0]:0,v,-5),G(xr?xr[1]:60,v,-5),G(xr?xr[1]:60,v,5),G(xr?xr[0]:0,v,5)],col,.16); g7ln(x,P,[G(xr?xr[0]:0,v,5),G(xr?xr[1]:60,v,5)],col,w2,d); const q=P(G(xr?xr[1]:60,v,5)); tag(x,q[0]+4*d,q[1]+(oy||0)*d,lab+" "+f0(v)+" ft",{dp:d,fs:nar?9:10,al:"l",bg:"rgba(10,18,28,.85)",c:col,w:800}); };
+    lvl(c.moca,"#ffd34d","MOCA",1.6,null,15); lvl(c.mea,"#6ee7a0","MEA",2.4,null,0); lvl(c.mora,"#ff9f43","MORA",1.2,null,-15);
+    const ring=Array.from({length:49},(_,i)=>{ const a=i/48*2*Math.PI; return G(25*Math.cos(a),c.msa,25*Math.sin(a)); }); g7ln(x,P,ring,"#c38bff",1.6,d,[5,4]); const mq=P(G(-25,c.msa,0)); tag(x,mq[0]-4*d,mq[1],"MSA 25 NM "+f0(c.msa)+" ft",{dp:d,fs:nar?9:10,al:"r",bg:"rgba(10,18,28,.85)",c:"#d9b8ff",w:800});
+    // VOR y cobertura
+    for(const v of [0,60]){ const a=P(G(v,900,0)), b=P(G(v,1600,0)); g7ln(x,(q=>q),[a,b],"#fff",3,d); g7dot(x,b,4*d,"#7fd3ff"); tag(x,b[0],b[1]-12*d,v?"VOR B":"VOR A",{dp:d,fs:nar?9:10,al:"c",bg:"#0e4f78"}); }
+    // avión recorriendo la ruta y su estado
+    const ax=ph*60, recOK=recv(ax,alt), q=P(G(ax,alt,0)); const st=alt<c.moca?"#ff4d4d":alt<c.mea?"#ffd34d":"#ffffff";
+    g7ln(x,P,[G(0,alt,0),G(60,alt,0)],"rgba(255,255,255,.5)",1,d,[3,3]);
+    x.save(); x.translate(q[0],q[1]); x.fillStyle=st; x.beginPath(); x.moveTo(11*d,0); x.lineTo(-7*d,-6*d); x.lineTo(-4*d,0); x.lineTo(-7*d,6*d); x.closePath(); x.fill(); x.restore();
+    if(!recOK){ g7ln(x,P,[G(ax,alt,0),G(ax<30?0:60,950,0)],"#ff8a80",1.4,d,[2,3]); tag(x,q[0],q[1]-14*d,"sin señal VOR",{dp:d,fs:nar?9:10,al:"c",bg:"#b3261e"}); }
+    // niveles IFR
+    const L=ifrLv(); x.fillStyle="rgba(10,18,28,.85)"; x.fillRect(10*d,10*d,(nar?200:250)*d,36*d); x.font=`800 ${11*d}px system-ui`; x.fillStyle="#fff"; x.fillText(`Derrota ${String(trk).padStart(3,"0")}° → IFR ${L.e?"impares":"pares"} (sin +500)`,16*d,25*d);
+    const first=L.L.filter(f=>f*100>=c.mea).slice(0,4).map(f=>"FL"+String(f).padStart(3,"0")).join(" · "); x.font=`600 ${9.5*d}px system-ui`; x.fillStyle="#6ee7a0"; x.fillText("Sobre la MEA: "+first,16*d,39*d);
+    return true; }
+  function dB(S,x,W,H,d,nar){ g7bg(x,W,H,"#13263a","#2b4560");
+    const k=Math.min(W/(nar?5.6:7.5),H/(nar?4.6:4)); S.cam(k,W*.5,H*.56,[0,.4,0],40); const P=S.P, G=(nm,ft,z)=>[nm/2.2,ft/2600,(z||0)/2.2];
+    const rad=env==="tma"?3:5, wk=WK[ld][fw]||0, need=Math.max(rad,wk), okH=dx>=need, fl2=fl*100+dv, vreq=(fl>=290&&fl<=410&&fl2<=41000&&rvsm)?1000:(fl*100>=29000||fl2>29000)?2000:1000, okV=dv>=vreq, ok=okH||okV;
+    // suelo de referencia y rejilla
+    g7pg(x,P,[G(-6,-1500,-4),G(10,-1500,-4),G(10,-1500,4),G(-6,-1500,4)],"rgba(127,211,255,.08)",1,"rgba(127,211,255,.3)",1,d);
+    for(let n=-6;n<=10;n+=1) g7ln(x,P,[G(n,-1500,-4),G(n,-1500,4)],"rgba(127,211,255,.12)",1,d);
+    // aviones: delante (0) y detrás (-dx); el de detrás a +dv
+    const A=G(0,0,0), B=G(-dx,dv,0);
+    // cilindro de separación horizontal requerida alrededor del de delante
+    const cyl=h=>Array.from({length:41},(_,i)=>{ const a=i/40*2*Math.PI; return G(need*Math.cos(a),h,need*Math.sin(a)); }); g7ln(x,P,cyl(0),okH?"#6ee7a0":"#ff6b6b",1.8,d,[5,4]); g7ln(x,P,cyl(vreq),"rgba(255,255,255,.25)",1,d,[2,4]); g7ln(x,P,cyl(-vreq),"rgba(255,255,255,.25)",1,d,[2,4]);
+    // estela detrás del primero
+    if(wk){ for(let i=1;i<=8;i++){ const q=P(G(-i*.8,-i*40,0)); x.globalAlpha=.25*(1-i/9); x.strokeStyle="#c9d8e6"; x.lineWidth=2*d; x.beginPath(); x.ellipse(q[0],q[1],(5+i*1.5)*d,(3+i)*d,0,0,7); x.stroke(); } x.globalAlpha=1; }
+    const plane=(p,col,lab,big)=>{ const q=P(p); x.save(); x.translate(q[0],q[1]); x.fillStyle=col; const s=big?1.3:1; x.beginPath(); x.moveTo(13*d*s,0); x.lineTo(-8*d*s,-8*d*s); x.lineTo(-5*d*s,0); x.lineTo(-8*d*s,8*d*s); x.closePath(); x.fill(); x.restore(); tag(x,q[0],q[1]-16*d,lab,{dp:d,fs:nar?9:10,al:"c",bg:"rgba(10,18,28,.85)"}); };
+    plane(A,"#ffffff",CAT[ld]+" · FL"+String(fl).padStart(3,"0"),ld==="J"||ld==="H"); plane(B,ok?"#6ee7a0":"#ff6b6b",CAT[fw]+" · "+(fl2>=0?"FL"+String(Math.round(fl2/100)).padStart(3,"0"):""),fw==="H");
+    // cotas
+    const a1=P(G(-dx,0,0)), a2=P(G(0,0,0)); g7arr(x,a1,a2,"#ffd34d",1.6,d); g7arr(x,a2,a1,"#ffd34d",1.6,d); tag(x,(a1[0]+a2[0])/2,a1[1]+14*d,f1(dx)+" NM (mín. "+need+" NM"+(wk>rad?" por estela":"")+")",{dp:d,fs:nar?9:10,al:"c",c:"#12202f",bg:"#ffd34d",w:800});
+    if(dv>0){ const v1=P(G(-dx,0,0)), v2=P(G(-dx,dv,0)); g7arr(x,v1,v2,"#7fd3ff",1.6,d); tag(x,v1[0]-8*d,(v1[1]+v2[1])/2,f0(dv)+" ft (mín. "+f0(vreq)+")",{dp:d,fs:nar?9:10,al:"r",bg:"#0e4f78",w:800}); }
+    tag(x,W/2,14*d,ok?(okH&&okV?"Separados en horizontal y en vertical":okH?"Separados en horizontal":"Separados en vertical"):"PÉRDIDA DE SEPARACIÓN",{dp:d,fs:nar?11:12,al:"c",bg:ok?"#1f6f43":"#b3261e",w:800});
+    return false; }
+  const sv=(k2,v)=>{ const i=u.q(`[data-k="${k2}"]`); i.value=v; u.q(`[data-o="${k2}"]`).textContent=k2==="trk"?String(v).padStart(3,"0")+"°":k2==="dx"?f1(v)+" NM":k2==="fl"?"FL"+String(v).padStart(3,"0"):f0(v)+" ft"; };
+  function say(){ if(qm) return;
+    if(tab==="min"){ const c=calc(); u.out.innerHTML=`Pico de ${f0(pk)} ft → <b>MOCA ${f0(c.moca)} ft</b> (1.000 ft sobre lo más alto a ±5 NM), <b>MEA ${f0(c.mea)} ft</b> (además, señal VOR en todo el tramo), <b>MORA ${f0(c.mora)} ft</b> (±10 NM) y <b>MSA ${f0(c.msa)} ft</b> (25 NM del VOR A, solo para emergencias). Avión a ${f0(alt)} ft: ${alt<c.moca?"<b>por debajo de la MOCA: sin margen de obstáculos</b>":alt<c.mea?"por encima de la MOCA pero <b>bajo la MEA</b>: margen sí, señal no garantizada":"por encima de la MEA: margen y señal garantizados"}.`; }
+    else { const rad=env==="tma"?3:5, wk=WK[ld][fw]||0; u.out.innerHTML=`Radar ${env==="tma"?"en TMA":"en ruta"}: ${rad} NM. Estela ${CAT[fw]} detrás de ${CAT[ld]}: ${wk?"<b>"+wk+" NM</b>":"sin mínimo de estela específico (vale el radar)"}. Vertical: ${fl>=290&&fl<=410?(rvsm?"<b>1.000 ft</b> en RVSM (FL290–FL410, ambos aprobados)":"<b>2.000 ft</b>: hay un avión no aprobado RVSM"):fl>410?"<b>2.000 ft</b> por encima de FL410":"<b>1.000 ft</b> por debajo de FL290"}. Basta con una de las dos (horizontal o vertical).`; } }
+  const showTab=()=>{ press(u,"data-tab",tab); u.qa("[data-pa]").forEach(r=>r.hidden=tab!=="min"); u.qa("[data-pb]").forEach(r=>r.hidden=tab!=="sep"); S.anim=tab==="min"; say(); S.kick(); };
+  u.qa("[data-tab]").forEach(b=>b.addEventListener("click",()=>{ tab=b.dataset.tab; showTab(); }));
+  [["pk",v=>pk=v],["alt",v=>alt=v],["trk",v=>trk=v],["dx",v=>dx=v],["fl",v=>fl=v],["dv",v=>dv=v]].forEach(([k2,f])=>u.q(`[data-k="${k2}"]`).addEventListener("input",e=>{ f(+e.target.value); sv(k2,+e.target.value); say(); S.kick(); }));
+  u.qa("[data-env]").forEach(b=>b.addEventListener("click",()=>{ env=b.dataset.env; press(u,"data-env",env); say(); S.kick(); }));
+  u.qa("[data-ld]").forEach(b=>b.addEventListener("click",()=>{ ld=b.dataset.ld; press(u,"data-ld",ld); say(); S.kick(); }));
+  u.qa("[data-fw]").forEach(b=>b.addEventListener("click",()=>{ fw=b.dataset.fw; press(u,"data-fw",fw); say(); S.kick(); }));
+  u.q('[data-a="rvsm"]').addEventListener("click",e=>{ rvsm=!rvsm; e.currentTarget.setAttribute("aria-pressed",rvsm); say(); S.kick(); });
+  const Q=quiz(u,QZ,q=>{ const s=q.s; if(s.tab&&s.tab!==tab){ tab=s.tab; showTab(); } if(s.alt!=null){ alt=s.alt; sv("alt",alt); } if(s.trk!=null){ trk=s.trk; sv("trk",trk); } if(s.env){ env=s.env; press(u,"data-env",env); } if(s.ld){ ld=s.ld; press(u,"data-ld",ld); } if(s.fw){ fw=s.fw; press(u,"data-fw",fw); } if(s.fl!=null){ fl=s.fl; sv("fl",fl); } if(s.rvsm!=null){ rvsm=!!s.rvsm; u.q('[data-a="rvsm"]').setAttribute("aria-pressed",rvsm); } S.kick(); });
+  u.q('[data-m="quiz"]').addEventListener("click",e=>{ qm=!qm; e.currentTarget.setAttribute("aria-pressed",qm); if(qm) Q.start(); else { Q.stop(); say(); } });
+  ["pk","alt","trk","dx","fl","dv"].forEach(k2=>sv(k2,+u.q(`[data-k="${k2}"]`).value)); showTab();
+}};
+})();
+
+/* =====================================================================
+   47 · 062 · RADAR SECUNDARIO (SSR modos A, C y S), DME (distancia oblicua) Y GNSS (RAIM, SBAS/EGNOS) EN 3D
+   ===================================================================== */
+V.ssrdme3d=(()=>{
+const SQ={"7000":"VFR (conspicuidad)","7500":"Interferencia ilícita","7600":"Fallo de comunicaciones","7700":"Emergencia","2000":"Sin código asignado (entrada en zona SSR)"};
+const QZ=[
+ {q:"El radar secundario interroga en <b>1030 MHz</b> y el transpondedor responde en…",o:["1090 MHz","1030 MHz","978 MHz"],a:0,e:"SSR: interrogación 1030 MHz, respuesta 1090 MHz (el mismo par usa el ADS-B 1090 ES).",s:{tab:"ssr"}},
+ {q:"El <b>modo C</b> transmite la altitud…",o:["De presión (referida a 1013,25 hPa) en incrementos de 100 ft","Con el QNH que lleva el piloto","Verdadera, de GPS"],a:0,e:"Modo C envía altitud de presión estándar; el sistema ATC la convierte a altitud con el QNH cuando hace falta. Por eso no cambia al girar la ventanilla del altímetro.",s:{tab:"ssr",md:"C",alt:6500,qnh:1030}},
+ {q:"El <b>modo S</b> se caracteriza por…",o:["Interrogación selectiva con una dirección de 24 bits y enlace de datos","4096 códigos sin altitud","Funcionar solo en tierra"],a:0,e:"Cada avión tiene una dirección única de 24 bits: se interroga selectivamente (menos «garbling») y permite datos (identificación de vuelo, rumbo, velocidad…).",s:{tab:"ssr",md:"S"}},
+ {q:"Con <b>modo A</b> hay…",o:["4096 códigos (4 dígitos de 0 a 7)","10 000 códigos","256 códigos"],a:0,e:"Cuatro dígitos octales (0–7): 8⁴ = 4096 códigos.",s:{tab:"ssr",md:"A"}},
+ {q:"Código para <b>fallo de comunicaciones</b>:",o:["7600","7500","7700"],a:0,e:"7500 interferencia ilícita · 7600 fallo de radio · 7700 emergencia.",s:{tab:"ssr",sq:"7600"}},
+ {q:"Sobre la vertical de un DME a <b>36 000 ft</b>, el DME indica unos…",o:["6 NM","0 NM","36 NM"],a:0,e:"El DME mide la distancia oblicua: 36 000 ft ÷ 6 076 ft/NM ≈ 5,9 NM. Encima de la estación nunca marca 0.",s:{tab:"dme",h:36000,g:0}},
+ {q:"El error por distancia oblicua del DME es…",o:["Mayor cuanto más alto y más cerca de la estación","Mayor cuanto más lejos","Constante"],a:0,e:"Distancia en tierra = √(DME² − altura²). Lejos de la estación la diferencia es despreciable; encima es máxima.",s:{tab:"dme",h:30000,g:3}},
+ {q:"El DME trabaja en la banda…",o:["UHF (962–1213 MHz)","VHF (108–118 MHz)","HF"],a:0,e:"UHF 962–1213 MHz; se empareja con un canal VOR o ILS. Mide el tiempo de ida y vuelta (con un retardo fijo de 50 µs en la estación).",s:{tab:"dme"}},
+ {q:"Para una posición GNSS en 3D (sin ayuda barométrica) hacen falta…",o:["4 satélites","3 satélites","6 satélites"],a:0,e:"Tres incógnitas de posición + el error de reloj del receptor = 4 satélites. RAIM: 5 para detectar un fallo, 6 para detectarlo y excluirlo (con ayuda baro, uno menos).",s:{tab:"gnss",ns:4}},
+ {q:"<b>EGNOS</b> es…",o:["Un SBAS: satélites geoestacionarios que difunden correcciones e integridad","Un sistema basado en tierra (GBAS)","El RAIM del receptor"],a:0,e:"SBAS europeo: estaciones de referencia en tierra calculan correcciones e integridad y las difunden por satélites geoestacionarios. Permite aproximaciones LPV.",s:{tab:"gnss",sb:1}},
+ {q:"El RAIM necesita como mínimo, para <b>detectar y excluir</b> un satélite averiado…",o:["6 satélites (5 con ayuda baro)","4 satélites","5 satélites siempre"],a:0,e:"FD (detección) con 5, FDE (detección y exclusión) con 6; con ayuda barométrica, uno menos.",s:{tab:"gnss",ns:6,bad:1}}];
+return {t:"3D · Radar secundario (A, C, S), DME y GNSS con RAIM/SBAS",
+cap:"Esquema didáctico, no a escala. DME: 1 NM = 6.076 ft; distancia oblicua = √(distancia en tierra² + altura²). GNSS: geometría simplificada; los mínimos de satélites son los de examen (con ayuda barométrica se necesita uno menos).",
+init(el){
+  const t0=["ssr","dme","gnss"].includes(el.dataset.tab)?el.dataset.tab:"ssr";
+  const ctl=row("Lámina",bt("data-tab","ssr","SSR / transpondedor",t0==="ssr")+bt("data-tab","dme","DME · distancia oblicua",t0==="dme")+bt("data-tab","gnss","GNSS · RAIM y SBAS",t0==="gnss")+bt("data-m","quiz","Ponme a prueba"))
+   +row("Modo",bt("data-md","A","A · identidad")+bt("data-md","C","C · altitud",1)+bt("data-md","S","S · selectivo")+bt("data-a","id","IDENT"),'data-ps')
+   +row("Código",Object.keys(SQ).map(c=>bt("data-sq",c,c,c==="7000")).join("")+sl("alt","Altitud de presión (ft)",0,41000,6500,100)+sl("qnh","QNH (hPa)",960,1050,1013,1),'data-ps')
+   +row("DME",sl("h","Altitud (ft)",0,45000,36000,500)+sl("g","Distancia en tierra (NM)",0,60,4,.5),'data-pd hidden')
+   +row("GNSS",sl("ns","Satélites a la vista",3,8,6,1)+bt("data-a","baro","Ayuda barométrica")+bt("data-a","bad","Satélite averiado")+bt("data-a","sb","EGNOS (SBAS)")+bt("data-a","bunch","Satélites agrupados (mala geometría)"),'data-pg hidden')
+   +`<div class="v3r v3q" data-qz hidden></div>`;
+  const u=shell(el,this.t,"Escena 3D con radar secundario interrogando a un avión, triángulo de distancia oblicua del DME y satélites GNSS con RAIM y EGNOS",ctl,this.cap);
+  let tab=t0, md="C", sq="7000", alt=6500, qnh=1013, idt=0, h=36000, g=4, ns=6, baro=false, bad=false, sb=false, bunch=false, qm=false, ph=0, sw=0;
+  const S=orbit(u.c,{yaw:-22,pit:18,ar:w=>w<620?1.05:.54,hmin:330,hmax:520,pmin:-5,pmax:80,draw}); S.anim=true;
+  const slant=()=>Math.hypot(g,h/6076);
+  const gn=()=>{ const n=ns-(bad?0:0), need=baro?3:4, fd=baro?4:5, fde=baro?5:6; return {fix:ns>=need,fd:ns>=fd,fde:ns>=fde,need,fdN:fd,fdeN:fde}; };
+  function draw(S,dt,now){ dt=Math.min(.05,dt||.016); ph=(ph+dt)%100; const x=S.x, W=S.W, H=S.H, d=S.dp, nar=W/d<620; if(tab==="ssr") return dS(S,x,W,H,d,nar,dt); if(tab==="dme") return dD(S,x,W,H,d,nar); return dG(S,x,W,H,d,nar); }
+  function dS(S,x,W,H,d,nar,dt){ g7bg(x,W,H,"#4f7aa3","#c6d6e5"); sw=(sw+dt*1.2)%(2*Math.PI); if(idt>0) idt-=dt;
+    const k=Math.min((nar?W:W*.62)/5.4,(nar?H*.55:H)/3.6); S.cam(k,nar?W*.5:W*.34,nar?H*.36:H*.58,[1.6,.6,0],40); const P=S.P;
+    g7pg(x,P,[[-1.5,0,-2],[5,0,-2],[5,0,2],[-1.5,0,2]],"#6f8f5c",1,"#4e6a40",1,d);
+    // radar con antena giratoria
+    g7ln(x,P,[[0,0,0],[0,.45,0]],"#e9f0f7",3,d); const an=[[.35*Math.cos(sw),.5,.35*Math.sin(sw)],[-.35*Math.cos(sw),.5,-.35*Math.sin(sw)]]; g7ln(x,P,an,"#ffffff",4,d);
+    const ac=[3.6,1.2+alt/41000*1.4,0], aq=P(ac); const beam=Math.abs(Math.sin(sw))<.25||md==="S";
+    // interrogación 1030 y respuesta 1090
+    if(beam){ const t=(ph*2)%1; const p1=[lerp(0,ac[0],t),lerp(.5,ac[1],t),0], p2=[lerp(ac[0],0,t),lerp(ac[1],.5,t),0]; g7ln(x,P,[[0,.5,0],ac],"rgba(255,211,77,.35)",1.2,d,[4,4]); g7dot(x,P(p1),4*d,"#ffd34d"); g7dot(x,P(p2),4*d,"#6ee7a0");
+      tag(x,(P(p1)[0]+P([0,.5,0])[0])/2,P(p1)[1]-12*d,"1030 MHz ↑",{dp:d,fs:nar?9:10,al:"c",c:"#12202f",bg:"#ffd34d",w:800}); tag(x,P(p2)[0],P(p2)[1]+14*d,"1090 MHz ↓",{dp:d,fs:nar?9:10,al:"c",c:"#12202f",bg:"#6ee7a0",w:800}); }
+    x.save(); x.translate(aq[0],aq[1]); x.fillStyle="#fff"; x.beginPath(); x.moveTo(12*d,0); x.lineTo(-8*d,-7*d); x.lineTo(-4*d,0); x.lineTo(-8*d,7*d); x.closePath(); x.fill(); x.restore();
+    // pantalla del controlador
+    const sx=nar?W*.06:W*.66, sy=nar?H*.6:H*.1, ss=nar?Math.min(W*.88,H*.38):Math.min(W*.3,H*.8), cx0=sx+ss/2, cy0=sy+ss/2;
+    x.fillStyle="#04120a"; x.fillRect(sx,sy,ss,ss); x.strokeStyle="rgba(110,231,160,.25)"; for(let r=1;r<=3;r++){ x.beginPath(); x.arc(cx0,cy0,ss*.15*r,0,7); x.stroke(); }
+    x.strokeStyle="rgba(110,231,160,.6)"; x.beginPath(); x.moveTo(cx0,cy0); x.lineTo(cx0+ss*.48*Math.cos(sw),cy0+ss*.48*Math.sin(sw)); x.stroke();
+    const tx=cx0+ss*.06, ty=cy0-ss*.14, emg=sq==="7500"||sq==="7600"||sq==="7700"; g7dot(x,[tx,ty],4*d,emg?"#ff4d4d":"#6ee7a0"); if(idt>0) for(let i=1;i<3;i++){ x.strokeStyle=`rgba(110,231,160,${.6/i})`; x.beginPath(); x.arc(tx,ty,(6+i*5)*d,0,7); x.stroke(); }
+    const fl=Math.round(alt/100), altQ=alt+(qnh-1013.25)*27, lines=[md==="S"?"IBE3125 · 34A2F1":"—",md==="A"||md==="C"||md==="S"?sq+(emg?" "+(sq==="7500"?"HIJ":sq==="7600"?"RCF":"EMG"):""):"",md==="A"?"sin altitud":fl>=60?"FL"+String(fl).padStart(3,"0"):"A"+String(Math.round(altQ/100)).padStart(3,"0")+" (QNH)"];
+    x.font=`700 ${(nar?9:10)*d}px ui-monospace,monospace`; x.fillStyle=emg?"#ff8a80":"#a8ffcb"; lines.forEach((t,i)=>{ x.fillText(t,tx+8*d,ty-4*d+i*12*d); });
+    tag(x,sx+ss/2,sy+ss+12*d,"Pantalla ATC (etiqueta SSR)",{dp:d,fs:9,al:"c",bg:"rgba(10,18,28,.8)"});
+    return true; }
+  function dD(S,x,W,H,d,nar){ g7bg(x,W,H,"#3e6c9a","#c9d8e6"); const sl_=slant(), hn=h/6076;
+    const sc=Math.max(10,g+2,hn*1.4), k=Math.min(W/(nar?2.6:3.4),H/(nar?2.4:2.1)), q=1/sc*2; S.cam(k,W*.42,H*.72,[1,.6,0],40); const P=S.P, G=(nmx,nmy)=>[nmx*q,nmy*q,0];
+    g7pg(x,P,[[-.4,0,-.6],[2.6,0,-.6],[2.6,0,.6],[-.4,0,.6]],"#6f8f5c",1,"#4e6a40",1,d);
+    const st=P(G(0,0)), ac=P(G(g,hn)), gr=P(G(g,0)); g7ln(x,(z=>z),[st,[st[0],st[1]-14*d]],"#e9f0f7",3,d); g7dot(x,[st[0],st[1]-14*d],4*d,"#7fd3ff"); tag(x,st[0],st[1]+14*d,"DME",{dp:d,fs:10,al:"c",bg:"#0e4f78",w:800});
+    x.strokeStyle="#ffd34d"; x.lineWidth=2.4*d; x.beginPath(); x.moveTo(st[0],st[1]); x.lineTo(ac[0],ac[1]); x.stroke();
+    x.setLineDash([4*d,4*d]); x.strokeStyle="#fff"; x.beginPath(); x.moveTo(st[0],st[1]); x.lineTo(gr[0],gr[1]); x.lineTo(ac[0],ac[1]); x.stroke(); x.setLineDash([]);
+    x.save(); x.translate(ac[0],ac[1]); x.fillStyle="#fff"; x.beginPath(); x.moveTo(12*d,0); x.lineTo(-8*d,-7*d); x.lineTo(-4*d,0); x.lineTo(-8*d,7*d); x.closePath(); x.fill(); x.restore();
+    tag(x,(st[0]+ac[0])/2-8*d,(st[1]+ac[1])/2-8*d,"DME "+f1(sl_)+" NM",{dp:d,fs:nar?11:12,al:"r",c:"#12202f",bg:"#ffd34d",w:800}); tag(x,(st[0]+gr[0])/2,st[1]+30*d,"En tierra "+f1(g)+" NM",{dp:d,fs:nar?10:11,al:"c",bg:"rgba(10,18,28,.85)"}); tag(x,gr[0]+8*d,(gr[1]+ac[1])/2,f0(h)+" ft = "+f1(hn)+" NM",{dp:d,fs:nar?10:11,al:"l",bg:"rgba(10,18,28,.85)"});
+    const err=sl_-g; x.fillStyle="rgba(10,18,28,.86)"; x.fillRect(10*d,10*d,(nar?200:250)*d,36*d); x.font=`800 ${11*d}px system-ui`; x.fillStyle="#fff"; x.fillText("Error oblicuo: "+f1(err)+" NM"+(g>0?" ("+f0(err/g*100)+" %)":""),16*d,25*d); x.font=`600 ${9.5*d}px system-ui`; x.fillStyle="#cfd8e3"; x.fillText(g===0?"Sobre la estación: el DME marca la altura en NM":err/Math.max(g,.1)<.02?"Despreciable: lejos de la estación":"Notable: alto y cerca de la estación",16*d,39*d);
+    return false; }
+  function dG(S,x,W,H,d,nar){ g7bg(x,W,H,"#050a18","#152345"); const G2=gn();
+    const k=Math.min(W/(nar?3.6:4.8),H/(nar?3.8:3.7)); S.cam(k,W*.5,H*.62,[0,1.05,0],30); const P=S.P, Re=1.6;
+    const arc=[]; for(let a=-60;a<=60;a+=4) arc.push([Re*Math.sin(a*R),Re*Math.cos(a*R)-Re,0]); g7pg(x,P,arc.concat([[1.4,-1.2,0],[-1.4,-1.2,0]]),"#1f4a7a",1,"#7fd3ff",1,d);
+    const rx=[0,0,0], rq=P(rx); g7dot(x,rq,5*d,"#ffd34d"); tag(x,rq[0],rq[1]+14*d,"Receptor",{dp:d,fs:10,al:"c",bg:"rgba(10,18,28,.85)"});
+    const sats=[]; for(let i=0;i<ns;i++){ const a=bunch?(-12+i*5):(-70+i*140/Math.max(1,ns-1)), el=bunch?.95:.75+.25*Math.sin(i*1.3); sats.push([2.4*Math.sin(a*R)*el,2.2*Math.cos(a*R*.6)*el+.4,(i%2?.6:-.6)]); }
+    const badI=bad?Math.min(2,ns-1):-1, excl=bad&&G2.fde;
+    sats.forEach((s2,i)=>{ const q=P(s2), isB=i===badI, col=isB?(excl?"#666":"#ff4d4d"):"#e9f0f7"; g7ln(x,P,[s2,rx],isB?(excl?"rgba(120,120,120,.4)":"rgba(255,77,77,.8)"):"rgba(127,211,255,.55)",1.4,d,isB&&excl?[3,4]:null);
+      x.fillStyle=col; x.fillRect(q[0]-5*d,q[1]-3*d,10*d,6*d); x.fillRect(q[0]-12*d,q[1]-1.5*d,24*d,3*d); if(isB) tag(x,q[0],q[1]-12*d,excl?"excluido":"averiado",{dp:d,fs:9,al:"c",bg:excl?"#444":"#b3261e"}); });
+    if(sb){ const geo=[[-2.6,2.9,0],[2.6,2.9,0]]; geo.forEach(p=>{ const q=P(p); x.fillStyle="#ffd34d"; x.fillRect(q[0]-6*d,q[1]-4*d,12*d,8*d); g7ln(x,P,[p,rx],"rgba(255,211,77,.6)",1.4,d,[6,3]); }); const q=P([0,2.9,0]); tag(x,q[0],q[1],"EGNOS: correcciones + integridad (geoestacionarios)",{dp:d,fs:nar?9:10,al:"c",c:"#12202f",bg:"#ffd34d",w:800}); const gs=P([-1.1,-.15,0]); x.fillStyle="#ffd34d"; x.fillRect(gs[0]-4*d,gs[1]-8*d,8*d,8*d); tag(x,gs[0],gs[1]+10*d,"estación de referencia",{dp:d,fs:8.5,al:"c",bg:"rgba(10,18,28,.8)"}); }
+    const bx=10*d, by=10*d; x.fillStyle="rgba(10,18,28,.88)"; x.fillRect(bx,by,(nar?215:260)*d,64*d); x.font=`800 ${11*d}px system-ui`;
+    const row2=(t,ok,i)=>{ x.fillStyle=ok?"#6ee7a0":"#ff8a80"; x.fillText((ok?"✓ ":"✗ ")+t,bx+8*d,by+(16+i*15)*d); };
+    row2("Posición 3D ("+G2.need+" satélites)",G2.fix,0); row2("RAIM: detecta un fallo ("+G2.fdN+")",G2.fd,1); row2("RAIM: detecta y excluye ("+G2.fdeN+")",G2.fde,2); x.fillStyle="#cfd8e3"; x.font=`600 ${9*d}px system-ui`; x.fillText(bunch?"Satélites juntos: DOP alto → peor precisión":"Satélites repartidos: buena geometría (DOP bajo)",bx+8*d,by+59*d);
+    return false; }
+  const sv=(k2,v)=>{ const i=u.q(`[data-k="${k2}"]`); i.value=v; u.q(`[data-o="${k2}"]`).textContent=k2==="qnh"?v+" hPa":k2==="g"?f1(v)+" NM":k2==="ns"?v:f0(v)+" ft"; };
+  function say(){ if(qm) return;
+    if(tab==="ssr"){ const fl=Math.round(alt/100); u.out.innerHTML=`Modo <b>${md}</b>: ${md==="A"?"solo identidad (código "+sq+")":md==="C"?"identidad + altitud de presión (1013,25 hPa) en pasos de 100 ft":"interrogación selectiva con dirección de 24 bits, identificación de vuelo y enlace de datos"}. Código <b>${sq}</b>: ${SQ[sq]}. El transpondedor envía altitud de presión <b>FL${String(fl).padStart(3,"0")}</b>; con QNH ${qnh} el sistema muestra ≈ ${f0(alt+(qnh-1013.25)*27)} ft por debajo del nivel de transición. IDENT activa el pulso SPI durante unos segundos.`; }
+    else if(tab==="dme"){ const s2=slant(); u.out.innerHTML=`DME = √(${f1(g)}² + (${f0(h)} ÷ 6.076)²) = <b>${f1(s2)} NM</b> frente a ${f1(g)} NM en tierra. ${g===0?"Sobre la estación el DME marca la altura en millas: nunca 0.":"La diferencia es grande cerca y alto, y despreciable lejos de la estación."} La velocidad que calcula el DME solo es la GS si vuelas directo hacia o desde la estación.`; }
+    else { const G2=gn(); u.out.innerHTML=`${ns} satélites${baro?" + ayuda barométrica":""}: ${G2.fix?"posición 3D":"<b>sin posición 3D</b>"}; RAIM ${G2.fde?"detecta <b>y excluye</b> un satélite averiado (FDE)":G2.fd?"detecta un fallo pero <b>no puede excluirlo</b>":"<b>no disponible</b>"}. ${bad?(G2.fde?"El satélite averiado se excluye y la navegación continúa.":"Con un satélite averiado y sin FDE, la posición no es fiable: aviso de integridad."):""} ${sb?"EGNOS mejora precisión e integridad (aproximaciones LPV).":""}`; } }
+  const showTab=()=>{ press(u,"data-tab",tab); u.qa("[data-ps]").forEach(r=>r.hidden=tab!=="ssr"); u.qa("[data-pd]").forEach(r=>r.hidden=tab!=="dme"); u.qa("[data-pg]").forEach(r=>r.hidden=tab!=="gnss"); S.anim=tab==="ssr"; say(); S.kick(); };
+  u.qa("[data-tab]").forEach(b=>b.addEventListener("click",()=>{ tab=b.dataset.tab; showTab(); }));
+  u.qa("[data-md]").forEach(b=>b.addEventListener("click",()=>{ md=b.dataset.md; press(u,"data-md",md); say(); S.kick(); }));
+  u.qa("[data-sq]").forEach(b=>b.addEventListener("click",()=>{ sq=b.dataset.sq; press(u,"data-sq",sq); say(); S.kick(); }));
+  [["alt",v=>alt=v],["qnh",v=>qnh=v],["h",v=>h=v],["g",v=>g=v],["ns",v=>ns=v]].forEach(([k2,f])=>u.q(`[data-k="${k2}"]`).addEventListener("input",e=>{ f(+e.target.value); sv(k2,+e.target.value); say(); S.kick(); }));
+  const tg=(a,on)=>u.q(`[data-a="${a}"]`).setAttribute("aria-pressed",on?"true":"false");
+  u.q('[data-a="id"]').addEventListener("click",()=>{ idt=5; S.kick(); });
+  [["baro",()=>baro=!baro,()=>baro],["bad",()=>bad=!bad,()=>bad],["sb",()=>sb=!sb,()=>sb],["bunch",()=>bunch=!bunch,()=>bunch]].forEach(([a,f,gg])=>u.q(`[data-a="${a}"]`).addEventListener("click",()=>{ f(); tg(a,gg()); say(); S.kick(); }));
+  const Q=quiz(u,QZ,q=>{ const s=q.s; if(s.tab&&s.tab!==tab){ tab=s.tab; showTab(); } if(s.md){ md=s.md; press(u,"data-md",md); } if(s.sq){ sq=s.sq; press(u,"data-sq",sq); } if(s.alt!=null){ alt=s.alt; sv("alt",alt); } if(s.qnh!=null){ qnh=s.qnh; sv("qnh",qnh); }
+    if(s.h!=null){ h=s.h; sv("h",h); } if(s.g!=null){ g=s.g; sv("g",g); } if(s.ns!=null){ ns=s.ns; sv("ns",ns); } bad=!!s.bad; tg("bad",bad); sb=!!s.sb; tg("sb",sb); S.kick(); });
+  u.q('[data-m="quiz"]').addEventListener("click",e=>{ qm=!qm; e.currentTarget.setAttribute("aria-pressed",qm); if(qm) Q.start(); else { Q.stop(); say(); } });
+  ["alt","qnh","h","g","ns"].forEach(k2=>sv(k2,+u.q(`[data-k="${k2}"]`).value)); showTab();
+}};
+})();
+}
+
 F.init();
 })();

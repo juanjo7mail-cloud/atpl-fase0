@@ -97,7 +97,7 @@ function bar(){
     b.addEventListener("click",e=>{ const x=e.target.closest("button[data-sub]"); if(!x) return; if(quizOn()){ flash("Termina o cierra el test antes de cambiar de asignatura."); return; } apply(x.dataset.sub); }); }
   const pill=(k,label,code)=>{ const p=code?pct(code):null, n=p?Math.round(100*p.ok/p.n):null;
     return `<button type="button" role="radio" data-sub="${k}" aria-checked="${seg===k}"${seg===k?' class="on"':""}><b>${code||""}</b>${code?" ":""}<span>${label}</span>${code?"":`<span class="f0sub-short">Todo</span>`}${n!=null?`<i title="${p.ok} de ${p.n} preguntas acertadas en su último intento">${n} %</i>`:""}</button>`; };
-  b.innerHTML=pill("",G.all,"")+(P13?G.subs.map(s=>pill(s[0],s[1],s[0])).join("")+`<small class="f0sub-note"${seg?"":" hidden"}>Todos los tests (también Trial, Adaptativo y Repaso de fallos) preguntan solo sobre ${seg}. Pulsa «${G.all}» para mezclar el bloque.</small>`
+  b.innerHTML=pill("",G.all,"")+(P13?G.subs.map(s=>pill(s[0],s[1],s[0])).join("")+""
     :`<small class="f0sub-ini">En Initial Phase ${G.subs.map(s=>s[0]).join(", ").replace(/, ([^,]*)$/," y $1")} se estudian y se evalúan juntas. La separación por asignatura aparece al pasar a ATPL.</small>`)+`<small class="f0sub-msg" hidden></small>`;
 }
 function flash(t){ const m=document.querySelector("#f0sub .f0sub-msg"); if(!m) return; m.textContent=t; m.hidden=false; clearTimeout(flash._t); flash._t=setTimeout(()=>{ m.hidden=true; },2600); }
