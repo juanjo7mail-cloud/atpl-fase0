@@ -192,11 +192,26 @@ function mkFighter(){
     // misiles bajo las alas y depósito ventral
     [-1,1].forEach(sd=>{ O.push({l:[[.6*SC,.82*SC,sd*3.3*SC],[-2.6*SC,.82*SC,sd*3.3*SC]],w:.16,c:MS}); O.push({l:[[.2*SC,.95*SC,sd*1.9*SC],[-2.4*SC,.95*SC,sd*1.9*SC]],w:.22,c:MS}); });
     O.push({l:[[2.0*SC,.55*SC,0],[-3.4*SC,.55*SC,0]],w:.42,c:G2});
-    // luces: navegación en las puntas, blanca de cola y estrobos anticolisión
-    return [{p:[-4.9*SC,.95*SC,5.4*SC],k:"g"},{p:[-4.9*SC,.95*SC,-5.4*SC],k:"r"},{p:[-7.5*SC,4.1*SC,0],k:"w"},{p:[-4.7*SC,.95*SC,5.3*SC],k:"s"},{p:[-4.7*SC,.95*SC,-5.3*SC],k:"s"}];
+    // panelado sutil (gris un poco más oscuro): juntas del fuselaje, de los mandos y de la deriva
+    const PN=[118,126,136]; [[2.6,1.0,4.2],[-.2,1.02,4.6],[-3.0,1.02,4.6]].forEach(q=>[-1,1].forEach(sd=>O.push({l:[[q[0]*SC,q[1]*SC*.97,sd*1.0*SC],[q[0]*SC,(q[1]+.7)*SC,sd*.72*SC]],w:.05,c:PN})));
+    [-1,1].forEach(sd=>{ O.push({l:[[-5.4*SC,1.17*SC,sd*1.2*SC],[-5.5*SC,1.0*SC,sd*5.2*SC]],w:.05,c:PN}); O.push({l:[[-1.2*SC,1.2*SC,sd*1.6*SC],[-4.2*SC,1.06*SC,sd*4.6*SC]],w:.04,c:PN}); });
+    O.push({l:[[-5.9*SC,2.2*SC,.12*SC],[-6.9*SC,4.0*SC,.06*SC]],w:.04,c:PN}); O.push({l:[[-5.9*SC,2.2*SC,-.12*SC],[-6.9*SC,4.0*SC,-.06*SC]],w:.04,c:PN});
+    // doble tobera trasera
+    [-1,1].forEach(sd=>O.push({d:[-7.25*SC,1.28*SC,sd*.42*SC],r:.4*SC}));
+    // luces: navegación en las puntas, blanca de cola, estrobos, luces de formación (tiras verdes) y postcombustión
+    return [{p:[-4.9*SC,.95*SC,5.4*SC],k:"g"},{p:[-4.9*SC,.95*SC,-5.4*SC],k:"r"},{p:[-7.5*SC,4.1*SC,0],k:"w"},{p:[-4.7*SC,.95*SC,5.3*SC],k:"s"},{p:[-4.7*SC,.95*SC,-5.3*SC],k:"s"},
+      ...[-1,1].flatMap(sd=>[{p:[3.4*SC,1.55*SC,sd*.62*SC],k:"f"},{p:[-2.2*SC,1.55*SC,sd*1.04*SC],k:"f"},{p:[-4.6*SC,1.02*SC,sd*5.1*SC],k:"f"}]),{p:[-6.6*SC,3.4*SC,.08*SC],k:"f"},{p:[-6.6*SC,3.4*SC,-.08*SC],k:"f"},
+      ...[-1,1].map(sd=>({p:[-7.35*SC,1.28*SC,sd*.42*SC],k:"a",r:.38*SC}))];
   });
 }
-const MESH=mk172([24,84,170]), GLIDER=mkGlider(), FIGHTER=mkFighter(), LIV=[mk172([176,36,40]),mk172([28,110,78]),mk172([214,148,30],[240,238,232]),mk172([110,32,64])];
+const FIGHTER=mkFighter();
+(()=>{ const SC=.8, RJ=["rgb(198,11,30)","rgb(255,196,0)","rgb(198,11,30)"], D=[];
+  // escarapela: disco rojo · anillo amarillo · centro rojo (u, v = semiejes en el plano de la superficie)
+  [-1,1].forEach(sd=>{ D.push({c:[-3.5*SC,1.16*SC,sd*3.1*SC],n:[0,1,0],u:[.62*SC,0,0],v:[0,0,.62*SC],k:"rd"}); D.push({c:[-3.5*SC,.96*SC,sd*3.1*SC],n:[0,-1,0],u:[.62*SC,0,0],v:[0,0,.62*SC],k:"rd"});
+    D.push({c:[-1.4*SC,1.42*SC,sd*1.03*SC],n:[0,.25,sd],u:[.42*SC,0,0],v:[0,.42*SC,0],k:"rd"});
+    D.push({c:[-6.15*SC,2.82*SC,sd*.075*SC],n:[0,0,sd],u:[.75*SC,0,0],v:[0,.34*SC,0],k:"fl"}); });
+  FIGHTER.D=D; FIGHTER.RJ=RJ; })();
+const MESH=mk172([24,84,170]), GLIDER=mkGlider(), LIV=[mk172([176,36,40]),mk172([28,110,78]),mk172([214,148,30],[240,238,232]),mk172([110,32,64])];
 const LTS=MESH.L;
 const sect=(az,a,b,res)=>{ const d=az<a?a-az:az>b?az-b:0; return d<=0?1:lerp(1,res,clamp(d/26,0,1)); };   // sector reglamentario: fuera de él queda solo el reflejo del farol
 const SORT=[], CB=[0,0,0];
@@ -232,12 +247,18 @@ function plane3D(ctx,sx,sy,pm,st,env,t,lf,M){
   // hacia dónde está la cámara en ejes del avión → sectores de las luces
   const cw=[-PD[0],-PD[1],-PD[2]], cf=cw[0]*cp+cw[2]*sp, crr=-cw[0]*sp+cw[2]*cp, az=Math.atan2(crr,cf)/D2R, aab=Math.abs(az);
   const nl=.2+.8*sstep(.15,.75,env.night), kk=.36+.64*env.amb;
-  for(const l of M.L){ TP(l.p,tv); l.dep=PR(tv,o2)-.3; l.x=o2[0]; l.y=o2[1]; l.lt=1; items.push(l); }
+  for(const l of M.L){ TP(l.p,tv); l.dep=PR(tv,o2)-.3; l.x=o2[0]; l.y=o2[1]; l.lt=1; if(l.k==="a"){ TP([l.p[0]-3.2,l.p[1],l.p[2]],tv); PR(tv,o3); l.x2=o3[0]; l.y2=o3[1]; } items.push(l); }
+  if(M.D) for(const dc of M.D){ TR(dc.n,nv); if(-(nv[0]*PD[0]+nv[1]*PD[1]+nv[2]*PD[2])<=.05) continue; TP(dc.c,tv); dc.dep=PR(tv,o2)-.22; dc.a=[o2[0],o2[1]];
+    TP([dc.c[0]+dc.u[0],dc.c[1]+dc.u[1],dc.c[2]+dc.u[2]],tv); PR(tv,o3); dc.uu=[o3[0]-o2[0],o3[1]-o2[1]]; TP([dc.c[0]+dc.v[0],dc.c[1]+dc.v[1],dc.c[2]+dc.v[2]],tv); PR(tv,o3); dc.vv=[o3[0]-o2[0],o3[1]-o2[1]]; dc.dk=1; items.push(dc); }
   items.sort((a,b)=>b.dep-a.dep);
   ctx.lineJoin="round"; ctx.lineCap="round";
   for(const it of items){
     if(it.q){ const q=it.q; ctx.beginPath(); ctx.moveTo(q[0][0],q[0][1]); for(let i=1;i<q.length;i++) ctx.lineTo(q[i][0],q[i][1]); ctx.closePath(); ctx.fillStyle=it.col; ctx.fill(); ctx.strokeStyle=it.col; ctx.lineWidth=.6; ctx.stroke(); }
     else if(it.l){ ctx.strokeStyle=css(mul(tint(it.c,Lc),kk*.9)); ctx.lineWidth=Math.max(1,it.w*pm); ctx.beginPath(); ctx.moveTo(it.a[0],it.a[1]); ctx.lineTo(it.b[0],it.b[1]); ctx.stroke(); }
+    else if(it.dk){ const RJ=M.RJ, sh=.42+.58*kk; ctx.save(); ctx.transform(it.uu[0],it.uu[1],-it.vv[0],-it.vv[1],it.a[0],it.a[1]); ctx.globalAlpha=.55+.45*sh;
+      if(it.k==="rd"){ [[1,RJ[0]],[.66,RJ[1]],[.33,RJ[2]]].forEach(([r,c])=>{ ctx.fillStyle=c; ctx.beginPath(); ctx.arc(0,0,r,0,7); ctx.fill(); }); }
+      else{ ctx.fillStyle=RJ[0]; ctx.fillRect(-1,-1,2,2); ctx.fillStyle=RJ[1]; ctx.fillRect(-1,-.5,2,1); }
+      ctx.globalAlpha=1; ctx.fillStyle=`rgba(0,0,0,${(.45*(1-sh)).toFixed(2)})`; if(it.k==="rd"){ ctx.beginPath(); ctx.arc(0,0,1,0,7); ctx.fill(); } else ctx.fillRect(-1,-1,2,2); ctx.restore(); }
     else if(it.d){ ctx.fillStyle=css(mul([30,32,36],.5+.5*kk)); ctx.beginPath(); ctx.arc(it.a[0],it.a[1],Math.max(1.2,it.r*pm),0,7); ctx.fill(); ctx.fillStyle=css(mul([150,154,160],kk)); ctx.beginPath(); ctx.arc(it.a[0],it.a[1],Math.max(.5,it.r*pm*.36),0,7); ctx.fill(); }
     else if(it.prop){ ctx.save(); ctx.transform(it.u[0],it.u[1],it.v[0],it.v[1],it.a[0],it.a[1]); const g=ctx.createRadialGradient(0,0,0,0,0,1); g.addColorStop(0,"rgba(30,32,36,.30)"); g.addColorStop(.25,"rgba(30,32,36,.10)"); g.addColorStop(.86,"rgba(30,32,36,.17)"); g.addColorStop(.93,"rgba(255,214,60,.30)"); g.addColorStop(1,"rgba(30,32,36,0)"); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,1,0,7); ctx.fill();
       ctx.rotate(t*31); ctx.fillStyle="rgba(24,26,30,.16)"; ctx.fillRect(-.08,-1,.16,2); ctx.restore(); }
@@ -245,6 +266,10 @@ function plane3D(ctx,sx,sy,pm,st,env,t,lf,M){
       if((k==="g"||k==="r"||k==="w")&&st.nav===0){ ctx.restore(); continue; }
       if(k==="g"||k==="r"){ const a=k==="g"?sect(az,-4,113,.3):sect(az,-113,4,.3), cr=Math.max(1.3,pm*.1); ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1; ctx.fillStyle=k==="g"?"rgb(40,235,110)":"rgb(240,40,32)"; ctx.beginPath(); ctx.arc(it.x,it.y,cr,0,7); ctx.fill();
         ctx.fillStyle="rgba(255,255,255,.85)"; ctx.beginPath(); ctx.arc(it.x,it.y,cr*.45,0,7); ctx.fill(); ctx.globalCompositeOperation="lighter"; glow(ctx,it.x,it.y,R*(.8+.6*a),k==="g"?"60,255,110":"255,45,35",(.55+.45*nl)*a); }
+      else if(k==="f"){ glow(ctx,it.x,it.y,pm*(.28+.55*nl),"190,255,150",.22+.6*nl); }
+      else if(k==="a"){ const ab=st.ab||0; if(ab>.02){ const fl=.85+.15*Math.sin(t*53+it.x), x2=lerp(it.x,it.x2,ab*fl), y2=lerp(it.y,it.y2,ab*fl), g=ctx.createLinearGradient(it.x,it.y,x2,y2);
+          g.addColorStop(0,`rgba(255,240,200,${(.9*ab).toFixed(2)})`); g.addColorStop(.25,`rgba(255,170,70,${(.75*ab).toFixed(2)})`); g.addColorStop(1,"rgba(255,90,30,0)"); ctx.strokeStyle=g; ctx.lineCap="round"; ctx.lineWidth=Math.max(1.5,it.r*2*pm*.9); ctx.beginPath(); ctx.moveTo(it.x,it.y); ctx.lineTo(x2,y2); ctx.stroke();
+          glow(ctx,it.x,it.y,pm*(.5+.8*nl)*ab,"255,180,90",.7*ab); } }
       else if(k==="w"){ const a=aab>=108?1:lerp(1,0,clamp((108-aab)/22,0,1)); glow(ctx,it.x,it.y,R*.9,"255,255,245",(.3+.6*nl)*a); }
       else if(k==="b"){ if(st.bc!==0&&((t+(st.ph||0))%1.2)<.13) glow(ctx,it.x,it.y,pm*(.5+1.3*nl),"255,40,30",.95); }
       else if(k==="s"){ if(st.st!==0&&(((t+(st.ph||0))%1.6)<.06||((t+(st.ph||0)+.2)%1.6)<.06)) glow(ctx,it.x,it.y,pm*(.6+1.9*nl),"255,255,255",.95); }
@@ -377,13 +402,13 @@ const flick=(t,ph)=>{ const k=Math.floor(t*4.6+ph*13), r=Math.abs(Math.sin(k*91.
 function fighterAt(S){
   const C=cycleModel(), K=S.K, u=S.u, τ=u-C.TS, s=u-C.UE; if(!K||τ<-.5||s>APP+3) return null;
   const j=sstep(-.5,INT.J,τ), br=Math.max(0,s-(APP-2.4));
-  let df=lerp(-46,8,j), dl=lerp(21,12,j), du=lerp(6,3.4,j);
+  let df=lerp(-46,20,j), dl=lerp(21,12,j), du=lerp(2.2,1.4,j);   // delante, a la izquierda y algo por encima, sin salirse del cielo visible
   const lg=sstep(C.tT,C.tT+3,u);   // de vuelta hacia la pista (rumbo contrario, el caza queda del lado de la cámara): algo más delante y más alto para no taparlo
-  df+=6*lg+8*br*br; du+=2.8*lg+3*br*br; dl+=4.5*br*br;
+  df+=9*lg+10*br*br; du+=.6*lg+2.6*br*br; dl+=1.2*br*br;
   const ps=K.psi, o=b2w({psi:ps,pitch:0,roll:0},[df,du,-dl]);
   const rk=τ>INT.RK0&&τ<INT.RK1?28*D2R*Math.sin((τ-INT.RK0)*2*Math.PI/1.2)*sstep(INT.RK0,INT.RK0+.3,τ)*(1-sstep(INT.RK1-.4,INT.RK1,τ)):0;
   const night=S.N>.35, nav=night&&((τ>INT.RK0&&τ<INT.RK1+.3)) ? flick(S.t,.37) : 1;
-  return {M:FIGHTER,x:K.xw+o[0],z:K.z+o[2],alt:Math.max(.5,K.alt+o[1]),st:{psi:ps+.1*Math.sin(Math.PI*j)*(j<1?1:0)-.4*sstep(0,1.6,br),pitch:(K.pitch||0)+5*D2R*(1-sstep(0,1,br))+12*D2R*sstep(0,1.2,br),roll:(K.roll||0)*.9+rk-42*D2R*sstep(0,.9,br),ll:0,st:1,ph:.47,nav},f:1};
+  return {M:FIGHTER,x:K.xw+o[0],z:K.z+o[2],alt:Math.max(.5,K.alt+o[1]),st:{psi:ps+.1*Math.sin(Math.PI*j)*(j<1?1:0)-.4*sstep(0,1.6,br),pitch:(K.pitch||0)+5*D2R*(1-sstep(0,1,br))+12*D2R*sstep(0,1.2,br),roll:(K.roll||0)*.9+rk-42*D2R*sstep(0,.9,br),ll:0,st:1,ph:.47,nav,ab:sstep(0,.5,br)*(1-sstep(2.6,3.4,br))},f:1};   // postcombustión al apartarse en final
 }
 function traffic(S,G){
   const {u,CY,cyc}=S, out=[], zT=G.zT, zH=G.zH, zS=zH-1-2.6, r=Math.max(1.5,Math.min(5,zS-zT));
@@ -446,7 +471,7 @@ function drawTakeoff(cv,env,t,tt,o){
   if(K.td==null) K.td=-1;
   const xw=K.xw, alt=K.alt, v=K.v, cam=K.cam, X=m=>(m-cam)*pm;
   // cámara que se inclina hacia arriba siguiendo al avión: todo (cielo, sol, nubes, suelo) baja en el cuadro
-  const uI=o.cycle?tt%(cycleModel().UE+APP+RO+TU)-INT.TS:-99, kI=.27+.5*sstep(-1,3,uI)*(1-sstep(cycleModel().UE-INT.TS-1.5,cycleModel().UE-INT.TS+APP-1.2,uI));   // interceptación: el avión baja en el cuadro (hueco para el caza encima)
+  const uI=o.cycle?tt%(cycleModel().UE+APP+RO+TU)-INT.TS:-99, kIt=o.sk?clamp((o.sk*H-15)/H,.27,.77):.38, kI=.27+(kIt-.27)*sstep(-1,3,uI)*(1-sstep(cycleModel().UE-INT.TS-1.5,cycleModel().UE-INT.TS+APP-1.2,uI))-10/H*sstep(cycleModel().tR-INT.TS-.5,cycleModel().tR-INT.TS+2,uI)*(1-sstep(cycleModel().tT-INT.TS,cycleModel().tT-INT.TS+3,uI));   // en el viraje, más margen para el plano bajo   // interceptación: el avión baja algo en el cuadro, pero siempre por encima de la barra de menús (o.sk)
   const yb1=H*(o.y1||.72), yb2=H*(o.y2||.9), dy=o.cycle?Math.max(0,alt*pm-((yb1+yb2)/2+K.z*(yb2-yb1)/RW-H*kI)):0, hz=hz0+dy;
   const y1=yb1+dy, y2=yb2+dy, yc=(y1+y2)/2, kz=(y2-y1)/(RW*pm), GP=(x,z)=>[X(x)+z*pm*PS,yc+z*pm*kz];
   const N=sstep(.12,.7,env.night), day=1-N;

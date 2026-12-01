@@ -3886,5 +3886,384 @@ init(el){
 })();
 }
 
+/* SERIE 8 · 040 visión e hipoxia · 090 propagación y fallo de radio · 070 baja visibilidad y pistas contaminadas */
+{
+const g7bg=(x,W,H,a,b)=>{ x.setTransform(1,0,0,1,0,0); const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,a); g.addColorStop(1,b); x.fillStyle=g; x.fillRect(0,0,W,H); };
+const g7ln=(x,P,pts,col,w,d,dash,a)=>{ x.globalAlpha=a==null?1:a; x.strokeStyle=col; x.lineWidth=w*d; x.setLineDash(dash?dash.map(v=>v*d):[]); x.beginPath(); pts.forEach((p,i)=>{ const q=P(p); i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]); }); x.stroke(); x.setLineDash([]); x.globalAlpha=1; };
+const g7pg=(x,P,pts,col,a,sc,sw,d)=>{ const q=pts.map(P); x.globalAlpha=a==null?1:a; x.fillStyle=col; x.beginPath(); q.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.closePath(); x.fill(); if(sc){ x.globalAlpha=1; x.strokeStyle=sc; x.lineWidth=(sw||1)*(d||1); x.stroke(); } x.globalAlpha=1; };
+const g7dot=(x,q,r,col,a)=>{ if(!q) return; x.globalAlpha=a==null?1:a; x.fillStyle=col; x.beginPath(); x.arc(q[0],q[1],r,0,7); x.fill(); x.globalAlpha=1; };
+const g7arr=(x,a,b,col,w,d)=>{ x.strokeStyle=col; x.fillStyle=col; x.lineWidth=w*d; x.beginPath(); x.moveTo(a[0],a[1]); x.lineTo(b[0],b[1]); x.stroke(); const an=Math.atan2(b[1]-a[1],b[0]-a[0]), L=(5+2*w)*d; x.beginPath(); x.moveTo(b[0],b[1]); x.lineTo(b[0]-L*Math.cos(an-.42),b[1]-L*Math.sin(an-.42)); x.lineTo(b[0]-L*Math.cos(an+.42),b[1]-L*Math.sin(an+.42)); x.closePath(); x.fill(); };
+const f2=v=>(Math.round(v*100)/100).toFixed(2).replace(".",",");
+const f3=v=>(Math.round(v*1000)/1000).toFixed(3).replace(".",",");
+/* rota un punto: alabeo (eje x), cabeceo (eje z) y guiñada (eje y) */
+const rot=(p,yaw,pit,rol)=>{ let [X,Y,Z]=p; const cr=Math.cos(rol), sr=Math.sin(rol); let y1=Y*cr-Z*sr, z1=Y*sr+Z*cr; const cp=Math.cos(pit), sp=Math.sin(pit); let x2=X*cp-y1*sp, y2=X*sp+y1*cp; const cy=Math.cos(yaw), sy=Math.sin(yaw); return [x2*cy+z1*sy,y2,-x2*sy+z1*cy]; };
+/* caras con profundidad: se ordenan y se pintan con luz plana */
+const LGT=vnorm([.35,.9,.45]);
+function faces(x,P,F,d,edge){ const L=F.map(f=>{ const q=f.p.map(P); let z=0; q.forEach(v=>z+=v[2]); const a=vsub(f.p[1],f.p[0]), b=vsub(f.p[2],f.p[0]); let n=vnorm(vcross(a,b)); const sh=.5+.5*Math.abs(vdot(n,LGT)); return {q,z:z/q.length,c:f.c,sh,a:f.a}; }).sort((a,b)=>a.z-b.z);
+  L.forEach(f=>{ const c=f.c; x.globalAlpha=f.a==null?1:f.a; x.fillStyle=typeof c==="string"?c:`rgb(${c[0]*f.sh|0},${c[1]*f.sh|0},${c[2]*f.sh|0})`; x.beginPath(); f.q.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.closePath(); x.fill(); if(edge){ x.strokeStyle=edge; x.lineWidth=.6*d; x.stroke(); } }); x.globalAlpha=1; }
+
+/* =====================================================================
+   42 · 040 · VISIÓN EN CABINA (ojo en corte 3D) · HIPOXIA, TUC Y YERKES–DODSON
+   Pestaña A: conos (fóvea, visión fotópica) y bastones (periferia, escotópica), punto ciego, punto ciego nocturno central,
+   acomodación, miopía nocturna / de campo vacío, adaptación a la oscuridad y efecto de la altitud de cabina y del CO (tabaco).
+   Pestaña B: altitud de cabina 0–40.000 ft → SpO2, etapas de la hipoxia, TUC (×½ en descompresión rápida), oxígeno al 100 %
+   y curva de Yerkes–Dodson (activación ↔ rendimiento). Cifras de manual ATPL, orientativas.
+   ===================================================================== */
+V.hfeye3d=(()=>{
+const SPO=[[0,98],[5000,95],[8000,93],[10000,90],[12000,87],[14000,84],[15000,82],[18000,74],[20000,68],[22000,63],[25000,55],[30000,45],[35000,35],[40000,25]];
+const TUC=[[18000,"20–30 min",1500],[20000,"5–12 min",540],[22000,"5–10 min",420],[25000,"3–5 min",240],[28000,"2,5–3 min",165],[30000,"1–2 min",90],[35000,"30–60 s",45],[40000,"15–20 s",18]];
+const ip=(T,h)=>{ if(h<=T[0][0]) return T[0][1]; for(let i=1;i<T.length;i++) if(h<=T[i][0]){ const a=T[i-1], b=T[i]; return a[1]+(b[1]-a[1])*(h-a[0])/(b[0]-a[0]); } return T[T.length-1][1]; };
+const pmm=h=>h<=36089?760*Math.pow(1-6.8756e-6*h,5.2559):170.4*Math.exp(-(h-36089)/20806);
+const eqO2=h=>{ const pe=(pmm(h)-47)/.21+47; if(pe>=760) return 0; let lo=0, hi=60000; for(let i=0;i<40;i++){ const m=(lo+hi)/2; if(pmm(m)>pe) lo=m; else hi=m; } return (lo+hi)/2; };
+const stg=h=>h<10000?["Indiferente","Solo empeora la visión nocturna (a partir de ≈ 5.000 ft). El piloto no nota nada.","#6ee7a0"]:h<15000?["Compensatoria","Aumentan la respiración y el pulso; somnolencia, peor juicio y coordinación.","#ffd34d"]:h<20000?["Alteración","Visión de túnel, cianosis, euforia o falsa confianza, errores de cálculo y memoria.","#ff9f43"]:["Crítica","Confusión y pérdida de consciencia en poco tiempo; convulsiones.","#ff5c5c"];
+const QA=[
+ {q:"Los <b>conos</b> son los responsables de…",o:["La visión de día, en color y con detalle (fóvea)","La visión nocturna en blanco y negro","Detectar solo el movimiento periférico"],a:0,e:"Conos: visión fotópica (luz intensa), color y agudeza máxima. Están concentrados en la <b>fóvea</b>.",s:{tab:"a",lz:"dia"}},
+ {q:"De noche, un objeto mirado <b>de frente</b> puede desaparecer porque…",o:["La fóvea solo tiene conos: es un punto ciego nocturno central","El cristalino se endurece","Falta oxígeno en la córnea"],a:0,e:"Con poca luz trabajan los bastones, que no están en la fóvea: hay que mirar <b>10–20° de lado</b> (visión excéntrica).",s:{tab:"a",lz:"noche",off:0}},
+ {q:"La adaptación completa a la oscuridad tarda unos…",o:["30 minutos (bastones); los conos en ≈ 7 min","2 minutos","2 horas"],a:0,e:"Los conos se adaptan en unos 7 min y los bastones en ≈ 30 min. Una luz blanca intensa la pierde en segundos: luz roja tenue en cabina.",s:{tab:"a",lz:"noche",dk:30}},
+ {q:"La <b>miopía de campo vacío</b> aparece porque…",o:["Sin nada en que enfocar, el ojo se relaja a 1–2 m","El cristalino se aplana del todo","La retina se adapta a la luz"],a:0,e:"En un cielo sin referencias (bruma, noche, por encima de las nubes) el ojo enfoca a 1–2 m y no ve un tráfico lejano. Remedio: enfocar de vez en cuando objetos lejanos (punta de plano, nubes).",s:{tab:"a",efm:1}},
+ {q:"Con <b>hipoxia</b> leve, lo primero que empeora es…",o:["La visión nocturna (desde ≈ 5.000 ft)","La audición","El equilibrio"],a:0,e:"La retina (bastones) es muy sensible a la falta de oxígeno: la visión nocturna se degrada ya a altitudes moderadas. Por eso se recomienda oxígeno desde el suelo en vuelos nocturnos.",s:{tab:"a",lz:"noche",alt:8000}},
+ {q:"El <b>monóxido de carbono</b> del tabaco…",o:["Ocupa la hemoglobina: equivale a volar varios miles de pies más alto","Mejora la visión nocturna","Solo afecta a los no fumadores"],a:0,e:"La hemoglobina se une al CO unas 200 veces mejor que al O₂: un fumador tiene una «altitud fisiológica» de unos 3.000–5.000 ft más.",s:{tab:"a",lz:"noche",smk:1}},
+ {q:"El <b>punto ciego</b> (disco óptico) se debe a…",o:["La salida del nervio óptico, sin receptores","La fóvea","El cristalino"],a:0,e:"Donde sale el nervio óptico no hay ni conos ni bastones. Con los dos ojos abiertos se compensa; con un ojo tapado, un tráfico puede quedar oculto.",s:{tab:"a",lz:"dia"}}];
+const QB=[
+ {q:"A <b>25.000 ft</b> el TUC aproximado es…",o:["3–5 min","20–30 min","10–15 s"],a:0,e:"TUC típicos: 18.000 ft 20–30 min · 25.000 ft 3–5 min · 30.000 ft 1–2 min · 35.000 ft 30–60 s · 40.000 ft 15–20 s.",s:{tab:"b",alt:25000}},
+ {q:"En una <b>descompresión rápida</b> el TUC…",o:["Se reduce, hasta la mitad aproximadamente","Aumenta","No cambia"],a:0,e:"El oxígeno sale de los pulmones al bajar la presión de golpe y además el esfuerzo lo consume antes: el TUC baja hasta un 50 %.",s:{tab:"b",alt:35000,rd:1}},
+ {q:"La etapa <b>compensatoria</b> de la hipoxia va de…",o:["10.000 a 15.000 ft","0 a 10.000 ft","20.000 a 25.000 ft"],a:0,e:"Indiferente 0–10.000 · compensatoria 10.000–15.000 · alteración 15.000–20.000 · crítica 20.000–23.000 ft (respirando aire).",s:{tab:"b",alt:12000}},
+ {q:"Respirando <b>oxígeno al 100 %</b> a 34.000 ft, la presión de oxígeno en los alvéolos equivale a…",o:["Respirar aire al nivel del mar, más o menos","Respirar aire a 10.000 ft","Respirar aire a 20.000 ft"],a:0,e:"Con 100 % O₂ se mantiene el equivalente a nivel del mar hasta ≈ 33.700 ft y el de 10.000 ft hasta ≈ 40.000 ft. Más arriba hace falta oxígeno a presión.",s:{tab:"b",alt:34000,o2:1}},
+ {q:"Según <b>Yerkes–Dodson</b>, el rendimiento…",o:["Es máximo con un nivel de activación intermedio","Crece siempre con el estrés","Es máximo con la mínima activación"],a:0,e:"Curva en U invertida: poca activación → hipovigilancia; demasiada → estrés, visión de túnel, errores. El óptimo es intermedio.",s:{tab:"b",ar:55}},
+ {q:"En una tarea <b>compleja</b>, el óptimo de activación…",o:["Es más bajo que en una tarea sencilla","Es más alto","Es el mismo"],a:0,e:"Las tareas complejas se degradan antes con el estrés: el pico de la curva está más a la izquierda.",s:{tab:"b",ar:70,cx:1}},
+ {q:"Un síntoma típico de la etapa de <b>alteración</b> (15.000–20.000 ft) es…",o:["Euforia y visión de túnel","Solo peor visión nocturna","Aumento de la agudeza visual"],a:0,e:"La euforia es peligrosa: el piloto no se da cuenta. Por eso se entrena en cámara hipobárica para reconocer los síntomas propios.",s:{tab:"b",alt:17000}}];
+const QZ=QA.concat(QB);
+return {t:"3D · Visión en cabina, hipoxia, TUC y Yerkes–Dodson",
+cap:"Ojo esquemático en corte. Pérdida de visión nocturna orientativa (empieza hacia 5.000 ft de altitud fisiológica; un fumador suma ≈ 3.000–5.000 ft). SpO₂ y TUC son valores típicos de manual: varían mucho con la persona, el esfuerzo y la forma física.",
+init(el){
+  const t0=el.dataset.tab==="b"?"b":"a";
+  const ctl=row("Lámina",bt("data-tab","a","A · Visión",t0==="a")+bt("data-tab","b","B · Hipoxia y rendimiento",t0==="b")+bt("data-m","quiz","Ponme a prueba"))
+   +row("Luz",bt("data-lz","dia","Día · fotópica",1)+bt("data-lz","cre","Crepúsculo · mesópica")+bt("data-lz","noche","Noche · escotópica"),'data-pa')
+   +row("Ojo",sl("foc","Enfoque",0,100,100,1)+sl("dk","Minutos en oscuridad",0,30,0,1),'data-pa')
+   +row("",sl("alt","Altitud de cabina (ft)",0,15000,0,500)+bt("data-a","smk","Fumador (CO)")+bt("data-a","efm","Campo vacío")+bt("data-a","off","Mirar 10–20° de lado"),'data-pa')
+   +row("Cabina",sl("hb","Altitud de cabina (ft)",0,40000,10000,500)+bt("data-a","rd","Descompresión rápida")+bt("data-a","o2","Oxígeno 100 %"),'data-pb hidden')
+   +row("Mente",sl("ar","Activación / estrés",0,100,50,1)+bt("data-a","cx","Tarea compleja"),'data-pb hidden')
+   +`<div class="v3r v3q" data-qz hidden></div>`;
+  const u=shell(el,this.t,"Ojo humano en corte 3D con conos, bastones y cristalino, y simulador de hipoxia con saturación de oxígeno, TUC y curva de Yerkes–Dodson",ctl,this.cap);
+  let tab=t0, lz="dia", foc=100, dk=0, alt=0, smk=false, efm=false, off=false, hb=10000, rd=false, o2=false, ar=50, cx=false, qm=false, acc=1;
+  const S=orbit(u.c,{yaw:-18,pit:14,ar:w=>w<620?1.15:.56,hmin:340,hmax:520,pmin:-30,pmax:60,draw});
+  const fdist=()=>efm?1.5:foc>=99?Infinity:.25*Math.pow(80,foc/100);
+  const nightV=()=>{ const eq=alt+(smk?4000:0), loss=cl((eq-4000)/1000*4.5,0,60), ad=lz==="dia"?1:lz==="cre"?.6+.4*(1-Math.exp(-dk/5)):.08+.92*(1-Math.exp(-dk/9)); return {loss,ad,eq}; };
+  function draw(S,dt,now){ dt=Math.min(.05,dt||.016); const x=S.x, W=S.W, H=S.H, d=S.dp, nar=W/d<620; if(tab==="b") return drawB(x,W,H,d,nar);
+    const bg=lz==="dia"?["#6d93b8","#c9d9e8"]:lz==="cre"?["#2d3c5a","#7d6a7c"]:["#070b16","#121a2c"]; g7bg(x,W,H,bg[0],bg[1]);
+    const k=Math.min((nar?W:W*.6)/3.4,(nar?H*.58:H)/3.1); S.cam(k,nar?W*.5:W*.33,nar?H*.31:H*.5,[0,0,0],12); const P=S.P, Re=1.2;
+    // media esfera trasera (esclerótica) y plano de corte
+    const F=[]; const NA=16, NB=8; for(let i=0;i<NA;i++) for(let j=0;j<NB;j++){ const a0=i/NA*2*Math.PI, a1=(i+1)/NA*2*Math.PI, b0=-j/NB*Math.PI/2, b1=-(j+1)/NB*Math.PI/2;
+      const pt=(a,b)=>[Re*Math.cos(a)*Math.cos(b),Re*Math.sin(a)*Math.cos(b),Re*Math.sin(b)]; F.push({p:[pt(a0,b0),pt(a1,b0),pt(a1,b1),pt(a0,b1)],c:[236,226,222]}); }
+    faces(x,P,F,d,"rgba(120,90,90,.15)");
+    const circ=(r,cx_,cy_,n)=>Array.from({length:n||40},(_,i)=>{ const a=i/(n||40)*2*Math.PI; return [cx_+r*Math.cos(a),cy_+r*Math.sin(a),0]; });
+    g7pg(x,P,circ(Re,0,0),"#f4ece6",1,"#b89a90",1.2,d); g7pg(x,P,circ(Re*.93,0,0),"#8f3b3b",1); g7pg(x,P,circ(Re*.88,0,0),"#e9eef2",1);   // esclerótica · coroides · humor vítreo
+    // córnea, iris y cristalino (más grueso al enfocar cerca)
+    const fd=fdist(); acc+=((fd===Infinity?0:Math.min(1,.6/fd))-acc)*Math.min(1,dt*4); const lt=.16+.22*acc;
+    const corn=[]; for(let i=-10;i<=10;i++){ const a=i/10*.75; corn.push([Re*.8+.42*Math.cos(a),.42*Math.sin(a)*1.25,0]); } g7ln(x,P,corn,"#9fd3ff",3,d);
+    g7ln(x,P,[[.92,.55,0],[.92,.2,0]],"#5b3a1e",4,d); g7ln(x,P,[[.92,-.55,0],[.92,-.2,0]],"#5b3a1e",4,d);
+    g7pg(x,P,Array.from({length:30},(_,i)=>{ const a=i/30*2*Math.PI; return [.78+lt*Math.cos(a),.36*Math.sin(a),0]; }),"rgba(255,236,170,.9)",1,"#c9a24a",1,d);
+    // retina: conos (fóvea) y bastones (periferia); disco óptico (punto ciego)
+    const night=lz==="noche", dusk=lz==="cre", {loss,ad}=nightV();
+    for(let i=0;i<=60;i++){ const a=Math.PI+(i-30)/30*1.15, rr=Re*.875, px=rr*Math.cos(a), py=rr*Math.sin(a), ang=(i-30)/30*66;
+      const cone=Math.exp(-Math.pow(ang/6,2))*1+.08, rod=ang>13&&ang<17?0:Math.min(1,Math.abs(ang)/18)*Math.exp(-Math.abs(ang)/80);
+      const on=night?rod*ad*(1-loss/100):dusk?.6*cone+.6*rod*ad:cone, col=cone>rod?"#7fb6ff":"#c38bff"; g7dot(x,P([px,py,0]),(2+3.2*on)*d,col,.35+.65*on); }
+    g7ln(x,P,[[-Re*.9,-.17,0],[-Re*1.5,-.3,0]],"#e6c26b",9,d); const od=P([-Re*.88,-.17,0]); g7dot(x,od,5*d,"#ffe9a8");
+    tag(x,od[0],od[1]+16*d,"Punto ciego (nervio óptico)",{dp:d,fs:nar?9:10,al:"c",bg:"rgba(10,18,28,.85)"});
+    const fv=P([-Re*.875,0,0]); if(night){ g7dot(x,fv,7*d,"#000",.85); tag(x,fv[0]-6*d,fv[1]-14*d,"Fóvea: punto ciego nocturno",{dp:d,fs:nar?9:10,al:"r",bg:"#b3261e"}); } else tag(x,fv[0]-6*d,fv[1]-14*d,"Fóvea: conos",{dp:d,fs:nar?9:10,al:"r",bg:"#1d4f8a"});
+    // rayos desde un objeto: si el cristalino no enfoca a esa distancia, convergen antes o después de la retina
+    const objInf=!efm&&foc>=99, focusX=efm?-Re*.55:-Re*.875+(fd===Infinity?0:0), conv=efm?-Re*.5:-Re*.875;
+    for(const yy of [-.3,0,.3]){ const a=P([2.6,yy,0]), b=P([.78,yy*.9,0]), c=P([conv,0,0]), e=P([-Re*.875,efm?-yy*.35:0,0]); x.strokeStyle=night?"rgba(255,255,200,.55)":"rgba(255,230,120,.9)"; x.lineWidth=1.4*d; x.beginPath(); x.moveTo(a[0],a[1]); x.lineTo(b[0],b[1]); x.lineTo(c[0],c[1]); x.lineTo(e[0],e[1]); x.stroke(); }
+    const lb=(p,t,c)=>{ const q=P(p); tag(x,q[0],q[1],t,{dp:d,fs:nar?9:10,al:"c",bg:"rgba(10,18,28,.85)",c:c||"#e9f0f7"}); };
+    lb([Re*1.25,.62,0],"Córnea","#9fd3ff"); lb([.78,.5,0],"Cristalino · "+(fd===Infinity?"enfoca lejos":"enfoca a "+f1(fd)+" m"),"#ffe9a8"); lb([0,Re*1.08,0],"Retina: ● conos  ● bastones","#c9b8ff");
+    if(efm) lb([-.3,-.75,0],"Campo vacío: el foco queda delante de la retina (miopía)","#ffb3b3");
+    // panel derecho: lo que ve el piloto + gráficas
+    const px0=nar?10*d:W*.64, py0=nar?H*.6:12*d, pw=nar?W-20*d:W*.34, ph=nar?H*.38:H-24*d; x.fillStyle="rgba(8,16,28,.88)"; x.fillRect(px0,py0,pw,ph);
+    const vh=ph*.45, vx=px0+8*d, vy=py0+8*d, vw=pw-16*d; x.fillStyle=night?"#05070d":dusk?"#3a3550":"#7aa6cf"; x.fillRect(vx,vy,vw,vh);
+    const tx=vx+vw*.5, ty=vy+vh*.45, vis=night?(off?1:.05)*ad*(1-loss/100):1; g7dot(x,[tx,ty],4*d,night?"#ffffff":"#20242c",Math.max(.03,vis)); if(night) g7dot(x,[tx,ty],9*d,"#ffffff",.12*vis);
+    x.strokeStyle="rgba(255,255,255,.4)"; x.lineWidth=1*d; const gx=off?tx-vw*.22:tx; x.beginPath(); x.arc(gx,ty,7*d,0,7); x.moveTo(gx-11*d,ty); x.lineTo(gx+11*d,ty); x.stroke();
+    tag(x,vx+4*d,vy+vh-8*d,night?(off?"mirando de lado: se ve el tráfico":"mirando de frente: el tráfico «desaparece»"):"de día se mira de frente (fóvea)",{dp:d,fs:nar?8.5:9.5,al:"l",bg:"rgba(0,0,0,.6)"});
+    // curva de adaptación a la oscuridad
+    const cy0=vy+vh+12*d, ch=ph-vh-28*d, cw=vw, X=m=>vx+cw*m/30, Y=v=>cy0+ch-ch*v; x.strokeStyle="#7fb6ff"; x.lineWidth=1.6*d; x.beginPath(); for(let m=0;m<=30;m+=.5){ const v=.3*(1-Math.exp(-m/2.5)); m?x.lineTo(X(m),Y(v)):x.moveTo(X(m),Y(v)); } x.stroke();
+    x.strokeStyle="#c38bff"; x.beginPath(); for(let m=0;m<=30;m+=.5){ const v=Math.max(.3*(1-Math.exp(-m/2.5)),.3+.7*sst(6,30,m)); m?x.lineTo(X(m),Y(v)):x.moveTo(X(m),Y(v)); } x.stroke();
+    g7dot(x,[X(dk),Y(Math.max(.3*(1-Math.exp(-dk/2.5)),.3+.7*sst(6,30,dk)))],4*d,"#ffd34d"); x.font=`600 ${8.5*d}px system-ui`; x.fillStyle="#cfd8e3"; x.fillText("Adaptación a la oscuridad: conos ≈ 7 min · bastones ≈ 30 min",vx,cy0-2*d); x.fillText("0",vx,cy0+ch+10*d); x.fillText("30 min",vx+cw-28*d,cy0+ch+10*d);
+    if(loss>0&&lz!=="dia") tag(x,vx+cw,cy0+10*d,"−"+f0(loss)+" % visión nocturna",{dp:d,fs:nar?9:10,al:"r",bg:"#b3261e"});
+    return Math.abs((fd===Infinity?0:Math.min(1,.6/fd))-acc)>.005; }
+  function drawB(x,W,H,d,nar){ g7bg(x,W,H,"#0f1a2a","#1d2c40");
+    const eq=o2?eqO2(hb):hb, sp=o2&&eq===0?98:ip(SPO,eq), sg=stg(eq), tu=TUC.slice().reverse().find(r=>eq>=r[0]);
+    // columna de altitud con las etapas
+    const cx0=14*d, cy0=14*d, cw=nar?W*.22:W*.12, ch=H-28*d, Y=h=>cy0+ch-ch*h/40000;
+    [[0,10000,"#6ee7a0","Indiferente"],[10000,15000,"#ffd34d","Compensatoria"],[15000,20000,"#ff9f43","Alteración"],[20000,40000,"#ff5c5c","Crítica"]].forEach(([a,b,c,t])=>{ x.globalAlpha=.25; x.fillStyle=c; x.fillRect(cx0,Y(b),cw,Y(a)-Y(b)); x.globalAlpha=1; x.fillStyle=c; x.font=`700 ${8.5*d}px system-ui`; x.fillText(t,cx0+3*d,Y(b)+11*d); });
+    x.font=`600 ${8*d}px system-ui`; x.fillStyle="#8fa3b8"; for(let h=0;h<=40000;h+=5000) x.fillText(h/1000+"k",cx0+cw+3*d,Y(h)+3*d);
+    x.fillStyle="#fff"; x.fillRect(cx0,Y(hb)-1*d,cw,2*d); if(o2&&eq<hb){ x.setLineDash([3*d,3*d]); x.strokeStyle="#7fd3ff"; x.beginPath(); x.moveTo(cx0,Y(eq)); x.lineTo(cx0+cw,Y(eq)); x.stroke(); x.setLineDash([]); }
+    // indicador de SpO2 y TUC
+    const gx=nar?W*.62:W*.3, gy=nar?H*.25:H*.36, gr=Math.min(nar?W*.24:W*.12,H*.2), a0=Math.PI*.8, a1=Math.PI*2.2, aa=a0+(a1-a0)*cl((sp-20)/80,0,1);
+    x.lineWidth=10*d; x.strokeStyle="rgba(255,255,255,.12)"; x.beginPath(); x.arc(gx,gy,gr,a0,a1); x.stroke(); x.strokeStyle=sp>=90?"#6ee7a0":sp>=80?"#ffd34d":sp>=65?"#ff9f43":"#ff5c5c"; x.beginPath(); x.arc(gx,gy,gr,a0,aa); x.stroke();
+    x.textAlign="center"; x.fillStyle="#fff"; x.font=`800 ${22*d}px system-ui`; x.fillText(f0(sp)+" %",gx,gy+6*d); x.font=`600 ${9*d}px system-ui`; x.fillStyle="#cfd8e3"; x.fillText("SpO₂"+(o2?" con O₂ 100 %":""),gx,gy+20*d);
+    const tt=eq<18000?"> 30 min":rd?tu[1]+" → ≈ "+(tu[2]/2>=60?f0(tu[2]/2/60)+" min":f0(tu[2]/2)+" s"):tu[1];
+    x.font=`800 ${13*d}px system-ui`; x.fillStyle="#ffd34d"; x.fillText("TUC "+tt,gx,gy+gr+22*d); x.font=`600 ${9*d}px system-ui`; x.fillStyle=sg[2]; x.fillText("Etapa "+sg[0].toLowerCase(),gx,gy+gr+36*d); x.textAlign="left";
+    // Yerkes–Dodson
+    const yx=nar?cx0+cw+40*d:W*.52, yw=nar?W-yx-12*d:W*.45, yy=nar?H*.62:H*.18, yh=nar?H*.32:H*.6, op=cx?.38:.6, wd=cx?.26:.32, pf=a=>Math.exp(-Math.pow((a-op)/wd,2));
+    x.fillStyle="rgba(8,16,28,.7)"; x.fillRect(yx-6*d,yy-16*d,yw+12*d,yh+32*d); x.strokeStyle="#7fd3ff"; x.lineWidth=2*d; x.beginPath(); for(let a=0;a<=1.0001;a+=.02){ const X=yx+yw*a, Yv=yy+yh-yh*pf(a)*.9; a?x.lineTo(X,Yv):x.moveTo(X,Yv); } x.stroke();
+    const pa=ar/100, ppt=[yx+yw*pa,yy+yh-yh*pf(pa)*.9]; g7dot(x,ppt,5*d,"#ffd34d");
+    x.font=`600 ${8.5*d}px system-ui`; x.fillStyle="#cfd8e3"; x.fillText("Rendimiento",yx,yy-4*d); x.fillText("Activación →",yx+yw-56*d,yy+yh+12*d);
+    x.fillStyle="#8fa3b8"; x.fillText("hipovigilancia",yx,yy+yh-4*d); x.textAlign="right"; x.fillText("estrés, visión de túnel",yx+yw,yy+yh-4*d); x.textAlign="center"; x.fillStyle="#6ee7a0"; x.fillText("óptimo",yx+yw*op,yy+10*d); x.textAlign="left";
+    return false; }
+  const sv=(k2,v)=>{ const i=u.q(`[data-k="${k2}"]`); if(!i) return; i.value=v; u.q(`[data-o="${k2}"]`).textContent=k2==="foc"?(v>=99?"∞":f1(.25*Math.pow(80,v/100))+" m"):k2==="dk"?v+" min":k2==="ar"?v+" %":f0(v)+" ft"; };
+  function say(){ if(qm) return;
+    if(tab==="a"){ const {loss,ad,eq}=nightV(); u.out.innerHTML=(lz==="dia"?"<b>Visión fotópica</b>: trabajan los conos de la fóvea (color y detalle); se mira de frente.":lz==="cre"?"<b>Visión mesópica</b>: conos y bastones a la vez; se pierde color y detalle.":`<b>Visión escotópica</b>: solo bastones (periferia, sin color). La fóvea es un <b>punto ciego nocturno</b>: ${off?"mirando 10–20° de lado sí se ve el tráfico.":"si miras de frente, el tráfico desaparece."}`)
+      +(lz!=="dia"?` Adaptación tras ${dk} min: ${f0(ad*100)} %.`:"")+(eq>4000&&lz!=="dia"?` Altitud fisiológica ${f0(eq)} ft${smk?" (CO del tabaco)":""}: <b>−${f0(loss)} % de visión nocturna</b>.`:"")+(efm?" <b>Miopía de campo vacío</b>: el ojo se relaja a 1–2 m y un tráfico lejano no se ve; enfoca periódicamente algo lejano.":""); }
+    else{ const eq=o2?eqO2(hb):hb, sg=stg(eq); u.out.innerHTML=`Altitud de cabina ${f0(hb)} ft${o2?` con O₂ 100 % → equivale a ${eq===0?"nivel del mar":f0(eq)+" ft"} respirando aire${hb>40000?" (por encima de 40.000 ft hace falta oxígeno a presión)":""}`:""}. SpO₂ ≈ <b>${f0(o2&&eq===0?98:ip(SPO,eq))} %</b>. Etapa <b>${sg[0]}</b>: ${sg[1]}${rd?" Descompresión rápida: el TUC se reduce hasta la mitad.":""} Yerkes–Dodson: activación ${ar} % → ${Math.abs(ar/100-(cx?.38:.6))<.12?"zona óptima":ar/100<(cx?.38:.6)?"poca activación (aburrimiento, hipovigilancia)":"sobreactivación (estrés, visión de túnel, errores)"}${cx?"; en tareas complejas el óptimo es más bajo":""}.`; } }
+  const showTab=()=>{ press(u,"data-tab",tab); u.qa("[data-pa]").forEach(r=>r.hidden=tab!=="a"); u.qa("[data-pb]").forEach(r=>r.hidden=tab!=="b"); say(); S.kick(); };
+  u.qa("[data-tab]").forEach(b=>b.addEventListener("click",()=>{ tab=b.dataset.tab; showTab(); }));
+  u.qa("[data-lz]").forEach(b=>b.addEventListener("click",()=>{ lz=b.dataset.lz; press(u,"data-lz",lz); say(); S.kick(); }));
+  [["foc",v=>{ foc=v; efm=false; tg("efm",0); }],["dk",v=>dk=v],["alt",v=>alt=v],["hb",v=>hb=v],["ar",v=>ar=v]].forEach(([k2,f])=>u.q(`[data-k="${k2}"]`).addEventListener("input",e=>{ f(+e.target.value); sv(k2,+e.target.value); say(); S.kick(); }));
+  const tg=(a,on)=>u.q(`[data-a="${a}"]`).setAttribute("aria-pressed",on?"true":"false");
+  [["smk",()=>smk=!smk,()=>smk],["efm",()=>efm=!efm,()=>efm],["off",()=>off=!off,()=>off],["rd",()=>rd=!rd,()=>rd],["o2",()=>o2=!o2,()=>o2],["cx",()=>cx=!cx,()=>cx]].forEach(([a,f,g])=>u.q(`[data-a="${a}"]`).addEventListener("click",()=>{ f(); tg(a,g()); say(); S.kick(); }));
+  const Q=quiz(u,QZ,q=>{ const s=q.s; if(s.tab&&s.tab!==tab){ tab=s.tab; showTab(); } if(s.lz){ lz=s.lz; press(u,"data-lz",lz); } if(s.dk!=null){ dk=s.dk; sv("dk",dk); }
+    off=!!s.off&&false; tg("off",off); efm=!!s.efm; tg("efm",efm); smk=!!s.smk; tg("smk",smk); if(s.alt!=null){ if(tab==="a"){ alt=s.alt; sv("alt",alt); } else { hb=s.alt; sv("hb",hb); } } rd=!!s.rd; tg("rd",rd); o2=!!s.o2; tg("o2",o2); if(s.ar!=null){ ar=s.ar; sv("ar",ar); } cx=!!s.cx; tg("cx",cx); S.kick(); });
+  u.q('[data-m="quiz"]').addEventListener("click",e=>{ qm=!qm; e.currentTarget.setAttribute("aria-pressed",qm); if(qm) Q.start(); else { Q.stop(); say(); } });
+  ["foc","dk","alt","hb","ar"].forEach(k2=>sv(k2,+u.q(`[data-k="${k2}"]`).value)); showTab();
+}};
+})();
+
+/* =====================================================================
+   43 · 090 · PROPAGACIÓN VHF/HF Y FALLO DE COMUNICACIONES (7600)
+   VHF: alcance óptico D(NM) = 1,23 · (√h1 + √h2) con h en ft, curvatura de la Tierra y sombra de una montaña.
+   HF: onda de superficie y onda celeste reflejada en la ionosfera (capas D, E, F de día/noche), frecuencia crítica, distancia de salto
+   y zona de silencio. Fallo de radio: SERA.14083 paso a paso en VMC e IMC.
+   ===================================================================== */
+V.radio3d=(()=>{
+const QZ=[
+ {q:"Alcance VHF entre una antena a 100 ft y un avión a 10.000 ft:",o:["≈ 135 NM","≈ 123 NM","≈ 250 NM"],a:0,e:"D = 1,23 · (√100 + √10.000) = 1,23 · (10 + 100) ≈ <b>135 NM</b>.",s:{tab:"vhf",h1:100,h2:10000}},
+ {q:"La VHF se propaga principalmente por…",o:["Onda directa (línea de vista)","Onda celeste reflejada en la ionosfera","Onda de superficie siguiendo la Tierra"],a:0,e:"En VHF (118–137 MHz) la ionosfera no refleja y la onda de superficie se atenúa enseguida: el alcance es óptico (algo más por la refracción, de ahí el 1,23).",s:{tab:"vhf"}},
+ {q:"Para duplicar el alcance VHF (antena en el suelo) hay que subir…",o:["Cuatro veces más alto","Dos veces más alto","Un 41 % más alto"],a:0,e:"El alcance crece con √h: ×2 en distancia exige ×4 en altura.",s:{tab:"vhf",h1:0,h2:4000}},
+ {q:"Una montaña entre la estación y el avión…",o:["Puede cortar la VHF aunque el avión esté dentro del alcance teórico","No afecta a la VHF","Mejora la recepción"],a:0,e:"La línea de vista puede quedar tapada por el relieve: zona de sombra. Por eso los mínimos de radio en zonas montañosas son más altos.",s:{tab:"vhf",mt:1,h2:6000,dx:120}},
+ {q:"La <b>zona de silencio</b> en HF está…",o:["Entre el final de la onda de superficie y el primer retorno de la onda celeste","Sobre la estación","Más allá del primer salto"],a:0,e:"Ni llega la onda de superficie ni todavía la celeste: no se recibe nada (skip zone).",s:{tab:"hf",f:12}},
+ {q:"De noche, para el mismo enlace HF, se usa normalmente una frecuencia…",o:["Más baja","Más alta","Igual"],a:0,e:"De noche desaparece la capa D y baja la ionización de la F: la frecuencia crítica baja y la reflexión es más alta. Regla: «de día alta, de noche baja».",s:{tab:"hf",nt:1,f:6}},
+ {q:"Si se <b>sube la frecuencia</b> HF (por debajo de la MUF), la distancia de salto…",o:["Aumenta","Disminuye","No cambia"],a:0,e:"A más frecuencia, la onda necesita un ángulo más rasante para reflejarse: el primer retorno cae más lejos (salto mayor).",s:{tab:"hf",f:20}},
+ {q:"La capa <b>D</b> de la ionosfera…",o:["Existe de día y absorbe sobre todo las frecuencias bajas de HF","Refleja la VHF","Solo existe de noche"],a:0,e:"La capa D (60–90 km) se forma con el sol y absorbe: de día las frecuencias bajas de HF llegan muy atenuadas.",s:{tab:"hf",nt:0,f:3}},
+ {q:"Fallo de radio en <b>VMC</b>:",o:["7600, seguir en VMC, aterrizar en el aeródromo adecuado más cercano e informar de la llegada","Seguir el plan de vuelo hasta destino","Mantener el nivel 20 min y luego descender"],a:0,e:"SERA.14083: en VMC se continúa en VMC, se aterriza en el aeródromo adecuado más próximo y se informa de la llegada a ATC por el medio más rápido.",s:{tab:"fail",fm:"vmc",st:3}},
+ {q:"Fallo de radio en <b>IMC con radar</b>: se mantienen el último nivel y velocidad asignados durante…",o:["7 minutos","20 minutos","30 minutos"],a:0,e:"7 min (radar) contados desde lo último de: alcanzar el nivel asignado, poner 7600 o no notificar en un punto obligatorio. Sin radar: 20 min. Luego, nivel y velocidad del plan de vuelo.",s:{tab:"fail",fm:"imc",st:1}},
+ {q:"Tras un fallo de radio en IMC, se intenta aterrizar dentro de los…",o:["30 min siguientes a la ETA o a la última EAT acusada (la más tardía)","10 min siguientes a la ETA","60 min siguientes al despegue"],a:0,e:"Se empieza a descender en la EAT acusada (o la ETA), se hace la aproximación normal y se aterriza, si es posible, en los 30 min siguientes.",s:{tab:"fail",fm:"imc",st:5}}];
+const STEPS={vmc:[["7600","Transpondedor en <b>7600</b>. Intentar contactar en otras frecuencias y transmitir a ciegas dos veces."],["Seguir en VMC","Continuar en condiciones visuales."],["Aeródromo más cercano","Aterrizar en el aeródromo adecuado más próximo (vigilar señales luminosas de la torre)."],["Informar","Notificar la llegada a ATC por el medio más rápido (teléfono)."]],
+ imc:[["7600","<b>7600</b>, transmitir a ciegas y escuchar en la frecuencia y en otras disponibles."],["Mantener 7 / 20 min","Último nivel y velocidad asignados (o la altitud mínima si es mayor) durante <b>7 min</b> con radar o <b>20 min</b> sin radar. Si iba con vectores, volver a la ruta del plan en el siguiente punto significativo."],["Plan de vuelo","Ajustar nivel y velocidad al <b>plan de vuelo presentado</b> y seguir la ruta."],["Ayuda del destino","Ir a la radioayuda o fijo que sirve al aeródromo de destino y, si hace falta, esperar allí."],["Descenso a la EAT","Empezar el descenso a la última <b>EAT</b> acusada o, si no hay, a la <b>ETA</b> del plan."],["Aproximación y aterrizaje","Aproximación instrumental normal y aterrizar, si es posible, dentro de los <b>30 min</b> siguientes a la ETA o EAT (la más tardía)."]]};
+return {t:"3D · Propagación VHF/HF y fallo de comunicaciones (7600)",
+cap:"VHF con la fórmula de examen D(NM) = 1,23 · (√h1 + √h2), alturas en pies; el dibujo exagera la curvatura. HF esquemática: capa F ≈ 300 km, frecuencia crítica orientativa 10 MHz de día y 5 MHz de noche, ley de la secante para la MUF. Fallo de radio según SERA.14083.",
+init(el){
+  const t0=["vhf","hf","fail"].includes(el.dataset.tab)?el.dataset.tab:"vhf";
+  const ctl=row("Lámina",bt("data-tab","vhf","VHF · alcance óptico",t0==="vhf")+bt("data-tab","hf","HF · onda celeste",t0==="hf")+bt("data-tab","fail","Fallo de radio 7600",t0==="fail")+bt("data-m","quiz","Ponme a prueba"))
+   +row("VHF",sl("h1","Antena de tierra (ft)",0,2000,100,10)+sl("h2","Avión (ft)",0,40000,10000,500)+sl("dx","Distancia del avión (NM)",5,300,120,5),'data-pv')
+   +row("",bt("data-a","mt","Montaña de 8.000 ft a 60 NM"),'data-pv')
+   +row("HF",sl("f","Frecuencia (MHz)",2,30,10,.5)+bt("data-a","nt","Noche"),'data-ph hidden')
+   +row("Fallo",bt("data-fm","vmc","VMC")+bt("data-fm","imc","IMC",1)+bt("data-a","prev","← Paso")+bt("data-a","next","Paso →"),'data-pf hidden')
+   +`<div class="v3r v3q" data-qz hidden></div>`;
+  const u=shell(el,this.t,"Escena 3D de propagación de radio: línea de vista en VHF con la curvatura de la Tierra y una montaña, onda celeste en HF, y procedimiento de fallo de comunicaciones",ctl,this.cap);
+  let tab=t0, h1=100, h2=10000, dx=120, mt=false, f=10, nt=false, fm="imc", st=0, qm=false, ph=0;
+  const S=orbit(u.c,{yaw:-16,pit:16,ar:w=>w<620?1.0:.5,hmin:320,hmax:500,pmin:-10,pmax:60,draw});
+  const D=()=>1.23*(Math.sqrt(h1)+Math.sqrt(h2));
+  const drop=nm=>Math.pow(nm/1.23,2);                         // caída de la superficie (ft) respecto a la tangente en la estación
+  const masked=()=>{ if(!mt) return false; const xm=60, hm=8000, ya=h2-drop(dx), y=h1+(ya-h1)*xm/dx; return xm<dx&&y<hm-drop(xm); };
+  function draw(S,dt,now){ dt=Math.min(.05,dt||.016); const x=S.x, W=S.W, H=S.H, d=S.dp, nar=W/d<620;
+    if(tab==="vhf") return dVHF(S,x,W,H,d,nar,dt); if(tab==="hf") return dHF(S,x,W,H,d,nar,dt); return dFail(x,W,H,d,nar,dt); }
+  function dVHF(S,x,W,H,d,nar){ g7bg(x,W,H,"#5d86ad","#cfdcea");
+    const k=Math.min(W/(nar?11.5:13.5),H/(nar?7.5:6.4)); S.cam(k,W*.5,H*.5,[5.4,-.6,0],40); const P=S.P, XS=1/30, YS=1/9000, G=(nm,ft,z)=>[nm*XS,ft*YS,z||0];
+    // tierra curvada (extruida) y relieve
+    const surf=[]; for(let nm=0;nm<=330;nm+=6) surf.push(nm); const Fc=[]; for(let i=0;i<surf.length-1;i++){ const a=surf[i], b=surf[i+1]; Fc.push({p:[G(a,-drop(a),-1.2),G(b,-drop(b),-1.2),G(b,-drop(b),1.2),G(a,-drop(a),1.2)],c:[96,132,82]}); }
+    faces(x,P,Fc,d);
+    if(mt){ const xm=60, b=-drop(xm); g7pg(x,P,[G(xm-14,-drop(xm-14),.2),G(xm,b+8000,.2),G(xm+14,-drop(xm+14),.2)],"#7d6a55",1,"#5b4a3a",1,d); }
+    // estación y avión
+    const st0=G(0,h1), ac=G(dx,h2-drop(dx)); g7ln(x,P,[G(0,0),st0],"#e9f0f7",3,d); g7dot(x,P(st0),4*d,"#ff6b6b");
+    const Dm=D(), inR=dx<=Dm, msk=masked(), ok=inR&&!msk;
+    // líneas tangentes de horizonte radio de cada extremo
+    const t1=1.23*Math.sqrt(h1); g7ln(x,P,[st0,G(t1,-drop(t1)),G(Math.min(330,t1*2+10),-drop(Math.min(330,t1*2+10))+Math.pow((Math.min(330,t1*2+10)-t1)/1.23,2)*0+0)],"rgba(255,255,255,.35)",1,d,[4,4]);
+    g7ln(x,P,[st0,ac],ok?"#6ee7a0":"#ff6b6b",2.4,d,ok?null:[6,4]);
+    const aq=P(ac); x.save(); x.translate(aq[0],aq[1]); x.fillStyle="#fff"; x.beginPath(); x.moveTo(-9*d,0); x.lineTo(7*d,-2*d); x.lineTo(9*d,0); x.lineTo(7*d,2*d); x.closePath(); x.fill(); x.restore();
+    tag(x,aq[0],aq[1]-12*d,f0(h2)+" ft · "+f0(dx)+" NM",{dp:d,fs:nar?9:10,al:"c",bg:"rgba(10,18,28,.85)"});
+    // alcance teórico
+    const rq=P(G(Math.min(Dm,330),0)), rq0=P(G(Math.min(Dm,330),-drop(Math.min(Dm,330)))); x.strokeStyle="#ffd34d"; x.lineWidth=1.4*d; x.setLineDash([3*d,3*d]); x.beginPath(); x.moveTo(rq0[0],rq0[1]); x.lineTo(rq[0],rq[1]-40*d); x.stroke(); x.setLineDash([]);
+    tag(x,rq[0],rq[1]-46*d,"Alcance "+f0(Dm)+" NM",{dp:d,fs:nar?10:11,al:"c",c:"#12202f",bg:"#ffd34d",w:800});
+    tag(x,P(st0)[0],P(st0)[1]-12*d,"Estación "+f0(h1)+" ft",{dp:d,fs:nar?9:10,al:"c",bg:"rgba(10,18,28,.85)"});
+    if(msk){ const q=P(G(60,8000-drop(60))); tag(x,q[0]-10*d,q[1]+6*d,"Sombra de la montaña",{dp:d,fs:nar?9:10,al:"r",bg:"#b3261e",w:800}); }
+    x.font=`700 ${11*d}px system-ui`; x.fillStyle="rgba(10,18,28,.85)"; x.fillRect(10*d,10*d,(nar?210:260)*d,24*d); x.fillStyle="#fff"; x.fillText("D = 1,23 × (√"+f0(h1)+" + √"+f0(h2)+") = "+f0(Dm)+" NM",16*d,26*d);
+    return false; }
+  function dHF(S,x,W,H,d,nar,dt){ ph=(ph+dt*.5)%1; g7bg(x,W,H,nt?"#050914":"#3e6c9a",nt?"#151d33":"#a9c3dc");
+    const k=Math.min(W/(nar?8.6:10.5),H/(nar?6.4:5.6)); S.cam(k,W*.5,H*.62,[0,1.3,0],40); const P=S.P, RE=12, KM=1/600;   // radio de la Tierra exagerado; 1 unidad = 600 km
+    const pt=(km,hk,z)=>{ const a=km*KM/RE, r=RE+hk*KM*3; return [r*Math.sin(a)-3.3,r*Math.cos(a)-RE,z||0]; };
+    const Fc=[]; for(let km=-300;km<4200;km+=150) Fc.push({p:[pt(km,0,-1),pt(km+150,0,-1),pt(km+150,0,1),pt(km,0,1)],c:[86,122,80]}); faces(x,P,Fc,d);
+    const layer=(h0,h1_,col,a)=>{ const up=[], lo=[]; for(let km=-300;km<=4200;km+=100){ up.push(pt(km,h1_,0)); lo.unshift(pt(km,h0,0)); } g7pg(x,P,up.concat(lo),col,a); };
+    if(!nt) layer(60,90,"#ff9f43",.25); layer(100,120,"#ffd34d",nt?.08:.2); if(nt) layer(280,400,"#c38bff",.32); else { layer(170,220,"#7fd3ff",.22); layer(250,350,"#c38bff",.3); }
+    const hF=nt?330:300, fc=nt?5:10, absD=!nt&&f<5;
+    const tq=P(pt(0,0)); tag(x,tq[0],tq[1]+14*d,"Transmisor HF",{dp:d,fs:nar?9:10,al:"c",bg:"rgba(10,18,28,.85)"});
+    // onda de superficie
+    const gw=Math.max(60,320*Math.sqrt(3/f)); const gpts=[]; for(let km=0;km<=gw;km+=20) gpts.push(pt(km,3,.05)); g7ln(x,P,gpts,"#6ee7a0",5,d,null,.75);
+    // abanico de rayos (elevación 5°–80°): se reflejan si f ≤ fc / cos(i)
+    let skip=Infinity; for(let el2=4;el2<=80;el2+=4){ const e=el2*R, inc=Math.PI/2-e, refl=f<=fc/Math.cos(inc), rng=2*hF/Math.tan(e);
+      if(refl&&rng<skip) skip=rng; const top=pt(rng/2,hF), cut=absD?.25:1;
+      if(refl){ if(rng>4300) continue; g7ln(x,P,[pt(0,0),top,pt(rng,0)],"rgba(255,240,150,"+(.85*cut).toFixed(2)+")",1.3,d); }
+      else g7ln(x,P,[pt(0,0),pt(hF/Math.tan(e)*1.05,hF*1.6)],"rgba(255,255,255,.35)",1,d,[3,3]); }
+    if(f<=fc) skip=0;
+    const sz0=gw, sz1=Math.min(4200,skip); if(sz1>sz0){ const zp=[]; for(let km=sz0;km<=sz1;km+=50) zp.push(pt(km,2,.06)); g7ln(x,P,zp,"#ff6b6b",6,d,null,.8); const q=P(pt((sz0+sz1)/2,0)); tag(x,q[0],q[1]+46*d,"Zona de silencio "+f0(sz0)+"–"+f0(sz1)+" km",{dp:d,fs:nar?9:10,al:"c",bg:"#b3261e"}); }
+    const gq=P(pt(gw*.5,0)); tag(x,gq[0],gq[1]+30*d,"Onda de superficie ≈ "+f0(gw)+" km",{dp:d,fs:nar?8.5:9.5,al:"c",bg:"#1f6f43"});
+    const lab=(km,hk,t)=>{ const q=P(pt(km,hk)); tag(x,q[0],q[1],t,{dp:d,fs:nar?8.5:9.5,al:"c",bg:"rgba(10,18,28,.75)"}); };
+    if(!nt) lab(3600,75,"D (absorbe)"); lab(3600,110,"E"); lab(3600,nt?340:300,nt?"F (noche)":"F1 · F2");
+    x.font=`700 ${11*d}px system-ui`; x.fillStyle="rgba(10,18,28,.85)"; x.fillRect(10*d,10*d,(nar?230:300)*d,38*d); x.fillStyle="#fff"; x.fillText(`f = ${f1(f)} MHz · fc ≈ ${fc} MHz (${nt?"noche":"día"})`,16*d,25*d); x.fillStyle="#ffd34d"; x.fillText(skip===0?"Sin salto: se refleja incluso en vertical":skip===Infinity?"Por encima de la MUF: atraviesa la ionosfera":"Primer retorno a ≈ "+f0(skip)+" km",16*d,41*d);
+    return true; }
+  function dFail(x,W,H,d,nar,dt){ ph=(ph+dt*.35)%1; g7bg(x,W,H,fm==="vmc"?"#5d86ad":"#4a5563",fm==="vmc"?"#c9d9e8":"#8b96a3");
+    const L=STEPS[fm], n=L.length, x0=24*d, x1=W-24*d, y0=nar?H*.3:H*.36;
+    // ruta esquemática con las fases
+    const pts=fm==="vmc"?[[0,.6],[.35,.6],[.7,.45],[1,.8]]:[[0,.55],[.2,.55],[.45,.35],[.72,.35],[.86,.55],[1,.85]];
+    const PX=p=>[x0+(x1-x0)*p[0],y0+(H*.32)*(p[1]-.5)*1.4];
+    if(fm==="imc"){ x.fillStyle="rgba(230,236,242,.35)"; for(let i=0;i<9;i++){ x.beginPath(); x.ellipse(W*(.1+.1*i),y0-30*d+((i*37)%20)*d,60*d,18*d,0,0,7); x.fill(); } }
+    x.strokeStyle="rgba(255,255,255,.55)"; x.lineWidth=3*d; x.setLineDash([6*d,5*d]); x.beginPath(); pts.forEach((p,i)=>{ const q=PX(p); i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]); }); x.stroke(); x.setLineDash([]);
+    pts.forEach((p,i)=>{ const q=PX(p), on=i===Math.min(st,n-1)||(fm==="vmc"&&i===st); g7dot(x,q,(i<=st?7:5)*d,i<st?"#6ee7a0":i===st?"#ffd34d":"#cfd8e3"); });
+    if(fm==="imc"){ const q=PX(pts[4]); x.strokeStyle="#ffd34d"; x.lineWidth=2*d; x.beginPath(); x.ellipse(q[0]+16*d,q[1],22*d,9*d,0,0,7); x.stroke(); tag(x,q[0]+16*d,q[1]-14*d,"Espera en la ayuda",{dp:d,fs:nar?8.5:9.5,al:"c",bg:"rgba(10,18,28,.8)"}); }
+    // avión en el tramo actual
+    const si=Math.min(st,pts.length-2), a=PX(pts[si]), b=PX(pts[si+1]), pp=st>=pts.length-1?1:ph, ac=[lerp(a[0],b[0],pp),lerp(a[1],b[1],pp)], an=Math.atan2(b[1]-a[1],b[0]-a[0]);
+    x.save(); x.translate(ac[0],ac[1]); x.rotate(an); x.fillStyle="#fff"; x.beginPath(); x.moveTo(11*d,0); x.lineTo(-7*d,-8*d); x.lineTo(-4*d,0); x.lineTo(-7*d,8*d); x.closePath(); x.fill(); x.restore();
+    tag(x,ac[0],ac[1]-16*d,"SQ 7600",{dp:d,fs:nar?9:10,al:"c",c:"#12202f",bg:"#ffd34d",w:800});
+    // tarjetas de pasos
+    const cw=(W-20*d-(n-1)*6*d)/n, cy=nar?H*.62:H*.7, chh=nar?H*.34:H*.26;
+    L.forEach((s2,i)=>{ const cx2=10*d+i*(cw+6*d); x.fillStyle=i===st?"rgba(255,211,77,.95)":i<st?"rgba(110,231,160,.85)":"rgba(10,18,28,.8)"; x.fillRect(cx2,cy,cw,nar?28*d:chh); x.fillStyle=i<=st?"#12202f":"#e9f0f7"; x.font=`800 ${(nar?8.5:10)*d}px system-ui`; x.fillText((i+1)+". "+s2[0],cx2+5*d,cy+16*d,cw-8*d); });
+    if(fm==="imc"&&st===1){ const q=PX(pts[1]); tag(x,q[0],q[1]+20*d,"7 min con radar · 20 min sin radar",{dp:d,fs:nar?9:10,al:"c",bg:"#1d4f8a",w:800}); }
+    return true; }
+  const sv=(k2,v)=>{ const i=u.q(`[data-k="${k2}"]`); if(!i) return; i.value=v; u.q(`[data-o="${k2}"]`).textContent=k2==="f"?f1(v)+" MHz":k2==="dx"?f0(v)+" NM":f0(v)+" ft"; };
+  function say(){ if(qm) return;
+    if(tab==="vhf"){ const Dm=D(), msk=masked(); u.out.innerHTML=`Alcance VHF = 1,23 × (√${f0(h1)} + √${f0(h2)}) = <b>${f0(Dm)} NM</b>. El avión a ${f0(dx)} NM ${dx>Dm?"está <b>más allá del horizonte radio</b>: no hay contacto.":msk?"está dentro del alcance teórico pero <b>a la sombra de la montaña</b>: no hay contacto.":"<b>tiene contacto</b> por línea de vista."}`; }
+    else if(tab==="hf"){ const fc=nt?5:10; u.out.innerHTML=`HF ${f1(f)} MHz de ${nt?"noche":"día"}: frecuencia crítica ≈ ${fc} MHz. ${f<=fc?"Por debajo de la crítica se refleja incluso vertical: sin zona de silencio.":"Solo se reflejan los rayos más rasantes (ley de la secante): aparece una <b>distancia de salto</b> y una <b>zona de silencio</b> entre la onda de superficie y el primer retorno."} ${!nt&&f<5?"De día la <b>capa D</b> absorbe estas frecuencias bajas.":""} Regla práctica: frecuencia alta de día, baja de noche.`; }
+    else { const L=STEPS[fm]; u.out.innerHTML=`<b>${fm==="vmc"?"VMC":"IMC"} · paso ${st+1}/${L.length}: ${L[st][0]}.</b> ${L[st][1]}`; } }
+  const showTab=()=>{ press(u,"data-tab",tab); u.qa("[data-pv]").forEach(r=>r.hidden=tab!=="vhf"); u.qa("[data-ph]").forEach(r=>r.hidden=tab!=="hf"); u.qa("[data-pf]").forEach(r=>r.hidden=tab!=="fail"); S.anim=tab!=="vhf"; say(); S.kick(); };
+  u.qa("[data-tab]").forEach(b=>b.addEventListener("click",()=>{ tab=b.dataset.tab; showTab(); }));
+  [["h1",v=>h1=v],["h2",v=>h2=v],["dx",v=>dx=v],["f",v=>f=v]].forEach(([k2,fn])=>u.q(`[data-k="${k2}"]`).addEventListener("input",e=>{ fn(+e.target.value); sv(k2,+e.target.value); say(); S.kick(); }));
+  const tg=(a,on)=>u.q(`[data-a="${a}"]`).setAttribute("aria-pressed",on?"true":"false");
+  u.q('[data-a="mt"]').addEventListener("click",()=>{ mt=!mt; tg("mt",mt); say(); S.kick(); });
+  u.q('[data-a="nt"]').addEventListener("click",()=>{ nt=!nt; tg("nt",nt); say(); S.kick(); });
+  u.qa("[data-fm]").forEach(b=>b.addEventListener("click",()=>{ fm=b.dataset.fm; st=0; press(u,"data-fm",fm); say(); S.kick(); }));
+  u.q('[data-a="prev"]').addEventListener("click",()=>{ st=Math.max(0,st-1); ph=0; say(); S.kick(); });
+  u.q('[data-a="next"]').addEventListener("click",()=>{ st=Math.min(STEPS[fm].length-1,st+1); ph=0; say(); S.kick(); });
+  const Q=quiz(u,QZ,q=>{ const s=q.s; if(s.tab&&s.tab!==tab){ tab=s.tab; showTab(); } if(s.h1!=null){ h1=s.h1; sv("h1",h1); } if(s.h2!=null){ h2=s.h2; sv("h2",h2); } if(s.dx!=null){ dx=s.dx; sv("dx",dx); }
+    mt=!!s.mt; tg("mt",mt); if(s.f!=null){ f=s.f; sv("f",f); } if(s.nt!=null){ nt=!!s.nt; tg("nt",nt); } if(s.fm){ fm=s.fm; press(u,"data-fm",fm); } if(s.st!=null) st=Math.min(s.st,STEPS[fm].length-1); S.kick(); });
+  u.q('[data-m="quiz"]').addEventListener("click",e=>{ qm=!qm; e.currentTarget.setAttribute("aria-pressed",qm); if(qm) Q.start(); else { Q.stop(); say(); } });
+  ["h1","h2","dx","f"].forEach(k2=>sv(k2,+u.q(`[data-k="${k2}"]`).value)); showTab();
+}};
+})();
+
+/* =====================================================================
+   44 · 070 · OPERACIONES CON BAJA VISIBILIDAD Y PISTAS CONTAMINADAS
+   Pestaña A: vista desde cabina en final de 3°, con niebla según el RVR, luces de aproximación, de toma de contacto, de eje y de borde,
+   y el ángulo muerto bajo el morro. CAT I / II / IIIA / IIIB / IIIC: DH y RVR mínimos, segmento visual a la DH, frustrada obligatoria
+   sin referencias y prohibición de aproximación (approach ban) a 1.000 ft.
+   Pestaña B: estado de la pista (formato global GRF): RWYCC, acción de frenado, coeficiente de rozamiento estimado y distancia de aterrizaje.
+   ===================================================================== */
+V.lvo3d=(()=>{
+const CATS={i:{n:"CAT I",dh:200,rvr:550,vs:150,ref:"elementos de las luces de aproximación, umbral o zona de toma de contacto"},
+  ii:{n:"CAT II",dh:100,rvr:300,vs:90,ref:"3 luces consecutivas del eje (aproximación, TDZ o pista) y un elemento transversal"},
+  iiia:{n:"CAT IIIA",dh:50,rvr:175,vs:45,ref:"3 luces consecutivas del eje"},
+  iiib:{n:"CAT IIIB",dh:20,rvr:75,vs:15,ref:"1 luz del eje (con DH); sin DH no hace falta referencia"},
+  iiic:{n:"CAT IIIC",dh:0,rvr:0,vs:0,ref:"ninguna: sin DH ni RVR mínimo (no se usa en la práctica)"}};
+const SURF={seca:["Seca",[230,230,226]],moj:["Mojada / agua",[96,104,112]],esc:["Escarcha",[226,234,240]],slush:["Nieve fundente (slush)",[188,196,190]],ns:["Nieve seca",[246,248,250]],nh:["Nieve húmeda",[222,228,232]],nc:["Nieve compactada",[214,220,226]],hielo:["Hielo",[196,220,236]],hm:["Hielo mojado",[160,190,210]]};
+const BA={6:"—",5:"Buena",4:"Buena a media",3:"Media",2:"Media a mala",1:"Mala",0:"Inferior a mala"}, LDF={6:1,5:1.2,4:1.5,3:1.7,2:2,1:2.7,0:null}, MU={6:"≥ 0,50",5:"≥ 0,40",4:"0,39–0,36",3:"0,35–0,30",2:"0,29–0,26",1:"≤ 0,25",0:"—"};
+const QZ=[
+ {q:"Mínimos típicos <b>CAT I</b>:",o:["DH 200 ft y RVR 550 m","DH 100 ft y RVR 300 m","Sin DH y RVR 75 m"],a:0,e:"CAT I: DH ≥ 200 ft, RVR ≥ 550 m. CAT II: DH 100–200 ft, RVR ≥ 300 m. CAT IIIA: DH < 100 ft, RVR ≥ 175 m (EASA). CAT IIIB: DH < 50 ft o sin DH, RVR ≥ 75 m.",s:{tab:"min",cat:"i",rvr:550}},
+ {q:"Si a la <b>DH</b> no se tienen las referencias visuales requeridas…",o:["La frustrada es obligatoria","Se puede bajar 50 ft más para mirar","Se continúa con el piloto automático"],a:0,e:"A la DA/DH: con las referencias requeridas se continúa; sin ellas, <b>aproximación frustrada inmediata</b>.",s:{tab:"min",cat:"ii",rvr:175,h:100}},
+ {q:"La <b>prohibición de aproximación</b> (approach ban) impide…",o:["Continuar por debajo de 1.000 ft AAL si el RVR notificado es inferior al mínimo","Despegar con niebla","Aterrizar de noche"],a:0,e:"Si el RVR notificado está por debajo del mínimo aplicable, no se sigue por debajo de 1.000 ft sobre el aeródromo (o dentro del tramo de aproximación final). Si empeora después, se puede continuar hasta la DH.",s:{tab:"min",cat:"i",rvr:300,h:1000}},
+ {q:"Para <b>CAT II</b> la referencia visual requerida a la DH es…",o:["Un segmento de al menos 3 luces consecutivas y un elemento transversal","Ver toda la pista","Una sola luz"],a:0,e:"CAT II: 3 luces consecutivas del eje (aproximación, TDZ o pista) más un elemento lateral (barra transversal, umbral o barretas de TDZ).",s:{tab:"min",cat:"ii",rvr:300,h:100}},
+ {q:"El <b>segmento visual</b> a la DH es más corto cuando…",o:["Baja el RVR o aumenta la altura de los ojos (ángulo muerto mayor)","Sube el RVR","Se encienden las luces de rodaje"],a:0,e:"Segmento visual ≈ alcance oblicuo (RVR) menos la parte tapada bajo el morro (altura ÷ tan del ángulo de corte de la cabina).",s:{tab:"min",cat:"i",rvr:300,h:200}},
+ {q:"<b>CAT IIIB</b> permite RVR de hasta…",o:["75 m (EASA)","550 m","1.500 m"],a:0,e:"CAT IIIB: RVR ≥ 75 m (EASA; la OACI dice 50 m) con DH < 50 ft o sin DH; exige sistemas de aterrizaje automático y de rodadura.",s:{tab:"min",cat:"iiib",rvr:75}},
+ {q:"Código <b>RWYCC 2</b> corresponde por ejemplo a…",o:["Agua estancada o slush de más de 3 mm","Pista mojada de menos de 3 mm","Hielo"],a:0,e:"RWYCC 6 seca · 5 mojada ≤ 3 mm, escarcha · 4 nieve compactada a ≤ −15 °C · 3 nieve > 3 mm, compactada · <b>2 agua o slush > 3 mm</b> · 1 hielo · 0 hielo mojado.",s:{tab:"rwy",sf:"slush",mm:8}},
+ {q:"Una pista se considera <b>contaminada</b> cuando…",o:["Más del 25 % de la superficie está cubierta de agua > 3 mm, nieve, slush o hielo","Hay cualquier gota de agua","Llueve"],a:0,e:"Contaminada: más del 25 % de la superficie (en la longitud y anchura usadas) con contaminante. Por debajo de 3 mm de agua es «mojada».",s:{tab:"rwy",sf:"moj",mm:6}},
+ {q:"La acción de frenado con <b>RWYCC 1</b> es…",o:["Mala (poor)","Buena","Media"],a:0,e:"5 buena · 4 buena a media · 3 media · 2 media a mala · <b>1 mala</b> · 0 inferior a mala (no se opera).",s:{tab:"rwy",sf:"hielo"}},
+ {q:"La nieve compactada pasa de RWYCC 3 a 4 cuando…",o:["La temperatura exterior es de −15 °C o menos","Llueve","Se arena la pista"],a:0,e:"Con mucho frío la nieve compactada es más «agarrada»: a OAT ≤ −15 °C es RWYCC 4; si no, 3.",s:{tab:"rwy",sf:"nc",oat:-18}},
+ {q:"Con agua o slush profundos existe riesgo de <b>hidroplaneo dinámico</b> por encima de…",o:["≈ 9 × √P kt (P = presión del neumático en psi)","≈ 2 × P kt","La Vref"],a:0,e:"Vp ≈ 9√P con la rueda girando (≈ 7,7√P si ya está parada, por ejemplo tras un bloqueo). Con 200 psi: ≈ 127 kt.",s:{tab:"rwy",sf:"moj",mm:10}}];
+return {t:"3D · Baja visibilidad (RVR, CAT I-III) y pistas contaminadas",
+cap:"Vista esquemática desde cabina en senda de 3° con un ángulo muerto bajo el morro de unos 12°. Mínimos y referencias según EASA (SPA.LVO); cifras redondeadas de examen. RWYCC según el formato global (GRF) de OACI y EASA; factores de distancia y coeficientes de rozamiento solo orientativos.",
+init(el){
+  const t0=el.dataset.tab==="rwy"?"rwy":"min";
+  const ctl=row("Lámina",bt("data-tab","min","A · Mínimos y RVR",t0==="min")+bt("data-tab","rwy","B · Pista contaminada",t0==="rwy")+bt("data-m","quiz","Ponme a prueba"))
+   +row("Cat.",Object.keys(CATS).map((c,i)=>bt("data-cat",c,CATS[c].n,c==="ii")).join(""),'data-pm')
+   +row("RVR",[550,300,175,75].map(v=>bt("data-rvr",v,v+" m",v===300)).join(""),'data-pm')
+   +row("Altura",sl("h","Altura sobre el umbral (ft)",0,1200,400,10)+bt("data-a","run","Aproximar"),'data-pm')
+   +row("Pista",Object.keys(SURF).map(k=>bt("data-sf",k,SURF[k][0],k==="seca")).join(""),'data-pr hidden')
+   +row("",sl("mm","Espesor (mm)",0,30,0,1)+sl("oat","OAT (°C)",-30,10,-5,1)+bt("data-a","land","Aterrizar"),'data-pr hidden')
+   +`<div class="v3r v3q" data-qz hidden></div>`;
+  const u=shell(el,this.t,"Vista desde cabina en aproximación final con niebla, luces de aproximación y de pista, y pista en 3D con contaminantes y frenada",ctl,this.cap);
+  let tab=t0, cat="ii", rvr=300, h=400, run=false, held=false, sf="seca", mm=0, oat=-5, lt=-1, qm=false;
+  const S=orbit(u.c,{yaw:-58,pit:24,ar:w=>w<620?1.0:.52,hmin:320,hmax:520,pmin:6,pmax:70,draw});
+  const C=()=>CATS[cat];
+  const vseg=hft=>{ const he=hft*.3048+3; return Math.max(0,Math.sqrt(Math.max(0,rvr*rvr-he*he))-he/Math.tan(12*R)); };
+  const ban=()=>rvr<C().rvr;
+  const rwycc=()=>{ const d3=mm>3; switch(sf){ case "seca": return 6; case "moj": return d3?2:5; case "esc": return 5; case "slush": return d3?2:5; case "ns": case "nh": return d3?3:5; case "nc": return oat<=-15?4:3; case "hielo": return 1; case "hm": return 0; } return 6; };
+  function draw(S,dt,now){ dt=Math.min(.05,dt||.016); const x=S.x, W=S.W, H=S.H, d=S.dp, nar=W/d<620; return tab==="min"?dMin(x,W,H,d,nar,dt,now):dRwy(S,x,W,H,d,nar,dt); }
+  function dMin(x,W,H,d,nar,dt,now){
+    if(run){ const stop=ban()?1000:Math.max(C().dh,0); h=Math.max(stop,h-dt*95); sv("h",h); if(h<=stop+.01){ run=false; held=true; tg("run",0); } say(); }
+    const he=h*.3048+3, ex=300-h*.3048/Math.tan(3*R), pit=-3.5*R, F=W*.95, cx0=W/2, cy0=H*.38, cf=Math.cos(pit), sp=Math.sin(pit);
+    const PR=(X,Y,Z)=>{ const rx=X-ex, ry=Y-he, zc=rx*cf+ry*sp, yc=-rx*sp+ry*cf; if(zc<1) return null; return [cx0+F*Z/zc,cy0-F*yc/zc,Math.hypot(rx,ry,Z)]; };
+    // cielo y suelo en niebla
+    const fogK=cl(1-rvr/1500,0,1), sky=x.createLinearGradient(0,0,0,H); sky.addColorStop(0,`rgb(${lerp(120,188,fogK)|0},${lerp(150,194,fogK)|0},${lerp(180,198,fogK)|0})`); sky.addColorStop(.45,"rgb(196,200,204)"); sky.addColorStop(1,"rgb(150,156,160)"); x.setTransform(1,0,0,1,0,0); x.fillStyle=sky; x.fillRect(0,0,W,H);
+    // superficie de la pista (se pierde en la niebla)
+    const vis=dist=>cl(1-Math.pow(dist/(rvr*1.08),4),0,1);
+    for(let X=0;X<2800;X+=40){ const a=PR(X,0,-22.5), b=PR(X+40,0,-22.5), c=PR(X+40,0,22.5), e=PR(X,0,22.5); if(!a||!b||!c||!e) continue; const v=vis(a[2])*.85; if(v<.02) continue; x.globalAlpha=v; x.fillStyle="#3a3d42"; x.beginPath(); x.moveTo(a[0],a[1]); x.lineTo(b[0],b[1]); x.lineTo(c[0],c[1]); x.lineTo(e[0],e[1]); x.closePath(); x.fill(); }
+    x.globalAlpha=1;
+    const L=(X,Z,col,r)=>{ const q=PR(X,.3,Z); if(!q) return; const v=vis(q[2]); if(v<.02) return; const rr=cl((r||1)*F*.55/q[2],1.6*d,6*d); x.globalAlpha=v; x.fillStyle=col; x.beginPath(); x.arc(q[0],q[1],rr,0,7); x.fill(); x.globalAlpha=v*.35; x.beginPath(); x.arc(q[0],q[1],rr*2.4,0,7); x.fill(); x.globalAlpha=1; };
+    for(let X=-900;X<0;X+=30) for(let z=-2;z<=2;z++) L(X,z*1.1,"#fff7e0");                          // eje de las luces de aproximación (barretas)
+    for(let z=-15;z<=15;z+=1.5) L(-300,z,"#fff7e0");                                            // barra transversal a 300 m
+    if(cat!=="i") for(let X=-270;X<0;X+=30) for(const sd of [-1,1]) for(let z=0;z<3;z++) L(X,sd*(11+z*1.2),"#ff4d4d");   // barretas laterales rojas (CAT II/III)
+    for(let z=-22;z<=22;z+=2) L(0,z,"#4dff88");                                                 // umbral
+    for(let X=60;X<=900;X+=60) for(const sd of [-1,1]) for(let z=0;z<3;z++) L(X,sd*(9+z*1.5),"#fff");   // zona de toma de contacto
+    for(let X=0;X<2800;X+=15) L(X,0,X>2100?(Math.floor(X/15)%2?"#ff4d4d":"#fff"):"#fff",.6);        // eje de pista
+    for(let X=0;X<2800;X+=60) for(const sd of [-1,1]) L(X,sd*23,"#fff2c0",.8);                   // borde
+    // ángulo muerto bajo el morro y panel
+    const ycut=cy0+F*Math.tan(12*R-3.5*R); x.fillStyle="#141a22"; x.beginPath(); x.moveTo(0,H); x.lineTo(0,ycut+18*d); x.quadraticCurveTo(W/2,ycut-10*d,W,ycut+18*d); x.lineTo(W,H); x.closePath(); x.fill();
+    x.strokeStyle="#2c3644"; x.lineWidth=3*d; x.stroke();
+    // HUD con altura, DH y segmento visual
+    const vs=vseg(h), need=C().vs, okv=C().dh===0||vs>=need, atDH=h<=C().dh+1&&!ban(), bn=ban()&&h<=1000+1;
+    x.fillStyle="#7dffb2"; x.font=`700 ${(nar?12:14)*d}px ui-monospace,monospace`; x.textAlign="left"; x.fillText(f0(h)+" ft",14*d,22*d); x.fillText("DH "+(C().dh?C().dh+" ft":"—"),14*d,40*d); x.fillText("RVR "+rvr+" m",14*d,58*d);
+    x.textAlign="right"; x.fillText("Segmento visual ≈ "+f0(vs)+" m",W-14*d,22*d); x.fillText("Necesario ≈ "+need+" m",W-14*d,40*d); x.textAlign="left";
+    if(bn){ tag(x,W/2,ycut+40*d,"PROHIBICIÓN DE APROXIMACIÓN: RVR < "+C().rvr+" m → no bajar de 1.000 ft",{dp:d,fs:nar?10:12,al:"c",bg:"#b3261e",w:800}); }
+    else if(atDH||held&&h<=C().dh+1){ tag(x,W/2,ycut+40*d,okv?"«MÍNIMOS» · referencias a la vista → CONTINUAR":"«MÍNIMOS» · sin referencias → FRUSTRADA OBLIGATORIA",{dp:d,fs:nar?10:12,al:"c",bg:okv?"#1f6f43":"#b3261e",w:800}); }
+    else if(ban()) tag(x,W/2,ycut+40*d,"RVR notificado < mínimo "+C().n+": al llegar a 1.000 ft, frustrar",{dp:d,fs:nar?9.5:11,al:"c",bg:"#8a5a00",w:800});
+    return run; }
+  function dRwy(S,x,W,H,d,nar,dt){ g7bg(x,W,H,"#8fb0cc","#dfe8ef");
+    const k=Math.min(W/(nar?8:10.5),H/(nar?5.5:4.6)); S.cam(k,W*.5,H*.55,[5,0,0],30); const P=S.P, Lr=2500, XS=1/250, G=(X,Z,Y)=>[X*XS,(Y||0)*XS,Z*XS*1.6];
+    const code=rwycc(), col=SURF[sf][1], ld=LDF[code];
+    g7pg(x,P,[G(-300,-140),G(Lr+300,-140),G(Lr+300,140),G(-300,140)],sf==="seca"||sf==="moj"?"#7d9a64":"#e8eef2",1);
+    g7pg(x,P,[G(0,-22.5),G(Lr,-22.5),G(Lr,22.5),G(0,22.5)],`rgb(${col.join(",")})`,1,"#2c3644",1,d);
+    if(sf==="moj"&&mm>0) for(let i=0;i<40;i++){ const X=(i*197)%Lr, Z=((i*53)%40)-20; g7pg(x,P,[G(X,Z),G(X+40+mm*4,Z),G(X+40+mm*4,Z+2),G(X,Z+2)],"rgba(150,190,220,.5)",1); }
+    for(let X=40;X<Lr;X+=60) g7ln(x,P,[G(X,0,.1),G(X+30,0,.1)],"rgba(255,255,255,.8)",1.6,d);
+    // carrera de aterrizaje
+    if(lt>=0) lt+=dt; const dry=750, stopX=ld?280+dry*ld:Lr+400, T=4.2, p=lt<0?0:Math.min(1,lt/T), xs=280+(stopX-280)*(1-Math.pow(1-p,2)), over=stopX>Lr;
+    if(lt>=0){ const q=P(G(Math.min(xs,Lr+300),0,3)); x.save(); x.translate(q[0],q[1]); x.fillStyle="#fff"; x.beginPath(); x.moveTo(12*d,0); x.lineTo(-10*d,-10*d); x.lineTo(-6*d,0); x.lineTo(-10*d,10*d); x.closePath(); x.fill(); x.restore(); if(p>=1) lt=-2; }
+    const sq=P(G(Math.min(stopX,Lr+250),0,1)); x.fillStyle=over?"#ff4d4d":"#ffd34d"; x.fillRect(sq[0]-1*d,sq[1]-26*d,2*d,26*d); tag(x,sq[0],sq[1]-32*d,ld?"Distancia ≈ ×"+f1(ld)+" ("+f0(stopX-280)+" m)":"No se opera",{dp:d,fs:nar?9:10,al:"c",bg:over||!ld?"#b3261e":"rgba(10,18,28,.85)",w:800});
+    const dq=P(G(280+dry,0,1)); x.fillStyle="#6ee7a0"; x.fillRect(dq[0]-1*d,dq[1]-14*d,2*d,14*d); tag(x,dq[0],dq[1]+12*d,"seca",{dp:d,fs:9,al:"c",bg:"#1f6f43"});
+    // tarjeta RWYCC
+    const bx=10*d, by=10*d, bw=(nar?210:250)*d; x.fillStyle="rgba(10,18,28,.88)"; x.fillRect(bx,by,bw,62*d); x.font=`800 ${22*d}px system-ui`; x.fillStyle=code>=5?"#6ee7a0":code>=3?"#ffd34d":code>=1?"#ff9f43":"#ff5c5c"; x.fillText("RWYCC "+code,bx+8*d,by+26*d);
+    x.font=`600 ${10*d}px system-ui`; x.fillStyle="#e9f0f7"; x.fillText("Frenado: "+BA[code]+" · μ "+MU[code],bx+8*d,by+42*d); x.fillText(SURF[sf][0]+(["moj","slush","ns","nh"].includes(sf)?" · "+mm+" mm":"")+(sf==="nc"?" · OAT "+oat+" °C":""),bx+8*d,by+56*d);
+    return lt>=0; }
+  const sv=(k2,v)=>{ const i=u.q(`[data-k="${k2}"]`); if(!i) return; i.value=v; u.q(`[data-o="${k2}"]`).textContent=k2==="h"?f0(v)+" ft":k2==="mm"?v+" mm":v+" °C"; };
+  function say(){ if(qm) return;
+    if(tab==="min"){ const c=C(), vs=vseg(Math.max(c.dh,20)); u.out.innerHTML=`<b>${c.n}</b>: DH ${c.dh?c.dh+" ft":"no hay"}, RVR mínimo ${c.rvr?c.rvr+" m":"no hay"}. Referencia requerida: ${c.ref}. `
+      +(ban()?`Con RVR ${rvr} m (< ${c.rvr} m) se aplica la <b>prohibición de aproximación</b>: no continuar por debajo de 1.000 ft AAL.`:c.dh?`A la DH, con RVR ${rvr} m, el segmento visual sería ≈ ${f0(vs)} m (necesario ≈ ${c.vs} m) → ${vs>=c.vs?"<b>se puede continuar</b> si se ven las referencias.":"<b>frustrada obligatoria</b>."}`:"Aterrizaje automático sin DH.")
+      +` Altura actual ${f0(h)} ft.`; }
+    else { const c=rwycc(), ld=LDF[c]; u.out.innerHTML=`${SURF[sf][0]}${["moj","slush","ns","nh"].includes(sf)?` (${mm} mm)`:""}: <b>RWYCC ${c}</b>, acción de frenado <b>${BA[c]}</b>, μ estimado ${MU[c]}. ${ld?`Distancia de aterrizaje ≈ ×${f1(ld)} respecto a seca.`:"Con RWYCC 0 no se despega ni se aterriza."}`
+      +(["moj","slush"].includes(sf)&&mm>3?" Contaminada (> 3 mm): riesgo de <b>hidroplaneo</b> por encima de ≈ 9√P kt (127 kt con 200 psi).":"")+` Ejemplo de informe RCR: <code>${c}/${c}/${c} 100/100/100 ${["moj","slush","ns","nh"].includes(sf)&&mm>3?String(mm).padStart(2,"0"):"NR"}/${["moj","slush","ns","nh"].includes(sf)&&mm>3?String(mm).padStart(2,"0"):"NR"}/${["moj","slush","ns","nh"].includes(sf)&&mm>3?String(mm).padStart(2,"0"):"NR"}</code>.`; } }
+  const showTab=()=>{ press(u,"data-tab",tab); u.qa("[data-pm]").forEach(r=>r.hidden=tab!=="min"); u.qa("[data-pr]").forEach(r=>r.hidden=tab!=="rwy"); if(tab==="rwy") S.go(-58,24); say(); S.kick(); };
+  const tg=(a,on)=>u.q(`[data-a="${a}"]`).setAttribute("aria-pressed",on?"true":"false");
+  u.qa("[data-tab]").forEach(b=>b.addEventListener("click",()=>{ tab=b.dataset.tab; showTab(); }));
+  u.qa("[data-cat]").forEach(b=>b.addEventListener("click",()=>{ cat=b.dataset.cat; press(u,"data-cat",cat); held=false; say(); S.kick(); }));
+  u.qa("[data-rvr]").forEach(b=>b.addEventListener("click",()=>{ rvr=+b.dataset.rvr; press(u,"data-rvr",rvr); held=false; say(); S.kick(); }));
+  u.qa("[data-sf]").forEach(b=>b.addEventListener("click",()=>{ sf=b.dataset.sf; press(u,"data-sf",sf); if(sf==="moj"&&mm===0){ mm=2; sv("mm",mm); } say(); S.kick(); }));
+  u.q('[data-k="h"]').addEventListener("input",e=>{ h=+e.target.value; run=false; held=false; tg("run",0); sv("h",h); say(); S.kick(); });
+  u.q('[data-k="mm"]').addEventListener("input",e=>{ mm=+e.target.value; sv("mm",mm); say(); S.kick(); });
+  u.q('[data-k="oat"]').addEventListener("input",e=>{ oat=+e.target.value; sv("oat",oat); say(); S.kick(); });
+  u.q('[data-a="run"]').addEventListener("click",()=>{ h=1200; held=false; run=true; tg("run",1); S.kick(); });
+  u.q('[data-a="land"]').addEventListener("click",()=>{ lt=0; S.kick(); });
+  const Q=quiz(u,QZ,q=>{ const s=q.s; if(s.tab&&s.tab!==tab){ tab=s.tab; showTab(); } if(s.cat){ cat=s.cat; press(u,"data-cat",cat); } if(s.rvr){ rvr=s.rvr; press(u,"data-rvr",rvr); } if(s.h!=null){ h=s.h; sv("h",h); }
+    run=false; held=false; if(s.sf){ sf=s.sf; press(u,"data-sf",sf); } if(s.mm!=null){ mm=s.mm; sv("mm",mm); } if(s.oat!=null){ oat=s.oat; sv("oat",oat); } S.kick(); });
+  u.q('[data-m="quiz"]').addEventListener("click",e=>{ qm=!qm; e.currentTarget.setAttribute("aria-pressed",qm); if(qm) Q.start(); else { Q.stop(); say(); } });
+  ["h","mm","oat"].forEach(k2=>sv(k2,+u.q(`[data-k="${k2}"]`).value)); showTab();
+}};
+})();
+}
+
 F.init();
 })();

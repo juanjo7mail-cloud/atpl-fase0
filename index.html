@@ -1243,7 +1243,7 @@ function dueCount(k){
 
 /* Tarjeta compacta «BRIEFING» en INICIO (solo en modo prueba): resumen de LECU en una línea → abre la pestaña */
 let BR={t:0,d:null,busy:false};
-try{ if(window.F0Real) window.F0Real.header($("#hdrCv"),h=>{ const r=$(".top .row1"), y=r?r.offsetTop:0, v=$(".top .veil"); if(v&&v._y!==y){ v._y=y; v.style.setProperty("--r1",(y+48)+"px"); } const mob=window.innerWidth<=640; return {hz:(y+19)/h,y1:(y+30)/h,y2:(y+46)/h,pm:7.2/h,x0:mob?.36:.28,x1:mob?.5:.44,lift:mob?1:.5}; }); }catch(e){}
+try{ if(window.F0Real) window.F0Real.header($("#hdrCv"),h=>{ const r=$(".top .row1"), y=r?r.offsetTop:0, v=$(".top .veil"); if(v&&v._y!==y){ v._y=y; v.style.setProperty("--r1",(y+48)+"px"); } const mob=window.innerWidth<=640; return {hz:(y+19)/h,y1:(y+30)/h,y2:(y+46)/h,sk:(y+(r?r.offsetHeight:48))/h,pm:7.2/h,x0:mob?.36:.28,x1:mob?.5:.44,lift:mob?1:.5}; }); }catch(e){}
 $("#brief").addEventListener("click",e=>{ if(e.target.closest("button[data-v]")) show("ops"); });
 function zulu(){ return new Date().toISOString().slice(11,16)+" Z"; }
 function skyApply(){
