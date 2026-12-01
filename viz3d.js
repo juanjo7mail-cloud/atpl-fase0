@@ -4265,5 +4265,165 @@ init(el){
 })();
 }
 
+/* SERIE 9 · 010 laboratorio VFR */
+{
+const g7bg=(x,W,H,a,b)=>{ x.setTransform(1,0,0,1,0,0); const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,a); g.addColorStop(1,b); x.fillStyle=g; x.fillRect(0,0,W,H); };
+const g7ln=(x,P,pts,col,w,d,dash,a)=>{ x.globalAlpha=a==null?1:a; x.strokeStyle=col; x.lineWidth=w*d; x.setLineDash(dash?dash.map(v=>v*d):[]); x.beginPath(); pts.forEach((p,i)=>{ const q=P(p); i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]); }); x.stroke(); x.setLineDash([]); x.globalAlpha=1; };
+const g7pg=(x,P,pts,col,a,sc,sw,d)=>{ const q=pts.map(P); x.globalAlpha=a==null?1:a; x.fillStyle=col; x.beginPath(); q.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.closePath(); x.fill(); if(sc){ x.globalAlpha=1; x.strokeStyle=sc; x.lineWidth=(sw||1)*(d||1); x.stroke(); } x.globalAlpha=1; };
+const g7dot=(x,q,r,col,a)=>{ if(!q) return; x.globalAlpha=a==null?1:a; x.fillStyle=col; x.beginPath(); x.arc(q[0],q[1],r,0,7); x.fill(); x.globalAlpha=1; };
+const g7arr=(x,a,b,col,w,d)=>{ x.strokeStyle=col; x.fillStyle=col; x.lineWidth=w*d; x.beginPath(); x.moveTo(a[0],a[1]); x.lineTo(b[0],b[1]); x.stroke(); const an=Math.atan2(b[1]-a[1],b[0]-a[0]), L=(5+2*w)*d; x.beginPath(); x.moveTo(b[0],b[1]); x.lineTo(b[0]-L*Math.cos(an-.42),b[1]-L*Math.sin(an-.42)); x.lineTo(b[0]-L*Math.cos(an+.42),b[1]-L*Math.sin(an+.42)); x.closePath(); x.fill(); };
+const f2=v=>(Math.round(v*100)/100).toFixed(2).replace(".",",");
+const f3=v=>(Math.round(v*1000)/1000).toFixed(3).replace(".",",");
+/* rota un punto: alabeo (eje x), cabeceo (eje z) y guiñada (eje y) */
+const rot=(p,yaw,pit,rol)=>{ let [X,Y,Z]=p; const cr=Math.cos(rol), sr=Math.sin(rol); let y1=Y*cr-Z*sr, z1=Y*sr+Z*cr; const cp=Math.cos(pit), sp=Math.sin(pit); let x2=X*cp-y1*sp, y2=X*sp+y1*cp; const cy=Math.cos(yaw), sy=Math.sin(yaw); return [x2*cy+z1*sy,y2,-x2*sy+z1*cy]; };
+/* caras con profundidad: se ordenan y se pintan con luz plana */
+const LGT=vnorm([.35,.9,.45]);
+function faces(x,P,F,d,edge){ const L=F.map(f=>{ const q=f.p.map(P); let z=0; q.forEach(v=>z+=v[2]); const a=vsub(f.p[1],f.p[0]), b=vsub(f.p[2],f.p[0]); let n=vnorm(vcross(a,b)); const sh=.5+.5*Math.abs(vdot(n,LGT)); return {q,z:z/q.length,c:f.c,sh,a:f.a}; }).sort((a,b)=>a.z-b.z);
+  L.forEach(f=>{ const c=f.c; x.globalAlpha=f.a==null?1:f.a; x.fillStyle=typeof c==="string"?c:`rgb(${c[0]*f.sh|0},${c[1]*f.sh|0},${c[2]*f.sh|0})`; x.beginPath(); f.q.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.closePath(); x.fill(); if(edge){ x.strokeStyle=edge; x.lineWidth=.6*d; x.stroke(); } }); x.globalAlpha=1; }
+
+/* =====================================================================
+   45 · 010 · LABORATORIO VFR (SERA.5001 · SERA.5005 · SERA.5010 · Apéndices 3 y 4)
+   Pestaña 1: mínimos VMC por clase y banda de altitud, distancias a nubes, visibilidad, 250 kt, CTR y prohibiciones (FL195, FL285/RVSM,
+   transónico, clase A). Pestaña 2: niveles de crucero VFR/IFR por derrota magnética, TA, TL y capa de transición.
+   Pestaña 3: VFR especial frente a VFR nocturno con listas de comprobación en vivo.
+   ===================================================================== */
+V.vfr3d=(()=>{
+const P0=1013.25, A0=661.47;
+const psh=h=>h<=36089?P0*Math.pow(1-6.8756e-6*h,5.2559):226.32*Math.exp(-(h-36089)/20806);
+const machIAS=(v,h)=>{ const qc=P0*(Math.pow(1+.2*(v/A0)**2,3.5)-1), r=qc/psh(h); return Math.sqrt(5*(Math.pow(r+1,2/7)-1)); };
+const FLs=v=>v>=100?"FL"+String(Math.round(v/100)).padStart(3,"0"):f0(v)+" ft";
+const QZ=[
+ {q:"VFR en clase <b>D a FL080</b>, a más de 1.000 ft sobre el terreno: visibilidad mínima en vuelo…",o:["5 km","8 km","1.500 m"],a:0,e:"Por debajo de FL100 son 5 km; 8 km solo a FL100 o por encima. Distancia a nubes: 1.500 m en horizontal y 300 m (1.000 ft) en vertical.",s:{tab:"vmc",alt:8000,agl:5000,cls:"D"}},
+ {q:"Clase <b>G</b>, 2.000 ft AMSL (500 ft sobre el terreno), 120 kt: ¿qué basta respecto a las nubes?",o:["Libre de nubes y con la superficie a la vista","1.500 m y 1.000 ft","1.000 m y 500 ft"],a:0,e:"En F y G, a 3.000 ft AMSL o 1.000 ft sobre el terreno o por debajo (lo más alto), basta con estar libre de nubes y a la vista de la superficie; la visibilidad puede reducirse a 1.500 m si la autoridad lo establece y se vuela a 140 kt IAS o menos.",s:{tab:"vmc",alt:2000,agl:500,cls:"G",ias:120}},
+ {q:"VFR en clase <b>E a FL120</b>: visibilidad y distancia a nubes…",o:["8 km · 1.500 m y 1.000 ft","5 km · 1.500 m y 1.000 ft","8 km · libre de nubes"],a:0,e:"A FL100 o por encima: 8 km, 1.500 m en horizontal y 300 m (1.000 ft) en vertical, en todas las clases donde se permite VFR.",s:{tab:"vmc",alt:12000,agl:9000,cls:"E"}},
+ {q:"Para despegar VFR de un aeródromo dentro de un <b>CTR</b> (sin VFR especial) hace falta…",o:["Techo ≥ 1.500 ft y visibilidad en tierra ≥ 5 km","Techo ≥ 600 ft y visibilidad ≥ 1.500 m","Techo ≥ 1.000 ft y visibilidad ≥ 8 km"],a:0,e:"SERA.5005(b): con techo < 1.500 ft (450 m) o visibilidad en tierra < 5 km no se despega ni se aterriza VFR en un CTR, salvo con autorización de VFR especial.",s:{tab:"vmc",ceil:1200,gv:6}},
+ {q:"El límite de <b>250 kt IAS</b> por debajo de 10.000 ft AMSL para VFR <b>no</b> se aplica en la clase…",o:["B","D","G"],a:0,e:"Apéndice 4 de SERA: en clase B la limitación de velocidad «no es aplicable»; en C, D, E, F y G los VFR tienen 250 kt IAS por debajo de 10.000 ft AMSL (FL100 si la TA es inferior).",s:{tab:"vmc",alt:6000,agl:4000,cls:"B",ias:240}},
+ {q:"Sin autorización especial, los VFR <b>no</b> pueden volar…",o:["Por encima de FL195 ni a velocidad transónica o supersónica","Por encima de FL100","Por encima de 3.000 ft AGL"],a:0,e:"SERA.5005(d). Puede autorizarse VFR hasta FL285 con procedimientos publicados, pero nunca por encima de FL285 donde se aplica RVSM (1.000 ft por encima de FL290).",s:{tab:"vmc",alt:21000,agl:18000,cls:"C"}},
+ {q:"Derrota magnética <b>090°</b>, por encima de 3.000 ft AGL: nivel VFR correcto…",o:["FL55","FL45","FL50"],a:0,e:"000°–179°: impares + 500 ft (FL35, 55, 75…). FL50 es un nivel IFR del semicírculo contrario.",s:{tab:"lvl",trk:90,lv:5500}},
+ {q:"Derrota magnética <b>270°</b>: nivel VFR correcto…",o:["FL65","FL75","FL60"],a:0,e:"180°–359°: pares + 500 ft (FL45, 65, 85…).",s:{tab:"lvl",trk:270,lv:6500}},
+ {q:"La regla semicircular se aplica según…",o:["La derrota magnética (magnetic track)","El rumbo verdadero","El rumbo de la brújula"],a:0,e:"Apéndice 3 de SERA: derrota magnética. Se aplica a los VFR en crucero por encima de 3.000 ft sobre el terreno o el agua.",s:{tab:"lvl",trk:179,lv:7500}},
+ {q:"<b>VFR especial</b>: visibilidad mínima en vuelo para un avión…",o:["1.500 m","800 m","5 km"],a:0,e:"SERA.5010: 1.500 m (800 m helicópteros), libre de nubes, a la vista de la superficie y a 140 kt IAS o menos, dentro de un CTR y con autorización ATC.",s:{tab:"sv",fv:1500,mode:"day"}},
+ {q:"VFR especial: con <b>visibilidad en tierra 1.200 m</b> y techo 900 ft…",o:["El ATC no puede autorizar el despegue o aterrizaje","Se puede despegar a 140 kt","Basta con estar libre de nubes"],a:0,e:"El ATC no da autorización SVFR para despegar o aterrizar si la visibilidad en tierra es < 1.500 m (800 m helicópteros) o el techo < 600 ft (180 m).",s:{tab:"sv",gv:1200,ceil:900}},
+ {q:"<b>VFR nocturno</b> (SERA.5005(c)): techo mínimo…",o:["1.500 ft (450 m)","600 ft","1.000 ft"],a:0,e:"De noche: techo ≥ 1.500 ft, sin las reducciones de visibilidad de la tabla, a la vista continua de la superficie a 3.000 ft AMSL / 1.000 ft AGL o por debajo, plan de vuelo si se sale de las inmediaciones del aeródromo y comunicación bilateral cuando exista el canal ATS.",s:{tab:"sv",mode:"night",ceil:1200}}];
+return {t:"Laboratorio VFR · mínimos VMC, niveles de crucero, VFR especial y nocturno",
+cap:"Según SERA (Reglamento (UE) 923/2012): SERA.5001 (tabla S5-1), SERA.5005, SERA.5010 y apéndices 3 y 4. Las reducciones de visibilidad en F y G (1.500 m; 800 m helicópteros) solo valen si la autoridad competente las establece. La TA, el TL y los mínimos nacionales (montaña, mar) se consultan siempre en la AIP.",
+init(el){
+  const t0=["vmc","lvl","sv"].includes(el.dataset.tab)?el.dataset.tab:"vmc";
+  const ctl=row("Lámina",bt("data-tab","vmc","1 · Mínimos VMC",t0==="vmc")+bt("data-tab","lvl","2 · Niveles de crucero",t0==="lvl")+bt("data-tab","sv","3 · VFR especial y nocturno",t0==="sv")+bt("data-m","quiz","Ponme a prueba"))
+   +row("Clase",["A","B","C","D","E","F","G"].map(c=>bt("data-cls",c,c,c==="D")).join(""),'data-p1')
+   +row("Vuelo",sl("alt","Altitud (ft AMSL)",0,29000,4500,100)+sl("agl","Altura sobre el terreno (ft)",0,29000,2500,100)+sl("ias","IAS (kt)",60,450,120,5),'data-p1')
+   +row("",bt("data-a","heli","Helicóptero")+bt("data-a","sea","Sobre el mar, > 100 NM de la costa"),'data-p1')
+   +row("CTR",sl("ceil","Techo en el aeródromo (ft)",0,3000,2000,100)+sl("gv","Visibilidad en tierra (km)",0,10,8,.5),'data-p1')
+   +row("Ruta",sl("trk","Derrota magnética (°)",0,359,90,1)+sl("lv","Altitud / nivel elegido (ft)",3500,19500,5500,500),'data-p2 hidden')
+   +row("",sl("el","Terreno bajo la ruta (ft)",0,6000,1000,100)+sl("ta","Altitud de transición (ft)",3000,18000,6000,500)+sl("qnh","QNH (hPa)",970,1050,1013,1),'data-p2 hidden')
+   +row("Meteo",sl("fv3","Visibilidad en vuelo (m)",500,8000,1800,100)+sl("gv3","Visibilidad en tierra (m)",500,8000,1800,100)+sl("ceil3","Techo (ft)",200,3000,800,50),'data-p3 hidden')
+   +row("",bt("data-a","night","Noche")+bt("data-a","clr","Autorización ATC",1)+bt("data-a","fp","Plan de vuelo",1)+bt("data-a","rad","Radio bilateral",1)+bt("data-a","lts","Luces y equipo nocturno",1)+bt("data-a","h3","Helicóptero"),'data-p3 hidden')
+   +row("",sl("ias3","IAS (kt)",60,200,110,5),'data-p3 hidden')
+   +`<div class="v3r v3q" data-qz hidden></div>`;
+  const u=shell(el,this.t,"Laboratorio VFR: escena 3D con capa de nubes, distancias y visibilidad mínimas, rosa de derrotas con niveles de crucero y comparador de VFR especial y nocturno en un CTR",ctl,this.cap);
+  let tab=t0, cls="D", alt=4500, agl=2500, ias=120, heli=false, sea=false, ceil=2000, gv=8, trk=90, lv=5500, elv=1000, ta=6000, qnh=1013, fv3=1800, gv3=1800, ceil3=800, night=false, clr=true, fp=true, rad=true, lts=true, h3=false, ias3=110, qm=false;
+  const S=orbit(u.c,{yaw:-26,pit:16,ar:w=>w<620?1.05:.54,hmin:330,hmax:520,pmin:-5,pmax:80,draw});
+  // ---------- reglas ----------
+  const vmc=()=>{ const terr=Math.max(0,alt-agl), low=Math.max(3000,terr+1000), band=alt>=10000?"alta":alt<=low?"baja":"media", fg=cls==="F"||cls==="G";
+    const coc=band==="baja"&&fg, vis=band==="alta"?8000:5000, red=coc&&(heli?800:ias<=140?1500:null), m=machIAS(ias,alt), al=[];
+    if(cls==="A") al.push(["no","Clase A: VFR no permitido."]);
+    if(alt>28500) al.push(["no","Por encima de FL285: nunca VFR donde se aplica RVSM (separación de 1.000 ft por encima de FL290)."]);
+    else if(alt>19500) al.push(["no","Por encima de FL195: VFR prohibido salvo reserva de espacio aéreo o autorización del ATS (como mucho FL285)."]);
+    if(m>=.8) al.push(["no",`M ${f2(m)}: velocidad transónica o supersónica: VFR no permitido sin autorización.`]);
+    if(cls!=="B"&&cls!=="A"&&alt<10000&&ias>250) al.push(["no",`${ias} kt: por encima de 250 kt IAS bajo 10.000 ft (clase ${cls}).`]);
+    if(sea) al.push(["warn","Más de 100 NM sobre el mar: no es una regla de SERA. Si tu temario o tu Estado la exigen, es un requisito nacional u operativo (AIP, equipo de supervivencia): compruébalo."]);
+    return {terr,low,band,coc,vis,red,m,al,spd:cls!=="B"&&cls!=="A"&&alt<10000}; };
+  const lvls=()=>{ const e=trk<180, v=[], i=[]; for(let f=e?35:45;f<=195;f+=20) v.push(f*100); for(let f=e?10:20;f<=200;f+=20) i.push(f*100); return {e,v,i}; };
+  const altOfFL=fl=>fl-(1013-qnh)*27;                         // altitud (QNH) de un nivel de vuelo, ≈ 27 ft/hPa
+  const TL=()=>{ for(let f=ta/100;f<=250;f+=5){ if(altOfFL(f*100)>=ta+1000) return f*100; } return 25000; };
+  const svfr=()=>{ const mv=h3?800:1500; return [["Dentro de un CTR",true],["Autorización ATC",clr],["Libre de nubes y a la vista de la superficie",ceil3>300],["Visibilidad en vuelo ≥ "+f0(mv)+" m",fv3>=mv],["IAS ≤ 140 kt",ias3<=140],["(ATC) visibilidad en tierra ≥ "+f0(mv)+" m",gv3>=mv],["(ATC) techo ≥ 600 ft (180 m)",ceil3>=600],["De día (de noche solo si la autoridad lo permite)",!night]]; };
+  const nvfr=()=>[["Es de noche (si no, rigen los mínimos diurnos)",night],["Techo ≥ 1.500 ft (450 m)",ceil3>=1500],["Visibilidad en vuelo ≥ 5 km (sin reducción a 1.500 m)",fv3>=5000],["A la vista continua de la superficie bajo 3.000 ft AMSL / 1.000 ft AGL",true],["Plan de vuelo si sale de las inmediaciones del aeródromo",fp],["Comunicación bilateral en el canal ATS (si existe)",rad],["Luces de navegación y anticolisión, equipo nocturno",lts]];
+  function draw(S,dt,now){ dt=Math.min(.05,dt||.016); const x=S.x, W=S.W, H=S.H, d=S.dp, nar=W/d<620; if(tab==="vmc") return d1(S,x,W,H,d,nar); if(tab==="lvl") return d2(S,x,W,H,d,nar); return d3(x,W,H,d,nar); }
+  // ---------- pestaña 1 ----------
+  function d1(S,x,W,H,d,nar){ const r=vmc(); g7bg(x,W,H,r.band==="alta"?"#2f5d8c":"#5d86ad","#cfdcea");
+    const k=Math.min(W/(nar?7.4:9.5),H/(nar?6:5.2)); S.cam(k,W*(nar?.5:.46),H*.52,[1.3,.2,0],40); const P=S.P, HS=1/1000, VS=1/1000*3.2, G=(m,ft,z)=>[m*HS,ft*.3048*VS,(z||0)*HS];
+    const A=alt, T=r.terr;
+    // terreno y escala
+    g7pg(x,P,[G(-2600,T-A,-2200),G(4200,T-A,-2200),G(4200,T-A,2200),G(-2600,T-A,2200)],"#6f8f5c",1,"#4e6a40",1,d);
+    for(let m=-2000;m<=4000;m+=1000) g7ln(x,P,[G(m,T-A,-2200),G(m,T-A,2200)],"rgba(255,255,255,.12)",1,d);
+    // círculo de visibilidad mínima en el plano del avión
+    const vr=(r.red||r.vis); const ring=Array.from({length:49},(_,i)=>{ const a=i/48*2*Math.PI; return G(Math.min(4200,vr*Math.cos(a)),0,vr*Math.sin(a)*.5); }); g7ln(x,P,ring,"#ffd34d",1.6,d,[5,4]);
+    const rq=P(G(Math.min(4000,vr),0)); tag(x,rq[0],rq[1]+12*d,"Visibilidad ≥ "+(vr>=1000?f1(vr/1000)+" km":f0(vr)+" m"),{dp:d,fs:nar?9:10,al:"c",c:"#12202f",bg:"#ffd34d",w:800});
+    // nubes: si hay distancias, una nube delante a 1.500 m y capas a ±1.000 ft; si no, nube cercana y suelo a la vista
+    const cloud=(cx,cy,cz,w2,h2)=>{ for(let i=0;i<7;i++){ const q=P(G(cx+(i-3)*w2/7,cy+Math.sin(i*1.7)*h2*.3,cz)); x.globalAlpha=.88; x.fillStyle="#f4f6f8"; x.beginPath(); x.ellipse(q[0],q[1],w2*k*HS*.17,h2*.3048*VS*k*.55+6*d,0,0,7); x.fill(); } x.globalAlpha=1; };
+    if(cls!=="A"){ if(!r.coc){ cloud(1500+450,0,0,900,800); cloud(-300,1000+250,0,1600,500); if(A-1000-250>T) cloud(-300,-1000-250,0,1600,500);
+        const a=P(G(0,0)), b=P(G(1500,0)); g7arr(x,a,b,"#ff8a80",2,d); g7arr(x,b,a,"#ff8a80",2,d); tag(x,(a[0]+b[0])/2,a[1]-10*d,"1.500 m",{dp:d,fs:nar?10:11,al:"c",bg:"#b3261e",w:800});
+        const c1=P(G(0,1000)), c2=P(G(0,0)); g7arr(x,c2,c1,"#ff8a80",2,d); tag(x,c1[0]-8*d,(c1[1]+c2[1])/2,"300 m · 1.000 ft",{dp:d,fs:nar?9.5:10.5,al:"r",bg:"#b3261e",w:800}); }
+      else { cloud(900,600,0,900,500); const g0=P(G(0,T-A)); x.strokeStyle="#6ee7a0"; x.setLineDash([3*d,3*d]); x.lineWidth=1.6*d; const a=P(G(0,0)); x.beginPath(); x.moveTo(a[0],a[1]); x.lineTo(g0[0],g0[1]); x.stroke(); x.setLineDash([]);
+        tag(x,a[0],a[1]-16*d,"Libre de nubes y a la vista de la superficie",{dp:d,fs:nar?9.5:11,al:"c",bg:"#1f6f43",w:800}); } }
+    // avión
+    const ac=P(G(0,0)); x.save(); x.translate(ac[0],ac[1]); x.fillStyle=heli?"#ffd34d":"#fff"; x.beginPath(); x.moveTo(12*d,0); x.lineTo(-8*d,-7*d); x.lineTo(-4*d,0); x.lineTo(-8*d,7*d); x.closePath(); x.fill(); x.restore();
+    // banda de altitud
+    const bx=10*d, by=10*d; x.fillStyle="rgba(10,18,28,.86)"; x.fillRect(bx,by,(nar?190:230)*d,52*d); x.font=`800 ${12*d}px system-ui`; x.fillStyle="#fff"; x.fillText((alt<ta?f0(alt)+" ft":FLs(alt))+" · clase "+cls,bx+8*d,by+17*d);
+    x.font=`600 ${9.5*d}px system-ui`; x.fillStyle="#cfd8e3"; x.fillText(r.band==="alta"?"A FL100 o por encima":r.band==="media"?"Bajo FL100, por encima de "+f0(r.low)+" ft":"A "+f0(r.low)+" ft AMSL o menos",bx+8*d,by+32*d); x.fillText("Terreno "+f0(r.terr)+" ft · M "+f2(r.m),bx+8*d,by+46*d);
+    let ay=by+60*d; r.al.forEach(([t,s])=>{ tag(x,bx,ay+8*d,s.length>70&&nar?s.slice(0,68)+"…":s,{dp:d,fs:nar?8.5:9.5,al:"l",bg:t==="no"?"#b3261e":"#8a5a00",w:700}); ay+=18*d; });
+    return false; }
+  // ---------- pestaña 2 ----------
+  function d2(S,x,W,H,d,nar){ g7bg(x,W,H,"#13263a","#22384f"); const L=lvls(), tl=TL();
+    const k=Math.min((nar?W:W*.55)/3.2,(nar?H*.5:H)/3.0); S.cam(k,nar?W*.5:W*.3,nar?H*.27:H*.52,[0,0,0],30); const P=S.P, R0=1.15;
+    // rosa de derrotas con los dos semicírculos
+    for(let a=0;a<360;a+=5){ const a0=a*R, a1=(a+5)*R, e=a<180, on=e===L.e; g7pg(x,P,[[0,0,0],[R0*Math.sin(a0),0,-R0*Math.cos(a0)],[R0*Math.sin(a1),0,-R0*Math.cos(a1)]],e?(on?"#ff9f43":"#5a4128"):(on?"#7fd3ff":"#244a66"),1); }
+    for(let a=0;a<360;a+=30){ const p1=P([R0*Math.sin(a*R),0,-R0*Math.cos(a*R)]), p2=P([R0*1.16*Math.sin(a*R),0,-R0*1.16*Math.cos(a*R)]); g7ln(x,(q=>q),[p1,p2],"#e9f0f7",1.4,d); tag(x,p2[0],p2[1],String(a).padStart(3,"0"),{dp:d,fs:nar?8.5:9.5,al:"c",bg:"rgba(10,18,28,.75)"}); }
+    const tp=P([R0*.95*Math.sin(trk*R),.02,-R0*.95*Math.cos(trk*R)]), c0=P([0,.02,0]); g7arr(x,c0,tp,"#ffffff",3,d); tag(x,c0[0],c0[1]+16*d,"Derrota "+String(trk).padStart(3,"0")+"° M",{dp:d,fs:nar?10:11,al:"c",bg:"rgba(10,18,28,.85)",w:800});
+    // escalera de niveles
+    const lx=nar?12*d:W*.6, lw=nar?W-24*d:W*.38, ly=nar?H*.52:14*d, lh=nar?H*.46:H-28*d, Y=f=>ly+lh-lh*(f-2500)/(20500-2500);
+    x.fillStyle="rgba(8,16,28,.88)"; x.fillRect(lx,ly,lw,lh);
+    const lay=[Y(tl),Y(ta)]; x.fillStyle="rgba(255,211,77,.16)"; x.fillRect(lx,lay[0],lw,lay[1]-lay[0]);
+    x.strokeStyle="#ffd34d"; x.lineWidth=1.2*d; [[ta,"TA "+f0(ta)+" ft"],[tl,"TL FL"+tl/100]].forEach(([v,t])=>{ x.beginPath(); x.moveTo(lx,Y(v)); x.lineTo(lx+lw,Y(v)); x.stroke(); x.fillStyle="#ffd34d"; x.font=`700 ${8.5*d}px system-ui`; x.fillText(t,lx+lw-70*d,Y(v)-3*d); });
+    const name=v=>v<=ta?f0(v)+" ft":"FL"+v/100;
+    L.i.forEach(v=>{ if(v<2500||v>20500) return; x.fillStyle="rgba(159,176,194,.55)"; x.font=`600 ${8.5*d}px system-ui`; x.fillText("IFR "+name(v),lx+8*d,Y(v)+3*d); x.fillRect(lx+60*d,Y(v),lw*.18,1); });
+    L.v.forEach(v=>{ const ok=v-elv>3000, inT=v>ta&&v<tl, c=v===lv?"#ffffff":L.e?"#ff9f43":"#7fd3ff"; x.fillStyle=c; x.globalAlpha=ok&&!inT?1:.45; x.fillRect(lx+lw*.42,Y(v)-1*d,lw*.2,2*d); x.font=`800 ${9.5*d}px system-ui`; x.fillText("VFR "+name(v)+(inT?" (capa de transición)":""),lx+lw*.42,Y(v)-4*d); x.globalAlpha=1; });
+    const okLv=L.v.includes(lv); x.fillStyle=okLv?"#6ee7a0":"#ff6b6b"; x.beginPath(); x.arc(lx+lw*.4,Y(lv),5*d,0,7); x.fill();
+    return false; }
+  // ---------- pestaña 3 ----------
+  function d3(x,W,H,d,nar){ g7bg(x,W,H,night?"#070c18":"#7d93a8",night?"#18233a":"#c6cfd8");
+    const gy=H*(nar?.42:.62), sx=10*d, sw=nar?W-20*d:W*.46, ft=v=>gy-(gy-20*d)*Math.min(1,v/3000);
+    // escena del CTR: pista, techo y visibilidad
+    x.fillStyle=night?"#1b2a1d":"#6f8f5c"; x.fillRect(sx,gy,sw,H*(nar?.06:.1)); x.fillStyle="#3a3d42"; x.fillRect(sx+sw*.15,gy,sw*.6,5*d);
+    if(night) for(let i=0;i<12;i++){ x.fillStyle="#fff2c0"; x.beginPath(); x.arc(sx+sw*(.15+.05*i),gy+2*d,1.6*d,0,7); x.fill(); }
+    const cb=ft(ceil3); x.fillStyle=night?"rgba(120,130,150,.65)":"rgba(240,242,245,.92)"; for(let i=0;i<9;i++){ x.beginPath(); x.ellipse(sx+sw*(i/8),cb-8*d,sw*.09,14*d,0,0,7); x.fill(); } x.fillRect(sx,0,sw,cb-8*d);
+    x.strokeStyle="#ffd34d"; x.setLineDash([4*d,3*d]); x.beginPath(); x.moveTo(sx,ft(600)); x.lineTo(sx+sw,ft(600)); x.moveTo(sx,ft(1500)); x.lineTo(sx+sw,ft(1500)); x.stroke(); x.setLineDash([]);
+    x.font=`700 ${8.5*d}px system-ui`; x.fillStyle="#ffd34d"; x.fillText("600 ft (SVFR)",sx+4*d,ft(600)-3*d); x.fillText("1.500 ft (VFR en CTR y nocturno)",sx+4*d,ft(1500)-3*d);
+    const fog=cl(1-fv3/8000,0,1); x.fillStyle=`rgba(${night?"40,48,64":"210,214,220"},${(.55*fog).toFixed(2)})`; x.fillRect(sx,cb,sw,gy-cb);
+    const ay=Math.min(gy-14*d,cb+18*d); x.save(); x.translate(sx+sw*.55,ay); x.fillStyle=h3?"#ffd34d":"#fff"; x.beginPath(); x.moveTo(11*d,0); x.lineTo(-7*d,-6*d); x.lineTo(-4*d,0); x.lineTo(-7*d,6*d); x.closePath(); x.fill(); x.restore();
+    tag(x,sx+sw/2,gy+(nar?22:30)*d,`Techo ${f0(ceil3)} ft · vis. en vuelo ${f0(fv3)} m · en tierra ${f0(gv3)} m`,{dp:d,fs:nar?9:10,al:"c",bg:"rgba(10,18,28,.85)"});
+    // listas de comprobación
+    const lists=[[nar?"VFR especial":"VFR especial (SERA.5010)",svfr()],[nar?"VFR nocturno":"VFR nocturno (SERA.5005(c))",nvfr()]], cx0=nar?10*d:W*.5, cw=nar?(W-30*d)/2:W*.48-10*d;
+    lists.forEach(([t,L],j)=>{ const x0=nar?cx0+j*(cw+10*d):cx0, y0=nar?gy+(nar?40:50)*d:14*d+j*(H*.48), hh=nar?H-y0-8*d:H*.46; const ok=L.every(r=>r[1]);
+      x.fillStyle="rgba(8,16,28,.9)"; x.fillRect(x0,y0,cw,hh); x.fillStyle=ok?"#6ee7a0":"#ff8a80"; x.font=`800 ${(nar?9:11)*d}px system-ui`; x.fillText(t+(ok?" · posible":" · no"),x0+6*d,y0+15*d);
+      x.font=`600 ${(nar?7.6:9.2)*d}px system-ui`; L.forEach((r,i)=>{ x.fillStyle=r[1]?"#cfe9d8":"#ffb3b3"; x.fillText((r[1]?"✓ ":"✗ ")+r[0],x0+6*d,y0+(30+i*(nar?12:15))*d,cw-10*d); }); });
+    return false; }
+  const sv=(k2,v)=>{ const i=u.q(`[data-k="${k2}"]`); if(!i) return; i.value=v; const o=u.q(`[data-o="${k2}"]`);
+    o.textContent=k2==="alt"?(v<ta?f0(v)+" ft":FLs(v)):k2==="ias"||k2==="ias3"?v+" kt":k2==="gv"?f1(v)+" km":k2==="trk"?String(v).padStart(3,"0")+"°":k2==="lv"?(v<=ta?f0(v)+" ft":"FL"+String(v/100).padStart(3,"0")):k2==="qnh"?v+" hPa":k2==="fv3"||k2==="gv3"?f0(v)+" m":f0(v)+" ft"; };
+  function say(){ if(qm) return;
+    if(tab==="vmc"){ const r=vmc(), ctr=ceil>=1500&&gv>=5;
+      if(cls==="A"){ u.out.innerHTML="<b>Clase A</b>: los vuelos VFR no están permitidos."; return; }
+      u.out.innerHTML=`${alt<ta?f0(alt)+" ft":FLs(alt)} en clase ${cls} (${r.band==="alta"?"a FL100 o por encima":r.band==="media"?"bajo FL100 y por encima de "+f0(r.low)+" ft":"a "+f0(r.low)+" ft AMSL o menos"}): visibilidad <b>${r.vis/1000} km</b>${r.red?` (reducible a <b>${f0(r.red)} m</b> si lo establece la autoridad${heli?" · helicóptero":" · ≤ 140 kt"})`:""}; nubes: <b>${r.coc?"libre de nubes y a la vista de la superficie":"1.500 m en horizontal y 300 m (1.000 ft) en vertical"}</b>; velocidad: <b>${r.spd?"≤ 250 kt IAS":cls==="B"?"sin límite de 250 kt en clase B":"sin límite de 250 kt (a FL100 o por encima)"}</b>. `
+        +`CTR: techo ${f0(ceil)} ft y visibilidad en tierra ${f1(gv)} km → ${ctr?"<b>se puede despegar y aterrizar VFR</b>.":"<b>solo con VFR especial</b> (hace falta techo ≥ 1.500 ft y ≥ 5 km)."}`; }
+    else if(tab==="lvl"){ const L=lvls(), tl=TL(), ok=L.v.includes(lv), above=lv-elv>3000, nm=v=>v<=ta?f0(v)+" ft":"FL"+v/100;
+      u.out.innerHTML=`Derrota ${String(trk).padStart(3,"0")}° M → ${L.e?"<b>000°–179°: impares + 500 ft</b> (3.500, 5.500, 7.500 ft… FL195)":"<b>180°–359°: pares + 500 ft</b> (4.500, 6.500 ft… FL185)"}. IFR usa los miles sin los 500 ft. Elegido ${nm(lv)}: ${ok?"<b>correcto para VFR</b>":"<b>no corresponde</b> a esta derrota"}${above?"":" (por debajo de 3.000 ft sobre el terreno la regla no obliga)"}. `
+        +`Con TA ${f0(ta)} ft y QNH ${qnh} hPa, el TL sería <b>FL${tl/100}</b>: por debajo de la TA se dan altitudes (QNH), desde el TL niveles (1013,25); entre ambos está la capa de transición, que no se usa para volar nivelado.`; }
+    else { const a=svfr(), b=nvfr(); u.out.innerHTML=`<b>VFR especial</b>: ${a.every(r=>r[1])?"posible":"no posible"} (${a.filter(r=>!r[1]).map(r=>r[0]).join("; ")||"todo en orden"}). <b>VFR nocturno</b>: ${b.every(r=>r[1])?"posible":"no posible"} (${b.filter(r=>!r[1]).map(r=>r[0]).join("; ")||"todo en orden"}). Además, de noche: no bajar de 1.000 ft sobre el obstáculo más alto en 8 km (2.000 ft en montaña), salvo despegue y aterrizaje.`; } }
+  const showTab=()=>{ press(u,"data-tab",tab); [["data-p1","vmc"],["data-p2","lvl"],["data-p3","sv"]].forEach(([a,t])=>u.qa(`[${a}]`).forEach(r=>r.hidden=tab!==t)); if(tab==="lvl") S.go(-10,48); else if(tab==="vmc") S.go(-26,16); say(); S.kick(); };
+  const tg=(a,on)=>u.q(`[data-a="${a}"]`).setAttribute("aria-pressed",on?"true":"false");
+  u.qa("[data-tab]").forEach(b=>b.addEventListener("click",()=>{ tab=b.dataset.tab; showTab(); }));
+  u.qa("[data-cls]").forEach(b=>b.addEventListener("click",()=>{ cls=b.dataset.cls; press(u,"data-cls",cls); say(); S.kick(); }));
+  const SET={alt:v=>{ alt=v; if(agl>alt){ agl=alt; sv("agl",agl); } },agl:v=>{ agl=Math.min(v,alt); },ias:v=>ias=v,ceil:v=>ceil=v,gv:v=>gv=v,trk:v=>trk=v,lv:v=>lv=v,el:v=>elv=v,ta:v=>{ ta=v; sv("lv",lv); },qnh:v=>qnh=v,fv3:v=>fv3=v,gv3:v=>gv3=v,ceil3:v=>ceil3=v,ias3:v=>ias3=v};
+  Object.keys(SET).forEach(k2=>u.q(`[data-k="${k2}"]`).addEventListener("input",e=>{ SET[k2](+e.target.value); sv(k2,k2==="agl"?agl:+e.target.value); say(); S.kick(); }));
+  [["heli",()=>heli=!heli,()=>heli],["sea",()=>sea=!sea,()=>sea],["night",()=>night=!night,()=>night],["clr",()=>clr=!clr,()=>clr],["fp",()=>fp=!fp,()=>fp],["rad",()=>rad=!rad,()=>rad],["lts",()=>lts=!lts,()=>lts],["h3",()=>h3=!h3,()=>h3]].forEach(([a,f,g])=>u.q(`[data-a="${a}"]`).addEventListener("click",()=>{ f(); tg(a,g()); say(); S.kick(); }));
+  const Q=quiz(u,QZ,q=>{ const s=q.s; if(s.tab&&s.tab!==tab){ tab=s.tab; showTab(); }
+    if(s.cls){ cls=s.cls; press(u,"data-cls",cls); } if(s.alt!=null){ alt=s.alt; sv("alt",alt); } if(s.agl!=null){ agl=s.agl; sv("agl",agl); } if(s.ias!=null){ ias=s.ias; sv("ias",ias); } if(s.ceil!=null){ ceil=s.ceil; ceil3=s.ceil; sv("ceil",ceil); sv("ceil3",ceil3); } if(s.gv!=null){ if(s.gv>100){ gv3=s.gv; sv("gv3",gv3); } else { gv=s.gv; sv("gv",gv); } }
+    if(s.trk!=null){ trk=s.trk; sv("trk",trk); } if(s.lv!=null){ lv=s.lv; sv("lv",lv); } if(s.fv!=null){ fv3=s.fv; sv("fv3",fv3); } if(s.mode){ night=s.mode==="night"; tg("night",night); } S.kick(); });
+  u.q('[data-m="quiz"]').addEventListener("click",e=>{ qm=!qm; e.currentTarget.setAttribute("aria-pressed",qm); if(qm) Q.start(); else { Q.stop(); say(); } });
+  Object.keys(SET).forEach(k2=>sv(k2,+u.q(`[data-k="${k2}"]`).value)); showTab();
+}};
+})();
+}
+
 F.init();
 })();

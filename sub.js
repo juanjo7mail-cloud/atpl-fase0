@@ -38,10 +38,11 @@ function snapshot(){
   if(ready) return true;
   const bank=get("BANK"); if(!bank||!bank.length) return false;
   RAW=bank.slice(); B0=plan(bank.slice()); const S=get("SUB"); S0=S?S.slice():null; const BL=get("BLOCKS"); BL0=BL?BL.slice():null; const E=get("EXAMS"); E0=E?Object.assign({},E):null;
-  // Trial y Adaptativo siempre con todo el bloque, como hasta ahora
+  // todos los modos (normal, Trial, Adaptativo, Repaso de fallos…) preguntan sobre lo que hay seleccionado:
+  // en ATPL con 021/022/031/032/033/061/062 elegida, solo esa asignatura; con «Todo» o en Initial Phase, el bloque unificado
   const sel=get("selectQuestions");
   if(typeof sel==="function"&&!sel.__f0sub){
-    const wrap=function(mode){ if((seg||P13)&&(mode==="trial"||mode==="adaptive")){ const cur=get("BANK"); window.__f0b=RAW.slice(); setBank(); try{ return sel.apply(this,arguments); } finally{ window.__f0b=cur; setBank(); } } return sel.apply(this,arguments); };
+    const wrap=function(){ if(ready){ try{ window.__f0b=view(); setBank(); }catch(e){} } return sel.apply(this,arguments); };
     wrap.__f0sub=1; window.__f0sel=wrap; try{ window.eval("selectQuestions=__f0sel"); }catch(e){}
   }
   // si la página reconstruye el banco (progreso cargado, preguntas nuevas), se vuelve a tomar y se reaplica todo
@@ -96,7 +97,7 @@ function bar(){
     b.addEventListener("click",e=>{ const x=e.target.closest("button[data-sub]"); if(!x) return; if(quizOn()){ flash("Termina o cierra el test antes de cambiar de asignatura."); return; } apply(x.dataset.sub); }); }
   const pill=(k,label,code)=>{ const p=code?pct(code):null, n=p?Math.round(100*p.ok/p.n):null;
     return `<button type="button" role="radio" data-sub="${k}" aria-checked="${seg===k}"${seg===k?' class="on"':""}><b>${code||""}</b>${code?" ":""}<span>${label}</span>${code?"":`<span class="f0sub-short">Todo</span>`}${n!=null?`<i title="${p.ok} de ${p.n} preguntas acertadas en su último intento">${n} %</i>`:""}</button>`; };
-  b.innerHTML=pill("",G.all,"")+(P13?G.subs.map(s=>pill(s[0],s[1],s[0])).join("")+`<small class="f0sub-note"${seg?"":" hidden"}>Trial y Adaptativo siguen usando todo el bloque.</small>`
+  b.innerHTML=pill("",G.all,"")+(P13?G.subs.map(s=>pill(s[0],s[1],s[0])).join("")+`<small class="f0sub-note"${seg?"":" hidden"}>Todos los tests (también Trial, Adaptativo y Repaso de fallos) preguntan solo sobre ${seg}. Pulsa «${G.all}» para mezclar el bloque.</small>`
     :`<small class="f0sub-ini">En Initial Phase ${G.subs.map(s=>s[0]).join(", ").replace(/, ([^,]*)$/," y $1")} se estudian y se evalúan juntas. La separación por asignatura aparece al pasar a ATPL.</small>`)+`<small class="f0sub-msg" hidden></small>`;
 }
 function flash(t){ const m=document.querySelector("#f0sub .f0sub-msg"); if(!m) return; m.textContent=t; m.hidden=false; clearTimeout(flash._t); flash._t=setTimeout(()=>{ m.hidden=true; },2600); }
