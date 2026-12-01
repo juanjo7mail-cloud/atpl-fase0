@@ -3521,5 +3521,370 @@ init(el){
 })();
 }
 
+
+/* =====================================================================
+   SERIE 7 · 081 estabilidad lateral, flecha y vuelo transónico · 033 ETP/PNR con alternativos ETOPS · 022 machmetro y perfil IAS/Mach
+   ===================================================================== */
+{
+const g7bg=(x,W,H,a,b)=>{ x.setTransform(1,0,0,1,0,0); const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,a); g.addColorStop(1,b); x.fillStyle=g; x.fillRect(0,0,W,H); };
+const g7ln=(x,P,pts,col,w,d,dash,a)=>{ x.globalAlpha=a==null?1:a; x.strokeStyle=col; x.lineWidth=w*d; x.setLineDash(dash?dash.map(v=>v*d):[]); x.beginPath(); pts.forEach((p,i)=>{ const q=P(p); i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]); }); x.stroke(); x.setLineDash([]); x.globalAlpha=1; };
+const g7pg=(x,P,pts,col,a,sc,sw,d)=>{ const q=pts.map(P); x.globalAlpha=a==null?1:a; x.fillStyle=col; x.beginPath(); q.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.closePath(); x.fill(); if(sc){ x.globalAlpha=1; x.strokeStyle=sc; x.lineWidth=(sw||1)*(d||1); x.stroke(); } x.globalAlpha=1; };
+const g7dot=(x,q,r,col,a)=>{ if(!q) return; x.globalAlpha=a==null?1:a; x.fillStyle=col; x.beginPath(); x.arc(q[0],q[1],r,0,7); x.fill(); x.globalAlpha=1; };
+const g7arr=(x,a,b,col,w,d)=>{ x.strokeStyle=col; x.fillStyle=col; x.lineWidth=w*d; x.beginPath(); x.moveTo(a[0],a[1]); x.lineTo(b[0],b[1]); x.stroke(); const an=Math.atan2(b[1]-a[1],b[0]-a[0]), L=(5+2*w)*d; x.beginPath(); x.moveTo(b[0],b[1]); x.lineTo(b[0]-L*Math.cos(an-.42),b[1]-L*Math.sin(an-.42)); x.lineTo(b[0]-L*Math.cos(an+.42),b[1]-L*Math.sin(an+.42)); x.closePath(); x.fill(); };
+const f2=v=>(Math.round(v*100)/100).toFixed(2).replace(".",",");
+const f3=v=>(Math.round(v*1000)/1000).toFixed(3).replace(".",",");
+/* rota un punto: alabeo (eje x), cabeceo (eje z) y guiñada (eje y) */
+const rot=(p,yaw,pit,rol)=>{ let [X,Y,Z]=p; const cr=Math.cos(rol), sr=Math.sin(rol); let y1=Y*cr-Z*sr, z1=Y*sr+Z*cr; const cp=Math.cos(pit), sp=Math.sin(pit); let x2=X*cp-y1*sp, y2=X*sp+y1*cp; const cy=Math.cos(yaw), sy=Math.sin(yaw); return [x2*cy+z1*sy,y2,-x2*sy+z1*cy]; };
+/* caras con profundidad: se ordenan y se pintan con luz plana */
+const LGT=vnorm([.35,.9,.45]);
+function faces(x,P,F,d,edge){ const L=F.map(f=>{ const q=f.p.map(P); let z=0; q.forEach(v=>z+=v[2]); const a=vsub(f.p[1],f.p[0]), b=vsub(f.p[2],f.p[0]); let n=vnorm(vcross(a,b)); const sh=.5+.5*Math.abs(vdot(n,LGT)); return {q,z:z/q.length,c:f.c,sh,a:f.a}; }).sort((a,b)=>a.z-b.z);
+  L.forEach(f=>{ const c=f.c; x.globalAlpha=f.a==null?1:f.a; x.fillStyle=typeof c==="string"?c:`rgb(${c[0]*f.sh|0},${c[1]*f.sh|0},${c[2]*f.sh|0})`; x.beginPath(); f.q.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.closePath(); x.fill(); if(edge){ x.strokeStyle=edge; x.lineWidth=.6*d; x.stroke(); } }); x.globalAlpha=1; }
+
+/* =====================================================================
+   39 · 081 · ESTABILIDAD LATERAL, FLECHA Y VUELO TRANSÓNICO EN 3D
+   Pestaña A: reactor con diedro, flecha y resbalamiento β → momento de alabeo recuperador (efecto diedro), Dutch roll con y sin amortiguador
+   de guiñada y pérdida en punta de plano. Pestaña B: perfil supercrítico de M 0,70 a 1,05 → bolsa supersónica, onda normal, separación
+   (shock stall), retroceso del centro de presiones (Mach tuck) y Mach trim. Modelo cualitativo con números de examen.
+   ===================================================================== */
+V.swp3d=(()=>{
+const QA=[
+ {q:"Con <b>resbalamiento</b> hacia la derecha, el diedro hace que…",o:["El plano derecho (de barlovento) tenga más ángulo de ataque y el avión alabee a la izquierda","El plano izquierdo tenga más sustentación","No haya momento de alabeo"],a:0,e:"El viento llega por la derecha: con diedro, el plano de ese lado ve más ángulo de ataque, sustenta más y <b>levanta</b> el ala: momento de alabeo que corrige la inclinación (efecto diedro).",s:{tab:"a",dih:6,sw:0,b:10}},
+ {q:"La <b>flecha</b> (sweepback) contribuye a la estabilidad lateral porque…",o:["El plano adelantado por el resbalamiento ve más componente normal del viento y sustenta más","Reduce la superficie alar","Aumenta la resistencia inducida"],a:0,e:"Al resbalar, el plano de barlovento queda «menos en flecha» frente al viento: más velocidad normal al borde de ataque y más sustentación. Efecto diedro: <b>≈ 10° de flecha equivalen a 1° de diedro</b> (más a baja velocidad, con CL alto).",s:{tab:"a",dih:0,sw:35,b:10}},
+ {q:"El <b>Dutch roll</b> aparece cuando…",o:["La estabilidad lateral (efecto diedro) es grande frente a la direccional (deriva)","La estabilidad direccional es mucho mayor que la lateral","El avión no tiene diedro"],a:0,e:"Mucho efecto diedro (flecha + diedro) y poca deriva: el alabeo y la guiñada oscilan acoplados. Al revés (mucha deriva) aparece la <b>inestabilidad espiral</b>.",s:{tab:"a",dih:5,sw:35,dr:1}},
+ {q:"El <b>amortiguador de guiñada</b> (yaw damper) actúa sobre…",o:["El timón de dirección, frenando la velocidad de guiñada","Los alerones","El estabilizador horizontal"],a:0,e:"Detecta la velocidad de guiñada (giróscopo) y mueve el <b>timón</b> para amortiguar la oscilación. En muchos reactores es obligatorio por encima de cierto nivel.",s:{tab:"a",dih:5,sw:35,dr:1,yd:1}},
+ {q:"En un ala en <b>flecha</b>, a gran ángulo de ataque la pérdida empieza…",o:["En las puntas, y el avión tiende a encabritarse (pitch-up)","En la raíz, con buen aviso","En todo el ala a la vez"],a:0,e:"Flujo en envergadura hacia las puntas y capa límite gruesa allí: entran antes en pérdida. Como están detrás del CG, el <b>CP avanza</b> y el morro sube (pitch-up). Remedios: torsión (washout), wing fences, generadores de torbellinos, sierras en el borde de ataque.",s:{tab:"a",sw:35,ts:1}},
+ {q:"¿Qué ala entra en pérdida primero por la <b>raíz</b>?",o:["Un ala recta (rectangular)","Un ala en flecha muy afilada","Un ala en delta"],a:0,e:"El ala rectangular tiene más ángulo de ataque efectivo en la raíz: avisa con buffet en la cola y los alerones siguen funcionando.",s:{tab:"a",sw:0,ts:1}},
+ {q:"Para reducir el <b>Dutch roll</b> en el diseño se puede…",o:["Poner algo de anhedro en un ala alta en flecha","Aumentar el diedro","Reducir la deriva"],a:0,e:"Si sobra efecto diedro (ala alta + flecha), el <b>anhedro</b> lo reduce. Ejemplo típico: los cargueros de ala alta en flecha.",s:{tab:"a",dih:-3,sw:30}},
+ {q:"El momento de alabeo debido al resbalamiento (efecto diedro) con flecha <b>aumenta</b> con…",o:["El coeficiente de sustentación (vuelo lento)","La velocidad","La altitud solamente"],a:0,e:"El efecto diedro de la flecha es proporcional al CL: en aproximación (CL alto) es grande y en crucero rápido pequeño.",s:{tab:"a",sw:35,dih:2,b:8}}];
+const QB=[
+ {q:"Por encima del <b>Mach crítico</b>, en el extradós aparece…",o:["Una zona supersónica que termina en una onda de choque normal","Una zona subsónica que termina en una onda oblicua","Separación en el borde de ataque"],a:0,e:"El aire acelera sobre el extradós y supera M = 1 en una bolsa; la recompresión brusca al final de la bolsa es la <b>onda de choque normal</b>.",s:{tab:"b",m:.8}},
+ {q:"Al <b>aumentar el Mach</b>, la onda del extradós…",o:["Retrocede hacia el borde de salida y se hace más fuerte","Avanza hacia el borde de ataque","Desaparece"],a:0,e:"La bolsa supersónica crece y la onda se desplaza hacia atrás. Hacia M ≈ 1 llega al borde de salida (y aparece también en el intradós).",s:{tab:"b",m:.9}},
+ {q:"El <b>shock stall</b> se debe a…",o:["La separación de la capa límite detrás de la onda de choque","Un ángulo de ataque excesivo a baja velocidad","El hielo"],a:0,e:"La subida brusca de presión tras la onda desprende la capa límite: cae la sustentación, sube mucho la resistencia y aparece buffet (high-speed buffet).",s:{tab:"b",m:.87}},
+ {q:"El <b>Mach tuck</b> (picado) se produce porque…",o:["El centro de presiones retrocede y la cola recibe menos downwash","El CG retrocede","El empuje aumenta"],a:0,e:"La onda desplaza la sustentación hacia atrás (<b>CP hacia el 50 % de la cuerda</b>) y, en alas en flecha, la raíz pierde sustentación: momento de picado.",s:{tab:"b",m:.92,mt:0}},
+ {q:"El <b>Mach trim</b>…",o:["Ajusta automáticamente el estabilizador/elevador para compensar el picado con el Mach","Limita el Mach máximo","Aumenta el empuje"],a:0,e:"Un sistema automático que, según el Mach, aplica compensación de morro arriba (encabritado) y mantiene el gradiente de fuerzas en la palanca.",s:{tab:"b",m:.92,mt:1}},
+ {q:"Un <b>perfil supercrítico</b> se caracteriza por…",o:["Extradós plano y curvatura en la parte trasera: retrasa y debilita la onda","Borde de ataque muy afilado y gran curvatura delantera","Más espesor en el borde de ataque para subir el Mcrit"],a:0,e:"El extradós plano limita la aceleración local: Mcrit más alto y la onda es más débil. La curvatura trasera (aft loading) recupera la sustentación.",s:{tab:"b",m:.78}},
+ {q:"El <b>Mach de divergencia de la resistencia</b> (MDD) es…",o:["Algo mayor que el Mcrit: la resistencia de onda sube de golpe","Menor que el Mcrit","Igual a Mach 1"],a:0,e:"Entre Mcrit y MDD la resistencia apenas cambia; a partir de MDD (≈ Mcrit + 0,02-0,05) se dispara la resistencia de onda.",s:{tab:"b",m:.82}},
+ {q:"Detrás de una onda de choque <b>normal</b>…",o:["El flujo es subsónico y suben presión, temperatura y densidad","El flujo es supersónico","Baja la temperatura"],a:0,e:"La onda normal pasa el flujo a subsónico con subida de presión estática, temperatura y densidad, y pérdida de presión total.",s:{tab:"b",m:.85}},
+ {q:"Volando a <b>M 1,05</b> aparece delante del perfil…",o:["Una onda de proa (bow wave) separada","Nada","Una zona de baja presión"],a:0,e:"Por encima de M 1 el aire no «se entera» antes de llegar: se forma una onda de proa delante del borde de ataque, y las ondas del perfil están ya en el borde de salida.",s:{tab:"b",m:1.04}}];
+const QZ=QA.concat(QB);
+return {t:"3D · Estabilidad lateral, flecha y vuelo transónico",
+cap:"Modelo cualitativo para entender tendencias, no datos de un avión real. Pestaña A: efecto diedro efectivo ≈ diedro + flecha ÷ 10 (más con CL alto); el Dutch roll es una oscilación acoplada de guiñada y alabeo. Pestaña B: perfil supercrítico esquemático con Mcrit ≈ 0,76; posiciones de la onda y del centro de presiones aproximadas.",
+init(el){
+  const t0=el.dataset.tab==="b"?"b":"a";
+  const ctl=row("Lámina",bt("data-tab","a","A · Estabilidad y flecha",t0==="a")+bt("data-tab","b","B · Régimen transónico",t0==="b")+bt("data-m","quiz","Ponme a prueba"))
+   +row("Ala",sl("dih","Diedro Γ (°)",-5,10,5,1)+sl("sw","Flecha Λ (°)",0,40,30,1),'data-pa')
+   +row("",sl("b","Resbalamiento β (°) · + = viento por la derecha",-15,15,8,1),'data-pa')
+   +row("",bt("data-a","dr","Ráfaga: Dutch roll")+bt("data-a","yd","Amortiguador de guiñada")+bt("data-a","ts","α alto: ¿dónde entra en pérdida?"),'data-pa')
+   +row("Vuelo",sl("m","Mach",.70,1.05,.80,.01),'data-pb hidden')
+   +row("",bt("data-a","mt","Mach trim")+bt("data-a","run","Acelerar de M 0,70 a 1,05"),'data-pb hidden')
+   +`<div class="v3r v3q" data-qz hidden></div>`;
+  const u=shell(el,this.t,"Avión en 3D con diedro, flecha y resbalamiento, y perfil supercrítico con onda de choque a distintos Mach",ctl,this.cap);
+  let tab=t0, dih=5, sw=30, beta=8, yd=false, ts=false, drT=-1, M=.80, mt=false, run=false, qm=false, trail=[];
+  const S=orbit(u.c,{yaw:tab==="a"?-35:-8,pit:tab==="a"?24:10,ar:w=>w<620?1.0:.56,hmin:320,hmax:520,pmin:-20,pmax:80,draw});
+  const Eeff=()=>dih+sw/10;                                  // efecto diedro efectivo (grados equivalentes)
+  const drp=()=>{ const r=Eeff()/3.5; return r>1.6?"marcada tendencia al Dutch roll":r<.6?"tendencia a la inestabilidad espiral":"equilibrio razonable"; };
+  // ---------- avión (pestaña A) ----------
+  function jet(){ const F=[], W=[205,212,222], B=[60,110,170], G=[40,52,66];
+    const rs=[[8.5,0,0],[7,.55,.55],[4,.95,.95],[-6,.95,.95],[-10,.6,.55],[-12.5,.25,.2]], N=8;
+    const ring=(r)=>Array.from({length:N},(_,k)=>{ const a=k*2*Math.PI/N; return [r[0],1.2+r[1]*Math.sin(a),r[2]*Math.cos(a)]; });
+    for(let i=0;i<rs.length-1;i++){ const A=ring(rs[i]), Bq=ring(rs[i+1]); for(let k=0;k<N;k++){ const k1=(k+1)%N; F.push({p:[A[k],A[k1],Bq[k1],Bq[k]],c:(i===1&&k>=2&&k<=3)?G:W}); } }
+    const semi=11, cr=5, ct=1.7, xr=1.6, ta=Math.tan(sw*R), tg=Math.tan(dih*R);
+    for(const s of [-1,1]){ const le0=[xr,1.0,s*.9], te0=[xr-cr,1.0,s*.9], leT=[xr-(semi-.9)*ta+(cr-ct)*.25-(cr-ct)*.25,1.0+(semi-.9)*tg,s*semi], teT=[leT[0]-ct,leT[1],s*semi];
+      F.push({p:[le0,leT,teT,te0],c:W}); F.push({p:[[le0[0],le0[1]-.12,le0[2]],[leT[0],leT[1]-.08,leT[2]],[teT[0],teT[1]-.08,teT[2]],[te0[0],te0[1]-.12,te0[2]]],c:[170,178,190]}); }
+    // cola: estabilizador y deriva en flecha
+    for(const s of [-1,1]) F.push({p:[[-8.6,1.5,s*.4],[-11.6,1.7,s*4.3],[-12.8,1.7,s*4.3],[-11.6,1.5,s*.4]],c:W});
+    F.push({p:[[-8.2,1.9,0],[-11.3,6.2,0],[-12.8,6.2,0],[-12.3,1.9,0]],c:B});
+    // motores bajo el ala
+    for(const s of [-1,1]){ const z=s*4.2, x0=xr-3.3*ta+1.6, y=.35; const rr=Array.from({length:8},(_,k)=>{ const a=k*Math.PI/4; return [0,y+.55*Math.sin(a),z+.55*Math.cos(a)]; });
+      for(let k=0;k<8;k++){ const a=rr[k], b=rr[(k+1)%8]; F.push({p:[[x0,a[1],a[2]],[x0,b[1],b[2]],[x0-3.2,b[1],b[2]],[x0-3.2,a[1],a[2]]],c:[150,158,170]}); } }
+    return {F,semi,xr,cr,ct,ta,tg}; }
+  // ---------- perfil supercrítico (pestaña B) ----------
+  const AF=(()=>{ const up=[], lo=[], n=40, t=.11; for(let i=0;i<=n;i++){ const b=i/n*Math.PI, xi=(1-Math.cos(b))/2, yt=5*t*(.2969*Math.sqrt(xi)-.126*xi-.3516*xi*xi+.2843*xi*xi*xi-.1015*xi*xi*xi*xi), yc=.032*xi*xi*(1-xi)*3.4;
+    up.push([xi,yc+yt*(.92-.2*Math.max(0,xi-.15)*(1-xi))]); lo.push([xi,yc-yt*(1.02-.25*xi)]); } return {up,lo}; })();
+  const yU=xx=>{ for(let i=1;i<AF.up.length;i++) if(AF.up[i][0]>=xx){ const a=AF.up[i-1], b=AF.up[i], k=(xx-a[0])/((b[0]-a[0])||1); return a[1]+(b[1]-a[1])*k; } return 0; };
+  const yL=xx=>{ for(let i=1;i<AF.lo.length;i++) if(AF.lo[i][0]>=xx){ const a=AF.lo[i-1], b=AF.lo[i], k=(xx-a[0])/((b[0]-a[0])||1); return a[1]+(b[1]-a[1])*k; } return 0; };
+  const MC=.76, MDD=.80, MSS=.85;
+  const shockU=m=>m<MC+.005?null:Math.min(.97,.32+.65*sst(MC,1.0,m));
+  const shockL=m=>m<.86?null:Math.min(.97,.45+.52*sst(.86,1.0,m));
+  const cpx=m=>m<MC?.25-.02*sst(.7,MC,m):m<1?.23+.24*sst(MC,1,m):.47+.06*sst(1,1.05,m);
+  const clm=m=>{ const pg=.5/Math.sqrt(1-Math.min(m,.86)**2); return m<MSS?pg:pg*(1-.35*sst(MSS,.96,m))+.06*sst(.97,1.05,m); };
+  const cdm=m=>.012+.075*sst(MDD,1.0,m)*(m<1?1:1-.15*sst(1,1.05,m))+.004*sst(MC,MDD,m);
+  const sepA=m=>m<MSS?0:m<.97?sst(MSS,.92,m)*(1-.6*sst(.94,.99,m)):.25;
+  function draw(S,dt,now){ dt=Math.min(.05,dt||.016); const x=S.x, W=S.W, H=S.H, d=S.dp, nar=W/d<620;
+    if(tab==="a") return drawA(S,dt,now,x,W,H,d,nar); return drawB(S,dt,now,x,W,H,d,nar); }
+  function drawA(S,dt,now,x,W,H,d,nar){
+    const k=Math.min(W/(nar?30:44),H/(nar?24:20)); S.cam(k,W*(nar?.5:.44),H*.52,[-2,2,0],90); const P=S.P;
+    g7bg(x,W,H,"#5d86ad","#c9d8e6");
+    // oscilación de Dutch roll (guiñada y alabeo acoplados)
+    let yaw=-beta*R, roll=0, live=false;
+    if(drT>=0){ drT+=dt; const z=yd?.42:.07, w=2.3, A=9*R*Math.exp(-z*w*drT), rk=cl(Eeff()/3.5,.35,2.4); yaw+=A*Math.sin(w*drT); roll=rk*A*Math.sin(w*drT-1.25); live=drT<(yd?5:16); if(!live) drT=-1; }
+    const J=jet(), T=p=>rot(p,yaw,0,roll), F=J.F.map(f=>({p:f.p.map(T),c:f.c}));
+    // pérdida en punta / raíz: tiras de envergadura coloreadas
+    if(ts){ const tip=sw>=10; for(const s of [-1,1]) for(let i=0;i<6;i++){ const f0=i/6, f1=(i+1)/6, st=tip?sst(.45,.95,(f0+f1)/2):1-sst(.05,.55,(f0+f1)/2);
+        if(st<.08) continue; const za=s*(.9+(J.semi-.9)*f0), zb=s*(.9+(J.semi-.9)*f1), le=z=>J.xr-(Math.abs(z)-.9)*J.ta, yy=z=>1.02+(Math.abs(z)-.9)*J.tg, cz=z=>J.cr+(J.ct-J.cr)*(Math.abs(z)-.9)/(J.semi-.9);
+        F.push({p:[[le(za),yy(za)+.03,za],[le(zb),yy(zb)+.03,zb],[le(zb)-cz(zb),yy(zb)+.03,zb],[le(za)-cz(za),yy(za)+.03,za]].map(T),c:`rgba(220,40,40,${(.25+.55*st).toFixed(2)})`}); } }
+    faces(x,P,F,d,"rgba(30,40,55,.35)");
+    // viento relativo
+    const wd=[-Math.cos(0),0,0];
+    for(let i=0;i<7;i++){ const z=-12+i*4, y=-1+((i*37)%5); const a=P([20,y,z]), b=P([14,y,z]); g7arr(x,a,b,"rgba(255,255,255,.75)",1.6,d); }
+    // sustentación de cada plano (resbalamiento → más en el de barlovento)
+    const kL=1+cl(beta*Eeff()*.012,-.7,.7);
+    for(const s of [-1,1]){ const z=s*6, base=T([J.xr-(5.1)*J.ta-1.8,1.05+5.1*J.tg,z]), Lh=s>0?kL:2-kL, top=vadd(base,vmul(T([0,1,0]),4*Lh)); g7arr(x,P(base),P(top),s>0?"#ffd34d":"#7fd3ff",2.4,d);
+      const q=P(top); tag(x,q[0],q[1]-8*d,(s>0?"Plano derecho":"Plano izquierdo")+" · L "+(Lh>1.02?"↑":Lh<.98?"↓":"="),{dp:d,fs:nar?9:10,al:"c",bg:"rgba(10,18,28,.8)"}); }
+    // momento de alabeo resultante
+    const Lr=beta*Eeff(); if(Math.abs(Lr)>4&&drT<0&&!ts){ const c=P(T([9.5,1.2,0])), r=26*d, dir=Lr>0?-1:1; x.strokeStyle="#ffc94d"; x.lineWidth=3*d; x.beginPath(); x.arc(c[0],c[1],r,-Math.PI*.9,-Math.PI*.1); x.stroke();
+      const e=dir>0?[c[0]+r*Math.cos(-Math.PI*.1),c[1]+r*Math.sin(-Math.PI*.1)]:[c[0]+r*Math.cos(-Math.PI*.9),c[1]+r*Math.sin(-Math.PI*.9)]; g7arr(x,[e[0]-dir*2*d,e[1]-6*d],[e[0],e[1]+2*d],"#ffc94d",2,d);
+      tag(x,c[0],c[1]-r-10*d,"Alabeo hacia "+(Lr>0?"la izquierda":"la derecha")+(dih+sw/10>0?" · recuperador":" · inestable"),{dp:d,fs:nar?10:11,al:"c",c:"#12202f",bg:"#ffc94d",w:800}); }
+    // traza de la punta en el Dutch roll
+    if(drT>=0){ const tp=P(T([J.xr-(J.semi-.9)*J.ta-J.ct,1+(J.semi-.9)*J.tg,J.semi])); trail.push(tp); if(trail.length>90) trail.shift(); x.strokeStyle="rgba(255,240,120,.8)"; x.lineWidth=1.6*d; x.beginPath(); trail.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.stroke(); } else trail=[];
+    if(ts){ const tip=sw>=10, q=P(T([J.xr-6*J.ta-2,1+6*J.tg+2.5,tip?J.semi*.85:2])); tag(x,q[0],q[1],tip?"Pérdida en las puntas → pitch-up":"Pérdida en la raíz: buen aviso",{dp:d,fs:nar?10:11,al:"c",bg:"#b3261e",w:800});
+      if(tip){ const n=P(T([8,1.3,0])); g7arr(x,[n[0],n[1]],[n[0],n[1]-26*d],"#ff8a80",2.6,d); } }
+    // indicador
+    const bx=10*d, by=10*d; x.fillStyle="rgba(8,16,28,.82)"; x.fillRect(bx,by,(nar?150:190)*d,(drT>=0?58:44)*d); x.font=`700 ${10*d}px system-ui,sans-serif`; x.fillStyle="#ffc94d"; x.fillText("Efecto diedro efectivo ≈ "+f1(Eeff())+"°",bx+6*d,by+15*d);
+    x.fillStyle="#cfd8e3"; x.fillText(drp(),bx+6*d,by+30*d); if(drT>=0){ x.fillStyle=yd?"#6ee7a0":"#ff8a80"; x.fillText(yd?"Yaw damper: amortiguado en ~2 ciclos":"Sin yaw damper: oscila mucho rato",bx+6*d,by+45*d); }
+    return live; }
+  function drawB(S,dt,now,x,W,H,d,nar){
+    if(run){ M=Math.min(1.05,M+dt*.035); sv("m",M); if(M>=1.05) { run=false; press(u,"data-a",mt?"mt":"none"); } say(); }
+    const k=Math.min(W/(nar?1.75:2.3),H/(nar?1.45:1.05)); S.cam(k,W*(nar?.5:.42),H*(nar?.4:.44),[.65,.05,0],8); const P=S.P;
+    g7bg(x,W,H,"#26415f","#9fb6cc");
+    const cp=cpx(M), tuck=(cp-.25), trim=mt?tuck:0, pitch=-(tuck-trim)*22*R, Z0=-.45, Z1=.45;
+    const T=p=>{ const c=[.25,0,0], q=vsub(p,c), cp_=Math.cos(pitch), sp_=Math.sin(pitch); return [c[0]+q[0]*cp_-q[1]*sp_,c[1]+q[0]*sp_+q[1]*cp_,p[2]]; };
+    // perfil extruido
+    const prof=AF.up.slice().reverse().concat(AF.lo.slice(1));
+    const Fc=[]; for(let i=0;i<prof.length-1;i++){ const a=prof[i], b=prof[i+1]; Fc.push({p:[[a[0],a[1],Z0],[b[0],b[1],Z0],[b[0],b[1],Z1],[a[0],a[1],Z1]].map(T),c:[176,186,198]}); }
+    Fc.push({p:prof.map(p=>T([p[0],p[1],Z1])),c:[150,160,174]}); Fc.push({p:prof.map(p=>T([p[0],p[1],Z0])),c:[130,140,154]});
+    // estabilizador con elevador (Mach trim)
+    const el_=-trim*55*R, tx=1.42, tc=.26; const tl=[[tx,.04,Z0],[tx+tc*.6,.05,Z0],[tx+tc*.6,.05,Z1],[tx,.04,Z1]].map(T); Fc.push({p:tl,c:[176,186,198]});
+    const hp=[tx+tc*.6,.05], ep=[[hp[0],hp[1]],[hp[0]+tc*.4*Math.cos(el_),hp[1]-tc*.4*Math.sin(el_)]]; Fc.push({p:[[ep[0][0],ep[0][1],Z0],[ep[1][0],ep[1][1],Z0],[ep[1][0],ep[1][1],Z1],[ep[0][0],ep[0][1],Z1]].map(T),c:mt&&trim>.01?[255,201,77]:[150,160,174]});
+    faces(x,P,Fc,d,"rgba(30,40,55,.4)");
+    // bolsa supersónica, ondas y separación (en el plano cercano y en el lejano)
+    const xs=shockU(M), xl=shockL(M);
+    for(const zz of [Z1]){ const al=1;
+      if(xs){ const h=.05+.26*sst(MC,1.0,M), pts=[]; for(let i=0;i<=20;i++){ const xx=.06+(xs-.06)*i/20; pts.push(T([xx,yU(xx)+h*Math.sin(Math.PI*Math.pow((xx-.06)/(xs-.06),.7))*.9,zz])); } for(let i=20;i>=0;i--){ const xx=.06+(xs-.06)*i/20; pts.push(T([xx,yU(xx),zz])); }
+        x.globalAlpha=.35*al; x.fillStyle="#ff6fb1"; x.beginPath(); pts.forEach((p,i)=>{ const q=P(p); i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]); }); x.closePath(); x.fill(); x.globalAlpha=1;
+        if(zz===Z1){ g7pg(x,P,[T([xs,yU(xs),Z0]),T([xs,yU(xs)+h*.95,Z0]),T([xs,yU(xs)+h*.95,Z1]),T([xs,yU(xs),Z1])],"rgba(255,255,255,.28)",1); g7ln(x,P,[T([xs,yU(xs),zz]),T([xs,yU(xs)+h*.95,zz])],"#ffffff",2+3*sst(MC,.95,M),d); } }
+      if(xl&&zz===Z1){ const h=.04+.16*sst(.86,1.0,M); g7pg(x,P,[T([xl,yL(xl),Z0]),T([xl,yL(xl)-h,Z0]),T([xl,yL(xl)-h,Z1]),T([xl,yL(xl),Z1])],"rgba(255,255,255,.28)",1); g7ln(x,P,[T([xl,yL(xl),zz]),T([xl,yL(xl)-h,zz])],"#ffffff",2.2,d); }
+      const sa=sepA(M); if(sa>.02&&xs){ const pts=[]; for(let i=0;i<=12;i++){ const xx=xs+(1.05-xs)*i/12; pts.push([xx,yU(Math.min(1,xx))+(.015+.1*sa)*Math.sin(Math.PI*Math.min(1,i/9))+.01]); }
+        g7pg(x,P,pts.map(p=>T([p[0],p[1],zz])).concat([T([1,yU(1),zz]),T([xs,yU(xs),zz])]),"#ff8a80",.45*al); } }
+    if(M>1.0){ const dx=Math.min(.42,.03/(M-1+.02)); const bw=[]; for(let i=-10;i<=10;i++){ const yy=i*.04; bw.push(T([-dx+yy*yy*2.2,yy,Z1])); } g7ln(x,P,bw,"#ffffff",2.4,d); const q=P(bw[3]); tag(x,q[0]-6*d,q[1],"Onda de proa",{dp:d,fs:nar?9:10,al:"r"}); }
+    // líneas de corriente
+    for(let i=0;i<6;i++){ const y0=-.5+i*.2, pts=[]; for(let xx=-.6;xx<=1.8;xx+=.05){ let yy=y0; if(xx>-.1&&xx<1.1){ const s=y0>0?1:-1, sur=s>0?yU(cl(xx,0,1)):yL(cl(xx,0,1)); yy=y0+sur*Math.exp(-Math.abs(y0)*3)*1.2; } pts.push(T([xx,yy,Z1+.02])); } g7ln(x,P,pts,"rgba(255,255,255,.35)",1,d); }
+    // centro de presiones y fuerzas
+    const cq=P(T([cp,yU(cp)+.02,Z1])), cg=P(T([.25,0,Z1])); g7arr(x,[cq[0],cq[1]],[cq[0],cq[1]-60*d*clm(M)/1.2],"#7fd3ff",3,d); tag(x,cq[0],cq[1]-66*d*clm(M)/1.2-6*d,"CP "+f0(cp*100)+" % cuerda",{dp:d,fs:nar?9:10,al:"c",bg:"#0e4f78"});
+    g7dot(x,cg,4*d,"#ffc94d"); tag(x,cg[0],cg[1]+14*d,"25 %",{dp:d,fs:9,al:"c",c:"#12202f",bg:"#ffc94d"});
+    if(tuck-trim>.03){ const n=P(T([-.05,0,Z1])); g7arr(x,[n[0],n[1]-6*d],[n[0]-4*d,n[1]+24*d],"#ff8a80",2.6,d); tag(x,n[0]-8*d,n[1]+30*d,"Mach tuck: morro abajo",{dp:d,fs:nar?9:10,al:"r",bg:"#b3261e",w:800}); }
+    if(mt&&trim>.01){ const q=P(T([tx+tc,.05,Z1])); tag(x,q[0],q[1]+16*d,"Mach trim: morro arriba",{dp:d,fs:nar?9:10,al:"c",c:"#12202f",bg:"#ffc94d",w:800}); }
+    if(xs){ const q=P(T([xs,yU(xs)+.1+.55*sst(MC,1,M),Z1])); tag(x,q[0],q[1]-8*d,M<1.0?"Onda normal":"Ondas en el borde de salida",{dp:d,fs:nar?9:10,al:"c"}); }
+    // gráfica CL, CD y CP frente al Mach
+    const gw=Math.min(230*d,W*(nar?.9:.36)), gh=Math.min(120*d,H*.3), gx=nar?(W-gw)/2:W-gw-10*d, gy=H-gh-8*d; x.fillStyle="rgba(8,16,28,.86)"; x.fillRect(gx,gy,gw,gh);
+    const cx=m=>gx+22*d+(gw-30*d)*(m-.7)/.35, cy=(v,mx)=>gy+gh-14*d-(gh-28*d)*v/mx;
+    const curve=(f,mx,col)=>{ x.strokeStyle=col; x.lineWidth=1.8*d; x.beginPath(); for(let m=.7;m<=1.0501;m+=.005){ const q=[cx(m),cy(f(m),mx)]; m>.7?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]); } x.stroke(); };
+    curve(clm,1.1,"#7fd3ff"); curve(m=>cdm(m),.1,"#ff8a80"); curve(m=>cpx(m)-.15,.4,"#ffc94d");
+    x.strokeStyle="#fff"; x.lineWidth=1.2*d; x.beginPath(); x.moveTo(cx(M),gy+6*d); x.lineTo(cx(M),gy+gh-12*d); x.stroke();
+    [[MC,"Mcrit"],[MDD,"MDD"]].forEach(([m,t])=>{ x.fillStyle="#8fa3b8"; x.font=`600 ${8*d}px system-ui`; x.fillText(t,cx(m)-8*d,gy+gh-3*d); x.fillRect(cx(m),gy+gh-12*d,1,4*d); });
+    x.font=`700 ${9*d}px system-ui`; x.fillStyle="#7fd3ff"; x.fillText("CL",gx+5*d,gy+12*d); x.fillStyle="#ff8a80"; x.fillText("CD",gx+24*d,gy+12*d); x.fillStyle="#ffc94d"; x.fillText("CP",gx+44*d,gy+12*d); x.fillStyle="#fff"; x.fillText("M "+f2(M),gx+gw-46*d,gy+12*d);
+    return run; }
+  const sv=(k,v)=>{ const i=u.q(`[data-k="${k}"]`); if(!i) return; i.value=v; u.q(`[data-o="${k}"]`).textContent=k==="m"?f2(v):(k==="b"&&v>0?"+":"")+v+"°"; };
+  function say(){ if(qm) return;
+    if(tab==="a"){ const E=Eeff(); u.out.innerHTML=ts?(sw>=10?`<b>Pérdida en las puntas</b> (ala en flecha y afilada): el flujo en envergadura engorda la capa límite en las puntas. Están detrás del CG → el CP avanza y el avión <b>se encabrita</b> (pitch-up); además se pierde el mando de alabeo. Remedios: torsión (washout), wing fences, generadores de torbellinos, sierra en el borde de ataque.`:`<b>Ala recta</b>: la pérdida empieza en la <b>raíz</b>, da buffet en la cola como aviso y los alerones siguen funcionando.`)
+      :drT>=0?`<b>Dutch roll</b>: la ráfaga desvía el morro; el plano adelantado sustenta más y el avión alabea, la deriva lo devuelve y se pasa… Oscilación acoplada de guiñada y alabeo. ${yd?"El <b>yaw damper</b> mueve el timón y la amortigua en pocos ciclos.":"Sin <b>yaw damper</b> se amortigua muy despacio (efecto diedro "+f1(E)+"° frente a la deriva)."}`
+      :`Diedro ${dih}° + flecha ${sw}° ÷ 10 ≈ <b>${f1(E)}° de efecto diedro</b>. Con β ${beta>0?"+":""}${beta}° (viento ${beta>=0?"por la derecha":"por la izquierda"}), el plano de barlovento sustenta más y aparece un momento de alabeo ${E>0?"<b>recuperador</b>":"<b>desestabilizador</b> (anhedro)"}. Balance lateral-direccional: ${drp()}.`; }
+    else{ const xs=shockU(M); u.out.innerHTML=M<MC?`M ${f2(M)}: todo subsónico. Por debajo del <b>Mcrit ≈ ${f2(MC)}</b> no hay onda; CP ≈ 25 % de la cuerda.`
+      :M<1?`M ${f2(M)}: bolsa supersónica en el extradós y <b>onda normal al ${f0(xs*100)} %</b> de la cuerda${shockL(M)?" (y otra en el intradós)":""}. ${M>=MSS?"<b>Shock stall</b>: la capa límite se separa detrás de la onda → buffet, cae el CL. ":""}${M>=MDD?"Resistencia de onda disparada (M > MDD). ":""}CP al ${f0(cpx(M)*100)} % → <b>Mach tuck</b>${mt?"; el <b>Mach trim</b> lo compensa con morro arriba.":" (morro abajo)."}`
+      :`M ${f2(M)}: <b>onda de proa</b> delante y ondas en el borde de salida. El CP está hacia el 50 %: momento de picado máximo${mt?", compensado por el Mach trim.":"."}`; } }
+  const showTab=()=>{ press(u,"data-tab",tab); u.qa("[data-pa]").forEach(r=>r.hidden=tab!=="a"); u.qa("[data-pb]").forEach(r=>r.hidden=tab!=="b"); S.go(tab==="a"?-35:-8,tab==="a"?24:10); S.anim=false; say(); S.kick(); };
+  u.qa("[data-tab]").forEach(b=>b.addEventListener("click",()=>{ tab=b.dataset.tab; run=false; showTab(); }));
+  [["dih",v=>dih=v],["sw",v=>sw=v],["b",v=>beta=v],["m",v=>M=v]].forEach(([k,f])=>u.q(`[data-k="${k}"]`).addEventListener("input",e=>{ f(+e.target.value); sv(k,+e.target.value); say(); S.kick(); }));
+  const tg=(a,on)=>u.q(`[data-a="${a}"]`).setAttribute("aria-pressed",on?"true":"false");
+  u.q('[data-a="dr"]').addEventListener("click",()=>{ drT=0; ts=false; tg("ts",0); say(); S.kick(); });
+  u.q('[data-a="yd"]').addEventListener("click",()=>{ yd=!yd; tg("yd",yd); say(); S.kick(); });
+  u.q('[data-a="ts"]').addEventListener("click",()=>{ ts=!ts; tg("ts",ts); drT=-1; if(ts) S.go(-20,58); say(); S.kick(); });
+  u.q('[data-a="mt"]').addEventListener("click",()=>{ mt=!mt; tg("mt",mt); say(); S.kick(); });
+  u.q('[data-a="run"]').addEventListener("click",()=>{ M=.70; run=true; tg("run",1); S.kick(); });
+  const Q=quiz(u,QZ,q=>{ const s=q.s; if(s.tab&&s.tab!==tab){ tab=s.tab; showTab(); } if(s.dih!=null){ dih=s.dih; sv("dih",dih); } if(s.sw!=null){ sw=s.sw; sv("sw",sw); } if(s.b!=null){ beta=s.b; sv("b",beta); }
+    ts=!!s.ts; tg("ts",ts); yd=!!s.yd; tg("yd",yd); drT=s.dr?0:-1; if(s.m!=null){ M=s.m; sv("m",M); run=false; } mt=!!s.mt; tg("mt",mt); S.kick(); });
+  u.q('[data-m="quiz"]').addEventListener("click",e=>{ qm=!qm; e.currentTarget.setAttribute("aria-pressed",qm); if(qm) Q.start(); else { Q.stop(); say(); } });
+  sv("dih",dih); sv("sw",sw); sv("b",beta); sv("m",M); showTab();
+}};
+})();
+
+/* =====================================================================
+   40 · 033 · ETP (PET) Y PNR EN UNA RUTA ETOPS EN 3D
+   Ruta oceánica entre origen y destino con dos alternativos en ruta. ETP entre origen y destino o entre los alternativos, con TAS de un motor
+   (o normal) y viento; PNR con la TAS normal, el combustible utilizable y el consumo. Círculos de la regla ETOPS (TAS OEI en aire en calma).
+   ===================================================================== */
+V.etp3d=(()=>{
+const D=2400, E1=[650,-260], E2=[1750,300], SC=1/200;
+const QZ=[
+ {q:"Con <b>viento de cara</b> en la ida, el ETP se desplaza…",o:["Hacia el destino (hacia el viento)","Hacia el origen","No se mueve"],a:0,e:"Seguir es más lento y volver más rápido: hay que estar más cerca del destino para que tarde lo mismo. <b>El ETP se mueve hacia el viento.</b>",s:{w:-80,mode:"ab"}},
+ {q:"Con <b>cualquier viento</b> (de cara o de cola), el PNR…",o:["Se acerca al origen","Se aleja del origen","No cambia"],a:0,e:"PNR = E · O · H / (O + H). El producto O·H/(O+H) es máximo en calma: lo que ganas a la ida lo pierdes con creces a la vuelta (o al revés). <b>Siempre se acerca.</b>",s:{w:60}},
+ {q:"Fórmula del <b>ETP</b> (distancia desde el origen):",o:["D × H ÷ (O + H)","D × O ÷ (O + H)","E × O × H ÷ (O + H)"],a:0,e:"ETP = D · H / (O + H), con O = GS siguiendo y H = GS volviendo. La del PNR es E · O · H / (O + H).",s:{w:-40,mode:"ab"}},
+ {q:"Para el ETP por <b>fallo de motor</b> se usa…",o:["La TAS con un motor inoperativo","La TAS de crucero normal","La velocidad de pérdida"],a:0,e:"El ETP responde a «si falla ahora, ¿qué aeródromo está más cerca en tiempo?»: con un motor la TAS es menor y el viento pesa más.",s:{w:-60,oei:340,cs:"oei"}},
+ {q:"El <b>PNR</b> se calcula con…",o:["La TAS normal, el combustible utilizable y el consumo","La TAS de un motor","Solo la distancia de la ruta"],a:0,e:"PNR: hasta dónde puedo ir y aún volver con el combustible disponible (sin reservas), con todos los motores.",s:{w:0}},
+ {q:"Si aumenta el <b>consumo horario</b> (más peso, más frío…), el PNR…",o:["Se acerca al origen","Se aleja","No cambia"],a:0,e:"Menos autonomía E = combustible ÷ consumo → PNR = E · O · H / (O + H) más pequeño.",s:{burn:8000}},
+ {q:"Con viento en calma, el ETP entre origen y destino está…",o:["En el punto medio","Más cerca del origen","Más cerca del destino"],a:0,e:"Sin viento O = H y ETP = D / 2.",s:{w:0,mode:"ab"}},
+ {q:"¿Cambia el ETP si cambia el <b>combustible</b> a bordo?",o:["No: depende solo de la distancia y de las velocidades","Sí, se acerca al origen","Sí, se aleja"],a:0,e:"El ETP es un punto de igual tiempo: el combustible no interviene (sí en el PNR).",s:{fuel:20000,mode:"ab"}},
+ {q:"En ETOPS, el ETP entre dos alternativos en ruta sirve para…",o:["Decidir a cuál desviar si hay un fallo en el tramo entre ambos","Calcular el combustible de rodaje","Elegir el nivel de crucero"],a:0,e:"Pasado el ETP entre E1 y E2, el más cercano en tiempo es E2: se desvía hacia delante. Antes, hacia E1.",s:{mode:"ee",w:-50}},
+ {q:"La distancia de la <b>regla ETOPS</b> (p. ej. 120 min) se calcula…",o:["Con la velocidad de un motor elegida, en aire en calma","Con la TAS de crucero y el viento del día","Con la velocidad máxima de operación"],a:0,e:"El área de operación se dibuja con la velocidad OEI aprobada en aire en calma (ISA); el viento real entra después en el cálculo de combustible crítico.",s:{rule:120}}];
+return {t:"3D · ETP y PNR en una ruta ETOPS: viento, motor parado y combustible",
+cap:"Ruta de ejemplo de 2 400 NM con dos alternativos en ruta. Viento paralelo a la ruta (positivo = de cola en la ida). ETP: tiempos iguales hasta los dos aeródromos (velocidad sobre el suelo con el triángulo de vientos). PNR = E · O · H ÷ (O + H) con la TAS normal y el combustible utilizable sin reservas. Cifras didácticas.",
+init(el){
+  const ctl=row("ETP",bt("data-mode","ab","Origen ↔ destino",1)+bt("data-mode","ee","Alternativos E1 ↔ E2")+bt("data-cs","oei","Fallo de motor (TAS OEI)",1)+bt("data-cs","norm","Despresurización/médico (TAS normal)"))
+   +row("Aire",sl("w","Viento (kt) · − cara / + cola",-120,120,-60,5)+sl("tas","TAS normal (kt)",380,500,470,5)+sl("oei","TAS con un motor (kt)",300,460,380,5))
+   +row("Fuel",sl("fuel","Combustible utilizable (kg)",10000,60000,36000,500)+sl("burn","Consumo (kg/h)",3000,9000,6000,100))
+   +row("ETOPS",bt("data-rule","60","60 min")+bt("data-rule","120","120 min",1)+bt("data-rule","180","180 min")+bt("data-m","quiz","Ponme a prueba"))
+   +`<div class="v3r v3q" data-qz hidden></div>`;
+  const u=shell(el,this.t,"Ruta oceánica en 3D con origen, destino, dos alternativos ETOPS, punto de igual tiempo y punto de no retorno",ctl,this.cap);
+  let mode="ab", cs="oei", w=-60, tas=470, oei=380, fuel=36000, burn=6000, rule=120, qm=false, ph=0;
+  const S=orbit(u.c,{yaw:-18,pit:38,ar:w=>w<620?1.05:.56,hmin:330,hmax:520,pmin:12,pmax:85,draw}); S.anim=true;
+  const gs=(T,ux,uz)=>Math.sqrt(Math.max(1,T*T-(w*uz)**2))+w*ux;   // viento paralelo a la ruta (eje x)
+  const tTo=(p,q,T)=>{ const dx=q[0]-p[0], dz=q[1]-p[1], L=Math.hypot(dx,dz)||1; return L/gs(T,dx/L,dz/L); };
+  const etp=()=>{ const T=cs==="oei"?oei:tas, A=[0,0], B=[D,0], P1=mode==="ab"?A:E1, P2=mode==="ab"?B:E2; let lo=0, hi=D; const f=s=>tTo([s,0],P1,T)-tTo([s,0],P2,T);
+    for(let i=0;i<50;i++){ const m=(lo+hi)/2; if(f(m)<0) lo=m; else hi=m; } return (lo+hi)/2; };
+  const pnr=()=>{ const O=tas+w, H=tas-w, E=fuel/burn; return E*O*H/(O+H); };
+  function draw(S,dt,now){ dt=Math.min(.05,dt||.016); const x=S.x, W=S.W, H=S.H, d=S.dp, nar=W/d<620;
+    const k=Math.min(W/(nar?16:22),H/(nar?13:11)); S.cam(k,W*.5,H*(nar?.48:.5),[D*SC/2,0,0],60); const P=S.P, G=(nm,z,y)=>[nm*SC,y||0,z*SC];
+    g7bg(x,W,H,"#0d1f33","#1d3550");
+    // océano y tierra
+    g7pg(x,P,[G(-300,-700),G(D+300,-700),G(D+300,700),G(-300,700)],"#1f5785",1);
+    for(let i=-300;i<=D+300;i+=300) g7ln(x,P,[G(i,-700),G(i,700)],"rgba(255,255,255,.08)",1,d);
+    for(let j=-600;j<=600;j+=300) g7ln(x,P,[G(-300,j),G(D+300,j)],"rgba(255,255,255,.08)",1,d);
+    g7pg(x,P,[G(-300,-700),G(80,-700),G(140,-200),G(60,300),G(120,700),G(-300,700)],"#6f8f5c",1);
+    g7pg(x,P,[G(D+300,-700),G(D-60,-700),G(D-120,-100),G(D-80,700),G(D+300,700)],"#6f8f5c",1);
+    for(const e of [E1,E2]){ g7pg(x,P,Array.from({length:10},(_,i)=>{ const a=i/10*2*Math.PI; return G(e[0]+90*Math.cos(a),e[1]+60*Math.sin(a)*(1+.3*Math.sin(3*a))); }),"#7d9a64",1); }
+    // círculos de la regla ETOPS (TAS OEI en calma)
+    const rr=rule/60*oei; for(const c of [[0,0],[D,0],E1,E2]){ const pts=Array.from({length:61},(_,i)=>{ const a=i/60*2*Math.PI; return G(c[0]+rr*Math.cos(a),c[1]+rr*Math.sin(a),.02); }); g7ln(x,P,pts,"rgba(127,211,255,.55)",1.4,d,[5,4]); }
+    // viento
+    for(let i=0;i<6;i++) for(let j=0;j<2;j++){ const z=(j?-1:1)*520, xx=((i*450+now*Math.abs(w)*1.4*(w>=0?1:-1))%2700+2700)%2700-150; if(Math.abs(w)<5) break; const a=P(G(xx,z,.05)), b=P(G(xx+(w>0?1:-1)*(120+Math.abs(w)),z,.05)); g7arr(x,a,b,"rgba(255,255,255,.55)",1.4,d); }
+    // ruta
+    g7ln(x,P,[G(0,0,.03),G(D,0,.03)],"#ffffff",2.4,d);
+    const pin=(nm,z,h,col,t,sub)=>{ const a=P(G(nm,z,0)), b=P(G(nm,z,h)); x.strokeStyle=col; x.lineWidth=2*d; x.beginPath(); x.moveTo(a[0],a[1]); x.lineTo(b[0],b[1]); x.stroke(); g7dot(x,b,4.5*d,col); tag(x,b[0],b[1]-10*d,t,{dp:d,fs:nar?9.5:11,al:"c",bg:"rgba(10,18,28,.85)",c:col,w:800}); if(sub) tag(x,b[0],b[1]+10*d,sub,{dp:d,fs:nar?8.5:9.5,al:"c",bg:"rgba(10,18,28,.7)"}); };
+    const e=etp(), pn=pnr(), mid=mode==="ab"?D/2:null;
+    if(mid!=null){ const q=P(G(mid,0,.05)); g7dot(x,q,3*d,"#9fb0c2"); }
+    pin(0,0,1.2,"#e9f0f7","A · origen"); pin(D,0,1.2,"#e9f0f7","B · destino"); pin(E1[0],E1[1],1,"#b8e986","E1"); pin(E2[0],E2[1],1,"#b8e986","E2");
+    pin(e,0,2.2,"#ffc94d","ETP",f0(e)+" NM"); if(pn<D) pin(pn,0,Math.abs(pn-e)<260?3.8:2.9,"#ff6b6b","PNR",f0(pn)+" NM");
+    // avión que recorre la ruta y a qué aeródromo iría si falla ahora
+    ph=(ph+dt*.06)%1; const s=ph*D, ac=P(G(s,0,.6)), tgt=mode==="ab"?(s<e?[0,0]:[D,0]):(s<e?E1:E2);
+    g7ln(x,P,[G(s,0,.6),G(tgt[0],tgt[1],.6)],s<e?"#7fd3ff":"#b8e986",1.6,d,[4,4]);
+    const hd=P(G(s+60,0,.6)); const an=Math.atan2(hd[1]-ac[1],hd[0]-ac[0]); x.save(); x.translate(ac[0],ac[1]); x.rotate(an); x.fillStyle="#fff"; x.beginPath(); x.moveTo(9*d,0); x.lineTo(-6*d,-6*d); x.lineTo(-3*d,0); x.lineTo(-6*d,6*d); x.closePath(); x.fill(); x.restore();
+    tag(x,ac[0],ac[1]+14*d,"si falla aquí → "+(mode==="ab"?(s<e?"vuelve a A":"sigue a B"):(s<e?"desvía a E1":"desvía a E2")),{dp:d,fs:nar?8.5:9.5,al:"c",bg:"rgba(10,18,28,.8)"});
+    if(s>pn&&pn<D) tag(x,ac[0],ac[1]+28*d,"pasado el PNR: ya no puede volver",{dp:d,fs:nar?8.5:9.5,al:"c",bg:"#b3261e"});
+    // barra resumen
+    const bw=W-24*d, bx=12*d, by=H-26*d; x.fillStyle="rgba(8,16,28,.85)"; x.fillRect(bx-4*d,by-14*d,bw+8*d,24*d); x.fillStyle="#e9f0f7"; x.fillRect(bx,by,bw,2*d);
+    const bp=v=>bx+bw*cl(v/D,0,1), mk=(v,c,t)=>{ x.fillStyle=c; x.fillRect(bp(v)-1*d,by-6*d,2*d,14*d); x.font=`700 ${9*d}px system-ui`; x.fillText(t,cl(bp(v)-12*d,bx,bx+bw-40*d),by-6*d); };
+    mk(D/2,"#9fb0c2","D/2"); mk(e,"#ffc94d","ETP"); if(pn<D) mk(pn,"#ff6b6b","PNR");
+    return true; }
+  const sv=(k,v)=>{ const i=u.q(`[data-k="${k}"]`); if(!i) return; i.value=v; u.q(`[data-o="${k}"]`).textContent=k==="w"?(v>0?"+":"")+v+" kt "+(v<0?"cara":v>0?"cola":"calma"):k==="fuel"||k==="burn"?f0(v):v+" kt"; };
+  function say(){ if(qm) return; const T=cs==="oei"?oei:tas, O=T+w, Hh=T-w, e=etp(), Ot=tas+w, Ht=tas-w, E=fuel/burn, pn=pnr();
+    const et=mode==="ab"?`ETP = D·H/(O+H) = ${f0(D)} × ${f0(Hh)} ÷ ${f0(O+Hh)} = <b>${f0(e)} NM</b> (${e>D/2+5?"más allá de la mitad: el viento de cara lo empuja hacia el destino":e<D/2-5?"antes de la mitad: el viento de cola lo acerca al origen":"en la mitad: sin viento"})`
+      :`ETP entre E1 y E2 a <b>${f0(e)} NM</b> del origen (tiempos iguales a los dos alternativos con ${cs==="oei"?"un motor":"todos los motores"})`;
+    u.out.innerHTML=`${et}`+(mode==="ab"?`, con O = ${f0(O)} kt y H = ${f0(Hh)} kt (TAS ${cs==="oei"?"OEI":"normal"} ${T} kt). `:`. `)
+      +`PNR = E·O·H/(O+H) = ${f1(E)} h × ${f0(Ot)} × ${f0(Ht)} ÷ ${f0(Ot+Ht)} = <b>${f0(pn)} NM</b>${pn>=D?" (más allá del destino: no limita)":""}${Math.abs(w)>=5?" — con viento siempre <b>más cerca</b> del origen que en calma ("+f0(E*tas/2)+" NM).":"."}`; }
+  [["w",v=>w=v],["tas",v=>{ tas=v; if(oei>tas){ oei=tas; sv("oei",oei); } }],["oei",v=>oei=Math.min(v,tas)],["fuel",v=>fuel=v],["burn",v=>burn=v]].forEach(([k,f])=>u.q(`[data-k="${k}"]`).addEventListener("input",e=>{ f(+e.target.value); sv(k,+e.target.value); say(); }));
+  u.qa("[data-mode]").forEach(b=>b.addEventListener("click",()=>{ mode=b.dataset.mode; press(u,"data-mode",mode); say(); }));
+  u.qa("[data-cs]").forEach(b=>b.addEventListener("click",()=>{ cs=b.dataset.cs; press(u,"data-cs",cs); say(); }));
+  u.qa("[data-rule]").forEach(b=>b.addEventListener("click",()=>{ rule=+b.dataset.rule; press(u,"data-rule",rule); }));
+  const Q=quiz(u,QZ,q=>{ const s=q.s; if(s.w!=null){ w=s.w; sv("w",w); } if(s.mode){ mode=s.mode; press(u,"data-mode",mode); } if(s.cs){ cs=s.cs; press(u,"data-cs",cs); } if(s.oei){ oei=s.oei; sv("oei",oei); } if(s.burn){ burn=s.burn; sv("burn",burn); } if(s.fuel){ fuel=s.fuel; sv("fuel",fuel); } if(s.rule){ rule=s.rule; press(u,"data-rule",rule); } });
+  u.q('[data-m="quiz"]').addEventListener("click",e=>{ qm=!qm; e.currentTarget.setAttribute("aria-pressed",qm); if(qm) Q.start(); else { Q.stop(); say(); } });
+  ["w","tas","oei","fuel","burn"].forEach(k=>sv(k,+u.q(`[data-k="${k}"]`).value)); say();
+}};
+})();
+
+/* =====================================================================
+   41 · 022 · MACHMETRO EN 3D: CÁPSULA ANEROIDE (Ps) + CÁPSULA DE VELOCIDAD (qc = Pt − Ps) → M = f(qc/Ps), sin temperatura.
+   Perfil de ascenso/descenso a IAS constante y a Mach constante con el cruce, VMO/MMO, buffet de baja y alta (coffin corner)
+   y errores por obstrucción de la toma estática o del pitot. Atmósfera ISA; avión de ejemplo (VMO 340 kt, MMO 0,82).
+   ===================================================================== */
+V.mmach3d=(()=>{
+const P0=1013.25, A0=661.47, VMO=340, MMO=.82, IAS0=290, M0=.78;
+const ps=h=>h<=36089?P0*Math.pow(1-6.8756e-6*h,5.2559):226.32*Math.exp(-(h-36089)/20806);
+const tk=(h,dv)=>(h<=36089?288.15-.0019812*h:216.65)+(dv||0);
+const qcV=v=>P0*(Math.pow(1+.2*(v/A0)**2,3.5)-1), vQc=q=>A0*Math.sqrt(5*(Math.pow(q/P0+1,2/7)-1));
+const mR=r=>r<=0?0:Math.sqrt(5*(Math.pow(r+1,2/7)-1)), rM=m=>Math.pow(1+.2*m*m,3.5)-1;
+const mIAS=(v,h)=>mR(qcV(v)/ps(h)), iasM=(m,h)=>vQc(rM(m)*ps(h));
+const XO=(()=>{ let lo=0, hi=45000; for(let i=0;i<40;i++){ const mi=(lo+hi)/2; if(mIAS(IAS0,mi)<M0) lo=mi; else hi=mi; } return (lo+hi)/2; })();
+const vls=h=>150+65*Math.pow(h/45000,2.5), mhs=h=>.88-.08*Math.pow(h/45000,2);
+const CC=(()=>{ let lo=20000, hi=60000; for(let i=0;i<40;i++){ const mi=(lo+hi)/2; if(mIAS(vls(mi),mi)<mhs(mi)) lo=mi; else hi=mi; } return (lo+hi)/2; })();
+const QZ=[
+ {q:"El machmetro mide el Mach a partir de…",o:["La relación (Pt − Ps) / Ps","La temperatura total","La TAS y la temperatura"],a:0,e:"Una cápsula de velocidad (qc = Pt − Ps) y otra aneroide (Ps): el mecanismo de relación da M sin necesitar la temperatura.",s:{h:30000,mode:"perfil"}},
+ {q:"¿Necesita el machmetro la <b>temperatura</b> del aire?",o:["No: M depende solo de qc/Ps","Sí, para calcular la velocidad del sonido","Solo por encima de FL250"],a:0,e:"M = f(qc/Ps). La temperatura hace falta para pasar de Mach a TAS (a = 38,94·√T), no para medir el Mach.",s:{h:25000,mode:"perfil"}},
+ {q:"Ascenso a <b>IAS constante</b>: el Mach…",o:["Aumenta","Disminuye","No cambia"],a:0,e:"A igual qc, Ps baja con la altitud: qc/Ps sube → M sube. Por eso por encima del cruce se pasa a Mach constante, o se excede el MMO.",s:{h:36000,mode:"ias"}},
+ {q:"Descenso a <b>Mach constante</b>: la IAS…",o:["Aumenta y puede alcanzar la VMO","Disminuye","No cambia"],a:0,e:"Al bajar sube Ps: para el mismo M hace falta más qc → más IAS. Bajo el cruce se cambia a IAS constante para no pasar la VMO.",s:{h:15000,mode:"mach"}},
+ {q:"En la troposfera, ascenso a <b>Mach constante</b>: la TAS…",o:["Disminuye, porque baja la temperatura","Aumenta","No cambia"],a:0,e:"TAS = M · a y a depende de √T: al subir hace más frío y la TAS baja. En la estratosfera (T constante en ISA) se mantiene.",s:{h:33000,mode:"mach"}},
+ {q:"La <b>altitud de cruce</b> (crossover) es donde…",o:["La IAS y el Mach elegidos para el ascenso coinciden","La VMO coincide con el MMO","Empieza la estratosfera"],a:0,e:"Con 290 kt / M 0,78, por debajo manda la IAS y por encima el Mach. Por eso el límite de velocidad es VMO abajo y MMO arriba.",s:{h:XO,mode:"perfil"}},
+ {q:"El <b>coffin corner</b> es…",o:["La altitud donde casi coinciden el buffet de baja velocidad y el de alta","El punto de cruce IAS/Mach","El techo absoluto del motor"],a:0,e:"Al subir, la velocidad de buffet de baja (en Mach) sube y la de alta baja: el margen se cierra. Más peso o más factor de carga lo empeoran.",s:{h:CC-1500,mode:"mach"}},
+ {q:"<b>Toma estática obstruida</b> en ascenso: el machmetro…",o:["Indica de menos (sub-lee)","Indica de más","Indica correctamente"],a:0,e:"La Ps atrapada es mayor que la real: qc indicada = Pt − Ps atrapada es menor y además se divide por una Ps mayor → <b>marca menos</b>. En descenso marcaría de más.",s:{h:25000,f:"st",hb:15000,mode:"perfil"}},
+ {q:"<b>Pitot obstruido</b> (con el drenaje también) en ascenso: el machmetro…",o:["Indica de más","Indica de menos","Se queda fijo"],a:0,e:"Pt queda atrapada y Ps baja al subir: (Pt − Ps)/Ps crece → <b>marca de más</b>, como el anemómetro que se vuelve altímetro.",s:{h:30000,f:"pt",hb:20000,mode:"perfil"}},
+ {q:"El machmetro y el <b>error de compresibilidad</b>:",o:["No lo tiene: su calibración ya usa la fórmula compresible","Es su error más grande","Solo lo tiene por encima de M 0,8"],a:0,e:"Al medir qc/Ps con la relación compresible, no hay corrección de compresibilidad que aplicar. Sí tiene error de posición (de la toma estática).",s:{h:35000,mode:"perfil"}}];
+return {t:"3D · Machmetro: cápsulas, IAS frente a Mach y coffin corner",
+cap:"Atmósfera ISA y un reactor de ejemplo: ascenso a 290 kt hasta el cruce y M 0,78 por encima; VMO 340 kt, MMO 0,82; buffet de baja y alta aproximados (en el avión real salen de las gráficas de buffet según el peso). IAS ≈ CAS (sin error de posición).",
+init(el){
+  const ctl=row("Perfil",bt("data-mode","perfil","290 kt → M 0,78 (normal)",1)+bt("data-mode","ias","Solo IAS 290 kt")+bt("data-mode","mach","Solo M 0,78"))
+   +row("Altitud",sl("h","Altitud (ft)",0,45000,24000,500)+sl("dv","Temperatura ISA ± (°C)",-20,20,0,1))
+   +row("Fallo",bt("data-f","","Sin fallo",1)+bt("data-f","st","Toma estática obstruida")+bt("data-f","pt","Pitot obstruido")+bt("data-m","quiz","Ponme a prueba"))
+   +`<div class="v3r v3q" data-qz hidden></div>`;
+  const u=shell(el,this.t,"Mecanismo del machmetro en 3D con la cápsula aneroide y la de velocidad, y gráfica de Mach frente a altitud con VMO, MMO y coffin corner",ctl,this.cap);
+  let h=24000, dv=0, mode="perfil", fl="", hb=0, qm=false, nd=null;
+  const S=orbit(u.c,{yaw:-28,pit:18,ar:w=>w<620?1.25:.56,hmin:380,hmax:520,pmin:-10,pmax:70,draw});
+  const st=()=>{ let m, v; if(mode==="ias"||(mode==="perfil"&&h<XO)){ v=IAS0; m=mIAS(v,h); } else { m=M0; v=iasM(m,h); } return {m,v}; };
+  const ind=()=>{ const {m}=st(), Ps=ps(h), Pt=Ps*(rM(m)+1); if(!fl) return m; if(fl==="st"){ const pb=ps(hb); return mR(Math.max(0,Pt-pb)/pb); } const {m:mb}=(()=>{ const hh=h; h=hb; const r=st(); h=hh; return r; })(), ptb=ps(hb)*(rM(mb)+1); return mR(Math.max(0,ptb-Ps)/Ps); };
+  function capsule(x,P,c0,hgt,r,col,d){ const n=5, L=[]; for(let i=0;i<=n;i++){ const y=c0[1]+hgt*i/n, rr=r*(i%2?.82:1); L.push(Array.from({length:18},(_,k)=>{ const a=k/18*2*Math.PI; return [c0[0]+rr*Math.cos(a),y,c0[2]+rr*Math.sin(a)]; })); }
+    const F=[]; for(let i=0;i<n;i++) for(let k=0;k<18;k++){ const k1=(k+1)%18; F.push({p:[L[i][k],L[i][k1],L[i+1][k1],L[i+1][k]],c:col}); } F.push({p:L[n],c:col}); faces(x,P,F,d,"rgba(40,30,10,.25)"); }
+  function draw(S,dt){ dt=Math.min(.05,dt||.016); const x=S.x, W=S.W, H=S.H, d=S.dp, nar=W/d<620;
+    const mw=nar?W:W*.56, k=Math.min(mw/(nar?11:9.5),(nar?H*.5:H)/(nar?8.8:7.5)); S.cam(k,mw*.5,nar?H*.32:H*.52,[0,1.8,0],40); const P=S.P;
+    g7bg(x,W,H,"#1a2636","#2c3e52");
+    const {m,v}=st(), Ps=ps(h), qc=Ps*rM(m), mi=ind();
+    // placa base y caja (a presión estática)
+    g7pg(x,P,[[-4,0,-1.6],[4,0,-1.6],[4,0,1.6],[-4,0,1.6]],"#3b4b5e",1,"#22303e",1,d);
+    const bx=[[-4,0,-1.6],[4,0,-1.6],[4,4.2,-1.6],[-4,4.2,-1.6]]; g7pg(x,P,bx,"rgba(127,211,255,.06)",1,"rgba(127,211,255,.35)",1,d);
+    // cápsula aneroide (vacío; se expande al bajar Ps) y cápsula de velocidad (pitot dentro, estática fuera)
+    const ea=.9+1.4*(1-Ps/P0), es=.6+2.2*Math.min(1,qc/400);
+    capsule(x,P,[-2,.15,0],ea,.95,[214,170,80],d); capsule(x,P,[1.6,.15,0],es,1.05,[200,206,214],d);
+    // conducto de pitot (verde) a la cápsula de velocidad; estática (azul) a la caja
+    g7ln(x,P,[[5.8,.4,1.2],[4.4,.4,1.2],[2.4,.4,0],[1.6,.4,0]],"#6ee7a0",4,d); g7ln(x,P,[[-5.6,2.6,-1.2],[-4,2.6,-1.2]],"#7fd3ff",4,d);
+    // mecanismo de relación: brazo desde la cápsula de velocidad, pivote desplazado por la aneroide → aguja
+    const ta=[1.6,.15+es,0], tb=[-2,.15+ea,0], piv=[-.2,lerp(2.2,3.6,(ea-.9)/1.4),0];
+    g7ln(x,P,[ta,[ta[0],piv[1]+.2,0],[piv[0],piv[1]+.2,0]],"#e9f0f7",3,d); g7ln(x,P,[tb,[tb[0],piv[1],0],[piv[0],piv[1],0]],"#ffc94d",3,d); g7dot(x,P(piv),4*d,"#ffc94d");
+    // esfera del instrumento en el frente
+    const DC=[3.2,3.1,1.65], DR=1.05, ang=v2=>(-225+270*cl((v2-.4)/.6,0,1))*R;
+    g7pg(x,P,Array.from({length:30},(_,i)=>{ const a=i/30*2*Math.PI; return [DC[0]+DR*Math.cos(a),DC[1]+DR*Math.sin(a),DC[2]]; }),"#0b0f14",1,"#9fb0c2",2,d);
+    for(let t=.4;t<=1.0001;t+=.05){ const a=ang(t), r1=DR*(t*100%10<1?.78:.86); g7ln(x,P,[[DC[0]+r1*Math.cos(a),DC[1]-r1*Math.sin(a),DC[2]],[DC[0]+.95*DR*Math.cos(a),DC[1]-.95*DR*Math.sin(a),DC[2]]],"#e9f0f7",1.4,d); }
+    const amm=ang(MMO); g7ln(x,P,[[DC[0]+.7*DR*Math.cos(amm),DC[1]-.7*DR*Math.sin(amm),DC[2]],[DC[0]+.98*DR*Math.cos(amm),DC[1]-.98*DR*Math.sin(amm),DC[2]]],"#ff4d4d",3,d);
+    nd=nd==null?mi:nd+(mi-nd)*Math.min(1,dt*5); const an=ang(nd); g7ln(x,P,[DC,[DC[0]+.9*DR*Math.cos(an),DC[1]-.9*DR*Math.sin(an),DC[2]]],"#ffffff",3,d);
+    const dq=P(DC); tag(x,dq[0],dq[1]+DR*k*.5,"M "+f3(mi),{dp:d,fs:nar?11:12,al:"c",bg:"#0b0f14",c:fl?"#ffc94d":"#fff",w:800});
+    const lb=(p,t,c)=>{ const q=P(p); tag(x,q[0],q[1],t,{dp:d,fs:nar?9:10,al:"c",bg:"rgba(10,18,28,.85)",c:c||"#e9f0f7"}); };
+    lb([-2,.15+ea+.55,0],(nar?"":"Aneroide · ")+"Ps "+f0(Ps)+(nar?"":" hPa"),"#ffd27a"); lb([1.6,.15+es+(nar?1.1:.55),0],(nar?"":"Velocidad · ")+"qc "+f0(qc)+(nar?"":" hPa")); lb([4.6,.95,1.4],"Pt (pitot)","#6ee7a0"); lb([-5,3.05,-1.2],"Ps (estática)","#7fd3ff");
+    if(fl){ const q=P(fl==="st"?[-5.6,2.6,-1.2]:[5.8,.4,1.2]); x.strokeStyle="#ff4d4d"; x.lineWidth=3*d; x.beginPath(); x.moveTo(q[0]-6*d,q[1]-6*d); x.lineTo(q[0]+6*d,q[1]+6*d); x.moveTo(q[0]+6*d,q[1]-6*d); x.lineTo(q[0]-6*d,q[1]+6*d); x.stroke(); }
+    // gráfica Mach–altitud
+    const gx=nar?12*d:W*.58, gy=nar?H*.56:12*d, gw=nar?W-24*d:W*.42-14*d, gh=nar?H*.42:H-24*d; x.fillStyle="rgba(8,16,28,.88)"; x.fillRect(gx,gy,gw,gh);
+    const X=mm=>gx+28*d+(gw-38*d)*(mm-.3)/.65, Y=hh=>gy+gh-16*d-(gh-30*d)*hh/45000;
+    x.font=`600 ${8*d}px system-ui`; x.fillStyle="#8fa3b8"; for(let hh=0;hh<=45000;hh+=10000){ x.fillText("FL"+(hh/100),gx+2*d,Y(hh)+3*d); x.fillRect(gx+26*d,Y(hh),gw-34*d,.5*d); } for(let mm=.4;mm<=.91;mm+=.1){ x.fillText(f1(mm),X(mm)-6*d,gy+gh-4*d); }
+    const line=(f,col,w2,dash)=>{ x.strokeStyle=col; x.lineWidth=w2*d; x.setLineDash(dash?dash.map(z=>z*d):[]); x.beginPath(); let st0=false; for(let hh=0;hh<=45000;hh+=500){ const mm=f(hh); if(mm==null||mm<.3||mm>.95){ st0=false; continue; } st0?x.lineTo(X(mm),Y(hh)):x.moveTo(X(mm),Y(hh)); st0=true; } x.stroke(); x.setLineDash([]); };
+    // zona prohibida y límites
+    line(hh=>Math.min(MMO,mIAS(VMO,hh)),"#ff4d4d",2.2); line(hh=>mhs(hh),"rgba(255,140,120,.9)",1.4,[4,3]); line(hh=>mIAS(vls(hh),hh),"rgba(255,200,90,.95)",1.6,[4,3]);
+    line(hh=>mIAS(IAS0,hh),"rgba(127,211,255,.6)",1.2,[2,3]); x.strokeStyle="rgba(127,211,255,.6)"; x.setLineDash([2*d,3*d]); x.beginPath(); x.moveTo(X(M0),Y(0)); x.lineTo(X(M0),Y(45000)); x.stroke(); x.setLineDash([]);
+    // perfil elegido
+    line(hh=>mode==="ias"?mIAS(IAS0,hh):mode==="mach"?M0:(hh<XO?mIAS(IAS0,hh):M0),"#ffffff",2.6);
+    g7dot(x,[X(m),Y(h)],5*d,"#ffc94d"); if(fl) g7dot(x,[X(mi),Y(h)],4*d,"#ff4d4d");
+    x.fillStyle="#ff4d4d"; x.font=`700 ${8.5*d}px system-ui`; x.fillText("VMO/MMO",X(MMO)-40*d,Y(6000)); x.fillStyle="rgba(255,200,90,1)"; x.fillText("buffet baja",X(.42),Y(40000)); x.fillStyle="rgba(255,140,120,1)"; x.fillText("buffet alta",X(.84),Y(12000));
+    x.fillStyle="#7fd3ff"; x.fillText("cruce "+f0(Math.round(XO/100)*100)+" ft",X(M0)+4*d,Y(XO)+3*d); x.fillStyle="#ffc94d"; x.fillText("coffin corner ≈ FL"+Math.round(CC/1000)*10,X(.62),Y(Math.min(44500,CC))+12*d);
+    return Math.abs(nd-mi)>.0005; }
+  const sv=(k2,v2)=>{ const i=u.q(`[data-k="${k2}"]`); i.value=v2; u.q(`[data-o="${k2}"]`).textContent=k2==="h"?f0(v2)+" ft":(v2>0?"+":"")+v2+" °C"; };
+  function say(){ if(qm) return; const {m,v}=st(), T=tk(h,dv), tas=m*38.967*Math.sqrt(T), mi=ind(), lsv=vls(h), lsm=mIAS(lsv,h), lim=h<XO?"VMO "+VMO+" kt":"MMO "+f2(MMO);
+    const warn=v>VMO+.5?" <b style='color:#ff8a80'>¡Por encima de la VMO!</b>":m>MMO+.002?" <b style='color:#ff8a80'>¡Por encima del MMO!</b>":"";
+    u.out.innerHTML=`FL${Math.round(h/100)} · IAS <b>${f0(v)} kt</b> · <b>M ${f3(m)}</b> · TAS ${f0(tas)} kt · SAT ${f0(T-273.15)} °C.${warn} Límite que manda aquí: ${lim} (cruce a ${f0(XO)} ft). `
+      +`Margen de buffet: M ${f2(lsm)} – ${f2(mhs(h))}${h>CC-4000?" → <b>coffin corner</b> muy cerca":""}. `
+      +(fl?`<b>${fl==="st"?"Estática obstruida":"Pitot obstruido"}</b> desde ${f0(hb)} ft: indica <b>M ${f3(mi)}</b> (real ${f3(m)}) → ${mi<m-.002?"marca de menos":mi>m+.002?"marca de más":"igual"}.`:`qc/Ps = ${f3(rM(m))}: el mecanismo divide qc por Ps, por eso no necesita la temperatura.`); }
+  u.q('[data-k="h"]').addEventListener("input",e=>{ h=+e.target.value; sv("h",h); say(); S.kick(); });
+  u.q('[data-k="dv"]').addEventListener("input",e=>{ dv=+e.target.value; sv("dv",dv); say(); S.kick(); });
+  u.qa("[data-mode]").forEach(b=>b.addEventListener("click",()=>{ mode=b.dataset.mode; press(u,"data-mode",mode); say(); S.kick(); }));
+  u.qa("[data-f]").forEach(b=>b.addEventListener("click",()=>{ fl=b.dataset.f; hb=h; press(u,"data-f",fl); say(); S.kick(); }));
+  const Q=quiz(u,QZ,q=>{ const s=q.s; if(s.h!=null){ h=Math.round(s.h/500)*500; sv("h",h); } if(s.mode){ mode=s.mode; press(u,"data-mode",mode); } fl=s.f||""; hb=s.hb||h; press(u,"data-f",fl); S.kick(); });
+  u.q('[data-m="quiz"]').addEventListener("click",e=>{ qm=!qm; e.currentTarget.setAttribute("aria-pressed",qm); if(qm) Q.start(); else { Q.stop(); say(); } });
+  sv("h",h); sv("dv",dv); say();
+}};
+})();
+}
+
 F.init();
 })();

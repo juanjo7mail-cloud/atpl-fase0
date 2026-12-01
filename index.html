@@ -702,7 +702,7 @@ html body .sfoot .slang{display:inline-flex;align-items:center;gap:8px;margin:0 
 .plate .pv{margin-left:auto;position:relative}
 .plate .pv .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .plate .pv select{appearance:none;-webkit-appearance:none;font:700 10.5px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:#13263a;background:linear-gradient(#fbfcfd,#e1e6eb);border:1px solid #9aa6b2;border-radius:4px;padding:5px 20px 5px 7px;cursor:pointer;box-shadow:inset 0 1px 0 #fff;background-image:linear-gradient(45deg,transparent 50%,#4c5d6e 50%),linear-gradient(135deg,#4c5d6e 50%,transparent 50%),linear-gradient(#fbfcfd,#e1e6eb);background-position:calc(100% - 10px) 50%,calc(100% - 6px) 50%,0 0;background-size:4px 4px,4px 4px,100% 100%;background-repeat:no-repeat}
-.plate .pv select{color-scheme:light}.plate .pv select option,.plate .pv select.set option{color:#13263a!important;background-color:#fff!important;text-transform:none;letter-spacing:0;font-weight:600}.plate .pv select option:checked{color:#fff!important;background-color:#1d3a5c!important}
+.plate .pv select{color-scheme:light}article.plate[data-open],article.card[data-open]{cursor:pointer}article.plate[data-open] .pv{cursor:default}@media (hover:hover){article.plate[data-open]:hover{outline:2px solid var(--scl);outline-offset:2px}}.plate .pv select option,.plate .pv select.set option{color:#13263a!important;background-color:#fff!important;text-transform:none;letter-spacing:0;font-weight:600}.plate .pv select option:checked{color:#fff!important;background-color:#1d3a5c!important}
 .plate .pv select:focus-visible{outline:2px solid #1D6FB0;outline-offset:1px}
 .plate .pv select.set{color:#fff;background-color:#0B2545;background-image:linear-gradient(45deg,transparent 50%,#fff 50%),linear-gradient(135deg,#fff 50%,transparent 50%),linear-gradient(#1d3a5c,#0B2545);border-color:#0B2545}
 .plate h3{margin:2px 8px 0;font:700 15.5px/1.25 var(--display);letter-spacing:.02em;text-transform:uppercase;color:#13263a}
@@ -1302,7 +1302,7 @@ const ATPL13=[["010","010","Derecho Aéreo","Air Law",44,"1h00",1],["021","021",
   ["070","070","Procedimientos Operacionales","Operational Procedures",42,"1h15",1],["081","081","Principios de Vuelo (Avión)","Principles of Flight – Aeroplane",46,"1h30",2],["090","090","Comunicaciones","Communications",34,"1h00",1]];
 function plateHTML(s,x){
   const [k,code,es,en,n,time,conv]=x, split=!!OFFICIAL[k], w=F0Weak.count(k,split?code:""), go=t=>split?`data-gosub="${k}|${code}|${t}"`:`data-go="${k}" data-tab="${t}"`;
-  return `<article class="plate" style="--scl:${s.c[0]};--scd:${s.c[1]}">
+  return `<article class="plate" data-open="${split?`sub|${k}|${code}`:`go|${k}`}" title="Open ${esc(en)}" style="--scl:${s.c[0]};--scd:${s.c[1]}">
     <i class="rv a"></i><i class="rv b"></i><i class="rv c"></i><i class="rv d"></i>
     <header><b class="pc">${code}</b><label class="pv" title="SENASA exam sitting you plan to take"><span class="sr">Sitting</span><select data-conv="${code}"${F0Weak.conv(code)?' class="set"':""} aria-label="SENASA sitting for ${code}">${["","1","2","3","4"].map(v=>`<option value="${v}"${F0Weak.conv(code)===v?" selected":""}>${v?["","1st","2nd","3rd","4th"][v]+" sitting":"Sitting —"}</option>`).join("")}</select></label></header>
     <h3>${esc(en)}</h3>
@@ -1365,7 +1365,7 @@ function cardHTML(s,m,o){
         <button class="btn sec" type="button" data-go="${s.k}" data-tab="test">More test types</button>
         ${dueCount(s.k)?`<button class="btn ghost wide" type="button" data-review="${s.k}" title="${dueCount(s.k)} due today · topped up to 20 with your wrong answers and new questions">🔁 Review today · 20</button>`:""}`;
   return `
-    <article class="card fold ${m.n?'':'empty'}${o.sub?' off':''}" style="--scl:${s.c[0]};--scd:${s.c[1]}">
+    <article class="card fold ${m.n?'':'empty'}${o.sub?' off':''}" data-open="${o.sub?`sub|${s.k}|${o.sub}`:`go|${s.k}`}" title="Open ${esc(short)}" style="--scl:${s.c[0]};--scd:${s.c[1]}">
       <div class="fd"><div class="back"></div><div class="ftab">${code}</div><i class="clip"></i>
         <div class="fsh"><div class="hd">ATPL(A) · Study sheet</div><div class="ttl">${esc(short)}</div><div class="sub">${name!==short?esc(name):""}</div>
           ${fspark(m)}
@@ -1394,7 +1394,11 @@ $("#grid").addEventListener("click",e=>{
   if(e.target.closest("[data-radio]")){ show("radio"); return; }
   const gs=e.target.closest("button[data-gosub]"); if(gs){ const [k,c,t]=gs.dataset.gosub.split("|"); goSub(k,c,t); return; }
   const rv=e.target.closest("button[data-review]"); if(rv){ show(rv.dataset.review,{tab:"test",mode:"wrong",review:true}); return; }
-  const b=e.target.closest("button[data-go]"); if(!b) return;
+  const b=e.target.closest("button[data-go]");
+  if(!b){ // clic en cualquier parte de la tarjeta (menos el desplegable de convocatoria): abre la asignatura
+    if(e.target.closest("select,label,input,a,button")) return;
+    const card=e.target.closest("article[data-open]"); if(!card) return;
+    const [t,k,c]=card.dataset.open.split("|"); if(t==="sub") goSub(k,c,"notes"); else show(k,{tab:"notes"}); return; }
   show(b.dataset.go, b.dataset.tab ? {tab:b.dataset.tab} : {tab:"test", mode:b.dataset.mode});
 });
 

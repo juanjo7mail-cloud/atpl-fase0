@@ -59,7 +59,8 @@ const quizOn=()=>{ const q=document.getElementById("quiz"); return q&&!q.hidden;
 
 function apply(s){
   if(!snapshot()) return;
-  seg=G?(s||""):""; if(G){ try{ localStorage.setItem(LS,seg); }catch(e){} }
+  seg=(G&&P13)?(s||""):"";   // Initial Phase: siempre «Todo» (se evalúan unificadas); la separación 021/022… solo en ATPL
+  if(G&&P13){ try{ localStorage.setItem(LS,seg); }catch(e){} }
   window.__f0b=view(); setBank();
   const keep=c=>seg?c===seg:(P13&&G?OWN.includes(c):true);
   const S=get("SUB"); if(S&&S0) S.splice(0,S.length,...S0.filter(x=>keep(String(x[0]).replace(/^X\./,"").slice(0,3))));
@@ -95,7 +96,8 @@ function bar(){
     b.addEventListener("click",e=>{ const x=e.target.closest("button[data-sub]"); if(!x) return; if(quizOn()){ flash("Termina o cierra el test antes de cambiar de asignatura."); return; } apply(x.dataset.sub); }); }
   const pill=(k,label,code)=>{ const p=code?pct(code):null, n=p?Math.round(100*p.ok/p.n):null;
     return `<button type="button" role="radio" data-sub="${k}" aria-checked="${seg===k}"${seg===k?' class="on"':""}><b>${code||""}</b>${code?" ":""}<span>${label}</span>${code?"":`<span class="f0sub-short">Todo</span>`}${n!=null?`<i title="${p.ok} de ${p.n} preguntas acertadas en su último intento">${n} %</i>`:""}</button>`; };
-  b.innerHTML=pill("",G.all,"")+G.subs.map(s=>pill(s[0],s[1],s[0])).join("")+`<small class="f0sub-note"${seg?"":" hidden"}>Trial y Adaptativo siguen usando todo el bloque.</small><small class="f0sub-msg" hidden></small>`;
+  b.innerHTML=pill("",G.all,"")+(P13?G.subs.map(s=>pill(s[0],s[1],s[0])).join("")+`<small class="f0sub-note"${seg?"":" hidden"}>Trial y Adaptativo siguen usando todo el bloque.</small>`
+    :`<small class="f0sub-ini">En Initial Phase ${G.subs.map(s=>s[0]).join(", ").replace(/, ([^,]*)$/," y $1")} se estudian y se evalúan juntas. La separación por asignatura aparece al pasar a ATPL.</small>`)+`<small class="f0sub-msg" hidden></small>`;
 }
 function flash(t){ const m=document.querySelector("#f0sub .f0sub-msg"); if(!m) return; m.textContent=t; m.hidden=false; clearTimeout(flash._t); flash._t=setTimeout(()=>{ m.hidden=true; },2600); }
 const CSS=`#f0sub{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 4px;padding:6px;border:1px solid rgba(140,163,182,.35);border-radius:12px;background:rgba(127,211,255,.05)}
@@ -106,6 +108,7 @@ const CSS=`#f0sub{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:
 #f0sub button:focus-visible{outline:2px solid #7FD3FF;outline-offset:1px}
 .f0sub-tag{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#7FD3FF;border:1px solid rgba(127,211,255,.6);border-radius:4px;padding:1px 5px}
 .f0sub-note,.f0sub-msg{flex-basis:100%;font-size:12px;opacity:.75}
+.f0sub-ini{flex:1 1 220px;min-width:0;font-size:12px;opacity:.8;line-height:1.35}
 .f0sub-msg{color:#E8BF45;opacity:1}
 .f0sub-off{display:none!important}
 .f0sub-short{display:none}
@@ -170,10 +173,10 @@ function set(v){
 }
 addEventListener("message",e=>{ const d=e.data; if(!d) return;
   if(d.t==="f0-admin") set(!!d.on);
-  else if(d.t==="f0-sub"&&on&&G){ if(!quizOn()) apply(d.sub||""); }
+  else if(d.t==="f0-sub"&&on&&G){ if(!quizOn()) apply(P13?(d.sub||""):""); }
   else if(d.t==="f0-weak"&&on){ weakUI(); }
   else if(d.t==="f0-plan"&&on){ if(plan13()!==P13&&!quizOn()) location.reload(); } });
-addEventListener("hashchange",()=>{ if(on&&G){ const s=fromHash(); if(s&&s!==seg) apply(s); } });
+addEventListener("hashchange",()=>{ if(on&&G&&P13){ const s=fromHash(); if(s&&s!==seg) apply(s); } });
 function init(){ set(isAdmin()); try{ const X=document.getElementById("examBar"); if(X) new MutationObserver(()=>{ if(on&&P13&&!X._f0w){ X._f0w=1; requestAnimationFrame(()=>{ X._f0w=0; weakUI(); }); } }).observe(X,{childList:true}); }catch(e){} }
 if(document.readyState==="complete") setTimeout(init,60); else addEventListener("load",()=>setTimeout(init,60));
 // la sesión puede llegar después de cargar la página
