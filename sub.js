@@ -178,7 +178,14 @@ addEventListener("message",e=>{ const d=e.data; if(!d) return;
   else if(d.t==="f0-weak"&&on){ weakUI(); }
   else if(d.t==="f0-plan"&&on){ if(plan13()!==P13&&!quizOn()) location.reload(); } });
 addEventListener("hashchange",()=>{ if(on&&G&&P13){ const s=fromHash(); if(s&&s!==seg) apply(s); } });
-function init(){ set(isAdmin()); try{ const X=document.getElementById("examBar"); if(X) new MutationObserver(()=>{ if(on&&P13&&!X._f0w){ X._f0w=1; requestAnimationFrame(()=>{ X._f0w=0; weakUI(); }); } }).observe(X,{childList:true}); }catch(e){} }
+// ATPL: acceso directo al banco oficial de Bristol Ground School (BGS) tras repasar apuntes y esquemas
+const BGS="https://qbank.bgsonline.eu/login";
+function bgs(){ if(document.getElementById("f0bgs")) return; const nav=document.querySelector('nav[role="tablist"]'); if(!nav||!nav.parentNode) return;
+  if(!document.getElementById("f0bgs-css")){ const st=document.createElement("style"); st.id="f0bgs-css"; st.textContent=`#f0bgs{display:flex;justify-content:flex-end;margin:6px 0 2px}html:not(.p13) #f0bgs{display:none!important}#f0bgs a{display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:4px 12px;border:1px solid rgba(140,163,182,.5);border-radius:999px;font:600 12.5px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;color:inherit;text-decoration:none;opacity:.85}#f0bgs a:hover{opacity:1;border-color:#1D6FB0;color:#1D6FB0}#f0bgs a:focus-visible{outline:2px solid #7FD3FF;outline-offset:1px}@media print{#f0bgs{display:none!important}}`; document.head.appendChild(st); }
+  const d=document.createElement("div"); d.id="f0bgs"; d.setAttribute("data-ph","atpl");
+  d.innerHTML=`<a href="${BGS}" target="_blank" rel="noopener noreferrer" title="Banco oficial de preguntas de Bristol Ground School (se abre en otra pestaña)">Abrir banco BGS ↗</a>`;
+  nav.parentNode.insertBefore(d,nav.nextSibling); }
+function init(){ try{ bgs(); }catch(e){} set(isAdmin()); try{ const X=document.getElementById("examBar"); if(X) new MutationObserver(()=>{ if(on&&P13&&!X._f0w){ X._f0w=1; requestAnimationFrame(()=>{ X._f0w=0; weakUI(); }); } }).observe(X,{childList:true}); }catch(e){} }
 if(document.readyState==="complete") setTimeout(init,60); else addEventListener("load",()=>setTimeout(init,60));
 // la sesión puede llegar después de cargar la página
 let n=0; const iv=setInterval(()=>{ if(isAdmin()&&!on) set(true); if(++n>60) clearInterval(iv); },500);
