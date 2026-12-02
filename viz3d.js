@@ -4638,5 +4638,157 @@ init(el){
 })();
 }
 
+/* =====================================================================
+   48 · 050 · ATMÓSFERA ATPL: TROPOPAUSA POR LATITUD Y ESTACIÓN, PRESIÓN/DENSIDAD ISA Y CALCULADORA DE ALTIMETRÍA
+   ===================================================================== */
+{
+const g7bg=(x,W,H,a,b)=>{ x.setTransform(1,0,0,1,0,0); const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,a); g.addColorStop(1,b); x.fillStyle=g; x.fillRect(0,0,W,H); };
+const g7ln=(x,P,pts,col,w,d,dash,a)=>{ x.globalAlpha=a==null?1:a; x.strokeStyle=col; x.lineWidth=w*d; x.setLineDash(dash?dash.map(v=>v*d):[]); x.beginPath(); pts.forEach((p,i)=>{ const q=P(p); i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]); }); x.stroke(); x.setLineDash([]); x.globalAlpha=1; };
+const g7pg=(x,P,pts,col,a,sc,sw,d)=>{ const q=pts.map(P); x.globalAlpha=a==null?1:a; x.fillStyle=col; x.beginPath(); q.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.closePath(); x.fill(); if(sc){ x.globalAlpha=1; x.strokeStyle=sc; x.lineWidth=(sw||1)*(d||1); x.stroke(); } x.globalAlpha=1; };
+const g7dot=(x,q,r,col,a)=>{ if(!q) return; x.globalAlpha=a==null?1:a; x.fillStyle=col; x.beginPath(); x.arc(q[0],q[1],r,0,7); x.fill(); x.globalAlpha=1; };
+const g7arr=(x,a,b,col,w,d)=>{ x.strokeStyle=col; x.fillStyle=col; x.lineWidth=w*d; x.beginPath(); x.moveTo(a[0],a[1]); x.lineTo(b[0],b[1]); x.stroke(); const an=Math.atan2(b[1]-a[1],b[0]-a[0]), L=(5+2*w)*d; x.beginPath(); x.moveTo(b[0],b[1]); x.lineTo(b[0]-L*Math.cos(an-.42),b[1]-L*Math.sin(an-.42)); x.lineTo(b[0]-L*Math.cos(an+.42),b[1]-L*Math.sin(an+.42)); x.closePath(); x.fill(); };
+const ID=x=>x;
+V.atm3d=(()=>{
+/* tablas de examen (apuntes SENASA): latitud → altura de la tropopausa (km) y temperaturas */
+const LA=[0,30,50,70,90], HS=[16,16,12,9,8], HW=[16,16,9,8,8], TS=[-75,-70,-58,-50,-45], TW=[-75,-68,-55,-50,-45], SS=[28,24,18,8,-5], SW=[26,16,2,-15,-30];
+const itp=(T,lat)=>{ for(let i=0;i<LA.length-1;i++) if(lat<=LA[i+1]){ const t=(lat-LA[i])/(LA[i+1]-LA[i]); return lerp(T[i],T[i+1],t); } return T[T.length-1]; };
+const Y=km=>km<=20?km*.12:2.4+(km-20)*.025;
+/* ISA */
+const isaT=ft=>ft<36089?15-1.98*ft/1000:-56.5;
+const pr=ft=>{ if(ft<36089){ const t=1-6.8756e-6*ft; return Math.pow(t,5.2559); } return .22336*Math.exp(-(ft-36089)/20806); };
+const rh=ft=>{ if(ft<36089){ const t=1-6.8756e-6*ft; return Math.pow(t,4.2559); } return .29707*Math.exp(-(ft-36089)/20806); };
+const ftHpa=ft=>{ const T=isaT(ft)+273.15, p=pr(ft)*101325; return 100*287.05*T/(9.80665*p)*3.2808; };
+const QZ=[
+ {q:"La tropopausa sobre el <b>ecuador</b> está a unos…",o:["16 km y −75 °C","8 km y −45 °C","11 km y −56,5 °C"],a:0,e:"El aire ecuatorial es el más cálido: la troposfera es más gruesa y la tropopausa más alta (≈ 16 km / 52.500 ft) y más fría (≈ −75 °C).",s:{tab:"trop",lat:0}},
+ {q:"Altura típica de la tropopausa en <b>latitudes medias en junio</b> (hemisferio norte):",o:["≈ 39.000 ft (12 km)","≈ 29.000 ft (9 km)","≈ 52.000 ft (16 km)"],a:0,e:"Junio es verano en el norte: a 50° la tropopausa sube a ≈ 12 km / 39.000 ft; en invierno baja a ≈ 9 km / 29.000 ft.",s:{tab:"trop",lat:50,se:"s"}},
+ {q:"¿Dónde cambia más la altura de la tropopausa con la estación?",o:["En latitudes medias","En el ecuador","En los polos"],a:0,e:"En polos y trópicos casi no cambia; en latitudes medias sube en verano y baja en invierno.",s:{tab:"trop",lat:50,se:"w"}},
+ {q:"En la <b>estratosfera</b> la temperatura…",o:["Aumenta con la altura, por el ozono","Disminuye 2 °C cada 1000 ft","Es siempre −56,5 °C"],a:0,e:"El ozono absorbe radiación ultravioleta y calienta la estratosfera: la temperatura sube con la altura (aunque la ISA la simplifica como isoterma hasta 20 km).",s:{tab:"trop",lat:30}},
+ {q:"La presión es <b>la mitad</b> que al nivel del mar a unos…",o:["18.000 ft","22.000 ft","10.000 ft"],a:0,e:"500 hPa ≈ 18.000 ft (FL180). La densidad tarda más: mitad a ≈ 22.000 ft.",s:{tab:"pd",alt:18000}},
+ {q:"La <b>densidad</b> es la mitad que al nivel del mar a unos…",o:["22.000 ft","18.000 ft","36.000 ft"],a:0,e:"Densidad mitad ≈ 22.000 ft. Cae más despacio que la presión porque arriba el aire está más frío, y el frío aumenta la densidad.",s:{tab:"pd",alt:22000}},
+ {q:"Cerca del nivel del mar, 1 hPa equivale a unos…",o:["27 ft","36 ft","48 ft"],a:0,e:"27 ft/hPa en superficie (30 ft como regla rápida), 36 ft a 10.000 ft (700 hPa) y 48 ft a 18.000 ft (500 hPa).",s:{tab:"pd",alt:0}},
+ {q:"La superficie de <b>700 hPa</b> está en la ISA a unos…",o:["10.000 ft","18.000 ft","5.000 ft"],a:0,e:"700 hPa ≈ 10.000 ft · 500 ≈ 18.000 · 300 ≈ 30.000 · 200 ≈ 38.000 · 100 ≈ 53.000 ft.",s:{tab:"pd",alt:10000}},
+ {q:"FL100, QNH 1003, aeródromo de referencia a 5.000 ft, ISA −20. ¿Margen sobre un pico de 8.327 ft?",o:["≈ 1.025 ft","≈ 1.673 ft","≈ 1.403 ft"],a:0,e:"10.000 − 270 = 9.730 ft; altura sobre la fuente del QNH 4.730 ft; −8 % = −378 ft → 9.352 ft; margen 1.025 ft.",s:{tab:"calc",pr:"clase"}},
+ {q:"Altitud mínima 15.000 ft, aire ISA +15, altímetro en QNH 1023. ¿Qué debes leer?",o:["14.100 ft","15.900 ft","14.370 ft"],a:0,e:"El QNH ya está puesto: no hay error barométrico. Con calor el altímetro marca de menos: 6 % de 15.000 = 900 ft → 14.100 ft.",s:{tab:"calc",pr:"trampa"}},
+ {q:"Vuelas con aire <b>más frío que ISA</b>. Tu altitud verdadera es…",o:["Menor que la indicada","Mayor que la indicada","Igual"],a:0,e:"«De calor a frío, cuidado abajo»: el aire frío es más denso y las superficies de presión están más bajas, así que vas más bajo de lo que marca.",s:{tab:"calc",pr:"clase"}},
+ {q:"Altitud de presión 5.000 ft con ISA +10 °C. La altitud de densidad es unos…",o:["6.200 ft","3.800 ft","5.000 ft"],a:0,e:"Regla: 120 ft por cada °C de desviación ISA → 5.000 + 1.200 = 6.200 ft. Más calor, peores prestaciones.",s:{tab:"calc",pr:"da"}}];
+return {t:"3D · Atmósfera ATPL: tropopausa, presión y densidad ISA, y calculadora de altimetría",
+cap:"Esquema didáctico. Tropopausa y temperaturas: valores típicos de los apuntes de examen, no un sondeo real; escala vertical comprimida por encima de 20 km. Curvas de presión y densidad con la fórmula ISA. Corrección de temperatura: 4 % por cada 10 °C aplicado a la altura sobre la estación del reglaje; altitud de densidad: 120 ft/°C.",
+init(el){
+  const t0=["trop","pd","calc"].includes(el.dataset.tab)?el.dataset.tab:"trop";
+  const ctl=row("Lámina",bt("data-tab","trop","Capas y tropopausa",t0==="trop")+bt("data-tab","pd","Presión y densidad ISA",t0==="pd")+bt("data-tab","calc","Calculadora de altímetro",t0==="calc")+bt("data-m","quiz","Ponme a prueba"))
+   +row("Perfil",sl("lat","Latitud (°)",0,90,50,5)+bt("data-se","s","Verano",1)+bt("data-se","w","Invierno"),'data-pt')
+   +row("Altitud",sl("alt","Altitud ISA (ft)",0,60000,18000,500),'data-pp hidden')
+   +row("Pregunta",bt("data-cm","pos","¿Dónde estoy de verdad?",1)+bt("data-cm","read","¿Qué debo leer?")+bt("data-st","std","Altímetro en 1013",1)+bt("data-st","qnh","Altímetro en QNH"),'data-pc hidden')
+   +row("Datos",sl("ia","Altitud indicada (ft)",0,30000,10000,10)+sl("qnh","QNH (hPa)",960,1050,1003,1)+sl("dv","Desviación ISA (°C)",-40,40,-20,1)+sl("el","Elevación de la estación del QNH (ft)",0,8000,5000,10)+sl("ob","Obstáculo (ft)",0,20000,8327,1),'data-pc hidden')
+   +row("Ejercicios",bt("data-pr","clase","Ejercicio de clase (FL100 sobre un pico)")+bt("data-pr","trampa","Pregunta trampa (15.000 ft, ISA +15)")+bt("data-pr","da","Altitud de densidad"),'data-pc hidden')
+   +`<div class="v3r v3q" data-qz hidden></div>`;
+  const u=shell(el,this.t,"Corte de la atmósfera del ecuador al polo con la tropopausa, curvas de presión y densidad ISA y calculadora de altitud verdadera",ctl,this.cap);
+  let tab=t0, lat=50, se="s", alt=18000, cm="pos", st="std", ia=10000, qnh=1003, dv=-20, elv=5000, ob=8327, qm=false;
+  const S=orbit(u.c,{yaw:-28,pit:14,ar:w=>w<620?1.15:.56,hmin:340,hmax:520,pmin:-5,pmax:60,draw});
+  const trop=()=>({h:itp(se==="s"?HS:HW,lat),t:itp(se==="s"?TS:TW,lat),s:itp(se==="s"?SS:SW,lat)});
+  const calc=()=>{ const pct=dv/250; if(cm==="read"){ const rd=ia-pct*(ia-elv); return {read:rd,ta:ia,alt:ia,hgt:ia-elv,tc:ia-rd,clr:ia-ob,pa:ia+(1013-qnh)*27}; }
+    const alt2=st==="std"?ia-(1013-qnh)*27:ia, hgt=alt2-elv, tc=pct*hgt, ta=alt2+tc, pa=st==="std"?ia:ia+(1013-qnh)*27; return {alt:alt2,hgt,tc,ta,clr:ta-ob,pa,be:alt2-ia}; };
+  function draw(S){ const x=S.x, W=S.W, H=S.H, d=S.dp, nar=W/d<620; if(tab==="trop") dT(S,x,W,H,d,nar); else if(tab==="pd") dP(x,W,H,d,nar); else dC(x,W,H,d,nar); return false; }
+  function dT(S,x,W,H,d,nar){ g7bg(x,W,H,"#0b1630","#3d6a99"); const k=Math.min((nar?W:W*.6)/4.4,(nar?H*.5:H*.9)/4.9);
+    S.cam(k,nar?W*.5:W*.31,nar?H*.28:H*.5,[1.5,2.2,0],30); const P=S.P, z0=-.7, z1=.7, L=[]; for(let a=0;a<=90;a+=5) L.push(a);
+    const TP=se==="s"?HS:HW, hy=a=>Y(itp(TP,a));
+    /* pared del fondo: capas */
+    const band=(k0,k1,c,al)=>g7pg(x,P,[[0,Y(k0),z0],[3,Y(k0),z0],[3,Y(k1),z0],[0,Y(k1),z0]],c,al,null,0,d);
+    band(20,50,"#4a6fb3",.55); band(50,80,"#2b3f7a",.6); band(80,100,"#7a3b8f",.5);
+    g7pg(x,P,L.map(a=>[a/30,hy(a),z0]).concat([[3,Y(50),z0],[0,Y(50),z0]]),"#4a6fb3",.55,null,0,d);
+    g7pg(x,P,[[0,0,z0]].concat(L.map(a=>[a/30,hy(a),z0])).concat([[3,0,z0]]),"#5fa3d6",.5,null,0,d);
+    [[50,"Estratopausa ≈ 50 km"],[80,"Mesopausa ≈ 80 km"]].forEach(([km,t])=>{ g7ln(x,P,[[0,Y(km),z0],[3,Y(km),z0]],"rgba(255,255,255,.45)",1,d,[4,4]); const q=P([3,Y(km),z0]); tag(x,q[0]+4*d,q[1],t,{dp:d,fs:nar?8.5:9.5,al:"l",bg:"rgba(10,18,28,.6)"}); });
+    [[35,"ESTRATOSFERA · T sube (ozono)"],[65,"MESOSFERA · T baja (−90 °C)"],[90,"TERMOSFERA · T sube"]].forEach(([km,t])=>{ const q=P([1.5,Y(km),z0]); tag(x,q[0],q[1],t,{dp:d,fs:nar?8.5:10,al:"c",bg:"rgba(10,18,28,.55)",w:800}); });
+    /* suelo */
+    g7pg(x,P,[[0,0,z0],[3,0,z0],[3,0,z1],[0,0,z1]],"#3d6b3a",1,"#2c4f2a",1,d);
+    for(let a=0;a<90;a+=5){ const c=a>=65?"#e8f1f7":a>=35?"#4f7f45":"#6d8f3c"; g7pg(x,P,[[a/30,0,z0],[(a+5)/30,0,z0],[(a+5)/30,0,z1],[a/30,0,z1]],c,.85,null,0,d); }
+    /* superficie de la tropopausa */
+    for(let i=0;i<L.length-1;i++){ const a=L[i], b=L[i+1]; g7pg(x,P,[[a/30,hy(a),z0],[b/30,hy(b),z0],[b/30,hy(b),z1],[a/30,hy(a),z1]],"#ffd34d",.28,null,0,d); }
+    g7ln(x,P,L.map(a=>[a/30,hy(a),z1]),"#ffd34d",2.4,d); g7ln(x,P,L.map(a=>[a/30,hy(a),z0]),"rgba(255,211,77,.6)",1.4,d);
+    /* la otra estación, a trazos */
+    const OT=se==="s"?HW:HS; g7ln(x,P,L.map(a=>[a/30,Y(itp(OT,a)),z1]),"rgba(255,255,255,.7)",1.2,d,[5,4]);
+    /* cara frontal de la troposfera */
+    g7pg(x,P,[[0,0,z1]].concat(L.map(a=>[a/30,hy(a),z1])).concat([[3,0,z1]]),"#8cc8f0",.22,null,0,d);
+    const q0=P([0,0,z1]), q9=P([3,0,z1]); tag(x,q0[0],q0[1]+13*d,"Ecuador 0°",{dp:d,fs:nar?9:10,al:"c",w:800}); tag(x,q9[0],q9[1]+13*d,"Polo 90°",{dp:d,fs:nar?9:10,al:"c",w:800});
+    const qt=P([.3,Y(5),z1]); tag(x,qt[0],qt[1],"TROPOSFERA · T baja",{dp:d,fs:nar?8.5:10,al:"l",bg:"rgba(10,18,28,.55)",w:800});
+    /* corte en la latitud elegida */
+    const tp=trop(), lx=lat/30; g7pg(x,P,[[lx,0,z0],[lx,0,z1],[lx,Y(tp.h),z1],[lx,Y(tp.h),z0]],"#ffffff",.12,"rgba(255,255,255,.8)",1,d);
+    const qp=P([lx,Y(tp.h),z1]); g7dot(x,qp,5*d,"#ffd34d"); tag(x,qp[0]+(lat>60?-8:8)*d,qp[1]-14*d,`Tropopausa ${f0(tp.h)} km · ${f0(Math.round(tp.h*3281/1000)*1000)} ft · ${f0(tp.t)} °C`,{dp:d,fs:nar?9.5:11,al:lat>60?"r":"l",c:"#12202f",bg:"#ffd34d",w:800});
+    /* perfil vertical de temperatura (2D) */
+    const bx=nar?10*d:W*.64, bw=nar?W-20*d:W*.34, by=nar?H*.6:12*d, bh=nar?H*.39:H-24*d; x.fillStyle="rgba(8,14,26,.88)"; x.fillRect(bx,by,bw,bh);
+    const px=t=>bx+30*d+(t+100)/140*(bw-40*d), py=km=>by+bh-16*d-Y(km)/Y(100)*(bh-30*d);
+    x.strokeStyle="rgba(255,255,255,.14)"; x.lineWidth=1*d; x.font=`600 ${8.5*d}px system-ui`; x.fillStyle="#9fb0c4";
+    [-80,-40,0,40].forEach(t=>{ x.beginPath(); x.moveTo(px(t),by+10*d); x.lineTo(px(t),by+bh-16*d); x.stroke(); x.fillText(t+"°",px(t)-8*d,by+bh-4*d); });
+    [0,10,20,50,80,100].forEach(km=>{ x.beginPath(); x.moveTo(bx+30*d,py(km)); x.lineTo(bx+bw-8*d,py(km)); x.stroke(); x.fillText(km+" km",bx+3*d,py(km)+3*d); });
+    const pf=[[tp.s,0],[tp.t,tp.h],[tp.t,Math.max(20,tp.h+2)],[-2,50],[-90,82],[-30,100]];
+    x.strokeStyle="#ff9f43"; x.lineWidth=2.4*d; x.beginPath(); pf.forEach(([t,km],i)=>{ i?x.lineTo(px(t),py(km)):x.moveTo(px(t),py(km)); }); x.stroke();
+    const ISAp=[[15,0],[-56.5,11],[-56.5,20],[-44.5,32],[-2.5,47],[-2.5,51],[-58.5,71],[-86,85]]; x.strokeStyle="rgba(127,211,255,.8)"; x.lineWidth=1.2*d; x.setLineDash([4*d,3*d]); x.beginPath(); ISAp.forEach(([t,km],i)=>{ i?x.lineTo(px(t),py(km)):x.moveTo(px(t),py(km)); }); x.stroke(); x.setLineDash([]);
+    g7dot(x,[px(tp.t),py(tp.h)],4*d,"#ffd34d"); x.font=`800 ${9.5*d}px system-ui`; x.fillStyle="#fff"; x.fillText(`Perfil a ${lat}° (${se==="s"?"verano":"invierno"})`,bx+34*d,by+14*d); x.font=`600 ${8.5*d}px system-ui`; x.fillStyle="#7fd3ff"; x.fillText("— — ISA",bx+bw-58*d,by+14*d);
+  }
+  function dP(x,W,H,d,nar){ g7bg(x,W,H,"#0c1a2e","#18324f"); const l=(nar?44:60)*d, r=W-(nar?14:200)*d, t=18*d, b=H-(nar?96:34)*d, MX=60000;
+    const X=v=>l+v*(r-l), Yf=ft=>b-ft/MX*(b-t);
+    x.strokeStyle="rgba(255,255,255,.12)"; x.lineWidth=1*d; x.font=`600 ${9*d}px system-ui`; x.fillStyle="#9fb0c4";
+    for(let f=0;f<=MX;f+=10000){ x.beginPath(); x.moveTo(l,Yf(f)); x.lineTo(r,Yf(f)); x.stroke(); x.fillText((f/1000)+"k ft",l-(nar?40:46)*d,Yf(f)+3*d); }
+    for(let v=0;v<=1.001;v+=.25){ x.beginPath(); x.moveTo(X(v),t); x.lineTo(X(v),b); x.stroke(); x.fillText(Math.round(v*100)+" %",X(v)-10*d,b+13*d); }
+    /* tropopausa ISA */
+    x.fillStyle="rgba(255,211,77,.10)"; x.fillRect(l,Yf(36089)-1*d,r-l,2*d); tag(x,r-4*d,Yf(36089)-9*d,"Tropopausa ISA 36.090 ft · −56,5 °C",{dp:d,fs:nar?8.5:9.5,al:"r",bg:"rgba(10,18,28,.7)",c:"#ffd34d"});
+    const curve=(f,c)=>{ x.strokeStyle=c; x.lineWidth=2.6*d; x.beginPath(); for(let ft=0;ft<=MX;ft+=500){ const q=[X(f(ft)),Yf(ft)]; ft?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]); } x.stroke(); };
+    curve(pr,"#5fb6ff"); curve(rh,"#ff9f43");
+    x.setLineDash([4*d,4*d]); x.strokeStyle="rgba(255,255,255,.5)"; x.lineWidth=1*d; x.beginPath(); x.moveTo(X(.5),t); x.lineTo(X(.5),b); x.stroke(); x.setLineDash([]);
+    g7dot(x,[X(pr(18000)),Yf(18000)],4.5*d,"#5fb6ff"); tag(x,X(.5)+6*d,Yf(18000),"Presión ½ ≈ 18.000 ft",{dp:d,fs:nar?9:10,al:"l",c:"#0c1a2e",bg:"#5fb6ff",w:800});
+    g7dot(x,[X(rh(22000)),Yf(22000)],4.5*d,"#ff9f43"); tag(x,X(.5)+6*d,Yf(22000)-2*d-(nar?11:13)*d,"Densidad ½ ≈ 22.000 ft",{dp:d,fs:nar?9:10,al:"l",c:"#0c1a2e",bg:"#ff9f43",w:800});
+    [[700,10000],[500,18000],[300,30000],[200,38700],[100,53000]].forEach(([hp,ft])=>{ x.fillStyle="#cfe6ff"; x.font=`700 ${8.5*d}px system-ui`; x.fillText(hp+" hPa",X(pr(ft))-(nar?40:46)*d,Yf(ft)+3*d); });
+    /* altitud elegida */
+    const T=isaT(alt), p=pr(alt), rr=rh(alt); x.strokeStyle="#fff"; x.lineWidth=1.4*d; x.beginPath(); x.moveTo(l,Yf(alt)); x.lineTo(r,Yf(alt)); x.stroke(); g7dot(x,[X(p),Yf(alt)],5*d,"#5fb6ff"); g7dot(x,[X(rr),Yf(alt)],5*d,"#ff9f43");
+    const lines=[[`${f0(alt)} ft`,"#fff"],[`Presión ${f0(p*1013.25)} hPa (${f0(p*100)} %)`,"#5fb6ff"],[`Densidad ${f0(rr*1225)} g/m³ (${f0(rr*100)} %)`,"#ff9f43"],[`Temperatura ISA ${f1(T)} °C`,"#e9f0f7"],[`1 hPa ≈ ${f0(ftHpa(alt))} ft`,"#ffd34d"]];
+    const lx=nar?l:r+12*d, ly=nar?b+26*d:t+10*d; x.fillStyle="rgba(8,14,26,.9)"; x.fillRect(lx-6*d,ly-12*d,(nar?W-l-10*d:182*d),(nar?70:lines.length*17+8)*d);
+    lines.forEach(([s,c],i)=>{ x.fillStyle=c; x.font=`${i?700:800} ${(i?10:11.5)*d}px system-ui`; if(nar){ x.font=`${i?700:800} ${(i?9.5:10.5)*d}px system-ui`; x.fillText(s,lx,ly+i*13*d); } else x.fillText(s,lx,ly+i*17*d); });
+    if(!nar){ x.font=`700 ${9*d}px system-ui`; x.fillStyle="#5fb6ff"; x.fillText("━ presión p/p₀",lx,ly+lines.length*17*d+18*d); x.fillStyle="#ff9f43"; x.fillText("━ densidad ρ/ρ₀",lx,ly+lines.length*17*d+32*d); }
+  }
+  function dC(x,W,H,d,nar){ g7bg(x,W,H,"#4f86bd","#cfe0ef"); const c=calc(); const top=Math.max(ia,c.ta,c.alt,ob,elv,c.read||0)*1.18+800;
+    const l=(nar?40:58)*d, r=W-12*d, t=14*d, b=H-(nar?118:30)*d, Yf=ft=>b-ft/top*(b-t);
+    x.strokeStyle="rgba(255,255,255,.35)"; x.lineWidth=1*d; x.font=`600 ${9*d}px system-ui`; x.fillStyle="#12202f"; const stp=top>20000?5000:top>8000?2000:1000;
+    for(let f=0;f<=top;f+=stp){ x.beginPath(); x.moveTo(l,Yf(f)); x.lineTo(r,Yf(f)); x.stroke(); x.fillText(f0(f),4*d,Yf(f)+3*d); }
+    /* terreno: aeródromo (fuente del QNH) y obstáculo */
+    const ax=l+(r-l)*.14, mx=l+(r-l)*.8, pw=(r-l)*.16; x.fillStyle="#5d7a4a"; x.beginPath(); x.moveTo(l,b); x.lineTo(l,Yf(Math.max(0,elv-200))); x.lineTo(ax-40*d,Yf(elv)); x.lineTo(ax+40*d,Yf(elv)); x.lineTo(ax+90*d,Yf(elv*.6)); x.lineTo(mx-pw,Yf(Math.min(elv,ob)*.5)); x.lineTo(mx,Yf(ob)); x.lineTo(mx+pw,Yf(ob*.45)); x.lineTo(r,Yf(ob*.3)); x.lineTo(r,b); x.closePath(); x.fill();
+    x.fillStyle="#2f3a44"; x.fillRect(ax-34*d,Yf(elv)-3*d,68*d,3*d); if(elv>0) tag(x,ax,Yf(elv)+12*d,`Estación QNH ${f0(elv)} ft`,{dp:d,fs:nar?8.5:9.5,al:"c"}); if(ob>0) tag(x,nar?mx:mx-8*d,Yf(ob)+(nar?40:4)*d,`Obstáculo ${f0(ob)} ft`,{dp:d,fs:nar?8.5:9.5,al:nar?"c":"r",bg:"#5a2a1a"});
+    const px=l+(r-l)*(nar?.3:.55); const plane=(y,col,a)=>{ x.save(); x.globalAlpha=a; x.translate(px,y); x.fillStyle=col; x.beginPath(); x.moveTo(16*d,0); x.lineTo(-10*d,-8*d); x.lineTo(-5*d,0); x.lineTo(-10*d,8*d); x.closePath(); x.fill(); x.restore(); };
+    const yI=Yf(cm==="read"?c.read:ia), yT=Yf(c.ta);
+    x.setLineDash([5*d,4*d]); x.strokeStyle="rgba(18,32,47,.6)"; x.beginPath(); x.moveTo(l,yI); x.lineTo(r,yI); x.stroke(); x.setLineDash([]);
+    plane(yI,"#ffffff",.45); plane(yT,"#ffd34d",1);
+    const cl2=Math.abs(yI-yT)<16*d, sg=yI<=yT?-1:1; tag(x,px+20*d,yI+(cl2?sg*10*d:0),`${cm==="read"?"Debes leer":"Altímetro"} ${f0(cm==="read"?c.read:ia)} ft${cm==="pos"&&st==="std"?" (1013)":" (QNH)"}`,{dp:d,fs:nar?9:10,al:"l",bg:"rgba(10,18,28,.8)"});
+    tag(x,px+20*d,yT-(cl2?sg*12*d:0),`Verdadera ${f0(c.ta)} ft`,{dp:d,fs:nar?10:11,al:"l",c:"#12202f",bg:"#ffd34d",w:800});
+    if(ob>0){ const mt=Yf(ob); g7arr(x,[mx,mt-2*d],[mx,yT+4*d],c.clr<1000?"#ff4d4d":"#1e7d3a",2,d); tag(x,nar?mx:mx+8*d,nar?mt+22*d:(mt+yT)/2,`Margen ${f0(c.clr)} ft`,{dp:d,fs:nar?9.5:11,al:nar?"c":"l",c:"#fff",bg:c.clr<1000?"#b3261e":"#1e7d3a",w:800}); }
+    const L2=cm==="read"?[`Altitud verdadera deseada: ${f0(c.ta)} ft`,`Altura sobre la estación: ${f0(c.hgt)} ft`,`Corrección ${dv>0?"+":""}${f1(dv/10*4)} % de ${f0(c.hgt)} = ${f0(c.tc)} ft`,`Lectura = ${f0(c.ta)} − ${f0(c.tc)} = ${f0(c.read)} ft`]
+     :[`Error barométrico: ${st==="std"?`(${qnh} − 1013) × 27 = ${c.be>0?"+":""}${f0(c.be)} ft`:"ninguno (ya en QNH)"}`,`Altitud: ${f0(c.alt)} ft · altura sobre la estación ${f0(c.hgt)} ft`,`Temperatura: ${dv>0?"+":""}${f1(dv/10*4)} % × ${f0(c.hgt)} = ${c.tc>0?"+":""}${f0(c.tc)} ft`,`Verdadera ${f0(c.ta)} ft`,`Alt. presión ${f0(c.pa)} ft · Alt. densidad ≈ ${f0(c.pa+120*dv)} ft`];
+    const bx=nar?8*d:l+8*d, by=nar?b+10*d:t+4*d, bw=nar?W-16*d:Math.min(W*.5,370*d); x.fillStyle="rgba(10,18,28,.88)"; x.fillRect(bx,by,bw,(L2.length*15+10)*d);
+    L2.forEach((s,i)=>{ const hi=cm==="read"?i===L2.length-1:i>=L2.length-2; x.font=`${hi?800:600} ${(nar?9.5:10.5)*d}px system-ui`; x.fillStyle=hi?"#ffd34d":"#e9f0f7"; x.fillText(s,bx+8*d,by+(15+i*15)*d); });
+  }
+  const FMT={lat:v=>v+"°",alt:v=>f0(v)+" ft",ia:v=>f0(v)+" ft",qnh:v=>v+" hPa",dv:v=>(v>0?"+":"")+v+" °C",el:v=>f0(v)+" ft",ob:v=>f0(v)+" ft"};
+  const sv=(k2,v)=>{ const i=u.q(`[data-k="${k2}"]`); i.value=v; u.q(`[data-o="${k2}"]`).textContent=FMT[k2](v); };
+  const lab=()=>{ const o=u.q('[data-o="ia"]').parentNode.firstChild; o.textContent=cm==="read"?"Altitud verdadera deseada (ft)":"Altitud indicada (ft)"; };
+  function say(){ if(qm) return;
+    if(tab==="trop"){ const tp=trop(); u.out.innerHTML=`A <b>${lat}°</b> en <b>${se==="s"?"verano":"invierno"}</b> la tropopausa está a ≈ <b>${f1(tp.h)} km (${f0(Math.round(tp.h*3281/1000)*1000)} ft)</b> y <b>${f0(tp.t)} °C</b>. Más alta donde la troposfera es más cálida (ecuador 16 km / −75 °C) y más baja en los polos (8 km / −45 °C). En latitudes medias cambia con la estación (línea a trazos = la otra estación). Arrastra para girar el corte.`; }
+    else if(tab==="pd"){ u.out.innerHTML=`A <b>${f0(alt)} ft</b> (ISA): presión <b>${f0(pr(alt)*1013.25)} hPa</b> (${f0(pr(alt)*100)} %), densidad <b>${f0(rh(alt)*100)} %</b>, ${f1(isaT(alt))} °C. Cada hPa vale ≈ ${f0(ftHpa(alt))} ft: la presión cae de forma exponencial, por eso un hPa «vale» más pies cuanto más alto. Presión mitad ≈ 18.000 ft; densidad mitad ≈ 22.000 ft.`; }
+    else { const c=calc(); u.out.innerHTML=cm==="read"?`Para estar <b>de verdad</b> a ${f0(c.ta)} ft con ISA ${dv>0?"+":""}${dv} debes leer <b>${f0(c.read)} ft</b> en el altímetro (con el QNH puesto el dato del QNH no corrige nada). ${dv>0?"Con calor el altímetro marca de menos.":dv<0?"Con frío el altímetro marca de más: lee más alto.":""}`
+      :`Altitud verdadera = indicada ± error barométrico ± error de temperatura = <b>${f0(c.ta)} ft</b>. ${ob>0?`Margen sobre el obstáculo: <b>${f0(c.clr)} ft</b>${c.clr<1000?" (por debajo de 1.000 ft: ¡peligro!)":""}.`:""} ${dv<0?"Más frío que ISA: estás más bajo de lo que marca.":dv>0?"Más cálido que ISA: estás más alto de lo que marca.":""}`; } }
+  const showTab=()=>{ press(u,"data-tab",tab); u.qa("[data-pt]").forEach(r=>r.hidden=tab!=="trop"); u.qa("[data-pp]").forEach(r=>r.hidden=tab!=="pd"); u.qa("[data-pc]").forEach(r=>r.hidden=tab!=="calc"); say(); S.kick(); };
+  const setCm=v=>{ cm=v; press(u,"data-cm",cm); if(cm==="read"){ st="qnh"; press(u,"data-st",st); } lab(); };
+  const PR={clase:{cm:"pos",st:"std",ia:10000,qnh:1003,dv:-20,el:5000,ob:8327},trampa:{cm:"read",st:"qnh",ia:15000,qnh:1023,dv:15,el:0,ob:0},da:{cm:"pos",st:"qnh",ia:5000,qnh:1013,dv:10,el:0,ob:0}};
+  const preset=k=>{ const p=PR[k]; setCm(p.cm); st=p.st; press(u,"data-st",st); ia=p.ia; qnh=p.qnh; dv=p.dv; elv=p.el; ob=p.ob; [["ia",ia],["qnh",qnh],["dv",dv],["el",elv],["ob",ob]].forEach(([k2,v])=>sv(k2,v)); press(u,"data-pr",k); };
+  u.qa("[data-tab]").forEach(b=>b.addEventListener("click",()=>{ tab=b.dataset.tab; showTab(); }));
+  u.qa("[data-se]").forEach(b=>b.addEventListener("click",()=>{ se=b.dataset.se; press(u,"data-se",se); say(); S.kick(); }));
+  u.qa("[data-cm]").forEach(b=>b.addEventListener("click",()=>{ setCm(b.dataset.cm); press(u,"data-pr","-"); say(); S.kick(); }));
+  u.qa("[data-st]").forEach(b=>b.addEventListener("click",()=>{ if(cm==="read") return; st=b.dataset.st; press(u,"data-st",st); press(u,"data-pr","-"); say(); S.kick(); }));
+  u.qa("[data-pr]").forEach(b=>b.addEventListener("click",()=>{ preset(b.dataset.pr); say(); S.kick(); }));
+  [["lat",v=>lat=v],["alt",v=>alt=v],["ia",v=>ia=v],["qnh",v=>qnh=v],["dv",v=>dv=v],["el",v=>elv=v],["ob",v=>ob=v]].forEach(([k2,f])=>u.q(`[data-k="${k2}"]`).addEventListener("input",e=>{ f(+e.target.value); sv(k2,+e.target.value); if(k2!=="lat"&&k2!=="alt") press(u,"data-pr","-"); say(); S.kick(); }));
+  const Q=quiz(u,QZ,q=>{ const s=q.s; if(s.tab&&s.tab!==tab){ tab=s.tab; showTab(); } if(s.lat!=null){ lat=s.lat; sv("lat",lat); } if(s.se){ se=s.se; press(u,"data-se",se); } if(s.alt!=null){ alt=s.alt; sv("alt",alt); } if(s.pr) preset(s.pr); S.kick(); });
+  u.q('[data-m="quiz"]').addEventListener("click",e=>{ qm=!qm; e.currentTarget.setAttribute("aria-pressed",qm); if(qm) Q.start(); else { Q.stop(); say(); } });
+  ["lat","alt","ia","qnh","dv","el","ob"].forEach(k2=>sv(k2,+u.q(`[data-k="${k2}"]`).value));
+  if(t0==="calc") preset("clase"); showTab();
+}};
+})();
+}
+
 F.init();
 })();
