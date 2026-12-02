@@ -179,7 +179,7 @@ addEventListener("message",e=>{ const d=e.data; if(!d) return;
   else if(d.t==="f0-plan"&&on){ if(plan13()!==P13&&!quizOn()) location.reload(); } });
 addEventListener("hashchange",()=>{ if(on&&G&&P13){ const s=fromHash(); if(s&&s!==seg) apply(s); } });
 // ATPL: acceso directo al banco oficial de Bristol Ground School (BGS) tras repasar apuntes y esquemas
-const BGS="https://qbank.bgsonline.eu/login";
+const BGS="https://qbank.bgsonline.eu/dashboard";
 function bgs(){ if(document.getElementById("f0bgs")) return; const nav=document.querySelector('nav[role="tablist"]'); if(!nav||!nav.parentNode) return;
   if(!document.getElementById("f0bgs-css")){ const st=document.createElement("style"); st.id="f0bgs-css"; st.textContent=`#f0bgs{display:flex;justify-content:flex-end;margin:6px 0 2px}html:not(.p13) #f0bgs{display:none!important}#f0bgs a{display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:4px 12px;border:1px solid rgba(140,163,182,.5);border-radius:999px;font:600 12.5px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;color:inherit;text-decoration:none;opacity:.85}#f0bgs a:hover{opacity:1;border-color:#1D6FB0;color:#1D6FB0}#f0bgs a:focus-visible{outline:2px solid #7FD3FF;outline-offset:1px}@media print{#f0bgs{display:none!important}}`; document.head.appendChild(st); }
   const d=document.createElement("div"); d.id="f0bgs"; d.setAttribute("data-ph","atpl");
