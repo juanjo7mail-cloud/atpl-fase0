@@ -114,6 +114,10 @@ const CSS=`#f0sub{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:
 .f0sub-off{display:none!important}
 .f0sub-short{display:none}
 html.f0p13 #hotCard,html.f0p13 #failCard,html.f0p13 .pill.at,html.f0p13 .f0p13-hide{display:none!important}
+html.p13 .atplx{border:0!important;background:none!important;padding:0!important;margin:0!important;border-radius:0!important}
+html.p13 .atplx>.atag{display:none!important}
+html.p13 .comp,html.p13 .atplbox{background:none!important;border:0!important;padding:0!important;border-radius:0!important;font-size:inherit!important}
+html.p13 .comp>b:first-child,html.p13 .atplbox>b:first-child{color:inherit!important}
 @media (max-width:520px){#f0sub{gap:4px;padding:5px}#f0sub button{padding:4px 9px;font-size:12px}#f0sub button span,#f0sub button i,.f0sub-tag{display:none}#f0sub button .f0sub-short{display:inline}}`;
 
 // ---------- «Mis temas flojos» (plan SENASA): estrella en cada lección y en los capítulos; lista arriba de los apuntes ----------
@@ -123,8 +127,15 @@ function nameOf(code){ const d=document.getElementById("lo-"+code)||document.get
 function starBtn(code){ const w=WK(), on=!!(w&&w.has(PAGE,code)); return `<button type="button" class="f0star${on?" on":""}" data-star="${code}" aria-pressed="${on}" title="${on?"Quitar de mis temas flojos":"Marcar como tema flojo"}">${on?"★":"☆"}</button>`; }
 
 function amp(){ if(!P13) return; const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); let n; const hit=[]; while((n=w.nextNode())){ if(/ampliaci[oó]n ATPL/i.test(n.textContent)&&!/Incluir/.test(n.textContent)) hit.push(n.parentElement); } hit.forEach(e=>{ if(e&&e.closest("#notes,#map,#examBar,#test")&&!e.closest("#incTrial")) e.classList.add("f0p13-hide"); }); }
+// ATPL: el temario se lee como un manual continuo. Fuera las etiquetas «ATPL», «ATPL:» y el prefijo «ATPL ·» de los títulos de caja
+function clean(){ if(!P13) return; const N=document.getElementById("notes")||document.body;
+  N.querySelectorAll(".comp>b:first-child,.atplbox>b:first-child").forEach(b=>{ if(b.dataset.f0c) return; b.dataset.f0c=1; const t=(b.textContent||"").trim(); let m;
+    if(/^ATPL\s*:?$/.test(t)) b.classList.add("f0p13-hide");
+    else if((m=/^ATPL\s*·\s*(?:ampliaci[oó]n(?:\s+ATPL)?\s*:?\s*)?(.*)$/i.exec(t))){ const r=m[1].trim(); if(!r) b.classList.add("f0p13-hide"); else b.textContent=r.charAt(0).toUpperCase()+r.slice(1); } });
+  N.querySelectorAll("b").forEach(b=>{ if(/^ATPL\s*:?$/.test((b.textContent||"").trim())&&!b.closest("#quiz,#test,#examBar")) b.classList.add("f0p13-hide"); }); }
 function weakUI(){
   try{ amp(); }catch(e){}
+  try{ clean(); }catch(e){}
   const w=WK(), N=document.getElementById("notes"); if(!N) return;
   let card=document.getElementById("weakCard");
   if(!(on&&P13&&w)){ if(card) card.remove(); document.querySelectorAll(".f0star").forEach(b=>b.remove()); return; }

@@ -630,7 +630,7 @@ td.k,td.n{font:700 18px "Barlow Condensed",Barlow,sans-serif;color:var(--accent)
         <li><b>Altitud de transición, nivel de transición y los reglajes asociados</b>: van en <b>010 Derecho Aéreo</b> y <b>022 Instrumentación</b>, junto con el funcionamiento del barómetro aneroide.</li>
       </ul>
       <div class="key" data-ph="init"><b>Por qué conviene saberlo igual</b>
-        <p>Estos cálculos salen en los tests de base y se usan a diario en vuelo. Están las cuatro preguntas (d27, d28, d29 y d36) en el adaptativo y en el banco completo.</p></div>
+        <p>Estos cálculos salen en los tests de base y se usan a diario en vuelo.</p></div>
     <div class="flag f16t"><b>Trampas de examen</b><ul><li>«<b>De alta a baja, o de calor a frío, cuidado ahí abajo</b>»: el avión va más bajo de lo que marca el altímetro.</li><li>Corrección por temperatura: <b>4 % de la altura por cada 10 °C</b> de desviación ISA; con frío, la altitud verdadera es <b>menor</b> que la indicada.</li><li>Por debajo de la altitud de transición se vuela con <b>QNH</b> (altitudes); por encima, con <b>1013</b> (niveles). Al subir se cambia en la altitud de transición; al bajar, en el nivel de transición.</li></ul></div>
 </div>
   </details>
@@ -706,8 +706,8 @@ td.k,td.n{font:700 18px "Barlow Condensed",Barlow,sans-serif;color:var(--accent)
 </tbody></table></div>
 <div class="flag f16t"><b>Trampas SENASA</b><ul><li>«Altura de la tropopausa en latitudes medias en <b>junio</b>»: en el hemisferio norte es verano → <b>≈ 12 km / 39.000 ft</b> (en invierno ≈ 9 km).</li><li>Temperaturas de la tropopausa: ecuador <b>−75 °C</b>, latitudes medias <b>−56,5 °C</b>, polos <b>−45 °C</b>.</li><li>El argón es el <b>tercer</b> gas y es inerte; el CO₂ es el cuarto.</li></ul></div>
 <div class="mnemo"><b class="mt">💡 Truco ATPL</b><ul><li><b>«8 · 11 · 16»</b> km de polo a ecuador, con <b>−45 · −56 · −75 °C</b>: cada vez más alta y más fría. «<b>Alta y helada en el ecuador</b>».</li><li>Capas: «<b>Baja, sube, baja, sube</b>» (tropo, estrato, meso, termo).</li></ul></div>
-<div class="f0viz" data-viz="atm3d" data-tab="trop"></div>
 </div>
+<div class="f0viz" data-viz="atm3d" data-tab="trop"></div>
 </div>
   </details>
   <details class="lo" id="lo-050.01.02" data-lo="050.01.02">
@@ -834,8 +834,8 @@ Campo a 1.200 ft, QNH 1003  →  AP = 1.200 + 270      = 1.470 ft</span>
 <p>La presión baja de forma <strong>exponencial</strong>: cerca del suelo cambia mucho por cada pie y en altura muy poco, por eso cada hPa «vale» más pies cuanto más alto estás.</p>
 <div class="flag f16t"><b>Pregunta SENASA</b><ul><li>«¿Cuánto hay que subir para que la presión sea <b>la mitad</b> que al nivel del mar?» → <b>≈ 18.000 ft</b> (500 hPa).</li></ul></div>
 <div class="mnemo"><b class="mt">💡 Truco ATPL</b><ul><li>Presiones <b>7-5-3-2-1</b> (cientos de hPa) ↔ altitudes <b>10-18-30-38-53</b> (miles de ft).</li><li>Pies por hPa: <b>27 · 36 · 48</b> (suelo, 700, 500): «<b>27 al mar, 36 a diez mil, 48 a la mitad</b>».</li></ul></div>
-<div class="f0viz" data-viz="atm3d" data-tab="pd"></div>
 </div>
+<div class="f0viz" data-viz="atm3d" data-tab="pd"></div>
 </div>
   </details>
   <details class="lo" id="lo-050.01.04" data-lo="050.01.04">
@@ -1032,8 +1032,8 @@ Campo a 1.200 ft, QNH 1003  →  AP = 1.200 + 270      = 1.470 ft</span>
 <div class="mnemo"><b class="mt">💡 Truco · regla nemotécnica ATPL</b><ul><li><b>ISA: «15, 1013 y 2 por mil»</b> (versión larga: «<b>15 – 1013 – 2 – 36 – 56</b>») — <b>15 °C</b> y <b>1013,25 hPa</b> al nivel del mar; baja <b>≈ 2 °C cada 1.000 ft</b> (1,98) hasta 11 km (36.090 ft) y se queda en −56,5 °C.</li></ul></div><div class="atplx" data-ph="atpl"><p class="atag">Temario ATPL · SENASA</p>
 <h4>Practica con la ISA</h4>
 <p>Calculadora de desviación ISA, altitud de presión, altitud de densidad y altitud verdadera, con el ejercicio de clase y la pregunta trampa ya cargados.</p>
-<div class="f0viz" data-viz="atm3d" data-tab="calc"></div>
 </div>
+<div class="f0viz" data-viz="atm3d" data-tab="calc"></div>
 </div>
   </details>
 </section>
@@ -6268,8 +6268,8 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 })();
 </script>
 <script src="../viz16.js?v=3f8f4cfe" defer></script>
-<script src="../viz3d.js?v=e82cb7c1" defer></script>
+<script src="../viz3d.js?v=4bcfb64c" defer></script>
 <script src="../labs.js?v=7496b38f" defer></script>
 <script src="../std.js?v=3"></script>
-<script src="../sub.js?v=12"></script>
+<script src="../sub.js?v=13"></script>
 </body></html>
