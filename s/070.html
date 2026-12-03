@@ -403,7 +403,7 @@ body .wrap .card{padding-left:14px;padding-right:14px}
    <tr><td>VMC / IMC</td><td>Visibilidad, distancia a nubes y techo <b>iguales o mejores</b> que los mínimos = VMC; por debajo = IMC.</td></tr>
    <tr><td>RVR</td><td>Lo que ve el piloto <b>sobre el eje de pista</b>: marcas o luces.</td></tr>
    <tr><td>Aerodrome Operating Minima</td><td>Despegue: RVR/visibilidad. Precisión y APV: + <b>DA/H</b>. No precisión: + <b>MDA/H</b>.</td></tr>
-   <tr><td>CAT I</td><td>Aproximación de precisión con <b>DH ≥ 200 ft</b> y <b>RVR ≥ 550 m</b> (o visibilidad ≥ 800 m).</td></tr>
+   <tr><td>CAT I</td><td>Aproximación de precisión con <b>DH ≥ 200 ft</b> y <b>RVR ≥ 550 m</b><span data-ph="atpl"> (o visibilidad ≥ 800 m)</span>.</td></tr>
    <tr><th colspan="2">Navegación</th></tr>
    <tr><td>RNAV</td><td>Por <b>cualquier trayectoria deseada</b> dentro de la cobertura de ayudas o de equipos autónomos.</td></tr>
    <tr><td>PBN</td><td>RNAV con <b>requisitos de performance</b> (accuracy, integrity, continuity, availability, functionality).</td></tr>
@@ -418,7 +418,7 @@ body .wrap .card{padding-left:14px;padding-right:14px}
    <tr><td>Error</td><td><b>Acción u omisión</b> de la tripulación que lleva a desviarse.</td></tr>
    <tr><td>T/E management</td><td><b>Detectar y responder</b> con contramedidas.</td></tr>
   </table></div>
-  <div class="mnemo"><b class="mt">💡 Truco de examen</b><ul><li><b>«CAT I = 2-5-5»</b>: <b>200 ft</b> de DH y <b>550 m</b> de RVR. Ojo: si una opción dice 800 m, eso es <b>visibilidad</b>, no RVR.</li><li>Escalera para más adelante: cada categoría baja la DH y el RVR (CAT I → CAT II → CAT III); la primera, siempre 200 ft y 550 m.</li></ul></div>
+  <div class="mnemo"><b class="mt">💡 Truco de examen</b><ul><li><b>«CAT I = 2-5-5»</b>: <b>200 ft</b> de DH y <b>550 m</b> de RVR.<span data-ph="atpl"> Ojo: si una opción dice 800 m, eso es <b>visibilidad</b>, no RVR.</span></li><li data-ph="atpl">Escalera: cada categoría baja la DH y el RVR (CAT I → CAT II → CAT III); la primera, siempre 200 ft y 550 m.</li></ul></div>
 
   <h4>Alternate aerodromes</h4>
   <div class="svgbox" id="svgAlternates"></div>
@@ -2841,7 +2841,7 @@ const PROFEQ = [
  ["ob02", "071.01.02", "n", "brief", "The passenger briefing on the location and use of oxygen equipment is required:", ["Before take-off, for flights where supplemental oxygen may be required", "When reaching FL140", "Only after an actual depressurisation", "During the descent"], "Arriba no hay tiempo (TUC muy corto): se explica before take-off."],
  ["ob03", "071.01.02", "n", "navlights", "At night, an aircraft approaching head-on passes on your right-hand side. Which navigation light do you see?", ["Green", "Red", "White", "Red and white"], "Al pasar por tu derecha, tú quedas a su derecha: ves su starboard, que es verde."],
  ["ob04", "071.01.02", "n", "navlights", "At night you see only a red light on another aircraft at your level, slightly to your left. The other aircraft is most likely:", ["Showing you its port side, crossing from your left towards your right", "Moving away from you, tail towards you", "Showing you its starboard side", "Approaching head-on"], "Solo roja = ves su port (lado izquierdo): cruza por delante de izquierda a derecha. Solo blanca = cola; roja y verde = de frente."],
- ["ob05", "071.01.01", "n", "catI", "The minimum RVR for a CAT I precision approach is:", ["550 m", "300 m", "800 m", "175 m"], "CAT I: RVR ≥ 550 m (o visibilidad ≥ 800 m) con DH ≥ 200 ft. 800 m es visibilidad, no RVR."],
+ ["ob05", "071.01.01", "n", "catI", "The minimum RVR for a CAT I precision approach is:", ["550 m", "300 m", "800 m", "175 m"], "CAT I: RVR ≥ 550 m con DH ≥ 200 ft («2-5-5»)."],
  ["ob06", "071.01.01", "n", "catI", "A precision approach with a DH of 200 ft and an RVR of 550 m is classified as:", ["CAT I", "CAT II", "CAT IIIA", "A non-precision approach"], "200 ft y 550 m son exactamente los mínimos de CAT I («2-5-5»)."]
 ];
 // ★ OJO: lo que el profesor remarcó (apuntes) y las variantes del trial y del PDF sobre esos mismos puntos
