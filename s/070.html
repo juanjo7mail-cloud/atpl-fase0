@@ -403,6 +403,7 @@ body .wrap .card{padding-left:14px;padding-right:14px}
    <tr><td>VMC / IMC</td><td>Visibilidad, distancia a nubes y techo <b>iguales o mejores</b> que los mínimos = VMC; por debajo = IMC.</td></tr>
    <tr><td>RVR</td><td>Lo que ve el piloto <b>sobre el eje de pista</b>: marcas o luces.</td></tr>
    <tr><td>Aerodrome Operating Minima</td><td>Despegue: RVR/visibilidad. Precisión y APV: + <b>DA/H</b>. No precisión: + <b>MDA/H</b>.</td></tr>
+   <tr><td>CAT I</td><td>Aproximación de precisión con <b>DH ≥ 200 ft</b> y <b>RVR ≥ 550 m</b> (o visibilidad ≥ 800 m).</td></tr>
    <tr><th colspan="2">Navegación</th></tr>
    <tr><td>RNAV</td><td>Por <b>cualquier trayectoria deseada</b> dentro de la cobertura de ayudas o de equipos autónomos.</td></tr>
    <tr><td>PBN</td><td>RNAV con <b>requisitos de performance</b> (accuracy, integrity, continuity, availability, functionality).</td></tr>
@@ -417,6 +418,7 @@ body .wrap .card{padding-left:14px;padding-right:14px}
    <tr><td>Error</td><td><b>Acción u omisión</b> de la tripulación que lleva a desviarse.</td></tr>
    <tr><td>T/E management</td><td><b>Detectar y responder</b> con contramedidas.</td></tr>
   </table></div>
+  <div class="mnemo"><b class="mt">💡 Truco de examen</b><ul><li><b>«CAT I = 2-5-5»</b>: <b>200 ft</b> de DH y <b>550 m</b> de RVR. Ojo: si una opción dice 800 m, eso es <b>visibilidad</b>, no RVR.</li><li>Escalera para más adelante: cada categoría baja la DH y el RVR (CAT I → CAT II → CAT III); la primera, siempre 200 ft y 550 m.</li></ul></div>
 
   <h4>Alternate aerodromes</h4>
   <div class="svgbox" id="svgAlternates"></div>
@@ -471,21 +473,31 @@ body .wrap .card{padding-left:14px;padding-right:14px}
 
   <h4>Briefing, pasajeros y tripulación</h4>
   <ul>
-    <li><b>Briefing</b>: <b>cinturones · salidas de emergencia · chalecos · oxígeno · resto del equipo de emergencia</b> (y tarjetas de seguridad).</li>
+    <li><b>Briefing</b> a los pasajeros <b>antes del despegue (<i>before take-off</i>)</b>: <b>cinturones · salidas de emergencia · chalecos · oxígeno · resto del equipo de emergencia</b> (y tarjetas de seguridad). Si el vuelo va a niveles altos (p. ej. <b>FL290</b>), la <b>demostración del equipo de oxígeno (<i>oxygen demonstration</i>)</b> también se hace <b>before take-off</b>: no en el rodaje ni al pasar FL100 o FL140.</li>
     <li>Pasajeros con cinturón en <b>despegue, aterrizaje</b>, turbulencia y emergencia. Tripulación en su puesto en despegue y aterrizaje, con cinturón; el piloto, con arnés.</li>
     <li><b>Repostar con pasajeros</b> embarcando, a bordo o desembarcando: solo con el PIC u otra persona cualificada capaz de organizar una evacuación.</li>
     <li>Rodar solo si quien lleva los mandos está <b>autorizado</b> por el propietario, es competente, sabe usar la radio y conoce el aeródromo.</li>
     <li>Antes de volar, el PIC comprueba: aeronavegable y con certificados · instrumentos y equipo · mantenimiento hecho · peso y centrado · carga estibada · no se superan las limitaciones del manual.</li>
   </ul>
+  <div class="mnemo"><b class="mt">💡 Truco de examen</b><ul><li><b>«Las máscaras se explican en tierra: arriba ya no hay tiempo»</b>. Por encima de FL250 el tiempo útil de consciencia (TUC) es de segundos o pocos minutos, así que la demostración va en el briefing <b>before take-off</b>.</li></ul></div>
 
   <h4>Equipo</h4>
   <ul>
     <li><b>En todo vuelo</b>: <b>botiquín</b> accesible · <b>extintor portátil</b> (al menos uno en cabina de pilotos) · asiento y cinturón para cada persona · manual de vuelo · cartas de la ruta <b>y de las posibles desviaciones</b> · procedimientos de <b>interceptación</b> · <b>logbook</b> · <b>fusibles de repuesto</b> si los hay accesibles en vuelo.</li>
     <li><b>VFR</b>: brújula · reloj con segundos · altímetro · anemómetro. <b>IFR</b>: además horizonte, giróscopo direccional, viraje y resbale, VSI, temperatura exterior y anemómetro con calefacción.</li>
-    <li><b>Noche</b>: luces de navegación, <b>luz de aterrizaje</b>, iluminación de instrumentos y de cabina, <b>linterna por puesto</b>. Si falla una luz de navegación: aterrizar en cuanto sea razonablemente posible.</li>
+    <li><b>Noche</b>: luces de navegación (tabla de abajo), <b>luz de aterrizaje</b>, iluminación de instrumentos y de cabina, <b>linterna por puesto</b>. Si falla una luz de navegación: aterrizar en cuanto sea razonablemente posible.</li>
     <li><b>Radio</b>: en IFR y de noche, y en VFR en espacio controlado (clase D por debajo de FL100: basta VHF-COM). Tiene que poder usar <b>121,5 MHz</b>.</li>
     <li><b>Sobre el agua</b>: monomotor más allá de la distancia de planeo → <b>chaleco</b> por persona; a más de <b>50 NM</b> de tierra → chalecos; a más de <b>100 NM (monomotor)</b> o <b>200 NM (multimotor)</b> → <b>balsas</b> y pirotecnia.</li>
   </ul>
+  <h4>Luces de navegación (posición)</h4>
+  <div class="scroll"><table>
+    <tr><th>Luz</th><th>Dónde</th><th>Se ve</th></tr>
+    <tr><td><b style="color:#d32f2f">Roja</b></td><td><b>Port</b> · ala izquierda</td><td>De frente hasta <b>110°</b> por la izquierda</td></tr>
+    <tr><td><b style="color:#2e7d32">Verde</b></td><td><b>Starboard</b> · ala derecha</td><td>De frente hasta <b>110°</b> por la derecha</td></tr>
+    <tr><td><b>Blanca</b></td><td><b>Tail</b> · cola</td><td><b>140°</b> hacia atrás (70° a cada lado)</td></tr>
+  </table></div>
+  <div class="key"><b>Cómo se leen</b>Ves la luz del lado del otro avión que <b>está de cara a ti</b>. Si viene de frente y pasa por tu <b>derecha</b>, tú quedas a su derecha: ves su <b>verde</b>. <b>Roja y verde a la vez</b> = viene de frente (<i>head-on</i>). <b>Solo blanca</b> = le ves la cola: se aleja. De frente, los dos viran a la <b>derecha</b> y os cruzáis ala izquierda con ala izquierda.</div>
+  <div class="mnemo"><b class="mt">💡 Truco de examen</b><ul><li><b>«Port wine is red»</b>: el vino de Oporto (<i>port</i>) es tinto → port = rojo = izquierda.</li><li><b>Left</b> y <b>port</b> tienen 4 letras, y <b>red</b> es más corta que <b>green</b>: la palabra corta va con la corta.</li></ul></div>
 
   <div class="comp"><b>ATPL</b><ul>
     <li><b>Tipos de operación</b>: CAT = transporte comercial, con <b>AOC</b> · NCC = no comercial con aeronave <b>compleja</b> · NCO = no comercial <b>no compleja</b> (aeroclub) · SPO = especializadas. <b>Compleja</b>: más de 5700 kg, o más de 19 asientos, o 2 pilotos mínimos, o reactor, o <b>más de un</b> turbohélice. El tren retráctil no cuenta.</li>
@@ -493,7 +505,7 @@ body .wrap .card{padding-left:14px;padding-right:14px}
     <li><b>Tiempo de vuelo (ORO.FTL)</b>: <i>block time</i> acaba en el aparcamiento con <b>motores parados</b> · FDP básica <b>13 h</b> (se reduce con más de 2 sectores) · ante imprevistos, <b>discreción del comandante</b>.</li>
     <li><b>Tripulación</b>: 1 TCP por cada <b>50 asientos</b> · con más de un TCP, un <b>TCP sénior</b>.</li>
     <li><b>Equipo</b>: ACAS II en turbina de más de <b>5700 kg</b> o más de <b>19 pasajeros</b> · fusibles: <b>10 %</b> de cada valor o 3 · botiquines: 1 por cada 100 asientos · oxígeno NCO por encima de <b>10 000 ft más de 30 min</b> y siempre por encima de <b>13 000 ft</b>.</li>
-    <li><b>Aprobaciones específicas (Part-SPA)</b>: RVSM, LVO (CAT II/III), mercancías peligrosas. <b>DH</b>: CAT I 200 ft · CAT II 100 ft.</li>
+    <li><b>Aprobaciones específicas (Part-SPA)</b>: RVSM, LVO (CAT II/III), mercancías peligrosas. <b>DH</b> de CAT II: 100 ft (la de CAT I, 200 ft y RVR 550 m, en los mínimos de 071.01.01).</li>
     <li><b>Comandante</b>: responsable de todos a bordo desde que embarca hasta que desembarca · puede negar el embarque a quien esté ebrio o drogado · decide sobre los PED · <b>un RA del TCAS manda</b> sobre el ATC (sigue el RA e informa).</li>
     <li><b>A bordo en CAT</b>: copia certificada del AOC, CofA y matrícula originales, AFM, journey log, OFP, seguro. En NCO, también el certificado de ruido.</li>
   </ul></div>
@@ -2824,7 +2836,13 @@ const PROFEQ = [
  ["pf7","060.1","n","night","Which definition of NIGHT is correct?",["From the end of evening civil twilight to the beginning of morning civil twilight","From sunset to sunrise","From the end of nautical twilight to the beginning of morning nautical twilight","From 30 min after sunset to 30 min before sunrise"],"Crepúsculo civil (6°)."],
  ["pf8","060.1","n","night","Civil twilight is measured to the point where:",["The centre of the sun's disc is 6° below the horizon","The upper edge of the sun touches the horizon","The sun is 6° above the horizon","The sun is 18° below the horizon"],"Centro del disco, 6° bajo el horizonte."],
  ["pf9","060.5","n","cls","Fires are classified into how many classes in the course?",["Four: A solids, B liquids, C electrical, D metals","Three: A, B and C","Five: A to E","Two: internal and external"],"Los tipos de fuego."],
- ["pf10","060.8","n","ditch","A pilot must ditch. Where is it best to put the aircraft down?",["Near a ship or in a shipping lane, along the swell if the sea is rough","As far from ships as possible, always into wind","Into the face of the largest swell","In the area that looks calmest from 5000 ft"],"Dónde: cerca de barcos. Cómo: según el mar."]
+ ["pf10","060.8","n","ditch","A pilot must ditch. Where is it best to put the aircraft down?",["Near a ship or in a shipping lane, along the swell if the sea is rough","As far from ships as possible, always into wind","Into the face of the largest swell","In the area that looks calmest from 5000 ft"],"Dónde: cerca de barcos. Cómo: según el mar."],
+ ["ob01", "071.01.02", "n", "brief", "On a flight planned at FL290, when must passengers receive the demonstration of the use of oxygen equipment?", ["Before take-off", "During taxi to the holding point", "When passing FL100", "Only if the cabin altitude exceeds 14 000 ft"], "La demostración va en el briefing a los pasajeros, before take-off. FL100/FL140 no son el momento del briefing."],
+ ["ob02", "071.01.02", "n", "brief", "The passenger briefing on the location and use of oxygen equipment is required:", ["Before take-off, for flights where supplemental oxygen may be required", "When reaching FL140", "Only after an actual depressurisation", "During the descent"], "Arriba no hay tiempo (TUC muy corto): se explica before take-off."],
+ ["ob03", "071.01.02", "n", "navlights", "At night, an aircraft approaching head-on passes on your right-hand side. Which navigation light do you see?", ["Green", "Red", "White", "Red and white"], "Al pasar por tu derecha, tú quedas a su derecha: ves su starboard, que es verde."],
+ ["ob04", "071.01.02", "n", "navlights", "At night you see only a red light on another aircraft at your level, slightly to your left. The other aircraft is most likely:", ["Showing you its port side, crossing from your left towards your right", "Moving away from you, tail towards you", "Showing you its starboard side", "Approaching head-on"], "Solo roja = ves su port (lado izquierdo): cruza por delante de izquierda a derecha. Solo blanca = cola; roja y verde = de frente."],
+ ["ob05", "071.01.01", "n", "catI", "The minimum RVR for a CAT I precision approach is:", ["550 m", "300 m", "800 m", "175 m"], "CAT I: RVR ≥ 550 m (o visibilidad ≥ 800 m) con DH ≥ 200 ft. 800 m es visibilidad, no RVR."],
+ ["ob06", "071.01.01", "n", "catI", "A precision approach with a DH of 200 ft and an RVR of 550 m is classified as:", ["CAT I", "CAT II", "CAT IIIA", "A non-precision approach"], "200 ft y 550 m son exactamente los mínimos de CAT I («2-5-5»)."]
 ];
 // ★ OJO: lo que el profesor remarcó (apuntes) y las variantes del trial y del PDF sobre esos mismos puntos
 const PROFE = new Set(["pf1","pf2","pf3","pf4","pf5","pf6","pf7","pf8","pf9","pf10",

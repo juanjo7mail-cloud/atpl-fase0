@@ -487,14 +487,33 @@ body .wrap .card{padding-left:14px;padding-right:14px}
   <div class="comp"><b>ATPL</b><ul>
     <li><b>Expected approach time (EAT)</b>: hora a la que el ATC espera que, tras una espera, el avión deje el punto de espera para aproximar.</li>
     <li><b>Clearance limit</b>: punto hasta el que vale la autorización. <b>Control zone</b> empieza en la superficie; <b>control area</b>, a una altura sobre ella.</li>
-    <li><b>Movement area</b> = manoeuvring area + aprons. <b>Manoeuvring area</b> = pistas y calles, sin plataformas.</li>
   </ul></div>
 </div>
 </details>
 
-<details class="lo atpl" id="lo-090.01.01.02" data-lo="090.01.01.02">
+<details class="lo" id="lo-090.01.01.02" data-lo="090.01.01.02">
 <summary><span class="lonum">090.01.01.02</span><span class="lotitle">Air traffic services (ATS) abbreviations</span></summary>
 <div class="body">
+  <h4>Horas de servicio (AIP, NOTAM)</h4>
+  <div class="scroll"><table class="deftable">
+    <tr><td>H24</td><td>Servicio continuo, <b>día y noche</b></td></tr>
+    <tr><td>HJ</td><td><b>Sunrise to sunset</b>: de día</td></tr>
+    <tr><td>HN</td><td><b>Sunset to sunrise</b>: de noche</td></tr>
+    <tr><td>HO</td><td><b>Service available to meet operational requirements</b>: cuando las operaciones lo necesitan</td></tr>
+    <tr><td>HX</td><td><b>No specific working hours</b>: sin horario fijo</td></tr>
+  </table></div>
+  <div class="mnemo"><b class="mt">💡 Truco de examen</b><ul><li><b>HJ = «Heure Jour»</b> (J de <i>jour</i>, día en francés) · <b>HN = «Heure Nuit»</b> (N de <i>nuit</i> y de <i>night</i>) · <b>HX</b> = la X de la incógnita: sin horario fijo.</li><li><b>HO</b> no es «horario de apertura»: es «según las necesidades operativas» (<i>operational requirements</i>).</li></ul></div>
+  <h4>Siglas de ayudas a la navegación</h4>
+  <div class="scroll"><table class="deftable">
+    <tr><td>ILS</td><td><b>Instrument Landing System</b></td></tr>
+    <tr><td>MLS</td><td><b>Microwave Landing System</b></td></tr>
+    <tr><td>VOR</td><td><b>VHF Omnidirectional Range</b></td></tr>
+    <tr><td>NDB</td><td><b>Non-Directional Beacon</b></td></tr>
+    <tr><td>DME</td><td><b>Distance Measuring Equipment</b></td></tr>
+    <tr><td>MSL <span class="muted">(no es una ayuda)</span></td><td><b>Mean Sea Level</b>: nivel medio del mar</td></tr>
+  </table></div>
+  <div class="mnemo"><b class="mt">💡 Truco de examen</b><ul><li><b>«…LS = Landing System»</b>: ILS y MLS acaban igual porque las dos son sistemas de aterrizaje; solo cambia la primera letra (<b>I</b>nstrument / <b>M</b>icrowave).</li><li><b>MSL</b> tiene las mismas letras en otro orden y es el <b>nivel del mar</b>: si no acaba en «LS», no es un sistema de aterrizaje. El <b>DME</b> mide <b>D</b>istancia; el <b>NDB</b> es la baliza <b>N</b>o <b>D</b>ireccional.</li></ul></div>
+
   <div class="comp"><b>ATPL</b>
   <p style="margin:2px 0">Se dicen <b>letra a letra</b>, salvo las marcadas con <b>*</b>, que se dicen como palabra.</p>
   <div class="scroll"><table class="deftable">
@@ -502,7 +521,6 @@ body .wrap .card{padding-left:14px;padding-right:14px}
     <tr><td>CAVOK*</td><td>Visibilidad, nubes y tiempo presente mejores que los valores prescritos</td></tr>
     <tr><td>AFIS*</td><td>Aerodrome Flight Information Service</td></tr>
     <tr><td>NIL*</td><td>Nada / no tengo nada que enviarte</td></tr>
-    <tr><td>H24</td><td>Servicio continuo, día y noche</td></tr>
     <tr><td>CTR · FIR · ATZ</td><td>Control zone · flight information region · aerodrome traffic zone</td></tr>
     <tr><td>EET · ETA · ETD</td><td>Estimated elapsed time · arrival · departure</td></tr>
     <tr><td>AGL · AMSL</td><td>Sobre el suelo · sobre el nivel medio del mar</td></tr>
@@ -523,11 +541,12 @@ body .wrap .card{padding-left:14px;padding-right:14px}
     <tr><td class="n">QTE</td><td>Marcación verdadera <b>desde</b> la estación</td><td>Verdadero · desde</td></tr>
   </table></div>
   <ul>
-    <li><b>Truco:</b> M y T = magnético y verdadero (true); «hacia» = QDM y QUJ, «desde» = QDR y QTE. QDR = QDM ± 180° y QTE = QUJ ± 180°.</li>
+    <li>QDR = QDM ± 180° y QTE = QUJ ± 180°.</li>
     <li>Se pide en <b>inglés normal</b>, sin alfabeto aeronáutico («request QDM», «request true bearing»), y <b>el indicativo va siempre al final</b>: «Request QDM, GBNKD».</li>
     <li data-ph="atpl">Clases de marcación VDF: A ±2° · B ±5° · C ±10° · D peor que C.</li>
     <li data-ph="atpl">QNH y QFE: reglaje para leer la elevación (altitud) · presión en el aeródromo (altura).</li>
   </ul></div>
+<div class="mnemo"><b class="mt">💡 Truco de examen</b><ul><li><b>«QD = maGnético»</b>: los que empiezan por <b>QD</b> (QDM, QDR) son <b>magnéticos</b>; <b>QU</b> y <b>QT</b> (QUJ, QTE) son <b>verdaderos</b> (la T de QTE es de <i>True</i>).</li><li><b>«R y E se van, M y J vienen»</b>: Q<b>DR</b> = <b>R</b>adial y QT<b>E</b> = <b>E</b>xit van <b>FROM</b> (desde) la estación; QD<b>M</b> y QU<b>J</b> van <b>TO</b> (hacia) la estación.</li></ul></div>
 <div class="flag f16t"><b>Trampas de examen</b><ul><li><b>QDM</b>: rumbo magnético <b>hacia</b> la estación. <b>QDR</b>: marcación magnética <b>desde</b> la estación. <b>QTE</b>: marcación verdadera desde la estación. <b>QUJ</b>: rumbo verdadero hacia ella.</li><li>QDM y QDR difieren en <b>180°</b>.</li></ul></div>
 </div>
 </details>
@@ -538,7 +557,8 @@ body .wrap .card{padding-left:14px;padding-right:14px}
   <div class="profe"><b>★ IMPORTANTE</b><ul>
     <li>Las <b>categorías de mensajes</b>, ordenadas por <b>importancia</b>.</li>
   </ul></div>
-  <div class="key"><b>Orden de prioridad</b>Distress · Urgency · Direction finding · Flight safety · Meteorological · Flight regularity. Truco: «<b>M</b>i <b>Ú</b>ltimo <b>D</b>ía <b>S</b>iempre <b>M</b>e <b>R</b>elaja».</div>
+  <div class="key"><b>Orden de prioridad</b>Distress · Urgency · Direction finding · Flight safety · Meteorological · Flight regularity.</div>
+  <div class="mnemo"><b class="mt">💡 Truco de examen</b><ul><li>«<b>M</b>i <b>Ú</b>ltimo <b>D</b>ía <b>S</b>iempre <b>M</b>e <b>R</b>elaja» = <b>M</b>AYDAY · <b>U</b>rgency · <b>D</b>irection finding · <b>S</b>afety · <b>M</b>eteo · <b>R</b>egularity: de la vida al horario.</li></ul></div>
   <div class="vis" id="visCat"><b>Ordénalas · toca de la más a la menos prioritaria</b>
     <div class="ladder2" id="catLadder"></div>
     <div class="row"><button class="btn sec sm" id="catReset">Otra vez</button><span class="muted small" id="catMsg"></span></div>
@@ -548,11 +568,12 @@ body .wrap .card{padding-left:14px;padding-right:14px}
     <tr><td class="n">1</td><td><b>Distress</b></td><td>MAYDAY</td><td>Peligro grave o inminente, necesita ayuda inmediata</td></tr>
     <tr><td class="n">2</td><td><b>Urgency</b></td><td>PAN PAN · PAN PAN MEDICAL</td><td>Afecta a la seguridad, sin ayuda inmediata; incluye transportes sanitarios</td></tr>
     <tr><td class="n">3</td><td><b>Direction finding</b></td><td>–</td><td>Comunicaciones de radiogoniometría (VDF)</td></tr>
-    <tr><td class="n">4</td><td><b>Flight safety</b></td><td>–</td><td>Lo de control: de interés inmediato para un avión en vuelo o a punto de salir</td></tr>
+    <tr><td class="n">4</td><td><b>Flight safety</b></td><td>–</td><td>Lo de control: <b>clearances, instructions</b>, <b>movement and control messages</b>, planes de vuelo y <b>peticiones a ATC</b> («request radar vectors to avoid weather»): de interés inmediato para un avión en vuelo o a punto de salir</td></tr>
     <tr><td class="n">5</td><td><b>Meteorological</b></td><td>–</td><td>Informes, pronósticos y avisos</td></tr>
     <tr><td class="n">6</td><td><b>Flight regularity</b></td><td>–</td><td>Instalaciones, cambios de pasaje o tripulación, aterrizajes no rutinarios, piezas</td></tr>
   </table></div>
   <div class="trap"><b>Trampa:</b> son <b>6</b> categorías (el temario dice «5 grupos» pero lista 6). La meteo va <b>por debajo</b> de la seguridad de vuelo.</div>
+  <div class="flag f16t"><b>Trampas de examen</b><ul><li>«<b>Request radar vectors to avoid weather</b>» es <b>flight safety</b>: es una petición a ATC. No es <i>meteorological</i> (aunque diga «weather»), ni <i>direction finding</i>, ni un «service message».</li><li>Sin MAYDAY ni PAN PAN en las opciones, la más prioritaria es <b>direction finding</b>.</li></ul></div>
 </div>
 </details>
 
@@ -763,6 +784,9 @@ body .wrap .card{padding-left:14px;padding-right:14px}
   <tr><td>Company dispatch</td><td><b>DISPATCH</b></td></tr>
   <tr><td>Aeronautical station</td><td><b>RADIO</b></td></tr>
   </table></div>
+  <div class="key"><b>Movement area y manoeuvring area</b><b>Manoeuvring area</b> = pistas + calles de rodaje (sin plataformas). <b>Movement area</b> = manoeuvring area + <b>aprons</b> (plataformas). <b>GROUND</b> (surface movement control) lleva el rodaje; <b>TOWER</b> (aerodrome control), la pista y el circuito; <b>DELIVERY</b> solo da la autorización de ruta.</div>
+  <div class="mnemo"><b class="mt">💡 Truco de examen</b><ul><li>Por orden de vuelo: «<b>Delivery te da el papel, Ground te mueve, Tower te suelta, Approach te acerca y Control te lleva en ruta</b>». <b>Information</b> = FIS (solo informa) · <b>Radio</b> = estación aeronáutica.</li></ul></div>
+  <div class="flag f16t"><b>Trampas de examen</b><ul><li>«La dependencia que controla el tráfico en el <b>movement area</b>» = <b>GROUND</b>, no DELIVERY: DELIVERY no controla movimiento.</li><li><b>INFORMATION</b> es FIS, no control: no da autorizaciones.</li></ul></div>
 </div>
 </details>
 
@@ -1294,7 +1318,7 @@ const SEED = {"updatedAt": "2026-10-21T12:48:07.575Z", "attempts": [], "generate
 const SUB = [
  ["090.01.01.01","B1",3,"Meanings and significance","COM-2","part"],
  ["090.01.01.03","B1",2,"Q-code groups commonly used in RT air-ground communications","","atpl"],
- ["090.01.01.02","B1",1,"Air traffic services (ATS) abbreviations","","atpl"],
+ ["090.01.01.02","B1",1,"Air traffic services (ATS) abbreviations","COM-2","part"],
  ["090.01.01.04","B1",1,"Categories of messages","COM-2","full"],
  ["090.02.01.07","B2",6,"RT call signs for aircraft including use of abbreviated call signs","COM-1","full"],
  ["090.02.01.05","B2",5,"Standard words and phrases","COM-1 y 2","part"],
@@ -1527,7 +1551,17 @@ const NEWQ = [
  ["if2","","a","ifrfail","IFR communication failure: if possible, land within ___ of the ETA or EAT.",["30 minutes","7 minutes","15 minutes","1 hour"],"En los 30 min siguientes."],
  ["ar1","","a","airep","Which phenomenon requires a special air-report?",["Severe turbulence","Light rain","Moderate tailwind","Scattered cumulus"],"Turbulencia, engelamiento u onda fuertes, granizo, polvo, ceniza."],
  ["tc6","","a","tcas","When following a TCAS RA, the pilot reports:",["TCAS RA","Unable, traffic","Avoiding, traffic","Traffic in sight"],"«TCAS RA»; al terminar «clear of conflict, returning to…»."],
- ["df1","","a","defsatpl","The movement area of an aerodrome includes:",["The manoeuvring area and the aprons","Only the runways","Only the taxiways","Only the aprons"],"Movement = manoeuvring + aprons."]
+ ["df1","","a","defsatpl","The movement area of an aerodrome includes:",["The manoeuvring area and the aprons","Only the runways","Only the taxiways","Only the aprons"],"Movement = manoeuvring + aprons."],
+ ["cb01", "090.01.01.04", "n", "cat", "A pilot transmits \"REQUEST RADAR VECTORS TO AVOID WEATHER\". This message is classified as:", ["A flight safety message", "A meteorological message", "A flight regularity message", "A communication relating to direction finding"], "Es una petición a ATC que afecta a la seguridad del vuelo: flight safety. Que diga «weather» no la convierte en mensaje meteorológico."],
+ ["cb02", "090.01.01.04", "n", "cat", "Which message has the highest priority?", ["Communication relating to direction finding", "Flight safety message", "Meteorological message", "Flight regularity message"], "Orden: Distress > Urgency > Direction finding > Flight safety > Meteorological > Flight regularity. Sin MAYDAY ni PAN PAN, la más alta es DF."],
+ ["cb03", "090.02.01.06", "n", "station", "The call sign suffix of the unit providing surface movement control on the movement area is:", ["GROUND", "DELIVERY", "TOWER", "APRON"], "Surface movement control = GROUND. DELIVERY solo da autorizaciones; TOWER lleva la pista y el circuito."],
+ ["cb04", "090.02.01.06", "n", "station", "The call sign suffix \"INFORMATION\" identifies:", ["Flight information service", "Clearance delivery", "Area control centre", "Aeronautical station"], "INFORMATION = FIS. El ACC es CONTROL y la estación aeronáutica es RADIO."],
+ ["cb05", "090.01.01.02", "n", "abbrats", "In the AIP, a service shown with the abbreviation HN is available:", ["From sunset to sunrise", "From sunrise to sunset", "24 hours", "With no specific working hours"], "HN = sunset to sunrise (Heure Nuit). HJ = sunrise to sunset (Heure Jour)."],
+ ["cb06", "090.01.01.02", "n", "abbrats", "The abbreviation HX means:", ["No specific working hours", "Sunrise to sunset", "Service available to meet operational requirements", "24-hour service"], "HX = no specific working hours (la X de la incógnita). «Operational requirements» es HO."],
+ ["cb07", "090.01.01.02", "n", "abbrats", "The abbreviation MLS stands for:", ["Microwave landing system", "Mean sea level", "Minimum landing speed", "Magnetic landing sector"], "MLS = Microwave Landing System, de la familia de ILS. Mean Sea Level es MSL: las mismas letras en otro orden."],
+ ["cb08", "090.01.01.02", "n", "abbrats", "Which pair is correct?", ["VOR = VHF Omnidirectional Range; NDB = Non-Directional Beacon", "VOR = Visual Omni Radar; NDB = Navigation Distance Beacon", "DME = Direction Measuring Equipment; ILS = Integrated Landing System", "NDB = Non-Distance Beacon; DME = Distance Marker Equipment"], "VOR = VHF Omnidirectional Range · NDB = Non-Directional Beacon · DME = Distance Measuring Equipment · ILS = Instrument Landing System."],
+ ["cb09", "090.01.01.03", "n", "qcode", "The magnetic bearing of the aircraft from the DF station is the:", ["QDR", "QDM", "QTE", "QUJ"], "Magnético → QD_. Desde la estación → R de Radial: QDR."],
+ ["cb10", "090.01.01.03", "n", "qcode", "The true bearing of the aircraft from the station is the:", ["QTE", "QUJ", "QDR", "QDM"], "Verdadero → QT/QU. Desde la estación → E de Exit: QTE. QUJ es la verdadera hacia la estación."]
 ];
 // variantes de las preguntas nuevas: la base y estas se alternan para no memorizar
 const NEWVAR = {
