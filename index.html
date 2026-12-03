@@ -1041,10 +1041,12 @@ function setSaveState(st){
 async function saveSubj(k,v){ STATE[k]=union(v,STATE[k]); lsSet(k,STATE[k]); await cloudSet(k,STATE[k]); renderDash(); renderTabs(); try{ msCheck(); setTimeout(msRank,1500); }catch(e){} }
 
 /* ===================== estadísticas ===================== */
+// progreso separado por plan: con ATPL solo cuentan los intentos hechos con ATPL (ph:"atpl"); con Initial Phase, los demás
+function phOK(a){ let p13=false; try{ p13=localStorage.getItem("f0:plan")==="13"; }catch(e){} return p13 ? a.ph==="atpl" : a.ph!=="atpl"; }
 function attemptsOf(k){
   const st=STATE[k]; if(!st||!Array.isArray(st.attempts)) return [];
   const ign=new Set([...(st.ignored||[]), ...Object.keys(st.ignore||{}).filter(x=>st.ignore[x])]);
-  return st.attempts.filter(a=>a&&a.total>0&&typeof a.pct==="number"&&!a.ignore&&!a.partial&&a.mode!=="voice"&&a.mode!=="atis"&&a.mode!=="global"&&a.mode!=="s15"&&!ign.has(a.id))
+  return st.attempts.filter(a=>a&&phOK(a)&&a.total>0&&typeof a.pct==="number"&&!a.ignore&&!a.partial&&a.mode!=="voice"&&a.mode!=="atis"&&a.mode!=="global"&&a.mode!=="s15"&&!ign.has(a.id))
     .sort((a,b)=>new Date(a.date)-new Date(b.date));
 }
 function summary(k){
@@ -1232,7 +1234,7 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ const p=$("#gaPop
 function dueCount(k){
   const st=STATE[k]; if(!st||!Array.isArray(st.attempts)) return 0;
   const ign=new Set([...(st.ignored||[]),...Object.keys(st.ignore||{}).filter(x=>st.ignore[x])]), by={};
-  st.attempts.filter(a=>a&&!a.ignore&&!a.partial&&a.mode!=="voice"&&a.mode!=="atis"&&!ign.has(a.id)).sort((a,b)=>new Date(a.date)-new Date(b.date)).forEach(a=>(a.items||[]).forEach(it=>{
+  st.attempts.filter(a=>a&&phOK(a)&&!a.ignore&&!a.partial&&a.mode!=="voice"&&a.mode!=="atis"&&!ign.has(a.id)).sort((a,b)=>new Date(a.date)-new Date(b.date)).forEach(a=>(a.items||[]).forEach(it=>{
     if(!it||!it.q) return; const s=by[it.q]||(by[it.q]={box:0,fail:false,t:0});
     if(it.ok){ if(s.fail) s.box=Math.min(4,s.box+1); } else { s.fail=true; s.box=0; } s.t=new Date(a.date).getTime(); }));
   const IV=[1,3,7,14], now=Date.now(); let n=0;

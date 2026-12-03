@@ -2466,7 +2466,7 @@ function buildBank(){
 }
 const byId = id => BANK.find(q=>q[0]===id);
 const sortedAttempts = () => [...(state.attempts||[])].sort((a,b)=>new Date(a.date)-new Date(b.date));
-const included = () => sortedAttempts().filter(a=>!(state.excluded||{})[a.id]);
+const included = () => sortedAttempts().filter(a=>!(state.excluded||{})[a.id]&&!a.ignore);   // a.ignore: filtro por plan (sub.js)
 
 // ---------- estadísticas ----------
 function stats(){
@@ -4350,6 +4350,6 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 <script src="../viz3d.js?v=4bcfb64c" defer></script>
 <script src="../labs.js?v=7496b38f" defer></script>
 <script src="../std.js?v=3"></script>
-<script src="../sub.js?v=13"></script>
+<script src="../sub.js?v=14"></script>
 </body>
 </html>

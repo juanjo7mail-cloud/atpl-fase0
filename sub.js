@@ -127,6 +127,20 @@ function nameOf(code){ const d=document.getElementById("lo-"+code)||document.get
 function starBtn(code){ const w=WK(), on=!!(w&&w.has(PAGE,code)); return `<button type="button" class="f0star${on?" on":""}" data-star="${code}" aria-pressed="${on}" title="${on?"Quitar de mis temas flojos":"Marcar como tema flojo"}">${on?"★":"☆"}</button>`; }
 
 function amp(){ if(!P13) return; const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); let n; const hit=[]; while((n=w.nextNode())){ if(/ampliaci[oó]n ATPL/i.test(n.textContent)&&!/Incluir/.test(n.textContent)) hit.push(n.parentElement); } hit.forEach(e=>{ if(e&&e.closest("#notes,#map,#examBar,#test")&&!e.closest("#incTrial")) e.classList.add("f0p13-hide"); }); }
+// Progreso separado por plan: los intentos hechos con ATPL llevan ph:"atpl". Con ATPL solo cuentan esos (empieza en 0 %);
+// con Initial Phase, solo los demás. No se borra nada: al volver a Initial Phase reaparece su progreso.
+// El filtro es un «ignore» calculado y no enumerable, así que no se guarda ni pisa el «no contar» que marque el alumno.
+const PH_T0=Date.now();
+function phMark(){ let st=null; try{ st=window.eval("state"); }catch(e){} if(!st||!Array.isArray(st.attempts)) return; const p13=plan13();
+  st.attempts.forEach(a=>{ if(!a||typeof a!=="object") return;
+    if(p13&&a.ph===undefined&&a.date&&Date.parse(a.date)>=PH_T0) a.ph="atpl";
+    const d=Object.getOwnPropertyDescriptor(a,"ignore"); if(d&&!d.get&&d.value) return;   // descartado a mano por el alumno
+    if(d&&d.get) return;
+    Object.defineProperty(a,"ignore",{configurable:true,enumerable:false,
+      get(){ return plan13()?this.ph!=="atpl":this.ph==="atpl"; },
+      set(v){ Object.defineProperty(this,"ignore",{value:v,writable:true,enumerable:true,configurable:true}); }}); }); }
+function phHook(){ ["stats","saveState","included","countedAttempts"].forEach(n=>{ const f=get(n); if(typeof f!=="function"||f.__ph) return;
+  const w=function(){ try{ phMark(); }catch(e){} return f.apply(this,arguments); }; w.__ph=1; window["__ph_"+n]=w; try{ window.eval(n+"=__ph_"+n); }catch(e){} }); try{ phMark(); }catch(e){} }
 // ATPL: el temario se lee como un manual continuo. Fuera las etiquetas «ATPL», «ATPL:» y el prefijo «ATPL ·» de los títulos de caja
 function clean(){ if(!P13) return; const N=document.getElementById("notes")||document.body;
   N.querySelectorAll(".comp>b:first-child,.atplbox>b:first-child").forEach(b=>{ if(b.dataset.f0c) return; b.dataset.f0c=1; const t=(b.textContent||"").trim(); let m;
@@ -196,7 +210,7 @@ function bgs(){ if(document.getElementById("f0bgs")) return; const nav=document.
   const d=document.createElement("div"); d.id="f0bgs"; d.setAttribute("data-ph","atpl");
   d.innerHTML=`<a href="${BGS}" target="_blank" rel="noopener noreferrer" title="Banco oficial de preguntas de Bristol Ground School (se abre en otra pestaña)">Abrir banco BGS ↗</a>`;
   nav.parentNode.insertBefore(d,nav.nextSibling); }
-function init(){ try{ bgs(); }catch(e){} set(isAdmin()); try{ const X=document.getElementById("examBar"); if(X) new MutationObserver(()=>{ if(on&&P13&&!X._f0w){ X._f0w=1; requestAnimationFrame(()=>{ X._f0w=0; weakUI(); }); } }).observe(X,{childList:true}); }catch(e){} }
+function init(){ try{ bgs(); }catch(e){} try{ phHook(); }catch(e){} setTimeout(()=>{ try{ phHook(); }catch(e){} },1500); setInterval(()=>{ try{ phMark(); }catch(e){} },1000); set(isAdmin()); try{ const X=document.getElementById("examBar"); if(X) new MutationObserver(()=>{ if(on&&P13&&!X._f0w){ X._f0w=1; requestAnimationFrame(()=>{ X._f0w=0; weakUI(); }); } }).observe(X,{childList:true}); }catch(e){} }
 if(document.readyState==="complete") setTimeout(init,60); else addEventListener("load",()=>setTimeout(init,60));
 // la sesión puede llegar después de cargar la página
 let n=0; const iv=setInterval(()=>{ if(isAdmin()&&!on) set(true); if(++n>60) clearInterval(iv); },500);
