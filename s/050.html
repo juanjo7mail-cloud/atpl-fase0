@@ -4935,10 +4935,13 @@ function selectSim(n, incAtpl, incComp){
   return picked.sort((a,b)=> SUBORDER.indexOf(a[1])-SUBORDER.indexOf(b[1]));
 }
 const __t25=(a,st)=>window.__deckPick?window.__deckPick(a,st,25,"trial"):shuffle(a).slice(0,25);   // trial: 25 por test sacadas de un mazo barajado (tools/rot/rot.js): no se repite ninguna hasta agotar el banco
+// en ATPL, las preguntas de las clases de ATPL cuentan como «de examen» para el filtro F0HOT (Trial y Adaptativo)
+function isExam(q){ try{ return document.documentElement.classList.contains("p13") && q[3]==="atm"; }catch(e){ return false; } }
+(function(){ try{ const P0=priority; priority=function(q,st){ let p=P0(q,st); try{ if(isExam(q) && !(st&&st.q&&st.q[q[0]])) p+=2; }catch(e){} return p; }; }catch(e){} })();   // en ATPL, lo nuevo de clase sale antes
 function selectQuestions(mode, lo, incAtpl, incComp, simLen){
   const st = stats();
   if(mode==="sim")   return selectSim(simLen==="half"?42:EXAM_N, incAtpl, incComp);
-  if(mode==="trial") return __t25(BANK.filter(q=>(q[2]==="t"||q[2]==="m"||q[2]==="s") && (incAtpl || !q[7])), st);
+  if(mode==="trial") return __t25(BANK.filter(q=>((q[2]==="t"||q[2]==="m"||q[2]==="s") && (incAtpl || !q[7])) || (incAtpl && q[3]==="atm")), st);
   if(mode==="foto")  return shuffle(BANK.filter(q=>q[2]==="p" && (incAtpl || !q[7]))).slice(0,15);   // 15 por test (nunca 28)
   if(mode==="simb"){   // los 12 símbolos + lectura de la carta SIGWX de bajo nivel hasta 15 (nunca menos de 10)
     const y = shuffle(BANK.filter(q=>q[2]==="y" && (incAtpl || !q[7]))), bb = new Set();
@@ -6271,5 +6274,5 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 <script src="../viz3d.js?v=4bcfb64c" defer></script>
 <script src="../labs.js?v=7496b38f" defer></script>
 <script src="../std.js?v=3"></script>
-<script src="../sub.js?v=14"></script>
+<script src="../sub.js?v=15"></script>
 </body></html>

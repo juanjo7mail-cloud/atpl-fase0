@@ -113,7 +113,15 @@ const CSS=`#f0sub{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:
 .f0sub-msg{color:#E8BF45;opacity:1}
 .f0sub-off{display:none!important}
 .f0sub-short{display:none}
-html.f0p13 #hotCard,html.f0p13 #failCard,html.f0p13 .pill.at,html.f0p13 .f0p13-hide{display:none!important}
+html.f0p13 #hotCard,html.f0p13 #failCard,html.f0p13 .pill.at,html.f0p13 .tag.at,html.f0p13 .f0p13-hide{display:none!important}
+#notes .f0ck{background:color-mix(in srgb,var(--ok) 9%,transparent)!important;border-left:3px solid var(--ok)!important}
+#notes .f0ck>b:first-child{color:var(--ok)!important;display:block;margin-bottom:2px}
+#notes .f0ck:not(.f0gen){background:none!important;border-left:2px solid var(--line,rgba(127,127,127,.35))!important;padding:2px 0 2px 12px!important}
+#notes .f0ck:not(.f0gen)>b:first-child{color:var(--ink,inherit)!important}
+#notes .f0ck ul{margin:4px 0;padding-left:18px}
+#notes .mnemo{background:color-mix(in srgb,#6a4fa0 9%,transparent)!important;border-left:3px solid #6a4fa0!important}
+#notes .mnemo .mt{color:#6a4fa0!important}
+[data-theme="dark"] #notes .mnemo{border-left-color:#b9a3e8!important}[data-theme="dark"] #notes .mnemo .mt{color:#b9a3e8!important}
 html.p13 .atplx{border:0!important;background:none!important;padding:0!important;margin:0!important;border-radius:0!important}
 html.p13 .atplx>.atag{display:none!important}
 html.p13 .comp,html.p13 .atplbox{background:none!important;border:0!important;padding:0!important;border-radius:0!important;font-size:inherit!important}
@@ -141,6 +149,22 @@ function phMark(){ let st=null; try{ st=window.eval("state"); }catch(e){} if(!st
       set(v){ Object.defineProperty(this,"ignore",{value:v,writable:true,enumerable:true,configurable:true}); }}); }); }
 function phHook(){ ["stats","saveState","included","countedAttempts"].forEach(n=>{ const f=get(n); if(typeof f!=="function"||f.__ph) return;
   const w=function(){ try{ phMark(); }catch(e){} return f.apply(this,arguments); }; w.__ph=1; window["__ph_"+n]=w; try{ window.eval(n+"=__ph_"+n); }catch(e){} }); try{ phMark(); }catch(e){} }
+// Recuadros unificados (todas las asignaturas): «★ IMPORTANTE», «Clave», «Regla» y «★ OJO» pasan a ser un solo tipo,
+// «★ Clave de examen»; las contiguas del mismo bloque se funden en una. El amarillo queda solo para «⚠️ Trampas de examen»,
+// y todas las trampas de un mismo bloque se juntan en una caja. No toca ejemplos resueltos, dudas frecuentes ni trucos.
+function boxes(){ const N=document.getElementById("notes"); if(!N||N.dataset.f0bx) return; N.dataset.f0bx=1;
+  const ttl=el=>{ const b=el.firstElementChild; return b&&b.tagName==="B"?b:null; };
+  const ph=el=>el.getAttribute("data-ph")||"";
+  const asList=el=>{ let ul=[...el.children].find(c=>c.tagName==="UL"); if(ul) return ul; const b=ttl(el); ul=document.createElement("ul"); const li=document.createElement("li");
+    const nodes=[...el.childNodes].filter(n=>n!==b); nodes.forEach(n=>li.appendChild(n)); const f=li.firstChild; if(f&&f.nodeType===3){ f.nodeValue=f.nodeValue.replace(/^\s+/,"").replace(/^\p{Ll}/u,c=>c.toUpperCase()); } if((li.textContent||"").trim()) ul.appendChild(li); el.appendChild(ul); return ul; };
+  const absorb=(a,b)=>{ const ul=asList(a), u2=asList(b); [...u2.children].forEach(li=>ul.appendChild(li)); b.remove(); };
+  const GEN=/^(★\s*)?(IMPORTANTE|OJO\b.*|Clave|Regla)\s*:?$/i;
+  N.querySelectorAll(".profe:not(.ejr),.key:not(.ejr)").forEach(el=>{ el.classList.add("f0ck"); const b=ttl(el); if(b&&GEN.test((b.textContent||"").trim())){ b.textContent="★ Clave de examen"; el.classList.add("f0gen"); } });
+  N.querySelectorAll(".f0gen").forEach(el=>{ if(!el.isConnected) return; let n=el.nextElementSibling; while(n&&n.classList.contains("f0gen")&&ph(n)===ph(el)){ const nx=n.nextElementSibling; absorb(el,n); n=nx; } });
+  const TRX=/^(⚠️\s*)?Trampa/i;
+  N.querySelectorAll(".flag,.trap").forEach(el=>{ const b=ttl(el); if(b&&TRX.test((b.textContent||"").trim())){ b.textContent="⚠️ Trampas de examen"; el.classList.add("f0tr"); } });
+  const seen=new Map();
+  const p13=plan13(); N.querySelectorAll(".f0tr").forEach(el=>{ const k=p13?(el.closest(".body")||el.parentElement):el.parentElement; let m=seen.get(k); if(!m){ m={}; seen.set(k,m); } const key=ph(el); if(m[key]&&m[key].isConnected) absorb(m[key],el); else m[key]=el; }); }
 // ATPL: el temario se lee como un manual continuo. Fuera las etiquetas «ATPL», «ATPL:» y el prefijo «ATPL ·» de los títulos de caja
 function clean(){ if(!P13) return; const N=document.getElementById("notes")||document.body;
   N.querySelectorAll(".comp>b:first-child,.atplbox>b:first-child").forEach(b=>{ if(b.dataset.f0c) return; b.dataset.f0c=1; const t=(b.textContent||"").trim(); let m;
@@ -210,7 +234,7 @@ function bgs(){ if(document.getElementById("f0bgs")) return; const nav=document.
   const d=document.createElement("div"); d.id="f0bgs"; d.setAttribute("data-ph","atpl");
   d.innerHTML=`<a href="${BGS}" target="_blank" rel="noopener noreferrer" title="Banco oficial de preguntas de Bristol Ground School (se abre en otra pestaña)">Abrir banco BGS ↗</a>`;
   nav.parentNode.insertBefore(d,nav.nextSibling); }
-function init(){ try{ bgs(); }catch(e){} try{ phHook(); }catch(e){} setTimeout(()=>{ try{ phHook(); }catch(e){} },1500); setInterval(()=>{ try{ phMark(); }catch(e){} },1000); set(isAdmin()); try{ const X=document.getElementById("examBar"); if(X) new MutationObserver(()=>{ if(on&&P13&&!X._f0w){ X._f0w=1; requestAnimationFrame(()=>{ X._f0w=0; weakUI(); }); } }).observe(X,{childList:true}); }catch(e){} }
+function init(){ try{ boxes(); }catch(e){} try{ bgs(); }catch(e){} try{ phHook(); }catch(e){} setTimeout(()=>{ try{ phHook(); }catch(e){} },1500); setInterval(()=>{ try{ phMark(); }catch(e){} },1000); set(isAdmin()); try{ const X=document.getElementById("examBar"); if(X) new MutationObserver(()=>{ if(on&&P13&&!X._f0w){ X._f0w=1; requestAnimationFrame(()=>{ X._f0w=0; weakUI(); }); } }).observe(X,{childList:true}); }catch(e){} }
 if(document.readyState==="complete") setTimeout(init,60); else addEventListener("load",()=>setTimeout(init,60));
 // la sesión puede llegar después de cargar la página
 let n=0; const iv=setInterval(()=>{ if(isAdmin()&&!on) set(true); if(++n>60) clearInterval(iv); },500);
