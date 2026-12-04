@@ -125,7 +125,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid va
 #brief .bt{display:flex;align-items:center;gap:7px;font:700 17px/1 var(--display);letter-spacing:.8px;color:#FFC94D}
 #brief .bt svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #brief .bc{font:700 12px/1 var(--body);letter-spacing:.4px;padding:3px 7px;border-radius:5px;color:#fff;background:#1F7A4D}
-#brief .bc.MVFR{background:#2F6FD0}#brief .bc.IFR{background:#D23A2F}#brief .bc.LIFR{background:#B02FA5}
+#brief .bc.VMCW{background:#B7791F}#brief .bc.IMC{background:#D23A2F}
 #brief .bd{color:#CFDBE6;font-weight:500}#brief .bd b{color:#fff;font-weight:700}
 #brief .ba{display:inline-flex;align-items:center;gap:5px;font-weight:700}#brief .ba i{width:8px;height:8px;border-radius:50%;background:#5CC98F}#brief .ba.no i{background:#F0827D}
 #brief .bg i{font-style:normal}#brief .bg{margin-left:auto;color:#FFC94D;font:700 15px var(--display);letter-spacing:.6px;white-space:nowrap}
@@ -1262,7 +1262,7 @@ function drawBrief(){
   const ico='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12 21 4l-5 17-4-7-7-2z"/></svg>';
   const paint=()=>{ const d=BR.d, ok=d&&Date.now()-BR.t<30*6e4;
     el.innerHTML=`<button type="button" data-v="ops" aria-label="Open BRIEFING: weather, runway and charts"><span class="sky" aria-hidden="true"></span>`+
-      `<span class="b1"><span class="bt">${ico}BRIEFING · LECU</span><span class="bz" title="Zulu time (UTC)">${zulu()}</span>`+(ok?`<span class="bc ${d.cat}">${d.cat}</span><span class="ba ${d.ad?"":"no"}"><i></i>AD ${d.ad?"OPEN":"CLOSED"}</span>`:"")+`</span>`+
+      `<span class="b1"><span class="bt">${ico}BRIEFING · LECU</span><span class="bz" title="Zulu time (UTC)">${zulu()}</span>`+(ok?`<span class="bc ${d.cat}" title="EASA/SERA: VMC ≥ 5 km and ceiling ≥ 1,500 ft">${d.cat==="VMCW"?"VMC ⚠":d.cat}</span><span class="ba ${d.ad?"":"no"}"><i></i>AD ${d.ad?"OPEN":"CLOSED"}</span>`:"")+`</span>`+
       `<span class="b2">`+(ok?`<span class="bd"><b>${d.temp!=null?Math.round(d.temp)+" °C":"—"}</b> · ${esc(d.wind)} · ${esc(d.vis)}${d.age!=null&&d.age>60?` · <span class="old">${Math.round(d.age/60)} h ago</span>`:""}</span>`:`<span class="bd">Weather, runway & charts for 23 aerodromes</span>`)+`<span class="bg"><i>OPEN </i>→</span></span></button>`; el.hidden=false; skyApply(); };
   paint();
   if(Date.now()-BR.t>5*6e4&&!BR.busy) wxPull(()=>{ if(current==="test") paint(); });

@@ -100,8 +100,11 @@ function windOn(w){   // pista (extremo) con más viento de cara; a igualdad, la
   es.forEach(r=>{ const rel=w.vrb?0:((w.dir-r.hdg)%360+360)%360, a=rel*Math.PI/180; const head=w.vrb?0:Math.cos(a)*v, cross=w.vrb?v:Math.abs(Math.sin(a))*v; const c={end:r,head,cross,side:w.vrb?"":(rel>0&&rel<180?"derecha":"izquierda")}; if(!best||c.head>best.head+0.01||(Math.abs(c.head-best.head)<=0.01&&r.id==="27")) best=c; });
   return best;
 }
-function flightCat(e){ const v=e.vis==null?9999:e.vis, c=e.ceil==null?99999:e.ceil;
-  if(v<1600||c<500) return "LIFR"; if(v<4800||c<1000) return "IFR"; if(v<=8000||c<=3000) return "MVFR"; return "VFR"; }
+/* Categoría EASA/SERA (no FAA): VMC si visibilidad ≥ 5 000 m y techo (BKN/OVC/VV) ≥ 1 500 ft (SERA.5001 y SERA.5005: VFR en CTR).
+   Techo 1 000–1 499 ft con 5 km → VMCW (aviso: sin VFR en una zona de control salvo VFR especial). Visibilidad < 5 000 m o techo < 1 000 ft → IMC. */
+function flightCat(e){ const v=e.cavok?9999:(e.vis==null?9999:e.vis), c=e.cavok?null:e.ceil;
+  if(v<5000||(c!=null&&c<1000)) return "IMC"; if(c!=null&&c<1500) return "VMCW"; return "VMC"; }
+const catTag=c=>c==="VMCW"?"VMC ⚠":c;
 function evalOne(e,mode){
   const solo=mode==="solo", w=windOn(e.wind), vis=e.vis==null?9999:e.vis, vmin=solo?MIN.visSolo:MIN.visFi, cmin=solo?MIN.cigSolo:MIN.cigFi, tmax=solo?MIN.tailSolo:MIN.tailFi;
   const cbts=(e.clouds||[]).some(c=>c.cb==="CB")||(e.wx||[]).some(x=>/TS/.test(x));
@@ -203,7 +206,7 @@ function adState(now){
 /* ---------- textos ---------- */
 const NOTE={LEGT:"No hay METAR de Cuatro Vientos: se usa Getafe (LEGT), a unos 10 km", LEMD:"No hay METAR de Cuatro Vientos: se usa Madrid-Barajas (LEMD), a unos 26 km"};
 const pad3=n=>String(n).padStart(3,"0");
-const CATT={VFR:"Meteo VFR",MVFR:"Meteo VFR marginal",IFR:"Meteo IFR",LIFR:"Meteo IFR bajo"};
+const CATT={VMC:"Vis ≥ 5 km · techo ≥ 1 500 ft",VMCW:"Techo 1 000–1 500 ft · sin VFR en CTR (salvo SVFR)",IMC:"Vis < 5 km o techo < 1 000 ft"};
 function kt(w){ if(!w) return "—"; if(w.spd===0&&!w.gst) return "Calma"; return (w.vrb?"Variable":(pad3(w.dir)+"º"))+" · "+w.spd+" kt"+(w.gst?" (rachas "+w.gst+")":"")+(w.var?" · varía "+w.var[0]+"–"+w.var[1]+"º":""); }
 function visTxt(v){ return v==null?"—":v>=9999?"≥ 10 km":(v>=1000?(v/1000).toFixed(v%1000?1:0).replace(".",",")+" km":v+" m"); }
 function cloudTxt(e){ if(e.cavok) return "CAVOK (sin nubes bajas)"; const c=e.clouds||[]; if(!c.length) return "Sin nubes significativas"; return c.map(x=>(x.t==="VV"?"Cielo oscurecido (VV)":CL[x.t])+" a "+x.h.toLocaleString("es-ES")+" ft"+(x.cb==="CB"?" · cumulonimbus":x.cb==="TCU"?" · cúmulo torreón":"")).join(" · "); }
@@ -301,16 +304,16 @@ const mark=(arr)=>arr.every(Boolean)?'<i class="m ok">✔</i>':arr.some(Boolean)
 function wCompass(w){ const calm=!w||(w.spd===0&&!w.gst), vr=w&&w.vrb;
   return `<svg viewBox="0 0 60 60" width="58" height="58"><circle cx="30" cy="30" r="27" fill="none" stroke="var(--ln)" stroke-width="2"/>${calm?'<text x="30" y="35" text-anchor="middle" font-size="12" font-weight="700" fill="var(--mu)">CALMA</text>':vr?'<text x="30" y="35" text-anchor="middle" font-size="14" font-weight="700" fill="var(--mu)">VRB</text>':`<g transform="rotate(${w.dir+180} 30 30)"><path d="M30 6 L40 42 L30 34 L20 42 Z" fill="var(--ink)"/></g>`}</svg>`; }
 const ageTxt=m=>m<1?"ahora":m<60?m+" min":Math.floor(m/60)+" h "+(m%60?(m%60)+" min":"");
-function decShort(e){ const w=e.wind, ws=!w?"—":(w.spd===0&&!w.gst?"Calma":(w.vrb?"VRB":pad3(w.dir)+"º")+" "+w.spd+(w.gst?"G"+w.gst:"")+" kt");
-  const cl=e.cavok?"CAVOK":((e.clouds||[]).map(x=>x.t+" "+x.h.toLocaleString("es-ES")).join(" · ")||"sin nubes");
-  return ws+" · "+visTxt(e.vis)+((e.wx&&e.wx.length)?" · "+e.wx.map(wxText).join(", "):"")+" · "+cl+" · "+(e.temp!=null?e.temp+"/"+e.dew+" ºC":"")+(e.qnh?" · QNH "+e.qnh:""); }
-function wrow(c,txt,age){ return `<div class="wr"><span class="cc ${c}">${c}</span><span class="wt">${txt}</span>${age==null?"":`<em>${ageTxt(age)}</em>`}</div>`; }
+function decShort(e){ const w=e.wind, ws=!w?"—":(w.spd===0&&!w.gst?"calma":(w.vrb?"variable":pad3(w.dir)+"º")+" "+w.spd+" kt"+(w.gst?", rachas "+w.gst+" kt":"")+(w.var?" (varía "+pad3(w.var[0])+"º–"+pad3(w.var[1])+"º)":""));
+  const cl=e.cavok?"CAVOK":((e.clouds||[]).map(x=>(CL[x.t]||(x.t==="VV"?"Visibilidad vertical":x.t))+" a "+x.h.toLocaleString("es-ES")+" ft"+(x.cb?" "+x.cb:"")).join(" · ")||"sin nubes significativas");
+  return "Viento "+ws+" · Visibilidad "+visTxt(e.cavok?9999:e.vis)+((e.wx&&e.wx.length)?" · "+e.wx.map(wxText).join(", "):"")+" · Nubes: "+cl+(e.ceil!=null?" (techo "+e.ceil.toLocaleString("es-ES")+" ft)":"")+(e.temp!=null?" · Temperatura "+e.temp+" ºC, rocío "+e.dew+" ºC":"")+(e.qnh?" · QNH "+e.qnh+" hPa":"")+(e.trend?" · Tendencia: "+e.trend:""); }
+function wrow(c,txt,age,dec){ return `<div class="wr"><span class="cc ${c}">${catTag(c)}</span><span class="wt">${txt}${dec?`<span class="dec">${dec}</span>`:""}</span>${age==null?"":`<em>${ageTxt(age)}</em>`}</div>`; }
 function tile(h,b,s,x,c){ return `<div class="tl ${c||""}"><small>${h}</small>${x||""}<b>${b}</b>${s?`<span>${s}</span>`:""}</div>`; }
 function fill(){
   const d=S.data, R=S.root; if(!d||!R) return; const now=new Date(), e=d.m, cat=flightCat(e), st=adState(now);
   $("#opAd",R).className="ad "+(st.unk?"unk":st.adOpen?"open":"closed");
   $("#opAd",R).innerHTML=AD.other?(st.unk?`<b>HORARIO ?</b><small>no consta en la AIP</small>`:st.adOpen?`<b>AD ABIERTO</b><small>${st.h&&st.h.mil?"militar · ":""}hasta ${fz24(st.chg)} Z</small>`:`<b>AD CERRADO</b><small>${st.openAt?"abre "+fday(st.openAt,now)+fz(st.openAt)+" Z":"consulta NOTAM"}</small>`):st.open?`<b>AD ABIERTO</b><small>hasta el ocaso · ${fz(st.set)} Z</small>`:`<b>AD CERRADO</b><small>${st.st==="night"?"noche · ocaso "+fz(st.set)+" Z":"abre "+fz(st.openAt)+" Z"}</small>`;
-  const cb=$("#opCat",R); cb.hidden=false; cb.className="cat "+cat; const sn0=sun(now), night=!(sn0.rise&&sn0.set&&now>=sn0.rise&&now<sn0.set); cb.title=night?"Categoría solo por visibilidad y techo de nubes. De noche, el VFR exige habilitación nocturna y aeródromo abierto.":"Categoría por visibilidad y techo de nubes"; cb.innerHTML="<b>"+cat+"</b><small>"+CATT[cat]+(night?" · noche":"")+"</small>"; $("#opTop",R).classList.toggle("cl",AD.other?st.adOpen===false:!st.open);
+  const cb=$("#opCat",R); cb.hidden=false; cb.className="cat "+cat; const sn0=sun(now), night=!(sn0.rise&&sn0.set&&now>=sn0.rise&&now<sn0.set); cb.title=(night?"Criterio EASA/SERA (SERA.5001 y 5005) por visibilidad y techo. De noche, el VFR exige habilitación nocturna y aeródromo abierto.":"Criterio EASA/SERA (SERA.5001 y 5005) por visibilidad y techo de nubes"); cb.innerHTML="<b>"+catTag(cat)+"</b><small>"+CATT[cat]+(night?" · noche":"")+"</small>"; $("#opTop",R).classList.toggle("cl",AD.other?st.adOpen===false:!st.open);
   const age=d.obs?Math.round((now-d.obs)/60000):null;
   const nte=AD.other?(d.mSt&&d.mSt!==AD.icao?"No hay METAR de "+AD.name+": se usa "+d.mSt+(d.mKm?", a unos "+d.mKm+" km":""):""):(NOTE[d.mSt]||"");
   $("#opSub",R).innerHTML=`${nte||d.demo?`<span class="${nte?"old":""}">${nte}${d.demo?' <b class="dm">DATOS DE EJEMPLO</b>':""}</span>`:""}`+(age==null?"":`<span class="${age>75?"old":""}">${age>75?"Dato antiguo · ":"Observado "}${age<1?"ahora":"hace "+age+" min"} · ${fz(d.obs)} Z</span>`)+`<span>☀ Orto ${fz(st.rise)} Z · Ocaso ${fz(st.set)} Z</span>`+(AD.other&&st.h?`<span>Horario AIP (${st.sched==="V"?"verano":"invierno"}) hoy: ${st.today||"cerrado"} Z</span>${st.h.n?`<span class="${st.h.mil?"old":""}">${st.h.n}</span>`:""}`:"")+(AD.other&&st.unk?`<span class="old">Sin horario publicado en la AIP: confirma por teléfono o NOTAM</span>`:"")+((d.tp&&d.tp.station&&(AD.other?d.tp.station!==AD.icao:!/^(LECU|LEVS)$/.test(d.tp.station)))?`<span class="old">TAF de ${d.tp.station==="LEMD"?"Barajas (LEMD)":d.tp.station}${AD.other&&d.tKm?", a unos "+d.tKm+" km":""}</span>`:"");
@@ -323,9 +326,9 @@ function fill(){
    +tile("QNH hPa",e.qnh?String(e.qnh):"—","","","qn");
   const rm=S.rawMode!==false; const cx=$("#opRawT",R); if(cx) cx.checked=rm;
   const hist=(d.hist&&d.hist.length?d.hist:[d.metar]).slice(0,5);
-  $("#opMet",R).innerHTML=hist.map((r,i)=>{ const q=i===0?e:parseMetar(r), ob=obsDate(q,now), ag=ob?Math.round((now-ob)/60000):null; return wrow(flightCat(q),rm?rawHtml(r.replace(/^METAR\s+/,"")):esc(decShort(q)),ag); }).join("")+(!AD.other&&/\sAUTO\s/.test(d.metar)?'<div class="auto">METAR automático: no informa de precipitación (AIP).</div>':"");
+  $("#opMet",R).innerHTML=hist.map((r,i)=>{ const q=i===0?e:parseMetar(r), ob=obsDate(q,now), ag=ob?Math.round((now-ob)/60000):null; return wrow(flightCat(q),rawHtml(r.replace(/^METAR\s+/,"")),ag,esc(decShort(q))); }).join("")+(!AD.other&&/\sAUTO\s/.test(d.metar)?'<div class="auto">METAR automático: no informa de precipitación (AIP).</div>':"");
   const tp=d.tp;
-  $("#opTaf",R).innerHTML=!tp||!d.taf?'<div class="auto">No hay TAF disponible.</div>':(rm?wrow(flightCat(tp.periods[0].e),rawHtml(d.taf.replace(/^TAF\s+(AMD\s+|COR\s+)?/,"")),null):tp.periods.map(p=>`<div class="wr"><span class="cc ${flightCat(p.e)}">${flightCat(p.e)}</span><span class="wt"><b>${esc(p.label)}</b>${p.rng?` <small>${esc(p.rng)}</small>`:""}<br>${esc(decShort(p.e))}</span></div>`).join(""));
+  $("#opTaf",R).innerHTML=!tp||!d.taf?'<div class="auto">No hay TAF disponible.</div>':(wrow(flightCat(tp.periods[0].e),rawHtml(d.taf.replace(/^TAF\s+(AMD\s+|COR\s+)?/,"")),null)+'<div class="tdec">Decodificado · evolución</div>'+tp.periods.map(p=>`<div class="wr"><span class="cc ${flightCat(p.e)}">${catTag(flightCat(p.e))}</span><span class="wt"><b>${esc(p.label)}</b>${p.rng?` <small>${esc(p.rng)}</small>`:""}<br>${esc(decShort(p.e))}</span></div>`).join(""));
   // pista en uso
   const evF=evalOne(e,"fi"), evS=evalOne(e,"solo"), w=evF.w, wind=(e.wind&&!e.wind.vrb&&Math.max(e.wind.spd,e.wind.gst||0)>=3)?w.end:null, live=S.tr?infer(S.tr):null, trf=rwMem(live), act=st.open?(trf?(ends().find(x=>x.id===trf.id)||wind):wind):null;
   let rt;
@@ -518,6 +521,17 @@ function setData(raw){
   S.data={m,tp,hist:raw.metar.hist||null,metar:raw.metar.raw,taf:raw.taf?raw.taf.raw:"",mSt:raw.metar.station,mKm:raw.metar.km||0,tKm:raw.taf?raw.taf.km||0:0,obs:obsDate(m,new Date()),demo:!!raw.demo};
   const er=$("#opErr",S.root); if(er) er.hidden=true; fill(); skyWx();
 }
+/* METAR y TAF crudos (OACI, emitidos por AEMET) de otros aeropuertos, con su decodificación y categoría EASA */
+const XAP=[["LEMD","Madrid-Barajas"],["LETO","Torrejón"],["LEGT","Getafe"],["LEVS","Cuatro Vientos (militar)"],["LEBL","Barcelona-El Prat"],["LEZG","Zaragoza"],["LEVC","Valencia"],["LEMG","Málaga"],["LEAL","Alicante"],["LEBB","Bilbao"],["LEVX","Vigo"],["LEST","Santiago"],["LEVT","Vitoria"],["LEMO","Morón"],["LECO","A Coruña"],["LEPA","Palma de Mallorca"],["LERS","Reus"],["LEGE","Girona"]];
+function xWx(ic){ const R=S.root, box=$("#opX",R); if(!box) return; if(!ic){ box.innerHTML=""; return; }
+  box.innerHTML='<div class="auto">Cargando '+esc(ic)+'…</div>';
+  S.opt.fetchWx(ic).then(r=>{ if(!r||!r.metar&&!r.taf) throw 0; const now=new Date(); let h="";
+    if(r.metar){ const q=parseMetar(r.metar.raw), ob=obsDate(q,now); if(r.metar.station!==ic) h+=`<div class="auto">${esc(ic)} no emite METAR ahora: se muestra ${esc(r.metar.station)}${r.metar.km?" (a unos "+r.metar.km+" NM)":""}.</div>`;
+      h+=wrow(flightCat(q),rawHtml(r.metar.raw.replace(/^METAR\s+/,"")),ob?Math.round((now-ob)/6e4):null,esc(decShort(q))); }
+    if(r.taf){ const t=parseTaf(r.taf.raw); h+=wrow(flightCat(t.periods[0].e),rawHtml(r.taf.raw.replace(/^TAF\s+(AMD\s+|COR\s+)?/,"")),null)+'<div class="tdec">TAF decodificado</div>'+t.periods.map(p=>`<div class="wr"><span class="cc ${flightCat(p.e)}">${catTag(flightCat(p.e))}</span><span class="wt"><b>${esc(p.label)}</b>${p.rng?` <small>${esc(p.rng)}</small>`:""}<br>${esc(decShort(p.e))}</span></div>`).join(""); }
+    else h+='<div class="auto">Sin TAF para este aeropuerto.</div>';
+    if($("#opXs",R)&&$("#opXs",R).value===ic) box.innerHTML=h; })
+  .catch(()=>{ box.innerHTML='<div class="auto">No se ha podido descargar el METAR/TAF. Prueba en un momento.</div>'; }); }
 /* Resumen compacto de LECU para la tarjeta de INICIO (sin pintar OPS). Devuelve {cat,temp,wind,vis,ad,age} o lanza error. */
 function brief(fetchWx){
   return fetchWx().then(r=>{ if(!r||!r.metar) throw 0;
@@ -567,7 +581,7 @@ function loadTr(){
    .then(()=>{ if(!S.root||g!==S.gen) return; drawTraffic(); if(S.data) fill(); });
 }
 const CSS=`.op .wkp{background:transparent;border:0;box-shadow:none}.op .wk{border:1px solid var(--ln);border-left:4px solid var(--k1);background:var(--pn);border-radius:6px;padding:8px 12px;font-size:13px;line-height:1.35;color:var(--ink)}.op .wk.soon{border-left-color:var(--mid);background:var(--midb)}.op .wk.hot{border-left-color:var(--no);background:var(--nob)}.op .wk p{margin:3px 0}.op .wk-t{display:flex;justify-content:space-between;align-items:center;gap:8px}.op .wk-k{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);font-weight:700}.op .wk-x{border:1px solid var(--ln);background:transparent;color:var(--mu);border-radius:5px;font:inherit;font-size:11px;padding:3px 8px;min-height:28px;cursor:pointer}.op .wk-b{display:flex;flex-direction:column;gap:2px;color:var(--mu)}.op .wk-w{color:var(--k2);font-weight:600}.op .wk-l{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:12px}.op .wk-l a{color:var(--k1);font-weight:600}.op .wk-l small{color:var(--mu)}
-.op{--bg:#E6E9EC;--pn:#FFFFFF;--ink:#171C21;--mu:#5E6873;--ln:#D2D7DD;--hd:#1C2128;--am:#FFC400;--vfr:#1E9E44;--mvfr:#2F6FD0;--ifr:#D23A2F;--lifr:#B02FA5;--ok:#1E8A42;--no:#C9372C;--mid:#B7791F;--okb:#E3F3E8;--nob:#FBE5E3;--midb:#FFF1D6;--k1:#0B5CAD;--k2:#8A4B00;--k3:#5A3E9B;--k4:#9A2A2A;--k5:#0B7A6B;
+.op{--bg:#E6E9EC;--pn:#FFFFFF;--ink:#171C21;--mu:#5E6873;--ln:#D2D7DD;--hd:#1C2128;--am:#FFC400;--vfr:#1E9E44;--ifr:#D23A2F;--ok:#1E8A42;--no:#C9372C;--mid:#B7791F;--okb:#E3F3E8;--nob:#FBE5E3;--midb:#FFF1D6;--k1:#0B5CAD;--k2:#8A4B00;--k3:#5A3E9B;--k4:#9A2A2A;--k5:#0B7A6B;
  min-height:65vh;background:var(--bg);color:var(--ink);font:15px/1.45 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif}
 @media (max-width:0px){:root:not([data-theme="light"]) .op{--bg:#0D1013;--pn:#161A1F;--ink:#E6E9EC;--mu:#8E98A3;--ln:#2A3037;--hd:#090B0E;--okb:#12301E;--nob:#3A1917;--midb:#33290F;--ok:#4CC97A;--no:#F0746B;--mid:#E3B341;--k1:#6CB4FF;--k2:#E9A95B;--k3:#B7A2F2;--k4:#F08E8E;--k5:#5CD1BE}
 }
@@ -583,9 +597,8 @@ const CSS=`.op .wkp{background:transparent;border:0;box-shadow:none}.op .wk{bord
 .op .cat,.op .ad{display:flex;flex-direction:column;border-radius:6px;padding:4px 12px;background:var(--vfr);color:#fff;min-width:120px}
 .op .cat b,.op .ad b{font:700 22px/1.1 "Barlow Condensed",Barlow,sans-serif;letter-spacing:.06em}
 .op .cat small,.op .ad small{font:600 12px Barlow,sans-serif;letter-spacing:.03em;opacity:.95}
-.op .cat.MVFR{background:var(--mvfr)}
-.op .cat.IFR{background:var(--ifr)}
-.op .cat.LIFR{background:var(--lifr)}
+.op .cat.VMCW{background:var(--mid)}
+.op .cat.IMC{background:var(--ifr)}
 .op .ad.open{background:#2D3640;border:1px solid #4B5663}
 .op .ad.closed{background:#8E1B1B;border:1px solid #D45A5A}
 .op .ad.unk{background:#4B5663;border:1px solid #7A8794}
@@ -673,9 +686,11 @@ const CSS=`.op .wkp{background:transparent;border:0;box-shadow:none}.op .wk{bord
 .op .tf td small{display:block;color:var(--mu)}
 .op .mn tbody th{font:600 15px Barlow,sans-serif;text-transform:none;letter-spacing:0;color:var(--ink)}
 .op .cc{display:inline-block;font:700 12px Barlow,sans-serif;letter-spacing:.04em;color:#fff;border-radius:4px;padding:2px 7px;background:var(--vfr)}
-.op .cc.MVFR{background:var(--mvfr)}
-.op .cc.IFR{background:var(--ifr)}
-.op .cc.LIFR{background:var(--lifr)}
+.op .cc.VMCW{background:var(--mid)}
+.op .cc.IMC{background:var(--ifr)}
+.op .wr .dec{display:block;margin-top:3px;font:500 12.5px/1.4 Barlow,system-ui,sans-serif;color:var(--mu)}
+.op .opxs{width:100%;max-width:360px;margin:6px 0;font:600 14px Barlow,system-ui,sans-serif;padding:7px 9px;border:1px solid var(--ln);border-radius:6px;background:var(--pn);color:var(--ink)}
+.op .tdec{font:700 10.5px/1 Barlow,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);margin:8px 0 2px}
 .op .m{font-style:normal;font-weight:700;margin-left:4px}
 .op .m.ok{color:var(--ok)}
 .op .m.no{color:var(--no)}
@@ -906,9 +921,8 @@ const CSS=`.op .wkp{background:transparent;border:0;box-shadow:none}.op .wk{bord
 .op .cat::before,.op .ad::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:#35D07F;box-shadow:0 0 8px rgba(53,208,127,.7)}
 .op .cat b,.op .ad b{font:600 19px/1.15 var(--mono);letter-spacing:.06em;color:#6BE3A2}
 .op .cat small,.op .ad small{font:500 10.5px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#A9B8C7;opacity:1}
-.op .cat.MVFR::before{background:#4C9BFF;box-shadow:0 0 8px rgba(76,155,255,.7)}.op .cat.MVFR b{color:#8CC0FF}
-.op .cat.IFR::before,.op .ad.closed::before{background:#FF5A4D;box-shadow:0 0 8px rgba(255,90,77,.7)}.op .cat.IFR b,.op .ad.closed b{color:#FF8B80}
-.op .cat.LIFR::before{background:#E26BD6;box-shadow:0 0 8px rgba(226,107,214,.7)}.op .cat.LIFR b{color:#EFA0E7}
+.op .cat.VMCW::before{background:#FFB020;box-shadow:0 0 8px rgba(255,176,32,.7)}.op .cat.VMCW b{color:#FFC94D}
+.op .cat.IMC::before,.op .ad.closed::before{background:#FF5A4D;box-shadow:0 0 8px rgba(255,90,77,.7)}.op .cat.IMC b,.op .ad.closed b{color:#FF8B80}
 .op .ad.unk::before{background:#F2A900;box-shadow:0 0 8px rgba(242,169,0,.6)}.op .ad.unk b{color:#FFD166}
 .op .op-top .tm small{font:500 10px/1.3 var(--mono);letter-spacing:.16em;color:#C9D5E1;text-shadow:0 1px 3px rgba(0,0,0,.7)}
 .op .op-top .tm b{font:600 32px/1 var(--mono);letter-spacing:0;text-shadow:0 0 10px rgba(242,169,0,.35),0 2px 6px rgba(0,0,0,.6)}
@@ -923,7 +937,7 @@ const CSS=`.op .wkp{background:transparent;border:0;box-shadow:none}.op .wk{bord
 .op .hs{display:flex;align-items:center;gap:10px;margin:14px 0 6px;font:600 11px/1.3 var(--mono);letter-spacing:.16em;color:var(--navy)}
 .op .hs::after{content:"";flex:1;height:1px;background:var(--ln)}
 .op .cc{font:600 11px/1.5 var(--mono);letter-spacing:.06em;border-radius:1px;padding:1px 6px;background:none!important;border:1px solid var(--vfr);color:var(--ok);box-shadow:3px 0 0 var(--vfr) inset;padding-left:9px}
-.op .cc.MVFR{border-color:var(--mvfr);color:#1F56AA;box-shadow:3px 0 0 var(--mvfr) inset}.op .cc.IFR{border-color:var(--ifr);color:#B02A20;box-shadow:3px 0 0 var(--ifr) inset}.op .cc.LIFR{border-color:var(--lifr);color:#8E2485;box-shadow:3px 0 0 var(--lifr) inset}
+.op .cc.VMCW{border-color:var(--mid);color:#8A5A00;box-shadow:3px 0 0 var(--mid) inset}.op .cc.IMC{border-color:var(--ifr);color:#B02A20;box-shadow:3px 0 0 var(--ifr) inset}
 .op .wr{padding:7px 0;border-top:1px solid #DCE1E6}
 .op .wr .wt{font:500 13.5px/1.55 var(--mono)}
 .op .wr em,.op .wr .wt small{font:500 11px var(--mono);color:var(--mu)}
@@ -1181,8 +1195,9 @@ function render(el,opt,keep){
     ${supHTML()}
     ${wkSec()}
     <section class="pn" data-t="res wx"><div class="bd"><div class="tiles strip" id="opTiles"></div>
-     <div class="wh"><b>METAR</b><label class="sw"><input type="checkbox" id="opRawT" checked><i></i>raw mode</label></div><div class="wl" id="opMet"></div>
-     <div class="wh"><b>TAF</b><span class="hz">hora Z</span></div><div class="wl" id="opTaf"></div></div></section>
+     <div class="wh"><b>METAR</b><span class="hz">OACI crudo + decodificado</span></div><div class="wl" id="opMet"></div>
+     <div class="wh"><b>TAF</b><span class="hz">hora Z</span></div><div class="wl" id="opTaf"></div>
+     ${S.opt&&S.opt.fetchWx?`<div class="wh"><b>Otros aeropuertos</b><span class="hz">METAR/TAF OACI (AEMET)</span></div><select class="opxs" id="opXs" aria-label="METAR y TAF de otro aeropuerto"><option value="">Elige un aeropuerto…</option>${XAP.map(a=>`<option value="${a[0]}">${a[0]} · ${a[1]}</option>`).join("")}</select><div class="wl" id="opX"></div>`:""}</div></section>
     <div class="op-hero" data-t="res map">
      <section class="pn op-map"><h2>${AD.short} <small id="opTrSt">tráfico ADS-B…</small></h2><div id="opMap"></div>${mu?chartNote():'<p class="src mapnote" id="opMapNote">AD 2-LECU/LEVS ADC 1.1 (WEF 25-DEC-25, AIRAC AMDT 13/25), parte civil · © ENAIRE. Comprueba siempre la vigente en <a target="_blank" rel="noopener" href="https://aip.enaire.es/AIP/#LECU/LEVS">Cartas AIP ↗</a></p>'}</section>
      <aside class="op-side">
@@ -1220,7 +1235,7 @@ function render(el,opt,keep){
     if(ar){ if(ar.dataset.ic===AD.icao){ dd.hidden=true; $("#opSel",el).setAttribute("aria-expanded","false"); } else pick(ar.dataset.ic); return; }
     if(tab){ showTab(tab.dataset.tab); return; }
   };
-  el.onchange=ev=>{ if(ev.target.id==="opRawT"){ S.rawMode=ev.target.checked; fill(); } };
+  el.onchange=ev=>{ if(ev.target.id==="opRawT"){ S.rawMode=ev.target.checked; fill(); } if(ev.target.id==="opXs") xWx(ev.target.value); };
   if(mu) showTab(tb);
   initMap(); load(); loadTr(); clock(); if(S.opt.fetchNt) loadNt();
   clearInterval(S.clk); S.clk=setInterval(clock,10000); clearInterval(S.t); S.t=setInterval(()=>{ if(S.opt.fetchWx) load(); else if(S.data) fill(); },5*60000);
