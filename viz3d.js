@@ -1200,11 +1200,71 @@ const PLANE=(()=>{ const f=[]; const L=8.5, w=.75;   // avioneta de ala alta esq
 const JET=(()=>{ const f=[], L=16;   // caza esquemático de ala en delta (m), morro en +x
   const q=[[0,.9,0],[0,0,.9],[0,-.9,0],[0,0,-.9]]; for(let i=0;i<4;i++){ const a=q[i], b=q[(i+1)%4]; f.push([[L*.5,0,0],vadd(a,[L*.22,0,0]),vadd(b,[L*.22,0,0])]); f.push([vadd(a,[L*.22,0,0]),vadd(a,[-L*.5,0,0]),vadd(b,[-L*.5,0,0]),vadd(b,[L*.22,0,0])]); }
   f.push([[2,0,0],[-6,0,5],[-7.5,0,5],[-7.5,0,0]]); f.push([[2,0,0],[-6,0,-5],[-7.5,0,-5],[-7.5,0,0]]); f.push([[-4,.6,0],[-7.6,3.4,0],[-8.2,3.4,0],[-8,.6,0]]); f.push([[-5,0,0],[-7.5,0,2.4],[-8,0,2.4],[-8,0,0]]); f.push([[-5,0,0],[-7.5,0,-2.4],[-8,0,-2.4],[-8,0,0]]); return f; })();
+/* constructor de mallas con color por cara (para las escenas detalladas) */
+function mkM(fn){ const F=[]; const add=(pts,c,o)=>{ const f=pts.slice(); f.c=c; if(o) Object.assign(f,o); F.push(f); return f; };
+  const ring=(s,NK,a0)=>Array.from({length:NK},(_,k)=>{ const a=(a0||0)+k*2*Math.PI/NK; return [s[0],s[1]+s[2]*Math.sin(a),s[3]*Math.cos(a)]; });
+  const loft=(S,NK,col,a0)=>{ const RG=S.map(s=>ring(s,NK,a0)); for(let i=0;i<RG.length-1;i++) for(let k=0;k<NK;k++){ const k2=(k+1)%NK, m=(a0||0)+(k+.5)/NK*2*Math.PI; add([RG[i][k],RG[i][k2],RG[i+1][k2],RG[i+1][k]],col(i,Math.sin(m),Math.cos(m))); } return RG; };
+  const shrink=(f,kx,ky)=>{ const c=f.reduce((a,v)=>[a[0]+v[0]/f.length,a[1]+v[1]/f.length,a[2]+v[2]/f.length],[0,0,0]); return f.map(v=>[c[0]+(v[0]-c[0])*kx,c[1]+(v[1]-c[1])*ky,c[2]+(v[2]-c[2])*ky]); };
+  const ngon=(c,r,n,ax)=>Array.from({length:n},(_,k)=>{ const a=k*2*Math.PI/n; return ax==="y"?[c[0]+r*Math.cos(a),c[1],c[2]+r*Math.sin(a)]:[c[0]+r*Math.cos(a),c[1]+r*Math.sin(a),c[2]]; });
+  fn({F,add,ring,loft,shrink,ngon}); return F; }
+/* caza naval (gris naval de dos tonos, tipo Armada): cabina burbuja, LEX, tomas laterales, doble deriva inclinada, estabilizadores, dos toberas y gancho de apontaje. Morro en +x, ~16,5 m */
+const NAVJET=mkM(({add,loft,shrink,ngon})=>{ const G1=[132,140,150], G2=[104,112,122], GB=[158,164,172], DK=[50,54,60], RD=[96,100,106], GL=[34,54,78], NZ=[84,80,76];
+  const FS=[[8.3,.05,.03,.03],[7.3,.06,.30,.30],[5.7,.12,.52,.52],[4.1,.18,.66,.70],[2.2,.2,.72,.95],[.4,.2,.74,1.22],[-2.5,.2,.70,1.28],[-5.2,.2,.62,1.18],[-7.3,.2,.56,1.06]];
+  const RG=loft(FS,10,(i,sn)=>i===0?RD:sn>.35?G2:sn<-.35?GB:G1);
+  add(RG[RG.length-1].slice().reverse(),DK);
+  const topY=x0=>{ for(let i=0;i<FS.length-1;i++){ const a=FS[i], b=FS[i+1]; if(x0<=a[0]&&x0>=b[0]){ const t=(a[0]-x0)/(a[0]-b[0]); return a[1]+a[2]+(b[1]+b[2]-a[1]-a[2])*t; } } return .8; };
+  // cabina burbuja (el parabrisas, más claro)
+  const CS=[[5.1,.02,.26],[4.3,.40,.42],[3.1,.56,.46],[1.9,.44,.42],[1.0,.08,.30]].map(c=>Array.from({length:5},(_,k)=>{ const a=k*Math.PI/4; return [c[0],topY(c[0])-.04+c[1]*Math.sin(a),c[2]*Math.cos(a)]; }));
+  for(let i=0;i<CS.length-1;i++) for(let k=0;k<4;k++) add([CS[i][k],CS[i][k+1],CS[i+1][k+1],CS[i+1][k]],i===0?[64,92,122]:GL,{g:1});
+  [-1,1].forEach(sd=>{
+    // ala trapezoidal en flecha (tres tiras) con escarapela roja y amarilla
+    const W=[[1.2,-4.6,1.15],[-.6,-4.9,2.5],[-2.1,-5.1,3.9],[-3.6,-5.3,5.3]];
+    for(let i=0;i<3;i++){ const a=W[i], b=W[i+1]; const f=add([[a[0],.05,sd*a[2]],[b[0],.05,sd*b[2]],[b[1],.05,sd*b[2]],[a[1],.05,sd*a[2]]],G1);
+      if(i===2) f.dc=[[ngon([-4.3,.06,sd*4.45],.48,10,"y"),[190,22,32]],[ngon([-4.3,.06,sd*4.45],.32,10,"y"),[236,184,20]],[ngon([-4.3,.06,sd*4.45],.15,10,"y"),[190,22,32]]]; }
+    add([[4.4,.16,sd*.55],[1.2,.07,sd*1.2],[1.2,.07,sd*.85]],G2);   // LEX
+    add([[1.9,.36,sd*1.02],[1.9,.36,sd*1.48],[1.9,-.3,sd*1.48],[1.9,-.3,sd*1.02]],[22,24,28]);   // boca de la toma
+    add([[1.9,.36,sd*1.48],[-1.6,.36,sd*1.36],[-1.6,-.3,sd*1.36],[1.9,-.3,sd*1.48]],G1);
+    add([[1.9,-.3,sd*1.02],[1.9,-.3,sd*1.48],[-1.6,-.3,sd*1.36],[-1.6,-.3,sd*1.0]],GB);
+    add([[-5.0,.15,sd*1.0],[-6.9,.15,sd*3.4],[-7.9,.15,sd*3.4],[-7.5,.15,sd*1.0]],G2);   // estabilizador
+    add([[-3.8,.72,sd*.72],[-5.9,3.45,sd*1.62],[-7.3,3.45,sd*1.62],[-6.8,.72,sd*.72]],G2);   // deriva inclinada hacia fuera
+    add([[-2.5,.06,sd*5.32],[-5.5,.06,sd*5.32],[-5.5,-.16,sd*5.32],[-2.5,-.16,sd*5.32]],[214,216,218]);   // misil de punta de ala
+    // tobera
+    const N=[[-7.25,.2,.47,.47],[-8.2,.2,.41,.41]].map(q=>[q[0],q[1],q[2],q[3]]), RN=N.map(q=>Array.from({length:8},(_,k)=>{ const a=k*Math.PI/4; return [q[0],q[1]+q[2]*Math.sin(a),sd*.52+q[3]*Math.cos(a)]; }));
+    for(let k=0;k<8;k++){ const k2=(k+1)%8; add([RN[0][k],RN[0][k2],RN[1][k2],RN[1][k]],NZ); }
+    add(RN[1].slice(),[30,24,20]); });
+  add([[-6.6,-.32,.06],[-7.9,-.55,.06],[-7.9,-.55,-.06],[-6.6,-.32,-.06]],[70,72,76]);   // gancho de apontaje
+});
+NAVJET.L={g:[-4.6,.06,5.36],r:[-4.6,.06,-5.36],w:[-7.6,.9,0],land:[5.6,-.4,0],gear:[[5.2,-.45,0,5.2,-1.55,0],[-1.6,-.4,1.4,-1.6,-1.6,1.55],[-1.6,-.4,-1.4,-1.6,-1.6,-1.55]],noz:[[-8.25,.2,.52],[-8.25,.2,-.52]]};
+/* reactor civil regional (blanco con franja azul): ala baja en flecha, motores bajo las alas y cola convencional. Morro en +x, ~22 m */
+const CIVJET=mkM(({add,loft,shrink})=>{ const WH=[236,238,242], LG=[198,204,212], BL=[30,80,160], DK=[40,46,56], EN=[180,186,194];
+  const FS=[[11,.0,.05,.05],[10.2,.05,.62,.62],[8.6,.12,1.18,1.18],[6.5,.12,1.4,1.38],[-4,.12,1.4,1.38],[-7.5,.35,1.05,1.0],[-10.4,.85,.32,.30]];
+  const RG=loft(FS,12,(i,sn)=>sn<-.45?LG:WH);
+  add(RG[RG.length-1].slice().reverse(),LG);
+  [-1,1].forEach(sd=>{
+    const W=[[2.6,-1.6,1.3],[1.0,-2.3,4.6],[-.6,-3.0,7.9],[-2.2,-3.6,11.2]];
+    for(let i=0;i<3;i++){ const a=W[i], b=W[i+1]; add([[a[0],-.7,sd*a[2]],[b[0],-.45,sd*b[2]],[b[1],-.45,sd*b[2]],[a[1],-.7,sd*a[2]]],LG); }
+    add([[-6.6,.6,sd*1.0],[-8.9,.75,sd*4.6],[-10.0,.75,sd*4.6],[-9.6,.6,sd*1.0]],WH);   // estabilizador
+    // motor bajo el ala
+    const ES=[[2.8,-1.25,.62,.62],[-.4,-1.25,.62,.62],[-1.5,-1.25,.42,.42]], RE=ES.map(q=>Array.from({length:8},(_,k)=>{ const a=k*Math.PI/4; return [q[0],q[1]+q[2]*Math.sin(a),sd*4.4+q[3]*Math.cos(a)]; }));
+    for(let i=0;i<2;i++) for(let k=0;k<8;k++){ const k2=(k+1)%8; add([RE[i][k],RE[i][k2],RE[i+1][k2],RE[i+1][k]],i?LG:EN); }
+    add(RE[0].slice(),DK); });
+  add([[-5.2,1.3,0],[-9.0,4.6,0],[-10.4,4.6,0],[-10.0,.9,0]],BL);   // deriva azul
+});
+(()=>{ // franja azul y ventanas de cabina sobre las caras laterales y delanteras del fuselaje
+  const isFus=f=>f.length===4&&f.c&&(f.c[0]===236||f.c[0]===198)&&Math.abs(f[0][0]-f[2][0])>.5;
+  CIVJET.forEach(f=>{ if(!isFus(f)) return; const ym=(f[0][1]+f[1][1]+f[2][1]+f[3][1])/4, zm=Math.abs(f[0][2]+f[1][2]+f[2][2]+f[3][2])/4, xm=(f[0][0]+f[2][0])/2;
+    if(zm>.9&&ym>-.2&&ym<.5&&xm<8) f.dc=[[f.map(v=>[v[0],ym-.12+(v[1]-ym)*.35,v[2]]),[30,80,160]]];
+    if(xm>8&&xm<9.8&&ym>.35&&zm>.15) f.dc=[[f.map(v=>[v[0],ym+(v[1]-ym)*.55,v[2]]),[34,44,58]]]; }); })();
+CIVJET.L={g:[-3.65,-.45,11.25],r:[-3.65,-.45,-11.25],w:[-10.5,.85,0],bt:[-1,1.55,0],bb:[-1,-1.32,0],land:[[1.6,-.85,2.2],[1.6,-.85,-2.2]],gear:[[8.4,-1.1,0,8.4,-2.5,0],[-1.6,-1.0,2.4,-1.6,-2.6,2.5],[-1.6,-1.0,-2.4,-1.6,-2.6,-2.5]]};
 /* pinta una malla: pos, rumbo (rad, 0 = +x, positivo hacia −z), cabeceo y alabeo; devuelve también los puntos de las luces */
 function meshDraw(x,P,M,pos,yaw,pit,rol,K,col,lit,d,out){ const cy=Math.cos(yaw), sy=Math.sin(yaw), cp=Math.cos(pit), sp=Math.sin(pit), cr=Math.cos(rol), sr=Math.sin(rol);
   const T=p=>{ let [a,b,c]=[p[0]*K,p[1]*K,p[2]*K]; let b1=b*cr-c*sr, c1=b*sr+c*cr; b=b1; c=c1; let a1=a*cp-b*sp, b2=a*sp+b*cp; a=a1; b=b2; return [pos[0]+a*cy+c*sy,pos[1]+b,pos[2]-a*sy+c*cy]; };
-  const fs=M.map(f=>{ const w=f.map(T), q=w.map(P); if(q.some(v=>!v)) return null; const n=vnorm(vcross(vsub(w[1],w[0]),vsub(w[2],w[0]))); return {q,z:q.reduce((s,v)=>s+v[2],0)/q.length,sh:.55+.45*Math.abs(vdot(n,vnorm([-.3,.9,.4])))}; }).filter(Boolean);
-  if(out) out.push(...fs.map(f=>({z:f.z,f:()=>{ x.beginPath(); f.q.forEach((v,i)=>i?x.lineTo(v[0],v[1]):x.moveTo(v[0],v[1])); x.closePath(); x.fillStyle=`rgb(${col.map(v=>v*f.sh*lit|0)})`; x.fill(); }})));
+  const fs=M.map(f=>{ const w=f.map(T), q=w.map(P); if(q.some(v=>!v)) return null; const n=vnorm(vcross(vsub(w[1],w[0]),vsub(w[2],w[0]))); return {q,z:q.reduce((s,v)=>s+v[2],0)/q.length,sh:.55+.45*Math.abs(vdot(n,vnorm([-.3,.9,.4]))),c:f.c||col,g:f.g,dc:f.dc&&f.dc.map(e=>[e[0].map(p=>P(T(p))),e[1]])}; }).filter(Boolean);
+  const poly=q=>{ x.beginPath(); q.forEach((v,i)=>i?x.lineTo(v[0],v[1]):x.moveTo(v[0],v[1])); x.closePath(); };
+  if(out) out.push(...fs.map(f=>({z:f.z,f:()=>{ poly(f.q); const k=f.sh*lit, c=f.c; x.fillStyle=`rgb(${c[0]*k|0},${c[1]*k|0},${c[2]*k|0})`; x.fill();
+    if(f.c!==col){ x.strokeStyle=x.fillStyle; x.lineWidth=.7; x.stroke(); }   // sin rendijas entre caras de la malla detallada
+    if(f.g){ const b=f.q.reduce((a,v)=>[Math.min(a[0],v[0]),Math.min(a[1],v[1]),Math.max(a[2],v[0]),Math.max(a[3],v[1])],[1e9,1e9,-1e9,-1e9]), gr=x.createLinearGradient(b[0],b[1],b[2],b[3]); gr.addColorStop(0,`rgba(255,255,255,${.28*lit})`); gr.addColorStop(.45,"rgba(255,255,255,0)"); gr.addColorStop(1,`rgba(255,255,255,${.12*lit})`); x.fillStyle=gr; poly(f.q); x.fill(); }
+    if(f.dc) for(const e of f.dc){ if(e[0].some(v=>!v)) continue; const cc=e[1], kk=Math.max(.35,f.sh)*Math.max(lit,.08); poly(e[0]); x.fillStyle=`rgb(${cc[0]*kk|0},${cc[1]*kk|0},${cc[2]*kk|0})`; x.fill(); } }})));
   return T; }
 const glowAt=(x,q,c,r,a)=>{ if(!q) return; const g=x.createRadialGradient(q[0],q[1],0,q[0],q[1],r); g.addColorStop(0,c); g.addColorStop(.25,c); g.addColorStop(1,"rgba(0,0,0,0)"); x.globalAlpha=a==null?1:a; x.fillStyle=g; x.beginPath(); x.arc(q[0],q[1],r,0,7); x.fill(); x.globalAlpha=1; };
 
@@ -1401,43 +1461,76 @@ init(el){
   const u=shell(el,this.t,"Vista desde la cabina del avión interceptado con el caza interceptor maniobrando",ctl,this.cap);
   let sr=1, my=0, night=0, T=0, qm=false;
   const S=orbit(u.c,{yaw:-30,pit:4,ar:.58,hmin:280,hmax:460,pmin:-25,pmax:40,ky:.35,draw}); S.anim=true;
+  let cut=0, chase=false;   // chase: vista desde el caza (detrás y a la izquierda del civil) mientras el interceptado responde con las series 4, 5 y 6
+  const NL=NAVJET.L, CL=CIVJET.L;
+  const lights=(x,P,body,L,on,rad,d)=>{ if(!on) return; glowAt(x,P(body(L.g)),"rgba(60,255,120,1)",rad*d,1); glowAt(x,P(body(L.r)),"rgba(255,60,50,1)",rad*d,1); glowAt(x,P(body(L.w)),"rgba(255,255,255,1)",rad*.8*d,1); };
+  const gearDraw=(x,P,body,G,k,night,d)=>{ if(k<=.02) return; x.strokeStyle=night?"#2a2d33":"#24272c"; x.lineWidth=2.2*d; for(const g of G){ const a=P(body([g[0],g[1],g[2]])), b=P(body([g[0],g[1]+(g[4]-g[1])*k,g[2]+(g[5]-g[2])*k])); if(a&&b){ x.beginPath(); x.moveTo(a[0],a[1]); x.lineTo(b[0],b[1]); x.stroke(); x.fillStyle="#15171a"; x.beginPath(); x.arc(b[0],b[1],Math.max(1.2,2.6*d*k*Math.min(1,60/b[2])),0,7); x.fill(); } } };
+  function sky(x,W,H,hy,roll){ const sk=x.createLinearGradient(0,0,0,H); if(night){ sk.addColorStop(0,"#02040b"); sk.addColorStop(1,"#0c1626"); } else { sk.addColorStop(0,"#3f78b8"); sk.addColorStop(1,"#c9dcec"); } x.fillStyle=sk; x.fillRect(0,0,W,H);
+    x.save(); x.translate(W/2,hy); x.rotate(roll); x.fillStyle=night?"#05080c":"#6f8d55"; x.fillRect(-W*1.5,0,W*3,H*2); x.restore();
+    if(night){ x.fillStyle="#fff"; for(let i=0;i<70;i++){ x.globalAlpha=.25+.6*((i*37)%10)/10; x.fillRect(((i*73.7)%1+i*.618)%1*W,((i*31)%17)/17*hy*.95,S.dp,S.dp); } x.globalAlpha=1; } }
   // cámara de cabina: tú vuelas hacia +x a 100 kt; el interceptor se mueve respecto a ti
-  function draw(S,dt,t){ const x=S.x, W=S.W, H=S.H, d=S.dp, F=Math.min(W,H)*1.05; T+=dt;
+  function draw(S,dt,t){ const x=S.x, W=S.W, H=S.H, d=S.dp, F=Math.min(W,H)*1.05; T+=dt; cut=Math.max(0,cut-dt*2.2);
+    x.setTransform(1,0,0,1,0,0);
+    if(chase) drawChase(x,W,H,d,F); else drawCockpit(x,W,H,d,F);
+    tag(x,W/2,18*d,(chase?"VISTA DESDE EL CAZA · ":"")+(night?"DE NOCHE":"DE DÍA"),{dp:d,fs:11,al:"c",c:"#ffd24d"});
+    if(cut>0){ x.setTransform(1,0,0,1,0,0); x.fillStyle=`rgba(0,0,0,${(cut*.85).toFixed(3)})`; x.fillRect(0,0,W,H); }
+    return true; }
+  function drawCockpit(x,W,H,d,F){
     const yw=S.yaw*R, pt=S.pit*R, rollMe=(my===0&&(T%12)>7&&(T%12)<10&&sr!==3)?Math.sin(T*4)*.25:0;   // tu respuesta: alabeo
     const cy=Math.cos(yw), sy=Math.sin(yw), cp=Math.cos(pt), sp=Math.sin(pt), cr=Math.cos(rollMe), srr=Math.sin(rollMe);
     const P=p=>{ let X=p[0]*cy+p[2]*sy, Z=-p[0]*sy+p[2]*cy, Y=p[1]; const X2=X*cp+Y*sp, Y2=-X*sp+Y*cp; X=X2; Y=Y2; if(X<1) return null; let sx=Z/X*F, sy2=Y/X*F; const a=sx*cr-sy2*srr, b=sx*srr+sy2*cr; return [W/2+a,H*.45-b,X]; };
-    x.setTransform(1,0,0,1,0,0);
-    // cielo, horizonte y suelo
-    const hz=P([1e5,-1200,0]), hy=hz?hz[1]:H*.5; const sk=x.createLinearGradient(0,0,0,H); if(night){ sk.addColorStop(0,"#02040b"); sk.addColorStop(1,"#0c1626"); } else { sk.addColorStop(0,"#3f78b8"); sk.addColorStop(1,"#c9dcec"); } x.fillStyle=sk; x.fillRect(0,0,W,H);
-    x.save(); x.translate(W/2,hy); x.rotate(rollMe); x.fillStyle=night?"#05080c":"#6f8d55"; x.fillRect(-W*1.5,0,W*3,H*2); x.restore();
-    if(night){ x.fillStyle="#fff"; for(let i=0;i<70;i++){ x.globalAlpha=.25+.6*((i*37)%10)/10; x.fillRect(((i*73.7)%1+i*.618)%1*W,((i*31)%17)/17*hy*.95,d,d); } x.globalAlpha=1; }
-    // pista delante y abajo (para la Serie 3 y la 4)
-    const rwy=[[3200,-1200,-25],[5200,-1200,-25],[5200,-1200,25],[3200,-1200,25]].map(P); if(rwy.every(Boolean)&&(sr===3||my===4)){ x.fillStyle=night?"#1a1e24":"#3c4046"; x.beginPath(); rwy.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.closePath(); x.fill(); if(night) for(let i=0;i<=10;i++) for(const zz of [-25,25]){ const q=P([3200+i*200,-1200,zz]); glowAt(x,q,"#ffe9a8",3*d,1); } }
-    // interceptor
-    const ph=T%12; let pos, hd=0, pi=0, rl=0, gear=false, nav=true, flash=false, land=false;
+    const hz=P([1e5,-1200,0]); sky(x,W,H,hz?hz[1]:H*.5,rollMe);
+    // pista delante y abajo (para la Serie 3)
+    const rwy=[[3200,-1200,-25],[5200,-1200,-25],[5200,-1200,25],[3200,-1200,25]].map(P); if(rwy.every(Boolean)&&sr===3){ x.fillStyle=night?"#1a1e24":"#3c4046"; x.beginPath(); rwy.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.closePath(); x.fill(); if(night) for(let i=0;i<=10;i++) for(const zz of [-25,25]){ const q=P([3200+i*200,-1200,zz]); glowAt(x,q,"#ffe9a8",3*d,1); } }
+    // interceptor (caza naval)
+    const ph=T%12; let pos, hd=0, pi=0, rl=0, gear=false, flash=false, land=false;
     if(sr===1){ pos=[60,8,-25]; if(ph<7){ rl=Math.sin(T*5)*.45; flash=true; } else { const k2=sst(7,12,ph); hd=k2*.6; pos=[60+k2*40,8,-25-k2*70]; } }
     else if(sr===2){ pos=[60,8,-25]; if(ph>3){ const k2=sst(3,7,ph); hd=k2*1.7; pi=k2*.5; rl=-k2*1.0; pos=[60+k2*60,8+k2*90,-25-k2*80]; } }
     else { gear=true; land=true; const k2=sst(0,12,ph); pos=[70+k2*2000,8-k2*700,-25+k2*10]; pi=-.12; }
-    const Wv=[]; const body=meshDraw(x,P,JET,pos,hd,pi,rl,1,night?[16,18,22]:[150,158,168],1,d,Wv);
+    const Wv=[]; const body=meshDraw(x,P,NAVJET,pos,hd,pi,rl,1,[132,140,150],night?.13:1,d,Wv);
     Wv.sort((a,b)=>b.z-a.z).forEach(o=>o.f());   // más lejos primero (aquí z = distancia)
-    if(gear){ for(const g of [[3,-1.6,0],[-2,-1.6,2.2],[-2,-1.6,-2.2]]){ const a=P(body([g[0],0,g[2]])), b=P(body(g)); if(a&&b){ x.strokeStyle=night?"#333":"#222"; x.lineWidth=2*d; x.beginPath(); x.moveTo(a[0],a[1]); x.lineTo(b[0],b[1]); x.stroke(); } } }
-    // luces del interceptor
+    if(gear) gearDraw(x,P,body,NL.gear,1,night,d);
     const irr=flash?(((Math.sin(T*7.3)+Math.sin(T*3.1)+Math.sin(T*11.7))>.6)):true;
-    if(nav&&irr){ glowAt(x,P(body([-6.5,0,5])),"rgba(60,255,120,1)",(night?16:9)*d,1); glowAt(x,P(body([-6.5,0,-5])),"rgba(255,60,50,1)",(night?16:9)*d,1); glowAt(x,P(body([-8.2,3.4,0])),"rgba(255,255,255,1)",(night?12:7)*d,1); }
-    if(land) glowAt(x,P(body([8,-.5,0])),"rgba(255,250,220,1)",(night?30:18)*d,1);
-    // tu morro y tus puntas de ala (para tus señales)
-    const myOn=my===5?Math.floor(T*1.2)%2===0:my===6?((Math.sin(T*9.1)+Math.sin(T*4.3))>.4):true;
+    lights(x,P,body,NL,irr,night?16:9,d);
+    if(land) glowAt(x,P(body(NL.land)),"rgba(255,250,220,1)",(night?30:18)*d,1);
+    // tu morro y tus puntas de ala
     x.save(); x.translate(W/2,H); x.rotate(rollMe); x.fillStyle=night?"#0a0e13":"#d9dde3"; x.beginPath(); x.moveTo(-W*.6,0); x.lineTo(-W*.6,-H*.1); x.lineTo(-W*.08,-H*.16); x.lineTo(W*.08,-H*.16); x.lineTo(W*.6,-H*.1); x.lineTo(W*.6,0); x.closePath(); x.fill(); x.restore();
-    if(myOn){ glowAt(x,[W*.04,H*.88],"rgba(255,60,50,1)",14*d,1); glowAt(x,[W*.96,H*.88],"rgba(60,255,120,1)",14*d,1); if(my) glowAt(x,[W/2,H*.86],"rgba(255,250,220,1)",22*d,1); }
-    if(my===4&&gear===false) tag(x,W/2,H*.08,"tú: tren arriba y destellos de luces de aterrizaje sobre la pista",{dp:d,fs:11.5,al:"c",c:"#ffd24d"});
-    tag(x,W/2,18*d,night?"DE NOCHE":"DE DÍA",{dp:d,fs:11,al:"c",c:"#ffd24d"});
-    return true; }
+    glowAt(x,[W*.04,H*.88],"rgba(255,60,50,1)",14*d,1); glowAt(x,[W*.96,H*.88],"rgba(60,255,120,1)",14*d,1); }
+  // vista desde el caza: el civil delante y a la derecha, haciendo su señal; el caza en primer plano
+  function drawChase(x,W,H,d,F){
+    const G=-450, CY=0, cyc=my===4?20:12, tau=T%cyc;
+    const FP=[-34,5+Math.sin(T*.9)*.4,-16], C=[FP[0]-20,FP[1]+7,FP[2]+3], by=Math.atan2(-C[2],-C[0])/R-8, bp=Math.atan2(-C[1],Math.hypot(C[0],C[2]))/R+(my===4?-6:0);
+    const yw=(by+S.yaw)*R, pt=(bp+S.pit)*R, cy=Math.cos(yw), sy=Math.sin(yw), cp=Math.cos(pt), sp=Math.sin(pt);
+    const P=p=>{ const vx=p[0]-C[0], vy=p[1]-C[1], vz=p[2]-C[2]; const X=vx*cy+vz*sy, Z=-vx*sy+vz*cy, X2=X*cp+vy*sp, Y2=-X*sp+vy*cp; if(X2<1) return null; return [W/2+Z/X2*F,H*.5-Y2/X2*F,X2]; };
+    const hz=P([C[0]+1e5*cy,G,C[2]+1e5*sy]); sky(x,W,H,hz?hz[1]:H*.5,0);
+    // pista que pasa por debajo (Serie 4): el civil vuela a 1 000–2 000 ft sobre ella
+    let over=false;
+    if(my===4){ const xa=500-200*tau, L=3000; over=xa<0&&xa+L>0; const x0=Math.max(xa,C[0]+60), q=x0<xa+L?[[x0,G,-30],[xa+L,G,-30],[xa+L,G,30],[x0,G,30]].map(P):[null];
+      if(q.every(Boolean)){ x.fillStyle=night?"#1a1e24":"#41454b"; x.beginPath(); q.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.closePath(); x.fill(); }
+      for(let i=0;i<=L;i+=150){ const a=P([xa+i,G,0]), b=P([xa+i+70,G,0]); if(a&&b&&!night){ x.strokeStyle="rgba(255,255,255,.8)"; x.lineWidth=Math.max(1,d*600/a[2]); x.beginPath(); x.moveTo(a[0],a[1]); x.lineTo(b[0],b[1]); x.stroke(); }
+        if(night) for(const zz of [-30,30]) glowAt(x,P([xa+i,G,zz]),"#ffe9a8",Math.max(1.5,3*d*700/Math.max(700,Math.abs(xa+i-C[0])+400)),1); } }
+    // el civil (reactor regional) y el caza, ordenados juntos por distancia
+    const Wv=[], civ=[0,CY,0], gk=my===4?1-sst(.5,2.5,tau):0;
+    const bc=meshDraw(x,P,CIVJET,civ,0,0,0,1,[236,238,242],night?.12:1,d,Wv), bf=meshDraw(x,P,NAVJET,FP,0,.02,Math.sin(T*.7)*.03,1,[132,140,150],night?.13:1,d,Wv);
+    Wv.sort((a,b)=>b.z-a.z).forEach(o=>o.f());
+    gearDraw(x,P,bc,CL.gear,gk,night,d);
+    // luces del civil según su señal
+    const reg=Math.floor(T*1.25)%2===0, irr=(Math.sin(T*9.1)+Math.sin(T*4.3)+Math.sin(T*13.7))>.5, blink=Math.floor(T*4)%2===0;
+    const allOn=my===5?reg:my===6?irr:true, landOn=my===4?(over&&blink):my===5?reg:my===6?irr:false, R0=night?16:10;
+    lights(x,P,bc,CL,allOn,R0,d);
+    if(allOn&&((T%1.2)<.15)){ glowAt(x,P(bc(CL.bt)),"rgba(255,40,30,1)",R0*1.1*d,1); glowAt(x,P(bc(CL.bb)),"rgba(255,40,30,1)",R0*1.1*d,1); }
+    if(landOn) for(const lp of CL.land) glowAt(x,P(bc(lp)),"rgba(255,250,220,1)",(night?26:13)*d,1);
+    // luces del caza y brillo de las toberas
+    lights(x,P,bf,NL,true,night?11:7,d); for(const n of NL.noz) glowAt(x,P(bf(n)),"rgba(255,150,70,1)",(night?9:5)*d,night?.9:.5);
+    const what=my===4?(tau<2.5?"El civil sube el tren":over?"Destellos de las luces de aterrizaje sobre la pista (1 000–2 000 ft)":"Sigue en circuito sobre el aeródromo"):my===5?"Enciende y apaga todas sus luces con regularidad":"Destellos irregulares de todas sus luces";
+    tag(x,W/2,H-16*d,`Serie ${my} · ${what}`,{dp:d,fs:11.5,al:"c",c:"#ffd24d"}); }
+  const setChase=on=>{ if(on!==chase){ chase=on; cut=1; S.go(on?0:-30,on?0:4); } };
   const say=()=>{ if(qm) return; if(my){ const m=MINE[my]; u.out.innerHTML=`<b>${m.n}</b> (lo haces tú): ${m.sig}<br><b>Respuesta del interceptor</b>: ${m.resp}`; return; }
     const s=SR[sr]; u.out.innerHTML=`<b>${s.n}</b> · significa «${s.me}» ${s.sig}<br><b>Tu respuesta</b> (de día y de noche): ${s.resp}<br>Además (SERA.11015): sigue sus instrucciones, avisa al ATS, llama en <b>121,5 MHz</b> (o 243,0) y pon <b>7700</b> salvo otra instrucción del ATS.`; };
-  u.qa("[data-s]").forEach(b=>b.addEventListener("click",()=>{ sr=+b.dataset.s; my=0; T=0; press(u,"data-s",sr); press(u,"data-my",""); say(); }));
-  u.qa("[data-my]").forEach(b=>b.addEventListener("click",()=>{ my=+b.dataset.my; sr=my===4?3:1; T=0; press(u,"data-my",my); press(u,"data-s",""); say(); }));
+  u.qa("[data-s]").forEach(b=>b.addEventListener("click",()=>{ sr=+b.dataset.s; my=0; T=0; setChase(false); press(u,"data-s",sr); press(u,"data-my",""); say(); }));
+  u.qa("[data-my]").forEach(b=>b.addEventListener("click",()=>{ my=+b.dataset.my; sr=my===4?3:1; T=0; setChase(true); press(u,"data-my",my); press(u,"data-s",""); say(); }));
   u.qa("[data-n]").forEach(b=>b.addEventListener("click",()=>{ night=+b.dataset.n; press(u,"data-n",night); }));
-  const Q=quiz(u,QZ,c=>{ sr=c.s.s; my=c.s.my||0; T=0; press(u,"data-s",""); press(u,"data-my",""); });
+  const Q=quiz(u,QZ,c=>{ sr=c.s.s; my=c.s.my||0; T=0; setChase(!!my); press(u,"data-s",""); press(u,"data-my",""); });
   u.q('[data-m="quiz"]').addEventListener("click",e=>{ qm=!qm; e.currentTarget.setAttribute("aria-pressed",qm); if(qm) Q.start(); else { Q.stop(); press(u,"data-s",sr); say(); } });
   say(); S.kick();
 }};

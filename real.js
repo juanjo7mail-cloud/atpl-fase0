@@ -703,5 +703,5 @@ function sky(c,o){
 /* datos de F0Ops.brief(): cov 0–1, wx {rain,snow,fog,ts,dark}, wnd {dir,spd,gst,vrb}, vm (m), ceil (ft) */
 function setWx(d){ if(!d) return; const w=d.wnd||null, x=d.wx||{}; WX={rain:+x.rain||0,snow:+x.snow||0,fog:+x.fog||0,ts:+x.ts||0,vis:d.vm!=null?+d.vm:null,ceil:d.ceil!=null?+d.ceil:null,
   wind:w?{dir:w.dir,spd:+w.spd||0,gst:+w.gst||0,vrb:!!w.vrb}:null,t:Date.now()}; if(d.cov!=null&&isFinite(d.cov)) cover=clamp(+d.cov,0,1); }
-window.F0Real={plane3D,PD,GL:GLIDER,header,sky,setCover:v=>{ if(v!=null&&isFinite(v)) cover=clamp(+v,0,1); },setWx,envAt,drawTakeoff,drawSky};
+window.F0Real={plane3D,PD,M:MESH,GL:GLIDER,header,sky,setCover:v=>{ if(v!=null&&isFinite(v)) cover=clamp(+v,0,1); },setWx,envAt,drawTakeoff,drawSky};
 })();

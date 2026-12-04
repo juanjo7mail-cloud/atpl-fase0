@@ -25,6 +25,8 @@ const CSS=`
 .f0viz .out b{color:#ffc94d}.f0viz .out .ok{color:#6ee7a0}.f0viz .out .bad{color:#ff8a80}
 .f0viz .lt,.f0viz .out,.f0viz .cap,.f0viz figure,.f0viz .ctl{max-width:none!important;width:auto!important;box-sizing:border-box}
 .f0viz .cap{font:13px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:#5d6977;margin:7px 0 0}
+.f0viz .ctl .bt .gl{flex:1 0 100%;font:700 11px/1.2 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9fb3c8;margin:4px 0 -4px}.f0viz .ctl .bt .gl:first-child{margin-top:0}
+.f0viz .out ol.cf{margin:6px 0 0;padding-left:1.4em}.f0viz .out ol.cf li{opacity:.55;margin:2px 0}.f0viz .out ol.cf li.on{opacity:1}.f0viz .out ol.cf li.on::marker{color:#ffc94d}
 `;
 const V={};
 const shell=(el,t,fig,ctl,cap)=>{ el.innerHTML=`<p class="lt">${t}</p><figure>${fig}</figure>${ctl?`<div class="ctl">${ctl}</div>`:""}<p class="out" aria-live="polite"></p><p class="cap">${cap}</p>`; const c=el.querySelector(".ctl"); if(c){ const sl=document.createElement("div"), bt=document.createElement("div"); sl.className="sl"; bt.className="bt"; Array.from(c.children).forEach(ch=>(ch.tagName==="LABEL"&&ch.querySelector("input[type=range]")?sl:bt).appendChild(ch)); if(sl.children.length) c.appendChild(sl); if(bt.children.length) c.appendChild(bt); }
@@ -43,16 +45,34 @@ const wedge=(cx,cy,r,a,b)=>{ const p=pol(cx,cy,r,a), q=pol(cx,cy,r,b), big=((b-a
 
 /* ---------- 1 · Luces de navegación en 3D ---------- */
 V.navl={t:"3D · Luces de navegación: qué ves y qué significa",cap:"Roja a la izquierda y verde a la derecha, cada una visible 110° desde el morro; blanca de cola, 140° hacia atrás. Fuera de su sector solo queda el reflejo del farol. Modelo 3D: gira el avión con el deslizador.",
+tX:"3D · Luces de la aeronave (día y noche · navegación + anticolisión)",capX:"Navegación: roja a la izquierda y verde a la derecha (110° cada una desde el morro) y blanca de cola (140° hacia atrás), fijas. Anticolisión: faro rojo de destellos arriba y abajo del fuselaje y estrobos blancos en las puntas de ala y en la cola. Modelo 3D: gira el avión con el deslizador.",
 init(el){
-  const u=shell(el,this.t,`<canvas height="250"></canvas>`,rng("psi","Rumbo del otro avión respecto a ti",0,359,35,1,"°")+`<button type="button" data-auto aria-pressed="false">Girar solo</button>`,this.cap), c=u.q("canvas"); let psi=35, auto=false, env=null, timer=0, last=0;
+  const X=el.dataset.x==="1";   // versión ampliada (solo en ATPL): día/noche y luces anticolisión
+  const tb=(a,v,l,p)=>`<button type="button" ${a}="${v}" aria-pressed="${p?"true":"false"}">${l}</button>`;
+  const ext=X?tb("data-dn","1","🌙 Noche",1)+tb("data-dn","0","☀️ Día",0)+tb("data-lt","nav","Navegación",1)+tb("data-lt","bcn","Faro rojo (arriba y abajo)",1)+tb("data-lt","stb","Estrobos blancos (puntas y cola)",1):"";
+  const u=shell(el,X?this.tX:this.t,`<canvas height="250"></canvas>`,rng("psi","Rumbo del otro avión respecto a ti",0,359,35,1,"°")+`<button type="button" data-auto aria-pressed="false">Girar solo</button>`+ext,X?this.capX:this.cap), c=u.q("canvas"); let psi=35, auto=false, env=null, envD=null, M2=null, timer=0, last=0;
+  const L={night:1,nav:1,bcn:1,stb:1};
   const need=()=>window.F0Real&&window.F0Real.plane3D?Promise.resolve():new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src=(window.F0VIZ_BASE||"../")+"real.js"; s.onload=()=>window.F0Real&&window.F0Real.plane3D?ok():ko(new Error("real.js")); s.onerror=ko; document.head.appendChild(s); });
   const say=()=>{ const PD=window.F0Real.PD, PSI=psi*R, cw=[-PD[0],-PD[1],-PD[2]], cf=cw[0]*Math.cos(PSI)+cw[2]*Math.sin(PSI), cr=-cw[0]*Math.sin(PSI)+cw[2]*Math.cos(PSI), az=Math.atan2(cr,cf)/R, a=Math.abs(az);
-    u.out.innerHTML=a<8?"Ves <b>roja y verde a la vez</b>: viene <b>de frente</b>. Los dos viráis a la <b>derecha</b>.":a>112?"Ves solo la <b>blanca de cola</b>: lo tienes por detrás, dentro de su sector de 140°. Si te acercas, eres tú quien <b>alcanza</b>: te apartas y adelantas por su <b>derecha</b>.":az>0?"Ves su <b class=\"ok\">verde</b>: te enseña el costado <b>derecho</b> y cruza de tu izquierda a tu derecha. Viene por tu izquierda: <b>tú tienes preferencia</b>, pero vigílalo.":"Ves su <b class=\"bad\">roja</b>: te enseña el costado <b>izquierdo</b> y cruza de tu derecha a tu izquierda. Está a tu derecha: <b>cedes tú el paso</b>."; };
+    let h=a<8?"Ves <b>roja y verde a la vez</b>: viene <b>de frente</b>. Los dos viráis a la <b>derecha</b>.":a>112?"Ves solo la <b>blanca de cola</b>: lo tienes por detrás, dentro de su sector de 140°. Si te acercas, eres tú quien <b>alcanza</b>: te apartas y adelantas por su <b>derecha</b>.":az>0?"Ves su <b class=\"ok\">verde</b>: te enseña el costado <b>derecho</b> y cruza de tu izquierda a tu derecha. Viene por tu izquierda: <b>tú tienes preferencia</b>, pero vigílalo.":"Ves su <b class=\"bad\">roja</b>: te enseña el costado <b>izquierdo</b> y cruza de tu derecha a tu izquierda. Está a tu derecha: <b>cedes tú el paso</b>.";
+    if(X){ if(!L.nav) h=L.night?"<b class=\"bad\">Luces de navegación apagadas de noche: no se permite.</b> Sin ellas no sabes hacia dónde va ni quién cede.":"Navegación apagada: <b>de día no es obligatoria</b>; lo que te avisa de que hay un avión son los <b>destellos anticolisión</b>.";
+      const ac=L.bcn||L.stb?`Anticolisión encendida (${[L.bcn?"faro rojo arriba y abajo":"",L.stb?"estrobos blancos en puntas y cola":""].filter(Boolean).join(" + ")}): dice «aquí hay un avión», no hacia dónde va.`:"Anticolisión apagada.";
+      h+=`<br>${ac} <b>SERA.3215</b>: de noche, navegación + anticolisión; si están instaladas, las anticolisión también <b>de día</b>. Solo las de <b>destellos</b> se pueden apagar o atenuar si deslumbran o molestan.`; }
+    u.out.innerHTML=h; };
   const draw=()=>{ const d=Math.min(2,window.devicePixelRatio||1), w=Math.round((c.clientWidth||300)*d), h=Math.round(250*d); if(c.width!==w||c.height!==h){ c.width=w; c.height=h; } const x=c.getContext("2d"); x.setTransform(1,0,0,1,0,0); x.globalAlpha=1; x.globalCompositeOperation="source-over";
-    const g=x.createLinearGradient(0,0,0,h); g.addColorStop(0,"#050a16"); g.addColorStop(.62,"#122036"); g.addColorStop(.63,"#0c1522"); g.addColorStop(1,"#070c14"); x.fillStyle=g; x.fillRect(0,0,w,h);
-    x.fillStyle="#fff"; for(let i=0;i<40;i++){ x.globalAlpha=.25+.5*((i*37)%10)/10; x.fillRect(((i*73.7)%1+i*.618)%1*w,((i*31)%17)/17*h*.55,d,d); } x.globalAlpha=1;
-    const pm=Math.min(w/15,h/6.2); window.F0Real.plane3D(x,w/2-pm*1.2*Math.cos(psi*R),h*.74,pm,{psi:psi*R,pitch:0,roll:0,ll:1},env,performance.now()/1000); x.globalAlpha=1; x.globalCompositeOperation="source-over"; };
+    const day=X&&!L.night;
+    if(day){ const g=x.createLinearGradient(0,0,0,h); g.addColorStop(0,"#3f78b8"); g.addColorStop(.62,"#bcd4ea"); g.addColorStop(.63,"#7e9566"); g.addColorStop(1,"#5c7247"); x.fillStyle=g; x.fillRect(0,0,w,h); }
+    else{ const g=x.createLinearGradient(0,0,0,h); g.addColorStop(0,"#050a16"); g.addColorStop(.62,"#122036"); g.addColorStop(.63,"#0c1522"); g.addColorStop(1,"#070c14"); x.fillStyle=g; x.fillRect(0,0,w,h);
+      x.fillStyle="#fff"; for(let i=0;i<40;i++){ x.globalAlpha=.25+.5*((i*37)%10)/10; x.fillRect(((i*73.7)%1+i*.618)%1*w,((i*31)%17)/17*h*.55,d,d); } x.globalAlpha=1; }
+    const pm=Math.min(w/15,h/6.2), st=X?{psi:psi*R,pitch:0,roll:0,ll:L.night?1:0,nav:L.nav?1:0,bc:L.bcn?1:0,st:L.stb?1:0}:{psi:psi*R,pitch:0,roll:0,ll:1};
+    window.F0Real.plane3D(x,w/2-pm*1.2*Math.cos(psi*R),h*.74,pm,st,day?envD:env,performance.now()/1000,0,X?M2:undefined); x.globalAlpha=1; x.globalCompositeOperation="source-over"; };
   need().then(()=>{ env=window.F0Real.envAt(new Date(Date.UTC(2026,5,21,23,30)),.05);
+    if(X){ envD=window.F0Real.envAt(new Date(Date.UTC(2026,5,21,10,0)),.05); const M=window.F0Real.M;
+      // anticolisión completa: faro rojo también en la panza y estrobo blanco en la cola
+      M2=M?{F:M.F,O:M.O,D:M.D,RJ:M.RJ,L:M.L.concat([{p:[-1.3,.5,0],k:"b"},{p:[-6.12,2.02,0],k:"s"}])}:undefined;
+      const ref=()=>{ u.qa("[data-dn]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.dn===L.night))); u.qa("[data-lt]").forEach(b=>b.setAttribute("aria-pressed",String(!!L[b.dataset.lt]))); say(); draw(); };
+      u.qa("[data-dn]").forEach(b=>b.addEventListener("click",()=>{ L.night=+b.dataset.dn; L.nav=L.night; L.bcn=1; L.stb=1; ref(); }));   // de día: navegación apagada y anticolisión encendida
+      u.qa("[data-lt]").forEach(b=>b.addEventListener("click",()=>{ const k=b.dataset.lt; L[k]=L[k]?0:1; ref(); })); }
     bind(el,o=>{ psi=o.psi; setO(el,"psi",String(psi).padStart(3,"0")); say(); draw(); });
     u.q("[data-auto]").addEventListener("click",e=>{ auto=!auto; e.currentTarget.setAttribute("aria-pressed",auto); });
     timer=setInterval(()=>{ if(!el.isConnected){ clearInterval(timer); return; } if(document.hidden||!c.offsetParent) return; const r=c.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight) return;
@@ -1020,6 +1040,84 @@ init(el){
   setMode("ext");
 }};
 })();
+
+/* ---------- Simulador de fallo de comunicaciones IFR (SERA.14083 · OACI Anexo 2, 3.6.5.2): perfil nivel–tiempo animado ---------- */
+V.comfail={t:"Simulador · Fallo de comunicaciones: qué haces y cuándo",cap:"Perfil esquemático de un vuelo IFR que pierde la radio subiendo a su último nivel asignado (FL80; plan de vuelo FL120). ETA al fijo de destino (IAF) a los 45 min; EAT de ejemplo a los 58 min. Reloj acelerado. Toca los botones para comparar SERA con la OACI, VMC con IMC y con o sin EAT.",
+init(el){
+  const B=(a,v,l,p)=>`<button type="button" ${a}="${v}" aria-pressed="${p?"true":"false"}">${l}</button>`;
+  const ctl=`<span class="gl">Condiciones</span>`+B("data-w","imc","IMC",1)+B("data-w","vmc","VMC")+`<span class="gl">Servicio y norma</span>`+B("data-r","sv","Con vigilancia ATS (SERA · 20 min)",1)+B("data-r","nv","Sin vigilancia ATS (SERA · 20 min)")+B("data-r","oaci","OACI Anexo 2 · con vigilancia (7 min)")+`<span class="gl">Aproximación</span>`+B("data-e","0","Sin EAT",1)+B("data-e","1","Con EAT recibida y colacionada")+`<span class="gl">Animación</span>`+B("data-go","1","↺ Repetir")+B("data-pz","1","⏸ Pausa");
+  const u=shell(el,this.t,`<canvas height="300" role="img" aria-label="Perfil de nivel frente a tiempo del procedimiento de fallo de comunicaciones"></canvas>`,ctl,this.cap), c=u.q("canvas");
+  const RM=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const st={w:"imc",r:"sv",e:0}; let SG=[], MK=[], info=null, T=0, run=true, vis=false, raf=0, last=0, wait=0, ph=-1;
+  const ETA=45, EAT=58, XM=94, YM=140;
+  const COL={try:"#ff8a80",hold:"#ffc94d",fpl:"#58c4f0",route:"#9fb3c8",iaf:"#c792ea",app:"#6ee7a0",vmc:"#6ee7a0"};
+  function build(){ SG=[]; MK=[]; const sg=(t0,t1,f0,f1,k)=>SG.push({t0,t1,f0,f1,k});
+    if(st.w==="vmc"){ const oa=st.r==="oaci";
+      sg(0,2,64,80,"try"); sg(2,6,80,80,"vmc"); sg(6,15,80,15,"vmc"); sg(15,18,15,0,"vmc");
+      MK=[{t:0,l:"⚡ fallo · "+(oa?"7600":"7601")},{t:18,l:"aterriza · informa",c:"#6ee7a0"}];
+      info={code:oa?"7600":"7601",steps:[["try","Intenta restablecer el contacto (canal anterior, otro canal, otras dependencias u otras aeronaves)."],
+        ["try",oa?"OACI: <b>7600</b> (Anexo 10). El Anexo 2 no exige 7601 y permite completar el vuelo IFR si lo considera aconsejable.":"SERA: IFR que decide seguir en VMC → transpondedor <b>7601</b>."],
+        ["vmc","Sigue en <b>VMC</b> y aterriza en el <b>aeródromo adecuado más cercano</b>."],["vmc","Informa de la llegada por el medio más rápido. <b>No</b> hay 20/7 min ni EAT que esperar."]],H:0,t0:0,end:18}; return; }
+    const H=st.r==="oaci"?7:20, tS=st.r==="sv"?1:st.r==="nv"?5:2, tE=tS+H, D=st.e?EAT:ETA, lim=Math.max(ETA,st.e?EAT:ETA)+30;
+    sg(0,2,64,80,"try"); sg(2,tE,80,80,"hold"); sg(tE,tE+4,80,120,"fpl"); sg(tE+4,ETA,120,120,"route"); if(st.e) sg(ETA,EAT,120,120,"iaf"); sg(D,D+9,120,20,"app"); sg(D+9,D+13,20,0,"app");
+    MK=[{t:0,l:"⚡ fallo · 7600"},{t:tS,l:st.r==="sv"?"▶ reloj: 7600":st.r==="nv"?"▶ reloj: no notifica":"▶ reloj: nivel alcanzado",c:"#ffc94d"},{t:tE,l:`${H} min ✓`,c:"#ffc94d"},{t:ETA,l:st.e?"ETA":"ETA · desciende",c:st.e?"#dfe8f1":"#6ee7a0",v:1}];
+    if(st.e) MK.push({t:EAT,l:"EAT · desciende",c:"#6ee7a0",v:1});
+    info={H,tS,tE,D,lim,end:D+13,steps:[
+      ["try","Intenta restablecer el contacto y pon <b>7600</b> (y/o ADS-B en modo de pérdida de comunicaciones)."],
+      ["hold",`Mantén el <b>último nivel y velocidad asignados</b> (o la altitud mínima, si es más alta) <b>${H} min</b> desde `+(st.r==="sv"?"que pusiste el <b>7600</b> (con vigilancia ATS, SERA).":st.r==="nv"?"que <b>no pudiste notificar</b> en el punto obligatorio (sin vigilancia ATS, SERA).":"lo <b>último</b> de: alcanzar el último nivel asignado, poner 7600 o no notificar (OACI, con vigilancia).")],
+      ["fpl","Después, <b>ajusta nivel y velocidad al plan de vuelo</b> presentado (FL120)."],
+      ["route","Sigue la ruta autorizada hasta la radioayuda o el fijo que sirve al destino (IAF)."],
+      ...(st.e?[["iaf","Espera sobre el IAF hasta la <b>EAT</b> recibida y colacionada."]]:[]),
+      ["app",`Inicia el descenso a la <b>${st.e?"EAT":"ETA"}</b>${st.e?"":" (no tienes EAT colacionada)"}, haz la aproximación instrumental y aterriza, si es posible, en los <b>30 min</b> siguientes a la ETA o la EAT, la que sea más tarde (antes del minuto ${lim}).`]]}; }
+  const flAt=t=>{ for(const g of SG) if(t>=g.t0&&t<=g.t1) return g.f0+(g.f1-g.f0)*(g.t1>g.t0?(t-g.t0)/(g.t1-g.t0):0); return null; };
+  const kAt=t=>{ for(const g of SG) if(t>=g.t0&&t<=g.t1) return g.k; return SG.length?SG[SG.length-1].k:"try"; };
+  function say(force){ const k=kAt(T), done=T>=info.end-.01; let i=info.steps.findIndex(s=>s[0]===k); if(k==="try"&&T>=1&&st.w!=="vmc") i=0; if(st.w==="vmc") i=T<1?0:T<2?1:done?3:2; if(done&&st.w!=="vmc") i=info.steps.length-1;
+    if(i===ph&&!force) return; ph=i;
+    const head=st.w==="vmc"?`<b>Fallo en VMC</b> · ${st.r==="oaci"?"OACI":"SERA"}: `:`<b>IFR en IMC</b> · ${st.r==="sv"?"SERA, con vigilancia ATS":st.r==="nv"?"SERA, sin vigilancia ATS":"OACI Anexo 2, con vigilancia ATS"} · ${st.e?"con EAT":"sin EAT"}: `;
+    u.out.innerHTML=head+(st.w==="vmc"?"el reloj de 20/7 min y la EAT no se aplican.":`mantienes FL80 <b>${info.H} min</b> y aterrizas antes del minuto <b>${info.lim}</b>.`)+`<ol class="cf">${info.steps.map((s,j)=>`<li class="${j===i?"on":""}">${s[1]}</li>`).join("")}</ol>`; }
+  function draw(){ const d=Math.min(2,window.devicePixelRatio||1), cw=c.clientWidth||320, w=Math.round(cw*d), h=Math.round(300*d); if(c.width!==w||c.height!==h){ c.width=w; c.height=h; }
+    const x=c.getContext("2d"); x.setTransform(d,0,0,d,0,0); const W=cw, Hh=300, sm=W<480, fs=sm?10.5:12;
+    const L=sm?30:40, Rr=10, Tp=26+3*(fs+4), Bt=34, px=t=>L+(W-L-Rr)*t/XM, py=f=>Tp+(Hh-Tp-Bt)*(1-f/YM);
+    const g=x.createLinearGradient(0,0,0,Hh); g.addColorStop(0,"#0f1d2d"); g.addColorStop(1,"#162a40"); x.fillStyle=g; x.fillRect(0,0,W,Hh);
+    if(st.w==="imc"){ x.fillStyle="rgba(170,182,196,.13)"; x.fillRect(L,py(135),W-L-Rr,py(25)-py(135)); x.fillStyle="#9fb3c8"; x.font=`600 ${fs-1}px system-ui,sans-serif`; x.textAlign="right"; x.fillText("en nubes (IMC)",W-Rr-4,py(135)+fs+2); }
+    else { x.fillStyle="#9fb3c8"; x.font=`600 ${fs-1}px system-ui,sans-serif`; x.textAlign="right"; x.fillText("fuera de nubes (VMC)",W-Rr-4,py(135)+fs+2); }
+    // ejes
+    x.strokeStyle="rgba(223,232,241,.18)"; x.lineWidth=1; x.font=`${fs-1}px system-ui,sans-serif`; x.fillStyle="#9fb3c8"; x.textAlign="right";
+    for(const f of [0,40,80,120]){ x.beginPath(); x.moveTo(L,py(f)); x.lineTo(W-Rr,py(f)); x.stroke(); x.fillText(f?"FL"+f:"suelo",L-4,py(f)+4); }
+    x.textAlign="center"; for(let t=0;t<=90;t+=sm?20:10){ x.fillText(t+"′",px(t),Hh-Bt+16); } x.fillText("minutos desde el fallo",px(XM/2),Hh-4);
+    if(st.w==="imc"){ // ventana de aterrizaje y reloj
+      const a=Math.max(ETA,st.e?EAT:ETA); x.fillStyle="rgba(110,231,160,.10)"; x.fillRect(px(a),py(135),px(info.lim)-px(a),py(0)-py(135)); x.fillStyle="#6ee7a0"; x.textAlign="center"; x.fillText("30 min para aterrizar",px((a+info.lim)/2),py(0)-6);
+      x.fillStyle="rgba(255,201,77,.16)"; x.fillRect(px(info.tS),py(98),px(info.tE)-px(info.tS),py(62)-py(98)); }
+    // trayectoria completa (tenue) y recorrida (color por fase)
+    x.lineCap="round"; x.lineJoin="round";
+    for(const s of SG){ x.strokeStyle="rgba(223,232,241,.22)"; x.lineWidth=2; x.setLineDash([4,4]); x.beginPath(); x.moveTo(px(s.t0),py(s.f0)); x.lineTo(px(s.t1),py(s.f1)); x.stroke(); }
+    x.setLineDash([]);
+    for(const s of SG){ if(T<=s.t0) continue; const t1=Math.min(T,s.t1), f1=s.f0+(s.f1-s.f0)*(s.t1>s.t0?(t1-s.t0)/(s.t1-s.t0):0); x.strokeStyle=COL[s.k]; x.lineWidth=3.5; x.beginPath(); x.moveTo(px(s.t0),py(s.f0)); x.lineTo(px(t1),py(f1)); x.stroke();
+      if(s.k==="iaf"){ x.lineWidth=1.6; for(let t=s.t0+1.5;t<t1-1;t+=3.2){ x.beginPath(); x.ellipse(px(t),py(120)-7,Math.max(5,px(1.4)-px(0)),6,0,0,7); x.stroke(); } } }
+    // marcas
+    x.font=`600 ${fs}px system-ui,sans-serif`; const lane=[-1e9,-1e9,-1e9];   // etiquetas en tres carriles, sin solaparse
+    for(const m of MK.slice().sort((a,b)=>a.t-b.t)){ const X=px(m.t); x.strokeStyle=m.c||"#ff8a80"; x.globalAlpha=m.v?.8:.55; x.lineWidth=1; x.setLineDash(m.v?[3,3]:[]); x.beginPath(); x.moveTo(X,Tp-4); x.lineTo(X,py(0)); x.stroke(); x.setLineDash([]); x.globalAlpha=1;
+      const tw=x.measureText(m.l).width; let tx=X; if(tx-tw/2<2) tx=2+tw/2; if(tx+tw/2>W-2) tx=W-2-tw/2; let r=lane.findIndex(v=>v<tx-tw/2-6); if(r<0) r=lane.indexOf(Math.min(...lane)); lane[r]=tx+tw/2;
+      x.textAlign="center"; x.fillStyle=m.c||"#ff8a80"; x.fillText(m.l,tx,Tp-8-r*(fs+4)); }
+    // avión
+    const f=flAt(Math.min(T,info.end))??0, ax=px(Math.min(T,info.end)), ay=py(f); x.fillStyle="#fff"; x.beginPath(); x.arc(ax,ay,5,0,7); x.fill(); x.strokeStyle=COL[kAt(T)]; x.lineWidth=2; x.beginPath(); x.arc(ax,ay,9,0,7); x.stroke();
+    // reloj
+    let clk; if(st.w==="vmc") clk=`T+${Math.floor(T)}′ · ${info.code}`; else { const el2=Math.max(0,Math.min(T,info.tE)-info.tS), mm=Math.floor(el2), ss=Math.floor((el2-mm)*60); clk=T<info.tS?`⏱ ${info.H} min: aún no empieza`:T<info.tE?`⏱ ${String(mm).padStart(2,"0")}:${String(ss).padStart(2,"0")} / ${info.H}:00 · mantén FL80`:`⏱ ${info.H} min cumplidos ✓`; }
+    x.textAlign="left"; x.font=`700 ${fs+1}px ui-monospace,Menlo,Consolas,monospace`; x.fillStyle=st.w==="imc"&&T>=info.tS&&T<info.tE?"#ffc94d":"#e9f0f7"; x.fillText(clk,8,fs+4); }
+  function frame(now){ raf=0; if(!vis||document.hidden) return; const dt=Math.min(.1,(now-(last||now))/1000); last=now;
+    if(run){ if(T<info.end) T=Math.min(info.end,T+dt*5.5); else { wait+=dt; if(wait>3.5){ wait=0; T=0; ph=-1; } } }
+    say(); draw(); raf=requestAnimationFrame(frame); }
+  const kick=()=>{ if(!raf&&vis&&!document.hidden){ last=0; raf=requestAnimationFrame(frame); } };
+  const reset=()=>{ build(); T=RM?info.end:0; wait=0; ph=-1; say(1); draw(); kick(); };
+  const pick=(a,k)=>u.qa(`[${a}]`).forEach(b=>b.addEventListener("click",()=>{ st[k]=k==="e"?+b.getAttribute(a):b.getAttribute(a); u.qa(`[${a}]`).forEach(o=>o.setAttribute("aria-pressed",String(o===b))); reset(); }));
+  pick("data-w","w"); pick("data-r","r"); pick("data-e","e");
+  u.q("[data-go]").addEventListener("click",()=>{ run=true; u.q("[data-pz]").setAttribute("aria-pressed","false"); u.q("[data-pz]").textContent="⏸ Pausa"; reset(); });
+  u.q("[data-pz]").addEventListener("click",e=>{ run=!run; e.currentTarget.setAttribute("aria-pressed",String(!run)); e.currentTarget.textContent=run?"⏸ Pausa":"▶ Seguir"; kick(); });
+  if(RM){ run=false; const p=u.q("[data-pz]"); p.setAttribute("aria-pressed","true"); p.textContent="▶ Seguir"; }
+  if("IntersectionObserver" in window) new IntersectionObserver(es=>{ vis=es.some(e=>e.isIntersecting); if(vis) kick(); }).observe(c); else vis=true;
+  document.addEventListener("visibilitychange",kick); window.addEventListener("resize",()=>{ draw(); });
+  reset();
+}};
 
 function mount(el){ const k=el.dataset.viz, v=V[k]; if(!v||el._v) return; el._v=1;
   const go=()=>{ try{ v.init(el); }catch(e){ try{ console.error("F0Viz",k,e); }catch(_){} el.innerHTML=`<p class="lt">${v.t}</p><p class="out">No se ha podido cargar esta lámina.</p>`; } };

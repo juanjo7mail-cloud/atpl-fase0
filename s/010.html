@@ -783,7 +783,7 @@ body .wrap .card{padding-left:14px;padding-right:14px}
 <p>Sectores de las luces de navegación: roja de frente a <b>110°</b> a la izquierda · verde de frente a <b>110°</b> a la derecha · blanca <b>140°</b> hacia atrás (70° a cada lado). 110 + 110 + 140 = 360°. No se muestran otras luces que puedan confundirse con estas.</p>
 <div class="scroll"><table><tr><th>Cuándo</th><th>Anticolisión</th><th>Navegación</th></tr><tr><td>En vuelo, <b>de noche</b></td><td>Sí</td><td>Sí (salvo globos)</td></tr><tr><td>En vuelo, <b>de día</b></td><td>Sí, si las lleva instaladas</td><td>No</td></tr><tr><td>En tierra, de noche, <b>moviéndose</b></td><td>Sí (rodando o remolcado)</td><td>Sí</td></tr><tr><td>En tierra, <b>de día</b>, rodando o remolcado</td><td>Sí, si las lleva</td><td>No</td></tr><tr><td>En tierra con <b>motores en marcha</b></td><td>Luz que indica motores en marcha (faro rojo), también de día</td><td>—</td></tr></table></div>
 <p>De noche en el área de movimiento, además: luces que marcan los <b>extremos de la estructura</b>, salvo que esté parada y bien iluminada. <b>Noche</b> = del final del crepúsculo civil vespertino al inicio del crepúsculo civil matutino.</p>
-<div class="f0viz" data-viz="navl"></div><h4>De noche, el color que ves dice quién cede</h4>
+<div class="f0viz" data-viz="navl" data-x="1"></div><h4>De noche, el color que ves dice quién cede</h4>
 <div class="scroll"><table><tr><th>Ves</th><th>Situación</th><th>Qué haces</th></tr><tr><td><b>Roja y verde</b></td><td>De frente (<span class="en">head-on</span>)</td><td>Los dos viran a la <b>derecha</b></td></tr><tr><td><b>Roja</b>, a tu derecha</td><td>Cruza desde tu derecha</td><td><b>Cedes tú</b>: tiene derecho de paso</td></tr><tr><td><b>Verde</b>, a tu izquierda</td><td>Cruza desde tu izquierda</td><td>Tienes derecho de paso: mantén rumbo y velocidad</td></tr><tr><td><b>Solo blanca</b></td><td>Estás detrás: le alcanzas</td><td>Apártate y adelanta por su <b>derecha</b></td></tr></table></div><div class="mnemo"><b class="mt">💡 Truco de examen</b><ul><li><b>«Red on the right, give way»</b>: si la roja está a tu derecha, cedes tú.</li><li>Ángulos: <b>110 · 110 · 140</b> (roja, verde, blanca), que suman 360°.</li></ul></div><div class="flag f16t"><b>⚠️ Trampas de examen</b><ul><li>Las luces de navegación son <b>fijas</b> y no se apagan; solo se pueden apagar o atenuar las de <b>destellos</b> (anticolisión).</li><li>Las anticolisión se llevan también <b>de día</b> si están instaladas, en vuelo y rodando.</li><li>Luz <b>roja</b> a tu derecha con marcación constante: cruza desde tu derecha y <b>cedes tú</b>, normalmente virando a la derecha para pasar por detrás.</li></ul></div>
 <h4>Señales luminosas y pirotécnicas (SERA Apéndice 1)</h4>
 
@@ -823,6 +823,7 @@ body .wrap .card{padding-left:14px;padding-right:14px}
 <li><b>Notificación de posición (SERA.8025)</b>: un vuelo controlado notifica la <b>hora y el nivel</b> al pasar por cada <b>punto de notificación obligatoria</b>, más lo que se le pida. Con enlace de datos ADS-B o ADS-C, solo cuando se le pida.</li>
 </ul>
 <h4>Fallo de comunicaciones (SERA.14083)</h4>
+<div class="f0viz" data-viz="comfail"></div>
 <ol>
 <li><b>Intentar restablecer el contacto</b>: canal anterior → otro canal de la ruta → la dependencia ATS, otras dependencias u otras aeronaves, por cualquier medio (enlace de datos, voz por satélite, teléfono móvil), avisando de que falló el canal asignado.</li>
 <li><b>Transpondedor 7600</b> y/o ADS-B en modo de pérdida de comunicaciones. En el tránsito de un aeródromo controlado, vigilar las señales visuales.</li>
@@ -4819,8 +4820,9 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
   }catch(e){ try{ console.error("lens",e); }catch(_){} }
 })();
 </script>
-<script src="../viz16.js?v=3f8f4cfe" defer></script>
-<script src="../viz3d.js?v=4bcfb64c" defer></script>
+<script src="../viz16.js?v=461835b2" defer></script>
+<script src="../marsh.js?v=3e6a640b" defer></script>
+<script src="../viz3d.js?v=daf42528" defer></script>
 <script src="../std.js?v=3"></script>
 <script src="../sub.js?v=16"></script>
 </body>
