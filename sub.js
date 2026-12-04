@@ -124,6 +124,7 @@ html.f0p13 #hotCard,html.f0p13 #failCard,html.f0p13 .pill.at,html.f0p13 .tag.at,
 [data-theme="dark"] #notes .mnemo{border-left-color:#b9a3e8!important}[data-theme="dark"] #notes .mnemo .mt{color:#b9a3e8!important}
 html.p13 .atplx{border:0!important;background:none!important;padding:0!important;margin:0!important;border-radius:0!important}
 html.p13 .atplx>.atag{display:none!important}
+html.p13 .f0dupatpl{display:none!important}
 html.p13 .comp,html.p13 .atplbox{background:none!important;border:0!important;padding:0!important;border-radius:0!important;font-size:inherit!important}
 html.p13 .comp>b:first-child,html.p13 .atplbox>b:first-child{color:inherit!important}
 @media (max-width:520px){#f0sub{gap:4px;padding:5px}#f0sub button{padding:4px 9px;font-size:12px}#f0sub button span,#f0sub button i,.f0sub-tag{display:none}#f0sub button .f0sub-short{display:inline}}`;
@@ -151,7 +152,8 @@ function phHook(){ ["stats","saveState","included","countedAttempts"].forEach(n=
   const w=function(){ try{ phMark(); }catch(e){} return f.apply(this,arguments); }; w.__ph=1; window["__ph_"+n]=w; try{ window.eval(n+"=__ph_"+n); }catch(e){} }); try{ phMark(); }catch(e){} }
 // Recuadros unificados (todas las asignaturas): «★ IMPORTANTE», «Clave», «Regla» y «★ OJO» pasan a ser un solo tipo,
 // «★ Clave de examen»; las contiguas del mismo bloque se funden en una. El amarillo queda solo para «⚠️ Trampas de examen»,
-// y todas las trampas de un mismo bloque se juntan en una caja. No toca ejemplos resueltos, dudas frecuentes ni trucos.
+// y (solo en Initial Phase, que queda congelada así) las trampas de un mismo bloque se juntan en una caja. En ATPL cada trampa
+// se queda al pie de su subapartado. No toca ejemplos resueltos, dudas frecuentes ni trucos.
 function boxes(){ const N=document.getElementById("notes"); if(!N||N.dataset.f0bx) return; N.dataset.f0bx=1;
   const ttl=el=>{ const b=el.firstElementChild; return b&&b.tagName==="B"?b:null; };
   const ph=el=>el.getAttribute("data-ph")||"";
@@ -164,9 +166,10 @@ function boxes(){ const N=document.getElementById("notes"); if(!N||N.dataset.f0b
   const TRX=/^(⚠️\s*)?Trampa/i;
   N.querySelectorAll(".flag,.trap").forEach(el=>{ const b=ttl(el); if(b&&TRX.test((b.textContent||"").trim())){ b.textContent="⚠️ Trampas de examen"; el.classList.add("f0tr"); } });
   const seen=new Map();
-  const p13=plan13(); N.querySelectorAll(".f0tr").forEach(el=>{ const k=p13?(el.closest(".body")||el.parentElement):el.parentElement; let m=seen.get(k); if(!m){ m={}; seen.set(k,m); } const key=ph(el); if(m[key]&&m[key].isConnected) absorb(m[key],el); else m[key]=el; }); }
+  const p13=plan13(); if(!p13) N.querySelectorAll(".f0tr").forEach(el=>{ const k=el.parentElement; let m=seen.get(k); if(!m){ m={}; seen.set(k,m); } const key=ph(el); if(m[key]&&m[key].isConnected) absorb(m[key],el); else m[key]=el; }); }
 // ATPL: el temario se lee como un manual continuo. Fuera las etiquetas «ATPL», «ATPL:» y el prefijo «ATPL ·» de los títulos de caja
 function clean(){ if(!P13) return; const N=document.getElementById("notes")||document.body;
+  N.querySelectorAll(".mnemo .mt").forEach(b=>{ if(/Truco.*ATPL/i.test(b.textContent||"")) b.textContent="💡 Truco de examen"; });
   N.querySelectorAll(".comp>b:first-child,.atplbox>b:first-child").forEach(b=>{ if(b.dataset.f0c) return; b.dataset.f0c=1; const t=(b.textContent||"").trim(); let m;
     if(/^ATPL\s*:?$/.test(t)) b.classList.add("f0p13-hide");
     else if((m=/^ATPL\s*·\s*(?:ampliaci[oó]n(?:\s+ATPL)?\s*:?\s*)?(.*)$/i.exec(t))){ const r=m[1].trim(); if(!r) b.classList.add("f0p13-hide"); else b.textContent=r.charAt(0).toUpperCase()+r.slice(1); } });
