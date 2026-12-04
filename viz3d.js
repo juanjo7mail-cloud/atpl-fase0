@@ -69,10 +69,10 @@ function quiz(u,bank,hook){
   const next=()=>{ const pool=bank.filter(b=>!last.includes(b)); cur=pool[Math.floor(Math.random()*pool.length)]||bank[0]; last.push(cur); if(last.length>Math.min(5,bank.length-1)) last.shift(); cur.done=0;
     if(hook) hook(cur); const ord=cur.o.map((t,i)=>i).sort(()=>Math.random()-.5);
     row.innerHTML=ord.map(i=>`<button type="button" data-qi="${i}">${cur.o[i]}</button>`).join(""); row.hidden=false;
-    u.out.innerHTML=`<b>Pregunta:</b> ${cur.q} <span class="v3sc">· aciertos ${sc[0]}/${sc[1]}</span>`; };
+    u.out.innerHTML=`<b data-i>Pregunta:</b> <span data-i>${cur.q}</span> <span class="v3sc" data-i>· aciertos ${sc[0]}/${sc[1]}</span>`; };
   row.addEventListener("click",e=>{ const b=e.target.closest("[data-qi]"); if(!b||!cur||cur.done) return; cur.done=1; const i=+b.dataset.qi, ok=i===cur.a; sc[1]++; if(ok) sc[0]++;
     row.querySelectorAll("[data-qi]").forEach(x=>{ const j=+x.dataset.qi; x.disabled=true; if(j===cur.a) x.classList.add("qok"); else if(j===i) x.classList.add("qbad"); });
-    u.out.innerHTML=`<b class="${ok?"ok":"bad"}">${ok?"Correcto":"No"}</b> · ${cur.e} <span class="v3sc">· aciertos ${sc[0]}/${sc[1]}</span> <button type="button" data-qn>Siguiente →</button>`;
+    u.out.innerHTML=`<b class="${ok?"ok":"bad"}" data-i>${ok?"Correcto":"No"}</b> · <span data-i>${cur.e}</span> <span class="v3sc" data-i>· aciertos ${sc[0]}/${sc[1]}</span> <button type="button" data-qn>Siguiente →</button>`;
     if(cur.after) cur.after(ok); });
   u.out.addEventListener("click",e=>{ if(e.target.closest("[data-qn]")) next(); });
   return {start(){ sc=[0,0]; last=[]; next(); },stop(){ row.hidden=true; row.innerHTML=""; cur=null; }};
