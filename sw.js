@@ -1,12 +1,11 @@
 /* Service worker: SIEMPRE intenta la red primero (así nadie ve versiones viejas); sin conexión usa lo último guardado.
    No toca peticiones a otros dominios (Supabase, etc.). */
-const V = "f0-v3";
+const V = "f0-v4";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil((async () => {
   const old = (await caches.keys()).filter(k => k !== V);
   for (const k of old) await caches.delete(k);   // purga TODAS las cachés anteriores
   await self.clients.claim();
-  if (old.length) for (const c of await self.clients.matchAll({ type: "window" })) { try { await c.navigate(c.url); } catch (_) {} }   // una sola vez, al actualizar: recarga con los archivos nuevos
 })()));
 self.addEventListener("fetch", e => {
   const r = e.request;
