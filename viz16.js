@@ -1042,81 +1042,169 @@ init(el){
 })();
 
 /* ---------- Simulador de fallo de comunicaciones IFR (SERA.14083 · OACI Anexo 2, 3.6.5.2): perfil nivel–tiempo animado ---------- */
-V.comfail={t:"Simulador · Fallo de comunicaciones: qué haces y cuándo",cap:"Perfil esquemático de un vuelo IFR que pierde la radio subiendo a su último nivel asignado (FL80; plan de vuelo FL120). ETA al fijo de destino (IAF) a los 45 min; EAT de ejemplo a los 58 min. Reloj acelerado. Toca los botones para comparar SERA con la OACI, VMC con IMC y con o sin EAT.",
+V.comfail={t:"Simulador · Fallo de comunicaciones: qué haces y cuándo",cap:"",
 init(el){
-  const B=(a,v,l,p)=>`<button type="button" ${a}="${v}" aria-pressed="${p?"true":"false"}">${l}</button>`;
-  const ctl=`<span class="gl">Condiciones</span>`+B("data-w","imc","IMC",1)+B("data-w","vmc","VMC")+`<span class="gl">Servicio y norma</span>`+B("data-r","sv","Con vigilancia ATS (SERA · 20 min)",1)+B("data-r","nv","Sin vigilancia ATS (SERA · 20 min)")+B("data-r","oaci","OACI Anexo 2 · con vigilancia (7 min)")+`<span class="gl">Aproximación</span>`+B("data-e","0","Sin EAT",1)+B("data-e","1","Con EAT recibida y colacionada")+`<span class="gl">Animación</span>`+B("data-go","1","↺ Repetir")+B("data-pz","1","⏸ Pausa");
-  const u=shell(el,this.t,`<canvas height="300" role="img" aria-label="Perfil de nivel frente a tiempo del procedimiento de fallo de comunicaciones"></canvas>`,ctl,this.cap), c=u.q("canvas");
+  el.setAttribute("data-noi18n","");   // la lámina se pinta ella misma en ES o EN
+  const EN=()=>{ try{ return !!(window.F0i18n&&window.F0i18n.get()==="en"); }catch(e){ return false; } }, L=(es,en)=>EN()?en:es;
   const RM=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const st={w:"imc",r:"sv",e:0}; let SG=[], MK=[], info=null, T=0, run=true, vis=false, raf=0, last=0, wait=0, ph=-1;
+  const st={w:"imc",r:"sv",e:0,v:"awy"}; let SG=[], MK=[], info=null, T=0, run=!RM, vis=false, raf=0, last=0, wait=0, ph=-1, u=null, c=null, io=null;
   const ETA=45, EAT=58, XM=94, YM=140;
-  const COL={try:"#ff8a80",hold:"#ffc94d",fpl:"#58c4f0",route:"#9fb3c8",iaf:"#c792ea",app:"#6ee7a0",vmc:"#6ee7a0"};
+  const COL={try:"#ff8a80",hold:"#ffc94d",join:"#ff9f43",fpl:"#58c4f0",route:"#9fb3c8",iaf:"#c792ea",app:"#6ee7a0",vmc:"#6ee7a0"};
   function build(){ SG=[]; MK=[]; const sg=(t0,t1,f0,f1,k)=>SG.push({t0,t1,f0,f1,k});
     if(st.w==="vmc"){ const oa=st.r==="oaci";
       sg(0,2,64,80,"try"); sg(2,6,80,80,"vmc"); sg(6,15,80,15,"vmc"); sg(15,18,15,0,"vmc");
-      MK=[{t:0,l:"⚡ fallo · "+(oa?"7600":"7601")},{t:18,l:"aterriza · informa",c:"#6ee7a0"}];
-      info={code:oa?"7600":"7601",steps:[["try","Intenta restablecer el contacto (canal anterior, otro canal, otras dependencias u otras aeronaves)."],
-        ["try",oa?"OACI: <b>7600</b> (Anexo 10). El Anexo 2 no exige 7601 y permite completar el vuelo IFR si lo considera aconsejable.":"SERA: IFR que decide seguir en VMC → transpondedor <b>7601</b>."],
-        ["vmc","Sigue en <b>VMC</b> y aterriza en el <b>aeródromo adecuado más cercano</b>."],["vmc","Informa de la llegada por el medio más rápido. <b>No</b> hay 20/7 min ni EAT que esperar."]],H:0,t0:0,end:18}; return; }
-    const H=st.r==="oaci"?7:20, tS=st.r==="sv"?1:st.r==="nv"?5:2, tE=tS+H, D=st.e?EAT:ETA, lim=Math.max(ETA,st.e?EAT:ETA)+30;
-    sg(0,2,64,80,"try"); sg(2,tE,80,80,"hold"); sg(tE,tE+4,80,120,"fpl"); sg(tE+4,ETA,120,120,"route"); if(st.e) sg(ETA,EAT,120,120,"iaf"); sg(D,D+9,120,20,"app"); sg(D+9,D+13,20,0,"app");
-    MK=[{t:0,l:"⚡ fallo · 7600"},{t:tS,l:st.r==="sv"?"▶ reloj: 7600":st.r==="nv"?"▶ reloj: no notifica":"▶ reloj: nivel alcanzado",c:"#ffc94d"},{t:tE,l:`${H} min ✓`,c:"#ffc94d"},{t:ETA,l:st.e?"ETA":"ETA · desciende",c:st.e?"#dfe8f1":"#6ee7a0",v:1}];
-    if(st.e) MK.push({t:EAT,l:"EAT · desciende",c:"#6ee7a0",v:1});
+      MK=[{t:0,l:L("⚡ fallo · ","⚡ failure · ")+(oa?"7600":"7601")},{t:18,l:L("aterriza · informa","lands · reports"),c:"#6ee7a0"}];
+      info={code:oa?"7600":"7601",steps:[["try",L("Intenta restablecer el contacto (canal anterior, otro canal, otras dependencias u otras aeronaves). <b>No es una emergencia</b>: nada de 7700.","Try to re-establish contact (previous channel, another channel, other units or other aircraft). <b>It is not an emergency</b>: no 7700.")],
+        ["try",oa?L("OACI (fuera de Europa): <b>7600</b>. El Anexo 2 no tiene 7601 y permite completar el vuelo IFR si lo considera aconsejable.","ICAO (outside Europe): <b>7600</b>. Annex 2 has no 7601 and allows the IFR flight to be completed if considered advisable."):L("SERA (solo en Europa): IFR que decide seguir en VMC → transpondedor <b>7601</b>.","SERA (Europe only): IFR flight deciding to continue in VMC → squawk <b>7601</b>.")],
+        ["vmc",L("Sigue en <b>VMC</b> y aterriza en el <b>aeródromo adecuado más cercano</b>.","Continue in <b>VMC</b> and land at the <b>nearest suitable aerodrome</b>.")],["vmc",L("Informa de la llegada por el medio más rápido. <b>No</b> hay 20/7 min ni EAT que esperar.","Report the arrival by the quickest means. There are <b>no</b> 20/7 minutes or EAT to wait for.")]],H:0,t0:0,end:18}; return; }
+    const H=st.r==="oaci"?7:20, tS=st.r==="sv"?1:st.r==="nv"?5:2, tE=tS+H, D=st.e?EAT:ETA, lim=Math.max(ETA,st.e?EAT:ETA)+30, vec=st.v!=="awy";
+    sg(0,2,64,80,"try"); if(vec){ sg(2,tE-3,80,80,"hold"); sg(tE-3,tE,80,80,"join"); } else sg(2,tE,80,80,"hold"); sg(tE,tE+4,80,120,"fpl"); sg(tE+4,ETA,120,120,"route"); if(st.e) sg(ETA,EAT,120,120,"iaf"); sg(D,D+9,120,20,"app"); sg(D+9,D+13,20,0,"app");
+    MK=[{t:0,l:L("⚡ fallo · 7600","⚡ failure · 7600")},{t:tS,l:st.r==="sv"?L("▶ reloj: 7600","▶ clock: 7600"):st.r==="nv"?L("▶ reloj: no notifica","▶ clock: no report"):L("▶ reloj: nivel alcanzado","▶ clock: level reached"),c:"#ffc94d"},{t:tE,l:`${H} min ✓`,c:"#ffc94d"},{t:ETA,l:st.e?"ETA":L("ETA · desciende","ETA · descend"),c:st.e?"#dfe8f1":"#6ee7a0",v:1}];
+    if(vec) MK.push({t:tE-3,l:st.v==="vec"?L("↪ ruta antes del punto significativo","↪ route before significant point"):L("↪ límite → ruta","↪ limit → route"),c:"#ff9f43"});
+    if(st.e) MK.push({t:EAT,l:L("EAT · desciende","EAT · descend"),c:"#6ee7a0",v:1});
     info={H,tS,tE,D,lim,end:D+13,steps:[
-      ["try","Intenta restablecer el contacto y pon <b>7600</b> (y/o ADS-B en modo de pérdida de comunicaciones)."],
-      ["hold",`Mantén el <b>último nivel y velocidad asignados</b> (o la altitud mínima, si es más alta) <b>${H} min</b> desde `+(st.r==="sv"?"que pusiste el <b>7600</b> (con vigilancia ATS, SERA).":st.r==="nv"?"que <b>no pudiste notificar</b> en el punto obligatorio (sin vigilancia ATS, SERA).":"lo <b>último</b> de: alcanzar el último nivel asignado, poner 7600 o no notificar (OACI, con vigilancia).")],
-      ["fpl","Después, <b>ajusta nivel y velocidad al plan de vuelo</b> presentado (FL120)."],
-      ["route","Sigue la ruta autorizada hasta la radioayuda o el fijo que sirve al destino (IAF)."],
-      ...(st.e?[["iaf","Espera sobre el IAF hasta la <b>EAT</b> recibida y colacionada."]]:[]),
-      ["app",`Inicia el descenso a la <b>${st.e?"EAT":"ETA"}</b>${st.e?"":" (no tienes EAT colacionada)"}, haz la aproximación instrumental y aterriza, si es posible, en los <b>30 min</b> siguientes a la ETA o la EAT, la que sea más tarde (antes del minuto ${lim}).`]]}; }
+      ["try",L("Intenta restablecer el contacto y pon <b>7600</b> (y/o ADS-B en modo de pérdida de comunicaciones). No es una emergencia: nada de 7700.","Try to re-establish contact and squawk <b>7600</b> (and/or ADS-B loss-of-communications mode). It is not an emergency: no 7700.")],
+      ["hold",L(`Mantén el <b>último nivel y velocidad asignados</b> (o la altitud mínima, si es más alta) <b>${H} min</b> desde `,`Maintain the <b>last assigned level and speed</b> (or the minimum flight altitude, if higher) for <b>${H} min</b> from `)+(st.r==="sv"?L("que no notificaste o pusiste el <b>7600</b> (con vigilancia ATS, SERA).","the failure to report or setting <b>7600</b> (with ATS surveillance, SERA)."):st.r==="nv"?L("que <b>no pudiste notificar</b> en el punto obligatorio (sin vigilancia ATS, SERA).","the <b>failure to report</b> over the compulsory point (without ATS surveillance, SERA)."):L("lo <b>último</b> de: alcanzar el último nivel asignado, poner 7600 o no notificar (OACI, con vigilancia).","the <b>latest</b> of: reaching the last assigned level, setting 7600 or failing to report (ICAO, with surveillance)."))],
+      ...(vec?[["join",st.v==="vec"?L("<b>Vectorado o RNAV sin límite</b>: vuelve a la ruta del plan vigente <b>no más tarde del siguiente punto significativo</b>, respetando la altitud mínima.","<b>Vectored or RNAV offset without a limit</b>: rejoin the current flight plan route <b>no later than the next significant point</b>, respecting the minimum flight altitude."):L("<b>Vectorado o RNAV con límite</b>: sigue hasta el <b>límite especificado</b> y después vuelve a la última ruta autorizada.","<b>Vectored or RNAV offset with a limit</b>: continue to the <b>specified limit</b>, then rejoin the last acknowledged route.")]]:[]),
+      ["fpl",L("Después, <b>ajusta nivel y velocidad al plan de vuelo</b> vigente (FL120), el enmendado por los mensajes de retraso o modificación.","Then <b>adjust level and speed to the current flight plan</b> (FL120), as amended by delay or modification messages.")],
+      ["route",L("Sigue la ruta hasta la radioayuda o el fijo que sirve al destino (IAF).","Follow the route to the navigation aid or fix serving the destination (IAF).")],
+      ...(st.e?[["iaf",L("Espera sobre el IAF hasta la <b>EAT</b>: solo vale porque la <b>recibiste y la colacionaste</b>.","Hold over the IAF until the <b>EAT</b>: it only counts because you <b>received and acknowledged</b> it.")]]:[]),
+      ["app",L(`Inicia el descenso a la <b>${st.e?"EAT":"ETA"}</b>${st.e?"":" del plan vigente (sin EAT colacionada)"}, haz la aproximación instrumental y aterriza, si es posible, en los <b>30 min</b> siguientes a la ETA o la EAT, la que sea más tarde (antes del minuto ${lim}). Sin noticias, el ATS declara INCERFA.`,`Start the descent at the <b>${st.e?"EAT":"ETA"}</b>${st.e?"":" of the current flight plan (no acknowledged EAT)"}, fly the instrument approach and land, if possible, within <b>30 min</b> after the ETA or the EAT, whichever is later (before minute ${lim}). With no news, ATS declares INCERFA.`)]]}; }
   const flAt=t=>{ for(const g of SG) if(t>=g.t0&&t<=g.t1) return g.f0+(g.f1-g.f0)*(g.t1>g.t0?(t-g.t0)/(g.t1-g.t0):0); return null; };
   const kAt=t=>{ for(const g of SG) if(t>=g.t0&&t<=g.t1) return g.k; return SG.length?SG[SG.length-1].k:"try"; };
   function say(force){ const k=kAt(T), done=T>=info.end-.01; let i=info.steps.findIndex(s=>s[0]===k); if(k==="try"&&T>=1&&st.w!=="vmc") i=0; if(st.w==="vmc") i=T<1?0:T<2?1:done?3:2; if(done&&st.w!=="vmc") i=info.steps.length-1;
     if(i===ph&&!force) return; ph=i;
-    const head=st.w==="vmc"?`<b>Fallo en VMC</b> · ${st.r==="oaci"?"OACI":"SERA"}: `:`<b>IFR en IMC</b> · ${st.r==="sv"?"SERA, con vigilancia ATS":st.r==="nv"?"SERA, sin vigilancia ATS":"OACI Anexo 2, con vigilancia ATS"} · ${st.e?"con EAT":"sin EAT"}: `;
-    u.out.innerHTML=head+(st.w==="vmc"?"el reloj de 20/7 min y la EAT no se aplican.":`mantienes FL80 <b>${info.H} min</b> y aterrizas antes del minuto <b>${info.lim}</b>.`)+`<ol class="cf">${info.steps.map((s,j)=>`<li class="${j===i?"on":""}">${s[1]}</li>`).join("")}</ol>`; }
+    const head=st.w==="vmc"?L(`<b>Fallo en VMC</b> · ${st.r==="oaci"?"OACI":"SERA"}: `,`<b>Failure in VMC</b> · ${st.r==="oaci"?"ICAO":"SERA"}: `):L(`<b>IFR en IMC</b> · ${st.r==="sv"?"SERA, con vigilancia ATS":st.r==="nv"?"SERA, sin vigilancia ATS":"OACI Anexo 2, con vigilancia ATS"} · ${st.e?"con EAT":"sin EAT"}: `,`<b>IFR in IMC</b> · ${st.r==="sv"?"SERA, with ATS surveillance":st.r==="nv"?"SERA, without ATS surveillance":"ICAO Annex 2, with ATS surveillance"} · ${st.e?"with EAT":"no EAT"}: `);
+    u.out.innerHTML=head+(st.w==="vmc"?L("el reloj de 20/7 min y la EAT no se aplican.","the 20/7-minute clock and the EAT do not apply."):L(`mantienes FL80 <b>${info.H} min</b> y aterrizas antes del minuto <b>${info.lim}</b>.`,`you keep FL80 for <b>${info.H} min</b> and land before minute <b>${info.lim}</b>.`))+`<ol class="cf">${info.steps.map((s,j)=>`<li class="${j===i?"on":""}">${s[1]}</li>`).join("")}</ol>`; }
   function draw(){ const d=Math.min(2,window.devicePixelRatio||1), cw=c.clientWidth||320, w=Math.round(cw*d), h=Math.round(300*d); if(c.width!==w||c.height!==h){ c.width=w; c.height=h; }
     const x=c.getContext("2d"); x.setTransform(d,0,0,d,0,0); const W=cw, Hh=300, sm=W<480, fs=sm?10.5:12;
-    const L=sm?30:40, Rr=10, Tp=26+3*(fs+4), Bt=34, px=t=>L+(W-L-Rr)*t/XM, py=f=>Tp+(Hh-Tp-Bt)*(1-f/YM);
+    const Lf=sm?30:40, Rr=10, Tp=26+4*(fs+4), Bt=34, px=t=>Lf+(W-Lf-Rr)*t/XM, py=f=>Tp+(Hh-Tp-Bt)*(1-f/YM);
     const g=x.createLinearGradient(0,0,0,Hh); g.addColorStop(0,"#0f1d2d"); g.addColorStop(1,"#162a40"); x.fillStyle=g; x.fillRect(0,0,W,Hh);
-    if(st.w==="imc"){ x.fillStyle="rgba(170,182,196,.13)"; x.fillRect(L,py(135),W-L-Rr,py(25)-py(135)); x.fillStyle="#9fb3c8"; x.font=`600 ${fs-1}px system-ui,sans-serif`; x.textAlign="right"; x.fillText("en nubes (IMC)",W-Rr-4,py(135)+fs+2); }
-    else { x.fillStyle="#9fb3c8"; x.font=`600 ${fs-1}px system-ui,sans-serif`; x.textAlign="right"; x.fillText("fuera de nubes (VMC)",W-Rr-4,py(135)+fs+2); }
-    // ejes
+    x.fillStyle="#9fb3c8"; x.font=`600 ${fs-1}px system-ui,sans-serif`; x.textAlign="right";
+    if(st.w==="imc"){ x.fillStyle="rgba(170,182,196,.13)"; x.fillRect(Lf,py(135),W-Lf-Rr,py(25)-py(135)); x.fillStyle="#9fb3c8"; x.fillText(L("en nubes (IMC)","in cloud (IMC)"),W-Rr-4,py(135)+fs+2); }
+    else x.fillText(L("fuera de nubes (VMC)","clear of cloud (VMC)"),W-Rr-4,py(135)+fs+2);
     x.strokeStyle="rgba(223,232,241,.18)"; x.lineWidth=1; x.font=`${fs-1}px system-ui,sans-serif`; x.fillStyle="#9fb3c8"; x.textAlign="right";
-    for(const f of [0,40,80,120]){ x.beginPath(); x.moveTo(L,py(f)); x.lineTo(W-Rr,py(f)); x.stroke(); x.fillText(f?"FL"+f:"suelo",L-4,py(f)+4); }
-    x.textAlign="center"; for(let t=0;t<=90;t+=sm?20:10){ x.fillText(t+"′",px(t),Hh-Bt+16); } x.fillText("minutos desde el fallo",px(XM/2),Hh-4);
-    if(st.w==="imc"){ // ventana de aterrizaje y reloj
-      const a=Math.max(ETA,st.e?EAT:ETA); x.fillStyle="rgba(110,231,160,.10)"; x.fillRect(px(a),py(135),px(info.lim)-px(a),py(0)-py(135)); x.fillStyle="#6ee7a0"; x.textAlign="center"; x.fillText("30 min para aterrizar",px((a+info.lim)/2),py(0)-6);
+    for(const f of [0,40,80,120]){ x.beginPath(); x.moveTo(Lf,py(f)); x.lineTo(W-Rr,py(f)); x.stroke(); x.fillText(f?"FL"+f:L("suelo","ground"),Lf-4,py(f)+4); }
+    x.textAlign="center"; for(let t=0;t<=90;t+=sm?20:10){ x.fillText(t+"′",px(t),Hh-Bt+16); } x.fillText(L("minutos desde el fallo","minutes since the failure"),px(XM/2),Hh-4);
+    if(st.w==="imc"){ const a=Math.max(ETA,st.e?EAT:ETA); x.fillStyle="rgba(110,231,160,.10)"; x.fillRect(px(a),py(135),px(info.lim)-px(a),py(0)-py(135)); x.fillStyle="#6ee7a0"; x.textAlign="center"; x.fillText(L("30 min para aterrizar","30 min to land"),px((a+info.lim)/2),py(0)-6);
       x.fillStyle="rgba(255,201,77,.16)"; x.fillRect(px(info.tS),py(98),px(info.tE)-px(info.tS),py(62)-py(98)); }
-    // trayectoria completa (tenue) y recorrida (color por fase)
     x.lineCap="round"; x.lineJoin="round";
     for(const s of SG){ x.strokeStyle="rgba(223,232,241,.22)"; x.lineWidth=2; x.setLineDash([4,4]); x.beginPath(); x.moveTo(px(s.t0),py(s.f0)); x.lineTo(px(s.t1),py(s.f1)); x.stroke(); }
     x.setLineDash([]);
     for(const s of SG){ if(T<=s.t0) continue; const t1=Math.min(T,s.t1), f1=s.f0+(s.f1-s.f0)*(s.t1>s.t0?(t1-s.t0)/(s.t1-s.t0):0); x.strokeStyle=COL[s.k]; x.lineWidth=3.5; x.beginPath(); x.moveTo(px(s.t0),py(s.f0)); x.lineTo(px(t1),py(f1)); x.stroke();
       if(s.k==="iaf"){ x.lineWidth=1.6; for(let t=s.t0+1.5;t<t1-1;t+=3.2){ x.beginPath(); x.ellipse(px(t),py(120)-7,Math.max(5,px(1.4)-px(0)),6,0,0,7); x.stroke(); } } }
-    // marcas
-    x.font=`600 ${fs}px system-ui,sans-serif`; const lane=[-1e9,-1e9,-1e9];   // etiquetas en tres carriles, sin solaparse
+    x.font=`600 ${fs}px system-ui,sans-serif`; const lane=[-1e9,-1e9,-1e9,-1e9];
     for(const m of MK.slice().sort((a,b)=>a.t-b.t)){ const X=px(m.t); x.strokeStyle=m.c||"#ff8a80"; x.globalAlpha=m.v?.8:.55; x.lineWidth=1; x.setLineDash(m.v?[3,3]:[]); x.beginPath(); x.moveTo(X,Tp-4); x.lineTo(X,py(0)); x.stroke(); x.setLineDash([]); x.globalAlpha=1;
       const tw=x.measureText(m.l).width; let tx=X; if(tx-tw/2<2) tx=2+tw/2; if(tx+tw/2>W-2) tx=W-2-tw/2; let r=lane.findIndex(v=>v<tx-tw/2-6); if(r<0) r=lane.indexOf(Math.min(...lane)); lane[r]=tx+tw/2;
       x.textAlign="center"; x.fillStyle=m.c||"#ff8a80"; x.fillText(m.l,tx,Tp-8-r*(fs+4)); }
-    // avión
     const f=flAt(Math.min(T,info.end))??0, ax=px(Math.min(T,info.end)), ay=py(f); x.fillStyle="#fff"; x.beginPath(); x.arc(ax,ay,5,0,7); x.fill(); x.strokeStyle=COL[kAt(T)]; x.lineWidth=2; x.beginPath(); x.arc(ax,ay,9,0,7); x.stroke();
-    // reloj
-    let clk; if(st.w==="vmc") clk=`T+${Math.floor(T)}′ · ${info.code}`; else { const el2=Math.max(0,Math.min(T,info.tE)-info.tS), mm=Math.floor(el2), ss=Math.floor((el2-mm)*60); clk=T<info.tS?`⏱ ${info.H} min: aún no empieza`:T<info.tE?`⏱ ${String(mm).padStart(2,"0")}:${String(ss).padStart(2,"0")} / ${info.H}:00 · mantén FL80`:`⏱ ${info.H} min cumplidos ✓`; }
+    let clk; if(st.w==="vmc") clk=`T+${Math.floor(T)}′ · ${info.code}`; else { const el2=Math.max(0,Math.min(T,info.tE)-info.tS), mm=Math.floor(el2), ss=Math.floor((el2-mm)*60); clk=T<info.tS?L(`⏱ ${info.H} min: aún no empieza`,`⏱ ${info.H} min: not started yet`):T<info.tE?L(`⏱ ${String(mm).padStart(2,"0")}:${String(ss).padStart(2,"0")} / ${info.H}:00 · mantén FL80`,`⏱ ${String(mm).padStart(2,"0")}:${String(ss).padStart(2,"0")} / ${info.H}:00 · keep FL80`):L(`⏱ ${info.H} min cumplidos ✓`,`⏱ ${info.H} min done ✓`); }
     x.textAlign="left"; x.font=`700 ${fs+1}px ui-monospace,Menlo,Consolas,monospace`; x.fillStyle=st.w==="imc"&&T>=info.tS&&T<info.tE?"#ffc94d":"#e9f0f7"; x.fillText(clk,8,fs+4); }
-  function frame(now){ raf=0; if(!vis||document.hidden) return; const dt=Math.min(.1,(now-(last||now))/1000); last=now;
+  function frame(now){ raf=0; if(!vis||document.hidden||!c||!c.isConnected) return; const dt=Math.min(.1,(now-(last||now))/1000); last=now;
     if(run){ if(T<info.end) T=Math.min(info.end,T+dt*5.5); else { wait+=dt; if(wait>3.5){ wait=0; T=0; ph=-1; } } }
     say(); draw(); raf=requestAnimationFrame(frame); }
   const kick=()=>{ if(!raf&&vis&&!document.hidden){ last=0; raf=requestAnimationFrame(frame); } };
-  const reset=()=>{ build(); T=RM?info.end:0; wait=0; ph=-1; say(1); draw(); kick(); };
-  const pick=(a,k)=>u.qa(`[${a}]`).forEach(b=>b.addEventListener("click",()=>{ st[k]=k==="e"?+b.getAttribute(a):b.getAttribute(a); u.qa(`[${a}]`).forEach(o=>o.setAttribute("aria-pressed",String(o===b))); reset(); }));
-  pick("data-w","w"); pick("data-r","r"); pick("data-e","e");
-  u.q("[data-go]").addEventListener("click",()=>{ run=true; u.q("[data-pz]").setAttribute("aria-pressed","false"); u.q("[data-pz]").textContent="⏸ Pausa"; reset(); });
-  u.q("[data-pz]").addEventListener("click",e=>{ run=!run; e.currentTarget.setAttribute("aria-pressed",String(!run)); e.currentTarget.textContent=run?"⏸ Pausa":"▶ Seguir"; kick(); });
-  if(RM){ run=false; const p=u.q("[data-pz]"); p.setAttribute("aria-pressed","true"); p.textContent="▶ Seguir"; }
-  if("IntersectionObserver" in window) new IntersectionObserver(es=>{ vis=es.some(e=>e.isIntersecting); if(vis) kick(); }).observe(c); else vis=true;
-  document.addEventListener("visibilitychange",kick); window.addEventListener("resize",()=>{ draw(); });
-  reset();
+  const reset=()=>{ build(); T=RM&&!run?info.end:0; wait=0; ph=-1; say(1); draw(); kick(); };
+  function setup(){
+    if(raf){ cancelAnimationFrame(raf); raf=0; } if(io){ io.disconnect(); io=null; }
+    const B=(a,v,l)=>`<button type="button" ${a}="${v}" aria-pressed="${String(st[{"data-w":"w","data-r":"r","data-e":"e","data-v":"v"}[a]])===v?"true":"false"}">${l}</button>`;
+    const ctl=`<span class="gl">${L("Condiciones","Conditions")}</span>`+B("data-w","imc","IMC")+B("data-w","vmc","VMC")
+      +`<span class="gl">${L("Servicio y norma","Service and rules")}</span>`+B("data-r","sv",L("Con vigilancia ATS (SERA · 20 min)","With ATS surveillance (SERA · 20 min)"))+B("data-r","nv",L("Sin vigilancia ATS (SERA · 20 min)","Without ATS surveillance (SERA · 20 min)"))+B("data-r","oaci",L("OACI Anexo 2 · fuera de Europa, con vigilancia (7 min)","ICAO Annex 2 · outside Europe, with surveillance (7 min)"))
+      +`<span class="gl">${L("Ruta en el momento del fallo","Route at the time of failure")}</span>`+B("data-v","awy",L("En la aerovía","On the airway"))+B("data-v","vec",L("Vectorado / RNAV sin límite","Vectored / RNAV without a limit"))+B("data-v","lim",L("Vectorado / RNAV con límite","Vectored / RNAV with a limit"))
+      +`<span class="gl">${L("Aproximación","Approach")}</span>`+B("data-e","0",L("Sin EAT colacionada","No acknowledged EAT"))+B("data-e","1",L("Con EAT recibida y colacionada","EAT received and acknowledged"))
+      +`<span class="gl">${L("Animación","Animation")}</span>`+`<button type="button" data-go="1">${L("↺ Repetir","↺ Replay")}</button><button type="button" data-pz="1" aria-pressed="${run?"false":"true"}">${run?L("⏸ Pausa","⏸ Pause"):L("▶ Seguir","▶ Resume")}</button>`;
+    u=shell(el,L("Simulador · Fallo de comunicaciones: qué haces y cuándo","Simulator · Communications failure: what to do and when"),`<canvas height="300" role="img" aria-label="${L("Perfil de nivel frente a tiempo del procedimiento de fallo de comunicaciones","Level versus time profile of the communications failure procedure")}"></canvas>`,ctl,
+      L("Perfil esquemático de un vuelo IFR que pierde la radio subiendo a su último nivel asignado (FL80; plan de vuelo FL120). ETA al fijo de destino (IAF) a los 45 min; EAT de ejemplo a los 58 min. Reloj acelerado. El 7601 solo existe bajo SERA (Europa).","Schematic profile of an IFR flight losing the radio while climbing to its last assigned level (FL80; flight plan FL120). ETA at the destination fix (IAF) at 45 min; example EAT at 58 min. Accelerated clock. 7601 only exists under SERA (Europe)."));
+    c=u.q("canvas");
+    const pick=(a,k)=>u.qa(`[${a}]`).forEach(b=>b.addEventListener("click",()=>{ st[k]=k==="e"?+b.getAttribute(a):b.getAttribute(a); u.qa(`[${a}]`).forEach(o=>o.setAttribute("aria-pressed",String(o===b))); reset(); }));
+    pick("data-w","w"); pick("data-r","r"); pick("data-e","e"); pick("data-v","v");
+    u.q("[data-go]").addEventListener("click",()=>{ run=true; const p=u.q("[data-pz]"); p.setAttribute("aria-pressed","false"); p.textContent=L("⏸ Pausa","⏸ Pause"); reset(); });
+    u.q("[data-pz]").addEventListener("click",e=>{ run=!run; e.currentTarget.setAttribute("aria-pressed",String(!run)); e.currentTarget.textContent=run?L("⏸ Pausa","⏸ Pause"):L("▶ Seguir","▶ Resume"); kick(); });
+    if("IntersectionObserver" in window){ io=new IntersectionObserver(es=>{ vis=es.some(e=>e.isIntersecting); if(vis) kick(); }); io.observe(c); } else vis=true;
+    reset(); }
+  document.addEventListener("visibilitychange",kick); window.addEventListener("resize",()=>{ if(c&&c.isConnected) draw(); });
+  window.addEventListener("f0-lang",()=>{ if(el.isConnected) setup(); });
+  setup();
+}};
+
+V.vfrlab={t:"2D · VFR, VFR especial, VFR nocturno y plan de vuelo",
+init(el){
+  el.setAttribute("data-noi18n","");   // la lámina se pinta ella misma en ES o EN
+  const EN=()=>{ try{ return !!(window.F0i18n&&window.F0i18n.get()==="en"); }catch(e){ return false; } };
+  const L=(es,en)=>EN()?en:es, N=x=>String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g,EN()?",":" ");
+  const st={tab:"amsl",elev:2269,alt:3200,cls:"G",night:0,ctr:1,ceil:700,gv:1800,kind:"ctl",delay:20,tas0:300,tas:312,eta:3};
+  const B=(a,v,l,on)=>`<button type="button" ${a}="${v}" aria-pressed="${on?"true":"false"}">${l}</button>`;
+  const R=(k,lab,mn,mx,stp,unit)=>`<label>${lab}<input type="range" data-k="${k}" min="${mn}" max="${mx}" step="${stp}" value="${st[k]}" aria-label="${lab}"><span class="rv"><output data-o="${k}"></output>${unit}</span></label>`;
+  const tabs=()=>`<span class="gl">${L("Lámina","Plate")}</span>`+B("data-t","amsl",L("AMSL o AGL","AMSL or AGL"),st.tab==="amsl")+B("data-t","go",L("¿VFR, SVFR o nada?","VFR, SVFR or nothing?"),st.tab==="go")+B("data-t","fpl",L("Plan de vuelo","Flight plan"),st.tab==="fpl");
+  let u=null;
+  // ---------- 1 · AMSL o AGL ----------
+  function figAmsl(){ return `<svg viewBox="0 0 420 300" style="max-width:640px;margin:0 auto" role="img" aria-label="${L("Corte vertical: elevación del aeródromo, 3 000 ft AMSL, 1 000 ft AGL y posición del avión","Vertical cut: aerodrome elevation, 3,000 ft AMSL, 1,000 ft AGL and aircraft position")}"></svg>`; }
+  function drawAmsl(){ const s=u.q("svg"); const top=Math.min(14000,Math.max(4600,st.alt*1.3,st.elev+2300)), Y=v=>285-255*v/top, x0=8, x1=412;
+    const band=Math.max(3000,st.elev+1000), agl=st.alt-st.elev, low=st.alt<=band, hi=st.alt>=10000, fg=st.cls==="G";
+    let h=`<rect x="0" y="0" width="420" height="300" fill="#12202f"/>`;
+    if(top>10000) h+=`<line x1="${x0}" x2="${x1}" y1="${Y(10000)}" y2="${Y(10000)}" stroke="#9fb3c8" stroke-dasharray="2 5"/><text x="${x1-2}" y="${Y(10000)-6}" text-anchor="end" font-size="14" fill="#9fb3c8">${N(10000)} ft AMSL · 8 km</text>`;
+    h+=`<rect x="${x0}" y="${Y(band)}" width="${x1-x0}" height="${Y(0)-Y(band)}" fill="${fg?"rgba(110,231,160,.12)":"rgba(255,201,77,.10)"}"/>`;
+    h+=`<path d="M${x0} ${Y(0)} L${x0} ${Y(st.elev*.85)} L80 ${Y(st.elev)} L360 ${Y(st.elev)} L395 ${Y(st.elev*.9)} L${x1} ${Y(st.elev*.9)} L${x1} ${Y(0)} Z" fill="#4b5d3a"/><rect x="130" y="${Y(st.elev)-3}" width="150" height="4" fill="#cfd8e2"/>`;
+    h+=`<text x="205" y="${Math.min(296,Y(st.elev)+20)}" text-anchor="middle" font-size="14">${L("aeródromo","aerodrome")} ${N(st.elev)} ft</text>`;
+    const ln=(v,c,t,dy)=>`<line x1="${x0}" x2="${x1}" y1="${Y(v)}" y2="${Y(v)}" stroke="${c}" stroke-width="2.5" stroke-dasharray="8 5"/><text x="${x0+4}" y="${Y(v)+dy}" font-size="14" fill="${c}" font-weight="700">${t}</text>`;
+    const a3=3000, a1=st.elev+1000, close=Math.abs(Y(a3)-Y(a1))<20;
+    h+=ln(a3,a3>=a1?"#ffc94d":"#9fb3c8",`${N(3000)} ft AMSL`,(a3>=a1||!close)?-6:17);
+    h+=ln(a1,a1>a3?"#ffc94d":"#9fb3c8",`${N(1000)} ft AGL = ${N(a1)} ft AMSL`,(a1>a3||!close)?-6:17);
+    const ay=Y(st.alt), ax=330; h+=`<g transform="translate(${ax} ${ay})"><path d="M-24 0 L20 0 L27 -3 L20 -1 Z" fill="#fff" stroke="#fff" stroke-width="2"/><path d="M-4 0 L-13 -11 L-7 -11 L6 0 Z M-4 0 L-13 11 L-7 11 L6 0 Z M-22 0 L-26 -8 L-22 -8 L-17 0 Z" fill="#fff"/></g>`;
+    h+=`<line x1="${ax+34}" x2="${ax+34}" y1="${ay}" y2="${Y(st.elev)}" stroke="#7fd3ff" stroke-width="2"/><text x="${ax+30}" y="${(ay+Y(st.elev))/2+5}" text-anchor="end" font-size="14" font-weight="700" fill="#7fd3ff">${N(agl)} ft AGL</text><rect x="${ax-40}" y="${ay-36}" width="80" height="20" rx="4" fill="#12202f" opacity=".85"/><text x="${ax}" y="${ay-21}" text-anchor="middle" font-size="14" font-weight="700">${N(st.alt)} ft</text>`;
+    h+=`<text x="${x1-2}" y="18" text-anchor="end" font-size="14" fill="#9fb3c8">${L("Clase","Class")} ${fg?"F / G":"B · C · D · E"}</text>`;
+    s.innerHTML=h;
+    const min=hi?L("<b>8 km</b> · 1 500 m y 1 000 ft de las nubes","<b>8 km</b> · 1,500 m and 1,000 ft from cloud"):(low&&fg?L("<b>5 km</b> · <b>libre de nubes</b> y con la <b>superficie a la vista</b> (1 500 m a 140 kt o menos si la autoridad lo permite)","<b>5 km</b> · <b>clear of cloud</b> with the <b>surface in sight</b> (1,500 m at 140 kt or less if the authority permits)"):L("<b>5 km</b> · <b>1 500 m</b> en horizontal y <b>1 000 ft</b> en vertical de las nubes","<b>5 km</b> · <b>1,500 m</b> horizontally and <b>1,000 ft</b> vertically from cloud"));
+    u.out.innerHTML=L(`La franja baja acaba en lo más alto entre 3 000 ft AMSL y ${N(st.elev)} + 1 000 = ${N(a1)} ft AMSL → <b>${N(band)} ft AMSL</b>. Vuelas a ${N(st.alt)} ft AMSL (${N(agl)} ft AGL): `,`The lower band ends at the higher of 3,000 ft AMSL and ${N(st.elev)} + 1,000 = ${N(a1)} ft AMSL → <b>${N(band)} ft AMSL</b>. You fly at ${N(st.alt)} ft AMSL (${N(agl)} ft AGL): `)
+      +(low?`<span class="ok">${L("dentro de la franja baja","inside the lower band")}</span>`:`<span class="bad">${L("por encima de la franja baja","above the lower band")}</span>`)+`.<br>${L("Mínimos VMC","VMC minima")}: ${min}.`+(low&&!fg?`<br>${L("En B, C, D y E la franja baja no cambia nada: «libre de nubes» solo vale en F y G.","In B, C, D and E the lower band changes nothing: «clear of cloud» only applies in F and G.")}`:"")+(agl<0?`<br><span class="bad">${L("Por debajo del aeródromo: sube el avión.","Below the aerodrome: raise the aircraft.")}</span>`:""); }
+  // ---------- 2 · ¿VFR, SVFR o nada? ----------
+  function figGo(){ return `<div class="vlg" role="img" aria-label="${L("Comparativa VFR, VFR especial y VFR nocturno","Comparison of VFR, Special VFR and night VFR")}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;padding:10px;background:#12202f"></div>`; }
+  function drawGo(){ const s=u.q(".vlg"); const n=st.night, ctr=st.ctr, c=st.ceil, v=st.gv;
+    const vfr=ctr? (c>=1500&&v>=5000):null, svfr=ctr&&!n&&c>=600&&v>=1500, cols=[
+      {k:"vfr",t:L("VFR de día","VFR by day"),r:[L("Techo ≥ 1 500 ft (en CTR)","Ceiling ≥ 1,500 ft (in CTR)"),L("Visibilidad en tierra ≥ 5 km","Ground visibility ≥ 5 km"),L("8 o 5 km en vuelo","8 or 5 km in flight"),L("1 500 m · 1 000 ft de las nubes","1,500 m · 1,000 ft from cloud")],on:!n},
+      {k:"svfr",t:L("VFR especial","Special VFR"),r:[L("Solo en un CTR · de día","CTR only · by day"),L("Techo ≥ 600 ft","Ceiling ≥ 600 ft"),L("Visibilidad ≥ 1 500 m","Visibility ≥ 1,500 m"),L("Libre de nubes · ≤ 140 kt IAS","Clear of cloud · ≤ 140 kt IAS")],on:!n&&ctr},
+      {k:"nvfr",t:L("VFR nocturno","Night VFR"),r:[L("Techo ≥ 1 500 ft","Ceiling ≥ 1,500 ft"),L("5 km, sin reducciones","5 km, no reductions"),L("Plan de vuelo · radio","Flight plan · radio"),L("2 000 / 1 000 ft en 8 km","2,000 / 1,000 ft within 8 km")],on:!!n}];
+    const ok={vfr:n?null:vfr,svfr:n?false:svfr,nvfr:n?(c>=1500&&v>=5000):null};
+    s.innerHTML=cols.map(o=>{ const g=ok[o.k], col=g===true?"#6ee7a0":g===false?"#ff8a80":"#9fb3c8";
+      return `<div style="border:${o.on?2.5:1}px solid ${col};border-radius:10px;padding:10px 12px;background:${o.on?"#1a2b3f":"#152232"};opacity:${o.on?1:.6};color:#dfe8f1;font:14px/1.4 system-ui,sans-serif"><div style="font-weight:800;font-size:16px;color:${col};margin-bottom:4px">${o.t}</div>${o.r.map(t=>`<div>• ${t}</div>`).join("")}<div style="font-weight:700;color:${col};margin-top:6px">${g===true?L("✓ se puede","✓ allowed"):g===false?L("✗ no se puede","✗ not allowed"):L("— no aplica aquí","— not applicable")}</div></div>`; }).join("");
+    let t;
+    if(!ctr) t=L("Fuera de un CTR <b>no existe el VFR especial</b>, y la regla de 1 500 ft y 5 km de SERA.5005(b) es para operar en un CTR. Fuera, el VFR depende de los mínimos VMC en vuelo (lámina «AMSL o AGL»).","Outside a CTR <b>Special VFR does not exist</b>, and the 1,500 ft and 5 km rule of SERA.5005(b) is for operating in a CTR. Outside, VFR depends on the in-flight VMC minima («AMSL or AGL» plate).")+(n?L(" De noche: techo ≥ 1 500 ft, 5 km y plan de vuelo si sales de las inmediaciones."," At night: ceiling ≥ 1,500 ft, 5 km and a flight plan if leaving the vicinity."):"");
+    else if(n) t=(c>=1500&&v>=5000?L("<span class=\"ok\">VFR nocturno posible</span>: techo y visibilidad cumplen.","<span class=\"ok\">Night VFR possible</span>: ceiling and visibility are met."):L("<span class=\"bad\">No se puede volar VFR</span>: de noche hacen falta techo ≥ 1 500 ft y 5 km.","<span class=\"bad\">VFR not possible</span>: at night a ceiling ≥ 1,500 ft and 5 km are needed."))+L(" Y <b>el VFR especial no se aplica de noche</b>, aunque el techo pase de 600 ft."," And <b>Special VFR does not apply at night</b>, even with a ceiling above 600 ft.");
+    else if(vfr) t=L("<span class=\"ok\">VFR normal</span>: techo ≥ 1 500 ft y visibilidad en tierra ≥ 5 km. No hace falta VFR especial.","<span class=\"ok\">Normal VFR</span>: ceiling ≥ 1,500 ft and ground visibility ≥ 5 km. No Special VFR needed.");
+    else if(svfr) t=L("<span class=\"bad\">Por debajo de 1 500 ft o 5 km</span>: sin autorización no despegas, no aterrizas ni entras en el circuito. <span class=\"ok\">Con VFR especial, sí</span>: techo ≥ 600 ft y visibilidad ≥ 1 500 m; en vuelo, libre de nubes, superficie a la vista, 1 500 m y 140 kt IAS como máximo.","<span class=\"bad\">Below 1,500 ft or 5 km</span>: without a clearance you do not take off, land or enter the circuit. <span class=\"ok\">With Special VFR you can</span>: ceiling ≥ 600 ft and visibility ≥ 1,500 m; in flight, clear of cloud, surface in sight, 1,500 m and 140 kt IAS maximum.");
+    else t=L("<span class=\"bad\">Ni VFR ni VFR especial</span>: ","<span class=\"bad\">Neither VFR nor Special VFR</span>: ")+(c<600?L("techo por debajo de 600 ft. ","ceiling below 600 ft. "):"")+(v<1500?L("Visibilidad en tierra por debajo de 1 500 m. El ATC aún puede autorizar el cruce del CTR sin aterrizar si el piloto informa de 1 500 m en vuelo.","Ground visibility below 1,500 m. ATC may still clear a transit of the CTR without landing if the pilot reports 1,500 m in flight."):"");
+    u.out.innerHTML=t; }
+  // ---------- 3 · Plan de vuelo ----------
+  function figFpl(){ return `<svg viewBox="0 0 420 270" style="max-width:640px;margin:0 auto" role="img" aria-label="${L("Plazos del plan de vuelo antes y después de la EOBT","Flight plan time limits before and after the EOBT")}"></svg>`; }
+  function drawFpl(){ const s=u.q("svg"); const P=[[-7200,12],[-180,120],[-60,175],[0,232],[15,262],[30,300],[60,362],[90,408]], X=m=>{ for(let i=1;i<P.length;i++) if(m<=P[i][0]){ const a=P[i-1],b=P[i]; return a[1]+(b[1]-a[1])*(m-a[0])/(b[0]-a[0]); } return 408; };
+    let h=`<rect width="420" height="270" fill="#12202f"/><line x1="8" x2="412" y1="130" y2="130" stroke="#9fb3c8" stroke-width="2"/>`;
+    h+=`<rect x="${X(-7200)}" y="112" width="${X(-180)-X(-7200)}" height="36" rx="4" fill="rgba(88,196,240,.22)" stroke="#58c4f0"/><text x="${(X(-7200)+X(-180))/2}" y="127" text-anchor="middle" font-size="13" font-weight="700" fill="#bfe8fb">ATFM</text><text x="${(X(-7200)+X(-180))/2}" y="143" text-anchor="middle" font-size="12.5" fill="#bfe8fb">${L("120 h → 3 h antes","120 h → 3 h before")}</text>`;
+    const mk=(m,lab,c,up,sub,lv)=>{ const x=X(m), y0=up?(lv?40:70):130, y1=up?130:(lv?236:196); return `<line x1="${x}" x2="${x}" y1="${y0}" y2="${y1}" stroke="${c}" stroke-width="2"/><text x="${x}" y="${up?y0-6:y1+15}" text-anchor="middle" font-size="14" font-weight="700" fill="${c}">${lab}</text>`+(sub?`<text x="${x}" y="${up?y0-22:y1+31}" text-anchor="middle" font-size="12.5" fill="#9fb3c8">${sub}</text>`:""); };
+    h+=mk(-60,"−60 min","#58c4f0",1,L("fronteras · ATS","borders · ATS"),1);
+    h+=mk(0,"EOBT","#ffffff",1,"",0);
+    const act=st.kind==="ifr"?15:st.kind==="ctl"?30:60;
+    h+=mk(15,"+15","#ffc94d",0,"NM",0)+mk(30,"+30","#ffc94d",0,L("controlado","controlled"),1)+mk(60,"+60","#ffc94d",0,L("no controlado","uncontrolled"),0);
+    const xd=X(Math.min(90,st.delay)); h+=`<circle cx="${xd}" cy="130" r="9" fill="${st.delay>act?"#ff8a80":"#6ee7a0"}"/><text x="${Math.min(380,xd)}" y="${st.delay<8?100:104}" text-anchor="middle" font-size="13" fill="#dfe8f1">${st.delay}′</text>`;
+    s.innerHTML=h;
+    const kind=st.kind==="ifr"?L("IFR bajo ATFM","IFR under ATFM"):st.kind==="ctl"?L("vuelo controlado","controlled flight"):L("vuelo no controlado","uncontrolled flight");
+    const dl=st.delay>act?L(`<span class="bad">Más de ${act} min</span>: `,`<span class="bad">More than ${act} min</span>: `)+(st.kind==="ifr"?L("comunica la nueva EOBT al Network Manager.","report the new EOBT to the Network Manager."):L("enmienda el plan o presenta otro y cancela el anterior.","amend the flight plan or file a new one and cancel the old one.")):L(`<span class="ok">Hasta ${act} min</span>: no hace falta tocar el plan por el retraso.`,`<span class="ok">Up to ${act} min</span>: no need to touch the flight plan for the delay.`);
+    const pct=(st.tas-st.tas0)/st.tas0*100, tasOk=Math.abs(pct)<5;
+    u.out.innerHTML=`<b>${kind}</b>, ${L("retraso","delay")} ${st.delay} min. ${dl}<br>${L("Cambio involuntario en crucero","Inadvertent change in cruise")}: TAS ${st.tas} ${L("frente a","vs")} ${st.tas0} kt = ${pct>=0?"+":""}${pct.toFixed(1).replace(".",EN()?".":",")} % → `+(tasOk?`<span class="ok">${L("menos del 5 %: nada que informar","less than 5 %: nothing to report")}</span>`:`<span class="bad">${L("±5 % o más: informa al ATS","±5 % or more: inform ATS")}</span>`)+` · ETA ${L("con","off by")} ${st.eta} min → `+(st.eta>2?`<span class="bad">${L("más de 2 min: da la ETA corregida","more than 2 min: give the revised ETA")}</span>`:`<span class="ok">${L("2 min o menos: no hace falta","2 min or less: not required")}</span>`)+`.<br>`+L("Plan presentado en vuelo (AFIL): al menos <b>10 min</b> antes del punto de entrada. Plan sin cerrar: <b>INCERFA</b> a los 30 min de la ETA.","Flight plan filed in flight (AFIL): at least <b>10 min</b> before the entry point. Flight plan not closed: <b>INCERFA</b> 30 min after the ETA."); }
+  // ---------- montaje ----------
+  function render(){
+    const T={amsl:[figAmsl(),R("elev",L("Elevación del aeródromo","Aerodrome elevation"),0,5000,1," ft")+R("alt",L("Altitud del avión","Aircraft altitude"),500,12000,100," ft AMSL")+tabs()+`<span class="gl">${L("Espacio aéreo","Airspace")}</span>`+B("data-c","G",L("Clase F o G","Class F or G"),st.cls==="G")+B("data-c","D",L("Clase B, C, D o E","Class B, C, D or E"),st.cls==="D")+B("data-p","1",L("Cuatro Vientos: 2 269 ft · a 3 200 ft","Cuatro Vientos: 2,269 ft · at 3,200 ft"),0),drawAmsl,L("Corte vertical esquemático. La línea amarilla es el límite que manda: lo más alto entre 3 000 ft AMSL y 1 000 ft sobre el terreno.","Schematic vertical cut. The yellow line is the limit that applies: the higher of 3,000 ft AMSL and 1,000 ft above terrain.")],
+      go:[figGo(),R("ceil",L("Techo","Ceiling"),0,3000,50," ft")+R("gv",L("Visibilidad en tierra","Ground visibility"),0,10000,100," m")+tabs()+`<span class="gl">${L("Situación","Situation")}</span>`+B("data-n","0",L("De día","By day"),!st.night)+B("data-n","1",L("De noche","At night"),!!st.night)+B("data-z","1",L("Dentro de un CTR","Inside a CTR"),!!st.ctr)+B("data-z","0",L("Fuera de un CTR","Outside a CTR"),!st.ctr),drawGo,L("Para despegar, aterrizar o entrar en el circuito de un aeródromo. Mueve el techo y la visibilidad, y cambia de día a noche.","To take off, land or enter the circuit of an aerodrome. Move the ceiling and visibility, and switch between day and night.")],
+      fpl:[figFpl(),R("delay",L("Retraso sobre la EOBT","Delay after the EOBT"),0,90,1," min")+R("tas",L("TAS media en crucero (plan: 300 kt)","Average cruise TAS (plan: 300 kt)"),270,330,1," kt")+R("eta",L("Error de la ETA al siguiente punto","ETA error at the next point"),0,6,1," min")+tabs()+`<span class="gl">${L("Tipo de vuelo","Type of flight")}</span>`+B("data-y","ifr",L("IFR bajo ATFM","IFR under ATFM"),st.kind==="ifr")+B("data-y","ctl",L("Controlado","Controlled"),st.kind==="ctl")+B("data-y","unc",L("No controlado","Uncontrolled"),st.kind==="unc"),drawFpl,L("Escala de tiempo comprimida. Plazos de SERA.4001–4020 y SERA.8020(b).","Compressed time scale. Time limits from SERA.4001–4020 and SERA.8020(b).")]}[st.tab];
+    u=shell(el,L("2D · VFR, VFR especial, VFR nocturno y plan de vuelo","2D · VFR, Special VFR, night VFR and flight plan"),T[0],T[1],T[3]);
+    const fn=T[2];
+    bind(el,o=>{ Object.keys(o).forEach(k=>{ st[k]=o[k]; setO(el,k,k==="gv"||k==="elev"||k==="alt"||k==="ceil"?N(o[k]):o[k]); }); fn(); });
+    el.querySelectorAll("[data-t]").forEach(b=>b.addEventListener("click",()=>{ st.tab=b.dataset.t; render(); }));
+    const set=(a,k,num)=>el.querySelectorAll(`[${a}]`).forEach(b=>b.addEventListener("click",()=>{ st[k]=num?+b.getAttribute(a):b.getAttribute(a); render(); }));
+    set("data-c","cls"); set("data-n","night",1); set("data-z","ctr",1); set("data-y","kind");
+    el.querySelectorAll("[data-p]").forEach(b=>b.addEventListener("click",()=>{ st.elev=2269; st.alt=3200; render(); }));
+  }
+  render();
+  window.addEventListener("f0-lang",()=>{ if(el.isConnected) render(); });
 }};
 
 function mount(el){ const k=el.dataset.viz, v=V[k]; if(!v||el._v) return; el._v=1;
