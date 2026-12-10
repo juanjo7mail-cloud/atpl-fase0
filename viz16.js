@@ -1207,6 +1207,133 @@ init(el){
   window.addEventListener("f0-lang",()=>{ if(el.isConnected) render(); });
 }};
 
+V.hydro={t:"2D · Hidroplaneo: presión del neumático, agua y velocidad",
+init(el){
+  el.setAttribute("data-noi18n","");   // la lámina se pinta ella misma en ES o EN
+  const EN=()=>{ try{ return !!(window.F0i18n&&window.F0i18n.get()==="en"); }catch(e){ return false; } };
+  const L=(es,en)=>EN()?en:es, F=(x,d)=>(+x).toFixed(d==null?0:d).replace(".",EN()?".":",");
+  const st={psi:203,gs:110,surf:"flood",wheel:"rot",unit:"bar"};
+  const B=(a,v,l,on)=>`<button type="button" ${a}="${v}" aria-pressed="${on?"true":"false"}">${l}</button>`;
+  const BAR=14.5038;
+  let u=null;
+  function fig(){ return `<svg viewBox="0 0 420 250" style="max-width:640px;margin:0 auto" role="img" aria-label="${L("Neumático rodando sobre la pista: huella, agua y zona de contacto","Tyre rolling on the runway: footprint, water and contact zone")}"></svg>`; }
+  function calc(){ const r=Math.sqrt(st.psi), vr=9*r, vn=7.7*r, vp=st.wheel==="rot"?vr:vn, wet=st.surf!=="dry";
+    let kind="ok", c=1;
+    if(st.surf==="flood"){ c=Math.max(0,1-Math.pow(st.gs/vp,2)); if(st.gs>=vp) kind="dyn"; else if(st.gs>=.85*vp) kind="near"; }
+    if(st.surf==="film") c=.8;
+    if(st.wheel==="lock"&&wet&&st.gs>=vn) kind="rev";
+    else if(st.surf==="film"&&kind==="ok") kind="visc";
+    return {r,vr,vn,vp,c,kind}; }
+  function draw(){ const k=calc(), s=u.q("svg"), G=190, R0=58, lift=(k.kind==="dyn"||k.kind==="rev")?14:0, cy=G-R0-lift, cx=200;
+    let h=`<rect width="420" height="250" fill="#12202f"/><rect x="0" y="${G}" width="420" height="60" fill="#3c4046"/><line x1="0" x2="420" y1="${G+30}" y2="${G+30}" stroke="#f4f4f0" stroke-width="3" stroke-dasharray="26 18" opacity=".55"/>`;
+    // agua
+    if(st.surf==="flood"){ h+=`<rect x="0" y="${G-16}" width="420" height="16" fill="#3b8fd6" opacity=".55"/><path d="M0 ${G-16} Q30 ${G-20} 60 ${G-16} T120 ${G-16} T180 ${G-16} T240 ${G-16} T300 ${G-16} T360 ${G-16} T420 ${G-16}" stroke="#9fd2ff" fill="none" stroke-width="1.5" opacity=".8"/>`; }
+    if(st.surf==="film"){ h+=`<rect x="0" y="${G-3}" width="420" height="3" fill="#7fc4ff" opacity=".75"/>`; }
+    // neumático
+    h+=`<circle cx="${cx}" cy="${cy}" r="${R0}" fill="#222a33" stroke="#05080c" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="${R0-17}" fill="#5d6977"/><circle cx="${cx}" cy="${cy}" r="9" fill="#12202f"/>`;
+    if(st.wheel==="rot") for(let i=0;i<6;i++){ const a=i*60*R+.4; h+=`<line x1="${cx+11*Math.cos(a)}" y1="${cy+11*Math.sin(a)}" x2="${cx+(R0-19)*Math.cos(a)}" y2="${cy+(R0-19)*Math.sin(a)}" stroke="#12202f" stroke-width="3"/>`; }
+    else h+=`<line x1="${cx-40}" y1="${cy}" x2="${cx+40}" y2="${cy}" stroke="#ff8a80" stroke-width="3"/><line x1="${cx}" y1="${cy-40}" x2="${cx}" y2="${cy+40}" stroke="#ff8a80" stroke-width="3"/>`;
+    // huella: zona 3 (contacto) en la parte de atrás; el resto, agua
+    const FL=100, x0=cx-FL*.5, cw=FL*k.c;
+    if(!lift){ if(st.surf==="flood"){ h+=`<path d="M${x0+cw} ${G} L${x0+FL} ${G} L${x0+FL+46} ${G-26} L${x0+FL+30} ${G-30} Z" fill="#9fd2ff" opacity=".85"/><text x="${x0+FL+6}" y="${G-34}" font-size="11" fill="#9fd2ff">${L("cuña de agua","water wedge")}</text>`; }
+      h+=`<rect x="${x0}" y="${G-4}" width="${Math.max(0,cw)}" height="6" fill="${k.kind==="near"?"#ffc94d":"#6ee7a0"}" rx="2"/>`; }
+    else h+=`<path d="M${x0-10} ${G-4} Q${cx} ${G-30} ${x0+FL+10} ${G-4}" fill="none" stroke="#9fd2ff" stroke-width="3" opacity=".9"/>`;
+    if(k.kind==="rev"){ for(let i=0;i<7;i++){ const bx=x0+8+i*14, by=G-10-((i*7)%9); h+=`<circle cx="${bx}" cy="${by}" r="${3+(i%3)}" fill="#e9f0f7" opacity=".85"/>`; } h+=`<rect x="${x0-40}" y="${G-3}" width="40" height="3" fill="#1a1d21"/>`; }
+    // flecha y etiqueta de zona
+    h+=`<path d="M300 40 L370 40 M360 33 L370 40 L360 47" stroke="#9fb3c8" stroke-width="2" fill="none"/><text x="335" y="30" text-anchor="middle" font-size="12">${L("marcha","travel")}</text>`;
+    const tag={ok:[L("Contacto completo","Full contact"),"#6ee7a0"],visc:[L("Viscoso: película fina sobre superficie lisa","Viscous: thin film on a smooth surface"),"#ffc94d"],near:[L("Cerca de Vp: la huella se acorta","Close to Vp: the footprint shrinks"),"#ffc94d"],dyn:[L("HIDROPLANEO DINÁMICO: el neumático flota","DYNAMIC HYDROPLANING: the tyre floats"),"#ff8a80"],rev:[L("GOMA REVERTIDA: vapor bajo el neumático","REVERTED RUBBER: steam under the tyre"),"#ff8a80"]}[k.kind];
+    h+=`<text x="12" y="24" font-size="14" font-weight="700" fill="${tag[1]}">${tag[0]}</text>`;
+    h+=`<text x="12" y="${G+48}" font-size="12" fill="#9fb3c8">${L("Contacto con la pista","Runway contact")}: ${Math.round(k.c*100)} %</text>`;
+    s.innerHTML=h;
+    const p=st.psi, bar=p/BAR, rr=k.r;
+    const pr=st.unit==="bar"?`${F(bar,1)} bar × 14,5 = <b>${F(p)} psi</b>`.replace("14,5",EN()?"14.5":"14,5"):`<b>${F(p)} psi</b> (${F(bar,1)} bar)`;
+    const msg={ok:L("<span class=\"ok\">Sin hidroplaneo</span>: la pista está seca.","<span class=\"ok\">No hydroplaning</span>: the runway is dry."),
+      visc:L(`<span class="bad">Riesgo de hidroplaneo viscoso</span>: no depende de 9 √P. Una película muy fina sobre goma o pintura quita adherencia a <b>velocidades mucho menores</b> que el dinámico.`,`<span class="bad">Viscous hydroplaning risk</span>: it does not follow 9 √P. A very thin film over rubber or paint removes grip at <b>much lower speeds</b> than dynamic.`),
+      near:L(`Faltan <b>${F(k.vp-st.gs)} kt</b> para Vp: el hidroplaneo dinámico está cerca.`,`<b>${F(k.vp-st.gs)} kt</b> short of Vp: dynamic hydroplaning is close.`),
+      dyn:L(`<span class="bad">Hidroplaneo dinámico</span>: GS ${F(st.gs)} kt ≥ Vp ${F(k.vp)} kt. La cuña de agua levanta la huella y no hay frenada ni control direccional.`,`<span class="bad">Dynamic hydroplaning</span>: GS ${F(st.gs)} kt ≥ Vp ${F(k.vp)} kt. The water wedge lifts the footprint: no braking and no directional control.`),
+      rev:L(`<span class="bad">Goma revertida</span>: rueda <b>bloqueada</b> a alta velocidad sobre pista mojada. El calor vaporiza el agua, la goma revierte y el vapor levanta el neumático.`,`<span class="bad">Reverted rubber</span>: <b>locked</b> wheel at high speed on a wet runway. Heat vaporises the water, the rubber reverts and the steam lifts the tyre.`)}[k.kind];
+    const dyn=st.surf==="flood"&&k.kind==="ok"?L(`Por debajo de Vp (${F(k.vp)} kt): aún no hay hidroplaneo dinámico.`,`Below Vp (${F(k.vp)} kt): no dynamic hydroplaning yet.`):"";
+    u.out.innerHTML=`${L("Presión","Pressure")}: ${pr}<br>${L("Rueda girando","Rotating wheel")}: 9 × √${F(p)} = <b>${F(k.vr)} kt</b> · ${L("sin girar o bloqueada","non-rotating or locked")}: 7,7 × √${F(p)} = <b>${F(k.vn)} kt</b><br>${msg} ${dyn}`.replace(/7,7/g,EN()?"7.7":"7,7");
+  }
+  function render(){
+    const sl=`<label>${L("Presión del neumático","Tyre pressure")}<input type="range" data-k="psi" min="30" max="230" step="1" value="${st.psi}" aria-label="${L("Presión del neumático","Tyre pressure")}"><span class="rv"><output data-o="psi"></output></span></label>`
+      +`<label>${L("Velocidad sobre el suelo (GS)","Ground speed (GS)")}<input type="range" data-k="gs" min="20" max="180" step="1" value="${st.gs}" aria-label="GS"><span class="rv"><output data-o="gs"></output> kt</span></label>`
+      +`<span class="gl">${L("Unidad de la presión","Pressure unit")}</span>`+B("data-u","bar","bar",st.unit==="bar")+B("data-u","psi","psi",st.unit==="psi")
+      +`<span class="gl">${L("Superficie","Surface")}</span>`+B("data-s","dry",L("Seca","Dry"),st.surf==="dry")+B("data-s","film",L("Película fina, lisa o con goma","Thin film, smooth or rubbered"),st.surf==="film")+B("data-s","flood",L("Agua estancada (más de 3 mm)","Standing water (over 3 mm)"),st.surf==="flood")
+      +`<span class="gl">${L("Rueda","Wheel")}</span>`+B("data-w","rot",L("Girando","Rotating"),st.wheel==="rot")+B("data-w","nor",L("Sin girar (toma)","Non-rotating (touchdown)"),st.wheel==="nor")+B("data-w","lock",L("Bloqueada (frenada)","Locked (braking)"),st.wheel==="lock");
+    u=shell(el,L("2D · Hidroplaneo: presión del neumático, agua y velocidad","2D · Hydroplaning: tyre pressure, water and speed"),fig(),sl,L("Modelo cualitativo de la huella: el contacto se reduce hasta cero cuando la GS llega a Vp. Las fórmulas 9 √P y 7,7 √P (P en psi, V en kt) son las del temario. La goma revertida se marca con rueda bloqueada, pista mojada y GS ≥ Vp sin girar (simplificación). El umbral del viscoso no tiene fórmula de examen.","Qualitative footprint model: contact shrinks to zero when GS reaches Vp. The 9 √P and 7.7 √P formulas (P in psi, V in kt) are the syllabus ones. Reverted rubber is flagged with a locked wheel, a wet runway and GS ≥ non-rotating Vp (simplification). The viscous threshold has no exam formula."));
+    bind(el,o=>{ st.psi=o.psi; st.gs=o.gs; setO(el,"psi",st.unit==="bar"?F(o.psi/BAR,1)+" bar":F(o.psi)+" psi"); setO(el,"gs",F(o.gs)); draw(); });
+    const set=(a,k)=>el.querySelectorAll(`[${a}]`).forEach(b=>b.addEventListener("click",()=>{ st[k]=b.getAttribute(a); render(); }));
+    set("data-u","unit"); set("data-s","surf"); set("data-w","wheel");
+  }
+  render();
+  window.addEventListener("f0-lang",()=>{ if(el.isConnected) render(); });
+}};
+V.wakevx={t:"2D · Estela turbulenta: vórtices vistos desde detrás y perfil seguro",
+init(el){
+  el.setAttribute("data-noi18n","");   // la lámina se pinta ella misma en ES o EN
+  const EN=()=>{ try{ return !!(window.F0i18n&&window.F0i18n.get()==="en"); }catch(e){ return false; } };
+  const L=(es,en)=>EN()?en:es, F=x=>String(Math.round(x));
+  const st={tab:"rear",cat:"H",wind:"calm",t:12};
+  const B=(a,v,l,on)=>`<button type="button" ${a}="${v}" aria-pressed="${on?"true":"false"}">${l}</button>`;
+  const CAT={H:{span:60,fpm:400,cap:800},M:{span:34,fpm:300,cap:500}}, WIND={calm:{kt:0,life:3},light:{kt:4,life:3},strong:{kt:15,life:2}};
+  let u=null;
+  const tabs=()=>`<span class="gl">${L("Vista","View")}</span>`+B("data-t","rear",L("Desde detrás","From behind"),st.tab==="rear")+B("data-t","land",L("Perfil: aterrizar detrás","Profile: landing behind"),st.tab==="land")+B("data-t","to",L("Perfil: despegar detrás","Profile: taking off behind"),st.tab==="to");
+  function fig(){ return `<svg viewBox="0 0 420 300" style="max-width:640px;margin:0 auto" role="img" aria-label="${L("Vista trasera de un avión con sus dos vórtices de punta de ala","Rear view of an aircraft with its two wingtip vortices")}"></svg>`; }
+  // flecha circular: sentido horario (dir=1) o, reflejada, antihorario (dir=-1)
+  const vort=(x,y,r,dir,op)=>{ const a0=-60*R, a1=230*R, p=a=>[x+r*Math.cos(a),y+r*Math.sin(a)], A=p(a0), Z=p(a1), ang=(a1+Math.PI/2)/R;
+    const g=`<circle cx="${x}" cy="${y}" r="${r}" fill="rgba(255,255,255,.06)"/><path d="M${A[0].toFixed(1)} ${A[1].toFixed(1)} A${r} ${r} 0 1 1 ${Z[0].toFixed(1)} ${Z[1].toFixed(1)}" fill="none" stroke="#ffc94d" stroke-width="3.5" stroke-linecap="round"/><polygon points="0,-7 12,0 0,7" fill="#ffc94d" transform="translate(${Z[0].toFixed(1)} ${Z[1].toFixed(1)}) rotate(${ang.toFixed(1)})"/>`;
+    return `<g opacity="${op.toFixed(2)}"${dir<0?` transform="translate(${2*x} 0) scale(-1 1)"`:""}>${g}</g>`; };
+  function drawRear(){ const s=u.q("svg"), c=CAT[st.cat], w=WIND[st.wind], t=st.t/10, life=w.life, str=Math.max(0,1-t/life), z=Math.min(c.fpm*t,c.cap);
+    const cx=210, y0=62, ypx=ft=>y0+ft*.18, sp=c.span*0.78*3, dm=w.kt*30.9*t, dpx=Math.min(80,dm*.25), vy=ypx(z), r=st.cat==="H"?26:19;
+    let h=`<rect width="420" height="300" fill="#12202f"/><rect y="285" width="420" height="15" fill="#3c4046"/>`;
+    // avión visto desde detrás
+    const wl=c.span*3/2; h+=`<path d="M${cx-wl} ${y0-6} L${cx-8} ${y0} L${cx+8} ${y0} L${cx+wl} ${y0-6}" stroke="#e9f0f7" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="${cx}" cy="${y0-2}" r="9" fill="#e9f0f7"/><rect x="${cx-2}" y="${y0-26}" width="4" height="20" fill="#e9f0f7"/><line x1="${cx-14}" x2="${cx+14}" y1="${y0-24}" y2="${y0-24}" stroke="#e9f0f7" stroke-width="3"/>`;
+    if(st.cat==="H") [-1,1].forEach(k=>{ h+=`<circle cx="${cx+k*wl*.45}" cy="${y0+3}" r="4.5" fill="#9fb3c8"/>`; });
+    h+=`<text x="12" y="20" font-size="12" fill="#9fb3c8">${L("Vista desde detrás","Seen from behind")}</text>`;
+    // trayectoria de origen
+    h+=`<line x1="12" x2="408" y1="${y0}" y2="${y0}" stroke="#ff8a80" stroke-width="1.5" stroke-dasharray="6 6" opacity=".7"/><text x="14" y="${y0+16}" font-size="11" fill="#ff8a80">${L("trayectoria del avión","aircraft flight path")}</text>`;
+    // vórtices: izquierdo horario, derecho antihorario
+    const xl=cx-sp/2+dpx, xr=cx+sp/2+dpx;
+    if(str>0.02){ h+=vort(xl,vy,r,1,Math.max(.25,str))+vort(xr,vy,r,-1,Math.max(.25,str)); h+=`<text x="${xl}" y="${vy+r+16}" text-anchor="middle" font-size="12" fill="#ffc94d">${L("↻ horario","↻ clockwise")}</text><text x="${xr}" y="${vy+r+16}" text-anchor="middle" font-size="12" fill="#ffc94d">${L("↺ antihorario","↺ anticlockwise")}</text>`;
+      // aire que baja entre vórtices
+      h+=`<path d="M${(xl+xr)/2} ${vy-12} v${r+6}" stroke="#7fd3ff" stroke-width="2.5" marker-end="url(#ah)"/><text x="${(xl+xr)/2}" y="${vy+r+40}" text-anchor="middle" font-size="11" fill="#7fd3ff">${L("aire que baja","downwash")}</text>`; }
+    else h+=`<text x="210" y="${vy+4}" text-anchor="middle" font-size="14" fill="#6ee7a0">${L("Disipada (≈ "+life+" min)","Dissipated (≈ "+life+" min)")}</text>`;
+    h+=`<defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#7fd3ff"/></marker></defs>`;
+    if(w.kt>0&&str>0.02) h+=`<path d="M20 ${y0+210} h60 m-9 -7 l9 7 l-9 7" stroke="#9fb3c8" stroke-width="2" fill="none"/><text x="20" y="${y0+198}" font-size="11" fill="#9fb3c8">${L("viento cruzado","crosswind")} ${w.kt} kt</text>`;
+    s.innerHTML=h;
+    u.out.innerHTML=`${L("Tiempo desde el paso","Time since the pass")}: <b>${(t).toFixed(1).replace(".",EN()?".":",")} min</b> · ${L("por debajo de la trayectoria","below the flight path")}: <b>${F(z)} ft</b> (${c.fpm} ft/min ${L("hasta","up to")} ${c.cap} ft) · ${L("deriva","drift")}: <b>${F(dm)} m</b> · ${L("intensidad","strength")}: <b>${Math.round(str*100)} %</b>`
+      +`<br>${str<=0.02?`<span class="ok">${L("Ya se ha disipado: con aire en calma tarda unos 3 min.","Already dissipated: in calm air it takes about 3 min.")}</span>`:(t<2?`<span class="bad">${L("Aún intensa: la separación en tiempo (2–3 min) existe por esto.","Still strong: this is why the time separation (2–3 min) exists.")}</span>`:L("Pierde fuerza, pero sigue siendo peligrosa para un avión ligero.","Weaker, but still dangerous for a light aircraft."))}`;
+  }
+  function profile(kind){ const s=u.q("svg"); let h=`<rect width="420" height="300" fill="#12202f"/><rect y="230" width="420" height="70" fill="#3c4046"/><line x1="10" x2="410" y1="262" y2="262" stroke="#f4f4f0" stroke-width="3" stroke-dasharray="22 14" opacity=".5"/>`;
+    const ln=(a,c,w,d)=>`<path d="${a}" stroke="${c}" stroke-width="${w}" fill="none" ${d?'stroke-dasharray="7 6"':""} stroke-linecap="round"/>`;
+    if(kind==="land"){ const TD=250, MY=315, gs=(x)=>230-Math.max(0,(TD-x))*.30, mp=(x)=>230-Math.max(0,(MY-x))*.30-28;
+      h+=`<path d="M20 ${gs(20)} L${TD} 230 L${TD+70} 245 L20 245 Z" fill="rgba(255,138,128,.16)"/>`;   // zona de estela bajo la senda
+      h+=ln(`M20 ${gs(20)} L${TD} 230`,"#ff8a80",3,1)+ln(`M20 ${mp(20)} L${MY} 202 L${MY+10} 230`,"#6ee7a0",4);
+      h+=`<line x1="${TD}" x2="${TD}" y1="218" y2="242" stroke="#ff8a80" stroke-width="3"/><text x="${TD}" y="256" text-anchor="end" font-size="12" fill="#ffb0b0">${L("su toma","its touchdown")}</text><line x1="${MY+10}" x2="${MY+10}" y1="218" y2="242" stroke="#6ee7a0" stroke-width="3"/><text x="410" y="276" text-anchor="end" font-size="12" fill="#b6f5cf">${L("tu toma: más allá","your touchdown: beyond")}</text>`;
+      h+=`<text x="30" y="${mp(30)-10}" font-size="12" fill="#b6f5cf">${L("tú: por encima de su senda","you: above its path")}</text><text x="30" y="${gs(30)+16}" font-size="12" fill="#ffb0b0">${L("precedente (pesado) y su estela","preceding heavy and its wake")}</text>`;
+      u.out.innerHTML=L("<b>Aterrizar detrás de un pesado</b>: vuela <b>por encima</b> de su senda y toma <b>más allá</b> de su punto de toma. Los vórtices bajan y no suben a tu senda.","<b>Landing behind a heavy</b>: fly <b>above</b> its path and touch down <b>beyond</b> its touchdown point. The vortices sink and do not rise into your path."); }
+    else { const RO=210, MY2=150, cl=x=>230-Math.max(0,(x-RO))*.34, my=x=>230-Math.max(0,(x-MY2))*.46;
+      h+=`<path d="M${RO} 230 L400 ${cl(400)} L400 236 L${RO} 236 Z" fill="rgba(255,138,128,.16)"/>`;
+      h+=ln(`M10 230 L${RO} 230 L400 ${cl(400)}`,"#ff8a80",3,1)+ln(`M10 230 L${MY2} 230 L330 ${my(330)}`,"#6ee7a0",4);
+      h+=`<line x1="${RO}" x2="${RO}" y1="216" y2="244" stroke="#ff8a80" stroke-width="3"/><text x="${RO+6}" y="212" font-size="12" fill="#ffb0b0">${L("su rotación","its rotation")}</text><line x1="${MY2}" x2="${MY2}" y1="216" y2="244" stroke="#6ee7a0" stroke-width="3"/><text x="${MY2-6}" y="212" text-anchor="end" font-size="12" fill="#b6f5cf">${L("tú rotas antes","you rotate before")}</text>`;
+      h+=`<text x="330" y="${my(330)-10}" text-anchor="end" font-size="12" fill="#b6f5cf">${L("tú: por encima de su trayectoria","you: above its path")}</text>`;
+      u.out.innerHTML=L("<b>Despegar detrás de un pesado</b>: empieza desde el principio de la pista, <b>rota antes</b> de su punto de rotación y sube <b>por encima</b> de su trayectoria. Desde una intersección: 3 min.","<b>Taking off behind a heavy</b>: use the start of the runway, <b>rotate before</b> its rotation point and climb <b>above</b> its path. From an intersection: 3 min."); }
+    s.innerHTML=h; }
+  function render(){
+    const rear=st.tab==="rear";
+    const ctl=rear?`<label>${L("Tiempo desde el paso","Time since the pass")}<input type="range" data-k="t" min="0" max="40" step="1" value="${st.t}" aria-label="${L("Tiempo","Time")}"><span class="rv"><output data-o="t"></output> min</span></label>`
+        +tabs()+`<span class="gl">${L("Avión que genera la estela","Generating aircraft")}</span>`+B("data-c","H",L("Pesado","Heavy"),st.cat==="H")+B("data-c","M",L("Medio","Medium"),st.cat==="M")+`<span class="gl">${L("Viento","Wind")}</span>`+B("data-w","calm",L("Calma","Calm"),st.wind==="calm")+B("data-w","light",L("Cruzado flojo 4 kt","Light crosswind 4 kt"),st.wind==="light")+B("data-w","strong",L("Cruzado fuerte 15 kt","Strong crosswind 15 kt"),st.wind==="strong"):tabs();
+    u=shell(el,L("2D · Estela turbulenta: vórtices vistos desde detrás y perfil seguro","2D · Wake turbulence: vortices seen from behind and the safe profile"),fig(),ctl,L("Modelo cualitativo (cifras del temario): los vórtices descienden 300–500 ft/min y se estabilizan unos 500–900 ft por debajo; en aire en calma duran ≈ 3 min. El viento fuerte los deshace antes (valor ilustrativo). La deriva está escalada para que se vea.","Qualitative model (syllabus figures): vortices sink 300–500 ft/min and settle about 500–900 ft below; in calm air they last ≈ 3 min. Strong wind breaks them up sooner (illustrative value). Drift is scaled so it can be seen."));
+    el.querySelectorAll("[data-t]").forEach(b=>b.addEventListener("click",()=>{ st.tab=b.dataset.t; render(); }));
+    if(rear){ bind(el,o=>{ st.t=o.t; setO(el,"t",(o.t/10).toFixed(1).replace(".",EN()?".":",")); drawRear(); });
+      el.querySelectorAll("[data-c]").forEach(b=>b.addEventListener("click",()=>{ st.cat=b.dataset.c; render(); })); el.querySelectorAll("[data-w]").forEach(b=>b.addEventListener("click",()=>{ st.wind=b.dataset.w; render(); })); }
+    else profile(st.tab);
+  }
+  render();
+  window.addEventListener("f0-lang",()=>{ if(el.isConnected) render(); });
+}};
+
 function mount(el){ const k=el.dataset.viz, v=V[k]; if(!v||el._v) return; el._v=1;
   const go=()=>{ try{ v.init(el); }catch(e){ try{ console.error("F0Viz",k,e); }catch(_){} el.innerHTML=`<p class="lt">${v.t}</p><p class="out">No se ha podido cargar esta lámina.</p>`; } };
   if(!("IntersectionObserver" in window)){ go(); return; }

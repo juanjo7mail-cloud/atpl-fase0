@@ -164,7 +164,7 @@ function boxes(){ const N=document.getElementById("notes"); if(!N||N.dataset.f0b
   const asList=el=>{ let ul=[...el.children].find(c=>c.tagName==="UL"); if(ul) return ul; const b=ttl(el); ul=document.createElement("ul"); const li=document.createElement("li");
     const nodes=[...el.childNodes].filter(n=>n!==b); nodes.forEach(n=>li.appendChild(n)); const f=li.firstChild; if(f&&f.nodeType===3){ f.nodeValue=f.nodeValue.replace(/^\s+/,"").replace(/^\p{Ll}/u,c=>c.toUpperCase()); } if((li.textContent||"").trim()) ul.appendChild(li); el.appendChild(ul); return ul; };
   const absorb=(a,b)=>{ const ul=asList(a), u2=asList(b); [...u2.children].forEach(li=>ul.appendChild(li)); b.remove(); };
-  const GEN=/^(★\s*)?(IMPORTANTE|OJO\b.*|Clave|Regla)\s*:?$/i;
+  const GEN=/^(★\s*)?(IMPORTANTE?|OJO\b.*|WATCH OUT\b.*|Clave|Key|Regla|Rule)\s*:?$/i;   // también en inglés: si i18n ya tradujo el título, el recuadro sigue pasando a «Clave de examen» (i18n lo vuelve a traducir)
   N.querySelectorAll(".profe:not(.ejr),.key:not(.ejr)").forEach(el=>{ el.classList.add("f0ck"); const b=ttl(el); if(b&&GEN.test((b.textContent||"").trim())){ b.textContent="★ Clave de examen"; el.classList.add("f0gen"); } });
   N.querySelectorAll(".f0gen").forEach(el=>{ if(!el.isConnected) return; let n=el.nextElementSibling; while(n&&n.classList.contains("f0gen")&&ph(n)===ph(el)){ const nx=n.nextElementSibling; absorb(el,n); n=nx; } });
   const TRX=/^(⚠️\s*)?Trampa/i;

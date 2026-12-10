@@ -18,9 +18,9 @@
 <meta name="color-scheme" content="only light">
 <style>:root{color-scheme:only light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});</script>
-<script>window.F0_BUILD="240424043b76";</script>
+<script>window.F0_BUILD="5305134dddfa";</script>
 <script src="autoupdate.js"></script>
-<script src="i18n.js?v=67995bd5"></script>
+<script src="i18n.js?v=a2a4ec26"></script>
 <script src="vendor/supabase.js"></script>
 <script src="config.js"></script>
 <script src="radio.js"></script>
@@ -790,7 +790,6 @@ html body .sfoot .slang{display:inline-flex;align-items:center;gap:8px;margin:0 
 @media (max-width:760px){
  .tabbar{align-items:center;gap:4px;padding:5px 0}
  .tabbar .tabs{overflow:visible}
- .tabbar .tab.subj{display:none}
  #tabPrev,#tabNext{display:none!important}
  .tabbar .tgrp{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:0;margin:0;box-shadow:none}
  .tabbar .tab.tool{flex-direction:column;height:46px;padding:0 2px;gap:4px;border-radius:9px;min-width:0}
@@ -805,6 +804,21 @@ html body .sfoot .slang{display:inline-flex;align-items:center;gap:8px;margin:0 
  .mbtn.on{background:#EAF2F8;border-color:#EAF2F8;color:#0E2A44}
 }
 @media (max-width:380px){.tabbar .tab.tool b,.mbtn .ml{font-size:8.5px;letter-spacing:.02em}.mbtn{width:44px}}
+/* iPhone: segunda fila con las asignaturas (010 … SOP) en carrusel táctil; ☰ sigue intacto */
+.subrow{display:contents}
+@media (max-width:760px){
+ .tabbar{flex-wrap:wrap}
+ .tabbar .tabs{display:contents}
+ .tabbar .tgrp{order:1}.mbtn{order:2}
+ .tabbar .subrow{order:3;display:flex;flex:0 0 100%;gap:6px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x;padding:2px 0 5px;margin:0;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 90%,transparent 100%);mask-image:linear-gradient(90deg,#000 0,#000 90%,transparent 100%)}
+ .tabbar .subrow::-webkit-scrollbar{display:none}
+ .tabbar .tab.subj{display:flex;flex:none;height:34px;padding:0 13px;gap:6px;border-radius:17px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);scroll-snap-align:center;border-bottom-width:1px}
+ .tabbar .tab.subj span{display:none}
+ .tabbar .tab.subj b{font-size:14px;letter-spacing:.06em;display:flex;align-items:center;gap:6px}
+ .tabbar .tab.subj .dot{margin:0}
+ .tabbar .tab.subj[aria-selected="true"]{background:#EAF2F8;border-color:#EAF2F8}
+ .tabbar .tab.subj[aria-selected="true"] b{color:#0E2A44}
+}
 /* ICAO English (en preparación) */
 #v-icao .icx{max-width:980px;margin:24px auto;display:grid;gap:16px}
 #v-icao .icx-h{position:relative;padding:22px 24px;border-radius:10px;background:linear-gradient(135deg,#123552,#0B2238);color:#fff;border:1px solid #05111D;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 12px 26px -16px rgba(5,17,29,.8)}
@@ -1220,10 +1234,15 @@ function renderTabs(){
     return `<button class="tab tool t-${v}" role="tab" data-v="${v}" aria-selected="${current===v}" aria-label="${lab}" data-noi18n><span class="ti">${TBI[v]}${live}</span><b><span class="lg">${lab}</span><span class="sh">${sh}</span></b>${nw}</button>`; };
   const sub=SUBJ.find(x=>x.k===current);
   $("#tabs").innerHTML = `<div class="tgrp" role="presentation">${tabIds().map(tool).join("")}</div>` +
-    SUBJ.map(s=>`<button class="tab subj" role="tab" data-v="${s.k}" aria-selected="${current===s.k}"><b>${s.code}<i class="dot ${lv(s.k)}"></i></b><span>${esc(s.short)}</span></button>`).join("");
+    `<div class="subrow" id="subRow" role="presentation">`+SUBJ.map(s=>`<button class="tab subj" role="tab" data-v="${s.k}" aria-selected="${current===s.k}" title="${esc(s.short)}"><b>${s.code}<i class="dot ${lv(s.k)}"></i></b><span>${esc(s.short)}</span></button>`).join("")+`</div>`;
+  subRowCenter();
   const mb=$("#menuBtn"); if(mb){ mb.classList.toggle("on",!!sub); let l=mb.querySelector(".ml"); if(!l){ l=document.createElement("span"); l.className="ml"; l.setAttribute("data-noi18n",""); mb.appendChild(l); } l.textContent=sub?sub.code:(en?"MENU":"MENÚ"); }
   const rb=$("#rankBtn"); if(rb){ rb.classList.toggle("p13off",p13); if(p13){ const gp=$("#gaPop"); if(gp) gp.hidden=true; } }
   drawMenu(); tabArrows();
+}
+function subRowCenter(){   // iPhone: deja la asignatura activa a la vista dentro del carrusel (solo scroll horizontal del carrusel)
+  requestAnimationFrame(()=>{ const r=document.getElementById("subRow"); if(!r||r.scrollWidth<=r.clientWidth+2) return; const a=r.querySelector('.tab.subj[aria-selected="true"]'); if(!a) return;
+    const x=a.offsetLeft-(r.clientWidth-a.offsetWidth)/2; try{ r.scrollTo({left:Math.max(0,x),behavior:"auto"}); }catch(e){ r.scrollLeft=Math.max(0,x); } });
 }
 function renderIcao(){
   const en=!!(window.F0i18n&&window.F0i18n.get()==="en"), t=(es,e)=>en?e:es;
