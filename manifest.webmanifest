@@ -3,6 +3,7 @@
   "short_name": "ATPL",
   "description": "Apuntes y tests de ATPL",
   "lang": "es",
+  "id": "/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

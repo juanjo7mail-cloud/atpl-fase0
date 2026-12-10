@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ATPL by Juanjo Ruano</title>
 <meta name="robots" content="noindex">
+<link rel="canonical" href="https://studybeforeflight.app/">
+<meta property="og:url" content="https://studybeforeflight.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Study Before Flight">
+<meta property="og:title" content="ATPL by Juanjo Ruano">
+<meta property="og:description" content="Notes, tests and tools to study for the EASA ATPL.">
+<meta property="og:image" content="https://studybeforeflight.app/icon-512.png">
+<meta name="twitter:card" content="summary">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="alternate icon" href="favicon.ico">
@@ -18,7 +26,7 @@
 <meta name="color-scheme" content="only light">
 <style>:root{color-scheme:only light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});</script>
-<script>window.F0_BUILD="5207c0075228";</script>
+<script>window.F0_BUILD="8c5d468a5891";</script>
 <script src="autoupdate.js"></script>
 <script src="i18n.js?v=28c45db1"></script>
 <script src="vendor/supabase.js"></script>
@@ -1924,7 +1932,7 @@ async function doAuth(mode){
   }
   if(mode==="up" && !$("#lgOk").checked){ msg.textContent="Para crear la cuenta, acepta la política de privacidad."; return; }
   msg.textContent = mode==="up" ? "Creando la cuenta…" : "Entrando…";
-  let r; try{ r = mode==="up" ? await sb.auth.signUp({email, password:pass}) : await sb.auth.signInWithPassword({email, password:pass}); }
+  let r; try{ r = mode==="up" ? await sb.auth.signUp({email, password:pass, options:{emailRedirectTo:location.origin+location.pathname}}) : await sb.auth.signInWithPassword({email, password:pass}); }
   catch(e){ msg.textContent="Sin conexión. Inténtalo de nuevo."; return; }
   if(r.error){ const m=r.error.message||""; msg.textContent = /Invalid login/i.test(m) ? "Email o contraseña incorrectos." : /already registered/i.test(m) ? "Ese email ya tiene cuenta: pulsa «Entrar»." : "No se ha podido: "+m; return; }
   if(r.data && r.data.session){ pendingName=nm; await signedIn(r.data.session.user, mode==="up"); }
