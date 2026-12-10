@@ -224,6 +224,9 @@ async function news() {
 export default {
   async fetch(req, env, ctx) {
     const u = new URL(req.url);
+    // dominio oficial: cualquier *.workers.dev redirige (301) a studybeforeflight.app conservando ruta y parámetros; /api/* se queda como está
+    if (u.hostname.endsWith(".workers.dev") && !u.pathname.startsWith("/api/"))
+      return new Response(null, { status: req.method === "GET" || req.method === "HEAD" ? 301 : 308, headers: { location: "https://studybeforeflight.app" + u.pathname + u.search, "cache-control": "public, max-age=86400" } });
     const q = (u.searchParams.get("icao") || "").toUpperCase(), icao = AERO[q] ? q : "LECU";   // solo aeródromos de la lista
     if (u.pathname === "/api/traffic") {
       const o = await memo("tr:" + icao, 15000, async () => { const r = await traffic(icao); return { ok: !!r.ac, ac: r.ac || [], src: r.src, why: r.why, at: Date.now() }; });
