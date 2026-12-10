@@ -339,7 +339,7 @@ function fill(){
   else if(trf) rt=`<div class="sign${trf.live?"":" est"}">${trf.id}</div><div class="rt"><b>${trf.live?L("En uso según el tráfico","In use (traffic)"):L("En uso hace poco","Recently in use")}</b><span>${trf.live?trf.n+" "+(trf.n>1?L("aviones alineados","aircraft aligned"):L("avión alineado","aircraft aligned"))+L(" con la pista (ADS-B)"," with the runway (ADS-B)"):L("Último avión alineado: hace ","Last aircraft aligned: ")+(trf.ago<1?L("menos de 1","less than 1"):trf.ago)+L(" min (ADS-B)"," min ago (ADS-B)")}</span>${wind?`<span>${L("Por viento","By wind")}: <b>${wind.id}</b> · ${L("cara","head")} ${Math.round(w.head)} kt · ${L("cruzado","cross")} ${Math.round(w.cross)} kt</span>`:""}</div>`;
   else if(wind) rt=`<div class="sign est">${wind.id}</div><div class="rt"><b>${L("Estimada por el viento","Estimated from wind")}</b><span>${L("No hay tráfico en la pista para saber la real","No runway traffic to confirm the actual one")}</span><span>${w.head>=0?L("Cara","Head"):L("Cola","Tail")} <b>${Math.abs(Math.round(w.head))} kt</b> · ${L("cruzado","cross")} <b>${Math.round(w.cross)} kt</b>${w.side?L(" por la "+w.side," from the "+(w.side==="derecha"?"right":"left")):""}</span></div>`;
   else rt=`<div class="sign dim">—</div><div class="rt"><b>${L("Sin pista preferente","No preferred runway")}</b><span>${L("Viento flojo o variable (menos de 3 kt)","Light or variable wind (under 3 kt)")}</span></div>`;
-  $("#opRwy",R).innerHTML=rt; drawMap(act);
+  $("#opRwy",R).innerHTML=rt; drawMap(act); rawDraw();
   // mínimos
   const f1=evF.ac.cz.f, f2=evS.ac.cz.f, all=(ev,k)=>Object.keys(AC).map(a=>ev.ac[a].f[k]), open=st.open;
   const cell=(ok,txt,nn)=>`<td class="lim ${nn&&!open?"n":(ok===true?"g":ok===false?"r":"a")}">${txt}</td>`;
@@ -526,15 +526,40 @@ function setData(raw){
 }
 /* METAR y TAF crudos (OACI, emitidos por AEMET) de otros aeropuertos, con su decodificación y categoría EASA */
 const XAP=[["LEMD","Madrid-Barajas"],["LETO","Torrejón"],["LEGT","Getafe"],["LEVS","Cuatro Vientos (militar)"],["LEBL","Barcelona-El Prat"],["LEZG","Zaragoza"],["LEVC","Valencia"],["LEMG","Málaga"],["LEAL","Alicante"],["LEBB","Bilbao"],["LEVX","Vigo"],["LEST","Santiago"],["LEVT","Vitoria"],["LEMO","Morón"],["LECO","A Coruña"],["LEPA","Palma de Mallorca"],["LERS","Reus"],["LEGE","Girona"]];
-function xWx(ic){ const R=S.root, box=$("#opX",R); if(!box) return; if(!ic){ box.innerHTML=""; return; }
-  box.innerHTML='<div class="auto">'+L('Cargando ','Loading ')+esc(ic)+'…</div>';
-  S.opt.fetchWx(ic).then(r=>{ if(!r||!r.metar&&!r.taf) throw 0; const now=new Date(); let h="";
-    if(r.metar){ const q=parseMetar(r.metar.raw), ob=obsDate(q,now); if(r.metar.station!==ic) h+=`<div class="auto">${esc(ic)}${L(" no emite METAR ahora: se muestra "," is not issuing a METAR now: showing ")}${esc(r.metar.station)}${r.metar.km?L(" (a unos "," (about ")+r.metar.km+" NM)":""}.</div>`;
-      h+=wrow(flightCat(q),rawHtml(r.metar.raw.replace(/^METAR\s+/,"")),ob?Math.round((now-ob)/6e4):null,esc(decShort(q))); }
-    if(r.taf){ const t=parseTaf(r.taf.raw); h+=wrow(flightCat(t.periods[0].e),rawHtml(r.taf.raw.replace(/^TAF\s+(AMD\s+|COR\s+)?/,"")),null)+'<div class="tdec">'+L('TAF decodificado','Decoded TAF')+'</div><div class="tps">'+t.periods.map(p=>`<div class="wr tp"><span class="cc ${flightCat(p.e)}">${catTag(flightCat(p.e))}</span><span class="wt"><b>${esc(p.label)}</b>${p.rng?` <small>${esc(p.rng)}</small>`:""}<br>${esc(decShort(p.e))}</span></div>`).join("")+'</div>'; }
-    else h+='<div class="auto">'+L('Sin TAF para este aeropuerto.','No TAF for this airport.')+'</div>';
-    if($("#opXs",R)&&$("#opXs",R).value===ic) box.innerHTML=h; })
-  .catch(()=>{ box.innerHTML='<div class="auto">'+L('No se ha podido descargar el METAR/TAF. Prueba en un momento.','Could not download the METAR/TAF. Try again in a moment.')+'</div>'; }); }
+/* Vista del parte: «Decoded» (fichas + decodificación) o «Raw» (solo boletines OACI crudos), como en Windy. Se recuerda en este navegador. */
+const lsG=(k,d)=>{ try{ const v=localStorage.getItem(k); return v==null?d:v; }catch(e){ return d; } }, lsS=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
+S.wxv=lsG("f0:wxview","dec")==="raw"?"raw":"dec";
+S.xs=(()=>{ try{ const a=JSON.parse(lsG("f0:wxxs","[]")); return Array.isArray(a)?a.filter(ic=>XAP.some(x=>x[0]===ic)).slice(0,6):[]; }catch(e){ return []; } })(); S.xc={};
+const rawBr=t=>esc(t.trim()).replace(/\s+(?=(?:BECMG|TEMPO|FM\d{6}|PROB\d{2}(?!\s+TEMPO)|PROB\d{2}\s+TEMPO)\b)/g,"\n    ").replace(/(PROB\d{2})\n\s+TEMPO/g,"$1 TEMPO");
+function rawBlk(ic,name,met,taf,note){ const m=(met||[]).filter(Boolean);
+  return `<div class="rwb"><div class="rwh"><b>${esc(ic)}</b><span>${esc(name||"")}</span>${note||""}</div>`+
+    (m.length?m.map((r,i)=>`<pre class="rwl${i?" old":""}">${rawBr(/^(METAR|SPECI)\s/.test(r)?r:"METAR "+r)}</pre>`).join(""):`<pre class="rwl old">${L("Sin METAR","No METAR")}</pre>`)+
+    (taf?`<pre class="rwl taf">${rawBr(/^TAF\s/.test(taf)?taf:"TAF "+taf)}</pre>`:`<pre class="rwl old">${L("Sin TAF","No TAF")}</pre>`)+`</div>`; }
+function wxView(){ const R=S.root; if(!R) return; const raw=S.wxv==="raw", dec=$("#opDec",R), rv=$("#opRaw",R);
+  R.querySelectorAll("[data-wxv]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.wxv===S.wxv)));
+  if(dec) dec.hidden=raw; if(rv) rv.hidden=!raw; xDraw(); if(raw) rawDraw(); }
+function rawDraw(){ const R=S.root, rv=R&&$("#opRaw",R); if(!rv||S.wxv!=="raw") return; const d=S.data;
+  let h=`<div class="rwt"><span>${L("Boletines OACI crudos · hora UTC (Z)","Raw ICAO bulletins · UTC time (Z)")}</span><button type="button" class="rwc" data-rwcopy>${L("Copiar todo","Copy all")}</button></div>`;
+  if(d){ const hist=(d.hist&&d.hist.length?d.hist:[d.metar]).slice(0,5); h+=rawBlk(d.mSt||AD.icao,AD.name,hist,d.taf,d.mSt&&d.mSt!==AD.icao?`<small>${L("METAR de ","METAR from ")}${esc(d.mSt)}</small>`:""); }
+  else h+=`<div class="auto">${L("Cargando METAR y TAF…","Loading METAR and TAF…")}</div>`;
+  S.xs.forEach(ic=>{ const c=S.xc[ic], nm=(XAP.find(x=>x[0]===ic)||[])[1]; h+=!c?`<div class="rwb"><div class="rwh"><b>${ic}</b><span>${esc(nm||"")}</span></div><div class="auto">${L("Cargando…","Loading…")}</div></div>`:c.err?`<div class="rwb"><div class="rwh"><b>${ic}</b><span>${esc(nm||"")}</span></div><div class="auto">${L("No se ha podido descargar.","Could not download.")}</div></div>`:rawBlk(ic,nm,c.r.metar?[c.r.metar.raw]:[],c.r.taf?c.r.taf.raw:"",c.r.metar&&c.r.metar.station!==ic?`<small>${L("METAR de ","METAR from ")}${esc(c.r.metar.station)}</small>`:""); });
+  if(!S.xs.length&&S.opt&&S.opt.fetchWx) h+=`<p class="rwn">${L("Añade más aeropuertos con «Otros aeropuertos»: aparecerán aquí en bloque.","Add more airports with “Other airports”: they will appear here as a block.")}</p>`;
+  rv.innerHTML=h; }
+function xDec(ic,r){ const now=new Date(); let h="";
+  if(r.metar){ const q=parseMetar(r.metar.raw), ob=obsDate(q,now); if(r.metar.station!==ic) h+=`<div class="auto">${esc(ic)}${L(" no emite METAR ahora: se muestra "," is not issuing a METAR now: showing ")}${esc(r.metar.station)}${r.metar.km?L(" (a unos "," (about ")+r.metar.km+" NM)":""}.</div>`;
+    h+=wrow(flightCat(q),rawHtml(r.metar.raw.replace(/^METAR\s+/,"")),ob?Math.round((now-ob)/6e4):null,esc(decShort(q))); }
+  if(r.taf){ const t=parseTaf(r.taf.raw); h+=wrow(flightCat(t.periods[0].e),rawHtml(r.taf.raw.replace(/^TAF\s+(AMD\s+|COR\s+)?/,"")),null)+'<div class="tdec">'+L('TAF decodificado','Decoded TAF')+'</div><div class="tps">'+t.periods.map(p=>`<div class="wr tp"><span class="cc ${flightCat(p.e)}">${catTag(flightCat(p.e))}</span><span class="wt"><b>${esc(p.label)}</b>${p.rng?` <small>${esc(p.rng)}</small>`:""}<br>${esc(decShort(p.e))}</span></div>`).join("")+'</div>'; }
+  else h+='<div class="auto">'+L('Sin TAF para este aeropuerto.','No TAF for this airport.')+'</div>';
+  return h; }
+function xDraw(){ const R=S.root, box=R&&$("#opX",R); if(!box) return; const raw=S.wxv==="raw";
+  box.innerHTML=S.xs.map(ic=>{ const c=S.xc[ic], nm=(XAP.find(x=>x[0]===ic)||[])[1]||"";
+    return `<div class="xap"><div class="xah"><b>${ic}</b><span>${esc(nm)}</span><button type="button" class="xrm" data-xrm="${ic}" aria-label="${L("Quitar ","Remove ")}${ic}">✕</button></div>`+(raw?"":(!c?'<div class="auto">'+L('Cargando ','Loading ')+ic+'…</div>':c.err?'<div class="auto">'+L('No se ha podido descargar el METAR/TAF. Prueba en un momento.','Could not download the METAR/TAF. Try again in a moment.')+'</div>':xDec(ic,c.r)))+`</div>`; }).join(""); }
+function xLoad(ic,force){ if(!S.opt||!S.opt.fetchWx) return; const c=S.xc[ic]; if(c&&!force&&!c.err&&Date.now()-c.t<5*60000) return;
+  S.opt.fetchWx(ic).then(r=>{ if(!r||!r.metar&&!r.taf) throw 0; S.xc[ic]={t:Date.now(),r}; }).catch(()=>{ S.xc[ic]={t:Date.now(),err:1}; }).then(()=>{ if(S.root){ xDraw(); rawDraw(); } }); }
+function xAdd(ic){ if(!ic) return; if(!S.xs.includes(ic)){ S.xs.unshift(ic); S.xs=S.xs.slice(0,6); lsS("f0:wxxs",JSON.stringify(S.xs)); } xLoad(ic); xDraw(); rawDraw(); }
+function xRm(ic){ S.xs=S.xs.filter(x=>x!==ic); lsS("f0:wxxs",JSON.stringify(S.xs)); xDraw(); rawDraw(); }
+function rawCopy(btn){ const t=[...S.root.querySelectorAll("#opRaw pre")].map(p=>p.textContent.replace(/\n\s+/g," ")).join("\n"); const ok=()=>{ btn.textContent=L("Copiado ✓","Copied ✓"); setTimeout(()=>{ if(btn.isConnected) btn.textContent=L("Copiar todo","Copy all"); },1600); };
+  try{ navigator.clipboard.writeText(t).then(ok,()=>{}); }catch(e){} }
 /* Resumen compacto de LECU para la tarjeta de INICIO (sin pintar OPS). Devuelve {cat,temp,wind,vis,ad,age} o lanza error. */
 function brief(fetchWx){
   return fetchWx().then(r=>{ if(!r||!r.metar) throw 0;
@@ -1074,6 +1099,31 @@ const CSS=`.op .wkp{background:transparent;border:0;box-shadow:none}.op .wk{bord
  .op .tiles.strip .tl.wd{grid-column:span 2!important}
 }
 
+/* selector Decoded | Raw y vista Raw */
+.op .wxv{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+.op .wxk{font:600 11px/1.2 var(--mono,ui-monospace,monospace);letter-spacing:.16em;text-transform:uppercase;color:var(--mu)}
+.op .seg{display:inline-flex;border:1px solid var(--ln);border-radius:999px;padding:3px;background:rgba(0,0,0,.25);gap:2px}
+.op .seg button{min-height:34px;min-width:84px;padding:6px 16px;border:0;border-radius:999px;background:transparent;color:var(--mu);font:700 13px/1 Barlow,system-ui,sans-serif;letter-spacing:.06em;cursor:pointer}
+.op .seg button[aria-pressed="true"]{background:var(--am);color:#111}
+.op .seg button:focus-visible{outline:2px solid var(--am);outline-offset:2px}
+.op .rawv{display:grid;gap:10px}
+.op .rwt{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font:500 11.5px/1.3 var(--mono,ui-monospace,monospace);letter-spacing:.06em;color:var(--mu)}
+.op .rwc{min-height:32px;padding:5px 12px;border:1px solid var(--ln);border-radius:6px;background:transparent;color:var(--ink);font:600 12px Barlow,system-ui,sans-serif;cursor:pointer}
+.op .rwb{border:1px solid var(--ln);border-left:3px solid var(--am);border-radius:4px;background:var(--pn2,#0B1625);padding:10px 12px;min-width:0}
+.op .rwh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.op .rwh b{font:700 16px/1 var(--mono,ui-monospace,monospace);letter-spacing:.06em;color:#F3F7FB}
+.op .rwh span,.op .rwh small{font:500 12px/1.2 Barlow,system-ui,sans-serif;color:var(--mu)}
+.op .rwl{margin:0;padding:5px 0;border-top:1px dashed rgba(127,149,171,.28);white-space:pre-wrap;overflow-wrap:anywhere;font:500 14px/1.55 var(--mono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace);color:#EAF0F6}
+.op .rwh+.rwl{border-top:0}
+.op .rwl.old{color:#8EA2B6;font-size:13px}
+.op .rwl.taf{color:#FFE08A}
+.op .rwn{margin:0;font:500 12.5px/1.4 Barlow,system-ui,sans-serif;color:var(--mu)}
+.op .xap{margin:8px 0;padding-top:6px;border-top:1px solid var(--ln)}
+.op .xah{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.op .xah b{font:700 14px var(--mono,ui-monospace,monospace);letter-spacing:.05em;color:#F3F7FB}
+.op .xah span{flex:1;min-width:0;font:500 12.5px Barlow,system-ui,sans-serif;color:var(--mu)}
+.op .xrm{flex:none;width:32px;height:32px;border:1px solid var(--ln);border-radius:6px;background:transparent;color:var(--mu);cursor:pointer;font:600 14px system-ui}
+@media (max-width:640px){.op .rwl{font-size:12.5px}.op .seg button{min-width:72px;padding:6px 12px}}
 `;
 const FQ0=[["TWR","118.705","Torre","ok"],["GND (GMC)","121.805","Rodaje","ok"],["ATIS","118.230","Información","ok"],["Emergencia","121.500","H24","ok"],["TWR (reserva)","122.505","Back-up","ok"]];
 S.rad={a:0};
@@ -1300,11 +1350,11 @@ function render(el,opt,keep){
    <div class="op-in">
     ${supHTML()}
     ${wkSec()}
-    <section class="pn" data-t="res wx"><div class="bd"><div class="tiles strip" id="opTiles"></div>
+    <section class="pn" data-t="res wx"><div class="bd"><div class="wxv"><span class="wxk">${L("Parte meteorológico","Weather report")}</span><div class="seg" role="group" aria-label="${L("Vista del parte","Report view")}" data-noi18n><button type="button" data-wxv="dec" aria-pressed="${S.wxv!=="raw"}">Decoded</button><button type="button" data-wxv="raw" aria-pressed="${S.wxv==="raw"}">Raw</button></div></div><div id="opDec"${S.wxv==="raw"?" hidden":""}><div class="tiles strip" id="opTiles"></div>
      <div class="catlg" data-noi18n><span class="cc VMC">VMC</span><span>${L("Vis ≥ 5 km · techo ≥ 1 500 ft","Vis ≥ 5 km · ceiling ≥ 1,500 ft")}</span><span class="cc VMCW">VMC ⚠</span><span>${L("Techo 1 000–1 499 ft: en CTR solo VFR especial","Ceiling 1,000–1,499 ft: in a CTR only special VFR")}</span><span class="cc IMC">IMC</span><span>${L("Vis < 5 km o techo < 1 000 ft","Vis < 5 km or ceiling < 1,000 ft")}</span><small>SERA.5001 · 5005(b) · 5010</small></div>
      <div class="wh"><b>METAR</b><span class="hz">${L("OACI crudo + decodificado","ICAO raw + decoded")}</span></div><div class="wl" id="opMet"></div>
-     <div class="wh"><b>TAF</b><span class="hz">hora Z</span></div><div class="wl" id="opTaf"></div>
-     ${S.opt&&S.opt.fetchWx?`<div class="wh"><b>${L("Otros aeropuertos","Other airports")}</b><span class="hz">${L("METAR/TAF OACI (AEMET)","ICAO METAR/TAF (AEMET)")}</span></div><select class="opxs" id="opXs" aria-label="${L("METAR y TAF de otro aeropuerto","METAR and TAF of another airport")}" data-noi18n><option value="">${L("Elige un aeropuerto…","Choose an airport…")}</option>${XAP.map(a=>`<option value="${a[0]}">${a[0]} · ${a[1]}</option>`).join("")}</select><div class="wl" id="opX"></div>`:""}</div></section>
+     <div class="wh"><b>TAF</b><span class="hz">hora Z</span></div><div class="wl" id="opTaf"></div></div><div id="opRaw" class="rawv"${S.wxv==="raw"?"":" hidden"} data-noi18n></div>
+     ${S.opt&&S.opt.fetchWx?`<div class="wh"><b>${L("Otros aeropuertos","Other airports")}</b><span class="hz">${L("METAR/TAF OACI (AEMET)","ICAO METAR/TAF (AEMET)")}</span></div><select class="opxs" id="opXs" aria-label="${L("METAR y TAF de otro aeropuerto","METAR and TAF of another airport")}" data-noi18n><option value="">${L("Añadir un aeropuerto…","Add an airport…")}</option>${XAP.map(a=>`<option value="${a[0]}">${a[0]} · ${a[1]}</option>`).join("")}</select><div class="wl" id="opX"></div>`:""}</div></section>
     <div class="op-hero" data-t="res map">
      <section class="pn op-map"><h2>${AD.short} <small id="opTrSt">tráfico ADS-B…</small></h2><div id="opMap"></div>${mu?chartNote():'<p class="src mapnote" id="opMapNote">AD 2-LECU/LEVS ADC 1.1 (WEF 25-DEC-25, AIRAC AMDT 13/25), parte civil · © ENAIRE. Comprueba siempre la vigente en <a target="_blank" rel="noopener" href="https://aip.enaire.es/AIP/#LECU/LEVS">Cartas AIP ↗</a></p>'}</section>
      <aside class="op-side">
@@ -1334,6 +1384,9 @@ function render(el,opt,keep){
     const ct=ev.target.closest("[data-cart]"); if(ct){ cartOpen(ct.dataset.cart); return; }
     const k=ev.target.closest(".rad .key");
     if(k){ const i=+k.dataset.fq; if(i===S.rad.a) return; S.rad.a=i; radDraw(); return; }
+    const wv=ev.target.closest("[data-wxv]"); if(wv){ S.wxv=wv.dataset.wxv; lsS("f0:wxview",S.wxv); wxView(); return; }
+    const xr=ev.target.closest("[data-xrm]"); if(xr){ xRm(xr.dataset.xrm); return; }
+    const rc=ev.target.closest("[data-rwcopy]"); if(rc){ rawCopy(rc); return; }
     if(ev.target.closest("[data-wk]")){ try{ localStorage.setItem(wkKey(),"1"); }catch(e){} wkDraw(); return; }
     const nf=ev.target.closest(".ntf"); if(nf){ S.ntF=nf.dataset.g; ntDraw(); return; }
     if(!S.opt.multi) return;
@@ -1342,10 +1395,11 @@ function render(el,opt,keep){
     if(ar){ if(ar.dataset.ic===AD.icao){ dd.hidden=true; $("#opSel",el).setAttribute("aria-expanded","false"); } else pick(ar.dataset.ic); return; }
     if(tab){ showTab(tab.dataset.tab); return; }
   };
-  el.onchange=ev=>{ if(ev.target.id==="opRawT"){ S.rawMode=ev.target.checked; fill(); } if(ev.target.id==="opXs") xWx(ev.target.value); };
+  el.onchange=ev=>{ if(ev.target.id==="opRawT"){ S.rawMode=ev.target.checked; fill(); } if(ev.target.id==="opXs"){ xAdd(ev.target.value); ev.target.value=""; } };
   if(mu) showTab(tb);
+  wxView(); S.xs.forEach(ic=>xLoad(ic));
   initMap(); load(); loadTr(); clock(); if(S.opt.fetchNt) loadNt();
-  clearInterval(S.clk); S.clk=setInterval(clock,10000); clearInterval(S.t); S.t=setInterval(()=>{ if(S.opt.fetchWx) load(); else if(S.data) fill(); },5*60000);
+  clearInterval(S.clk); S.clk=setInterval(clock,10000); clearInterval(S.t); S.t=setInterval(()=>{ if(S.opt.fetchWx){ load(); S.xs.forEach(ic=>xLoad(ic,1)); } else if(S.data) fill(); },5*60000);
   clearInterval(S.tt); S.tt=setInterval(()=>{ if(!document.hidden) loadTr(); },20000);
 }
 function leave(){ clearInterval(S.clk); clearInterval(S.t); clearInterval(S.tt); try{ if(S.map) S.map.remove(); }catch(e){} S.map=null; S.lay=null; S.trl=null; S.tile=null; S.img=null; S.imgO=null; if(S.root) S.root.innerHTML=""; S.root=null; }

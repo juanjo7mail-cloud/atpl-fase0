@@ -18,9 +18,9 @@
 <meta name="color-scheme" content="only light">
 <style>:root{color-scheme:only light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});</script>
-<script>window.F0_BUILD="5305134dddfa";</script>
+<script>window.F0_BUILD="5207c0075228";</script>
 <script src="autoupdate.js"></script>
-<script src="i18n.js?v=a2a4ec26"></script>
+<script src="i18n.js?v=28c45db1"></script>
 <script src="vendor/supabase.js"></script>
 <script src="config.js"></script>
 <script src="radio.js"></script>
@@ -819,6 +819,27 @@ html body .sfoot .slang{display:inline-flex;align-items:center;gap:8px;margin:0 
  .tabbar .tab.subj[aria-selected="true"]{background:#EAF2F8;border-color:#EAF2F8}
  .tabbar .tab.subj[aria-selected="true"] b{color:#0E2A44}
 }
+/* aviso de novedad: ICAO English */
+#icaoGo{z-index:30}
+#icaoGo .icg{padding:0;overflow:hidden;max-width:500px;gap:0;background:var(--paper)}
+#icaoGo .icg-h{position:relative;padding:22px 22px 18px;background:radial-gradient(500px 220px at 90% -20%,rgba(143,219,255,.35),transparent 60%),linear-gradient(135deg,#123552,#0B2238 70%);color:#fff;overflow:hidden}
+#icaoGo .icg-w{position:absolute;right:0;bottom:0;left:30%;height:52px;display:flex;align-items:flex-end;gap:3px;opacity:.3}
+#icaoGo .icg-w i{flex:1;background:linear-gradient(180deg,#8FDBFF,#2E8BC9);border-radius:2px 2px 0 0;animation:icw2 1.4s ease-in-out infinite alternate;transform-origin:bottom}
+@keyframes icw2{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){#icaoGo .icg-w i{animation:none}}
+#icaoGo .icg-h em{position:relative;display:inline-block;font:700 12px/1 var(--display);font-style:normal;letter-spacing:.1em;background:#C8102E;color:#fff;padding:5px 9px;border-radius:4px}
+#icaoGo .icg-k{position:relative;display:block;margin-top:12px;font:700 11px/1 var(--display);letter-spacing:.2em;color:#8FDBFF}
+#icaoGo .icg-h h2{position:relative;margin:6px 0 4px;font:700 38px/1 var(--display);letter-spacing:.03em;color:#fff}
+#icaoGo .icg-h p{position:relative;margin:0;color:#C5D6E5;font:500 15px/1.4 var(--body)}
+#icaoGo .icg-b{display:grid;gap:12px;padding:18px 22px 22px}
+#icaoGo .icg-n{display:flex;align-items:center;gap:12px}
+#icaoGo .icg-n b{flex:none;min-width:64px;font:700 34px/1 var(--display);color:#1A6CA6}
+#icaoGo .icg-n span{font:600 15px/1.3 var(--body)}
+#icaoGo ol{margin:0;padding-left:22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 14px;font:500 13.5px/1.35 var(--body);color:var(--muted)}
+#icaoGo ol b{color:var(--ink);font-weight:700}
+#icaoGo .icg-s{margin:0;font:500 13.5px/1.4 var(--body);color:var(--muted)}
+#icaoGo .btn{width:100%;padding:13px 16px;font-size:17px}
+@media (max-width:480px){#icaoGo ol{grid-template-columns:1fr}#icaoGo .icg-h h2{font-size:32px}}
 /* ICAO English (en preparación) */
 #v-icao .icx{max-width:980px;margin:24px auto;display:grid;gap:16px}
 #v-icao .icx-h{position:relative;padding:22px 24px;border-radius:10px;background:linear-gradient(135deg,#123552,#0B2238);color:#fff;border:1px solid #05111D;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 12px 26px -16px rgba(5,17,29,.8)}
@@ -944,6 +965,8 @@ html body .sfoot .slang{display:inline-flex;align-items:center;gap:8px;margin:0 
     <div class="row"><button class="btn" id="nwOk" type="button">Let’s fly!</button></div>
   </div>
 </div>
+
+<div class="sheet" id="icaoGo" hidden role="alertdialog" aria-modal="true" aria-labelledby="icgT" aria-describedby="icgD" data-noi18n><div class="box nbox icg" id="icgBox"></div></div>
 
 <div class="sheet" id="simGo" hidden role="alertdialog" aria-modal="true" aria-labelledby="sgoT" aria-describedby="sgoD">
   <div class="box nbox">
@@ -1244,12 +1267,13 @@ function subRowCenter(){   // iPhone: deja la asignatura activa a la vista dentr
   requestAnimationFrame(()=>{ const r=document.getElementById("subRow"); if(!r||r.scrollWidth<=r.clientWidth+2) return; const a=r.querySelector('.tab.subj[aria-selected="true"]'); if(!a) return;
     const x=a.offsetLeft-(r.clientWidth-a.offsetWidth)/2; try{ r.scrollTo({left:Math.max(0,x),behavior:"auto"}); }catch(e){ r.scrollLeft=Math.max(0,x); } });
 }
-function renderIcao(){
-  const en=!!(window.F0i18n&&window.F0i18n.get()==="en"), t=(es,e)=>en?e:es;
-  const C=[["Pronunciation",t("Pronunciación","Pronunciation")],["Structure",t("Estructura","Structure")],["Vocabulary",t("Vocabulario","Vocabulary")],["Fluency",t("Fluidez","Fluency")],["Comprehension",t("Comprensión","Comprehension")],["Interactions",t("Interacción","Interactions")]];
-  $("#icao").innerHTML=`<div class="icx"><div class="icx-h"><span class="icx-k">ICAO · EASA FCL.055</span><h1>ICAO English</h1><p>${t("Competencia lingüística en radiotelefonía · niveles 4 a 6","Language proficiency for radiotelephony · levels 4 to 6")}</p><span class="icx-s"><i></i>${t("En preparación","In preparation")}</span></div>
-  <div class="icx-g">${C.map((c,i)=>`<div class="icx-c"><b>${String(i+1).padStart(2,"0")}</b><span>${c[0]}</span>${en?"":`<small>${c[1]}</small>`}</div>`).join("")}</div>
-  <p class="icx-n">${t("Los seis criterios de la escala de la OACI (Doc 9835). La nota final es la del criterio más bajo.","The six criteria of the ICAO rating scale (Doc 9835). The final level is the lowest of the six.")}</p></div>`;
+const ICAO_V="f20287bc";
+function renderIcao(){   // ICAO English: módulo icao.js (se descarga al abrir la pestaña)
+  const el=$("#icao"); if(!el) return;
+  if(window.F0Icao){ window.F0Icao.render(el); return; }
+  if(!el.firstChild) el.innerHTML=`<p style="padding:24px;text-align:center;color:var(--muted)">${window.F0i18n&&window.F0i18n.get()==="en"?"Loading ICAO English…":"Cargando ICAO English…"}</p>`;
+  if(window._icaoL) return; window._icaoL=1;
+  const s=document.createElement("script"); s.src="icao.js?v="+ICAO_V; s.onload=()=>{ if(current==="icao") renderIcao(); }; s.onerror=()=>{ window._icaoL=0; el.innerHTML=`<p style="padding:24px;text-align:center">${window.F0i18n&&window.F0i18n.get()==="en"?"Could not load ICAO English. Check your connection and reload.":"No se ha podido cargar ICAO English. Revisa la conexión y recarga."}</p>`; }; document.head.appendChild(s);
 }
 function opsLoad(){   // Leaflet solo se descarga al abrir BRIEFING
   if(window.L) return Promise.resolve();
@@ -1273,6 +1297,7 @@ function menuOpen(on){
 function show(v, cmd){
   if(sbUser&&MY&&MY.ok&&!MY.name){ openNameAsk(); return; }   // sin nombre y apellidos no se entra
   if(current==="ops"&&v!=="ops"){ try{ window.F0Ops&&window.F0Ops.leave(); }catch(e){} }
+  if(current==="icao"&&v!=="icao"){ try{ window.F0Icao&&window.F0Icao.stop(); }catch(e){} }
   if(current==="sim"&&v!=="sim"){ try{ window.F0Sim&&window.F0Sim.leave(); }catch(e){} }
   if(v==="sim"){ try{ localStorage.setItem("f0:simseen3","1"); }catch(e){} }
   if(v==="rank"&&plan13()) v="test";
@@ -2062,7 +2087,7 @@ function sgnSave(){ try{ localStorage.setItem(sgnKey(),JSON.stringify(sgnS)); }c
 function sgnDone(){ sgnLoad().done=true; sgnSave(); sgnHide(); }
 function sgnHide(){ if(sgnEl){ sgnEl.remove(); sgnEl=null; } }
 function sgnBusy(){
-  if(["#news","#simGo","#login","#nameAsk","#devNote","#sugBox","#pwReset","#sheet","#search","#rateBox"].some(q=>{ const e=$(q); return e&&!e.hidden; })||$("#msOv")) return true;
+  if(["#news","#simGo","#icaoGo","#login","#nameAsk","#devNote","#sugBox","#pwReset","#sheet","#search","#rateBox"].some(q=>{ const e=$(q); return e&&!e.hidden; })||$("#msOv")) return true;
   try{ return [...document.querySelectorAll("iframe")].some(f=>{ const q=f.contentDocument&&f.contentDocument.getElementById("quiz"); return q&&!q.hidden; }); }catch(e){ return false; }
 }
 function sgnShow(force){
@@ -2669,7 +2694,7 @@ const NEWS=[
 function newsSeen(){ try{ return localStorage.getItem("f0:news")||""; }catch(e){ return "~"; } }
 function newsMark(){ try{ localStorage.setItem("f0:news", NEWS.reduce((m,n)=>n.id>m?n.id:m,"")); }catch(e){} }
 function showNews(){
-  const seen=newsSeen(); if(seen==="~"||!$("#news").hidden||simGoOn()) return;
+  const seen=newsSeen(); if(seen==="~"||!$("#news").hidden||simGoOn()||icaoGoOn()) return;
   const fresh=NEWS.filter(n=>n.id>seen), top=fresh.reduce((m,n)=>!m||n.id>m.id?n:m,null);
   const items=(top&&top.only?[top]:fresh).flatMap(n=>n.items).filter(x=>(!x.web||sb)&&(!x.admin||isAdmin)&&(!x.need||window[x.need])&&!(x.sim&&simGoDone())).map(x=>x.sim&&Date.now()>=SIMGO_END?{...x,big:false}:x);   // pasada la promo, el Sim queda como una línea más y las láminas van arriba
   if(!items.length){ if(NEWS.some(n=>n.id>seen) && !sb) newsMark(); return; }
@@ -2704,6 +2729,31 @@ $("#sgoGo").addEventListener("click",()=>{
 });
 $("#simGo").addEventListener("keydown",e=>{ if(e.key==="Tab"){ e.preventDefault(); $("#sgoGo").focus(); } });
 
+/* ===================== aviso obligatorio: ICAO English (una vez por dispositivo) ===================== */
+// Sin botón de cerrar: el único botón abre ICAO English y ya no vuelve a salir (sbf_popup_icao_v1).
+const ICAOGO_KEY="sbf_popup_icao_v1";
+function icaoGoDone(){ try{ return !!localStorage.getItem(ICAOGO_KEY); }catch(e){ return true; } }
+function icaoGoOn(){ return !icaoGoDone(); }
+function icaoGoPaint(){ const en=!!(window.F0i18n&&window.F0i18n.get()==="en"), t=(es,e)=>en?e:es, b=$("#icgBox"); if(!b) return;
+  const ph=[["Personal Interview",t("Entrevista","Interview")],["Picture Description",t("Descripción de imágenes","Picture description")],["ATC / Pilot Roleplay",t("Roleplay ATC / piloto","ATC / pilot roleplay")],["Audio Gap-Fill",t("Rellenar huecos","Gap-fill")],["Long Listening",t("Escucha larga","Long listening")],["Scenario Test",t("Test de escenas","Scenario test")],["Discussion",t("Debate","Discussion")]];
+  b.innerHTML=`<div class="icg-h"><div class="icg-w" aria-hidden="true">${Array.from({length:28},(_,i)=>`<i style="height:${10+Math.round(Math.abs(Math.sin(i*1.3))*34)}px;animation-delay:${(i%7)*.1}s"></i>`).join("")}</div><em>${t("NUEVO","NEW")}</em><span class="icg-k">ICAO · EASA FCL.055</span><h2 id="icgT">ICAO English</h2><p>${t("Prepara la prueba oral de inglés aeronáutico con transmisiones ATC habladas por tu navegador.","Prepare the aviation English speaking test with ATC transmissions spoken by your browser.")}</p></div>
+  <div class="icg-b" id="icgD"><div class="icg-n"><b>127</b><span>${t("ejercicios de escucha IFR, de la autorización a la emergencia","IFR listening exercises, from clearance to emergency")}</span></div><div class="icg-n"><b>7</b><span>${t("partes de la prueba oral OACI","parts of the ICAO speaking test")}</span></div>
+  <ol>${ph.map(p=>`<li><b>${p[0]}</b>${en?"":` · ${p[1]}`}</li>`).join("")}</ol>
+  <p class="icg-s">🎧 ${t("Voz ATC con efecto radio, repetir, velocidad lenta y transcripción.","ATC voice with radio effect, repeat, slow speed and transcript.")}</p>
+  <button class="btn" id="icgGo" type="button">${t("Probar ICAO English","Try ICAO English")} →</button></div>`;
+  $("#icgGo").addEventListener("click",()=>{ try{ localStorage.setItem(ICAOGO_KEY,"1"); }catch(e){} clearInterval(icaoGoT); $("#icaoGo").hidden=true; show("icao"); window.scrollTo(0,0); });
+}
+function icaoGoTry(){
+  if(!icaoGoOn()){ clearInterval(icaoGoT); return; }
+  if(!$("#icaoGo").hidden) return;
+  if(["#devNote","#login","#nameAsk","#pwReset","#news","#simGo","#sugBox","#rateBox"].some(q=>{ const e=$(q); return e&&!e.hidden; })||$("#msOv")) return;
+  icaoGoPaint(); $("#icaoGo").hidden=false; $("#icgGo").focus();
+}
+let icaoGoT=null;
+function icaoGoStart(){ if(icaoGoT||!icaoGoOn()) return; icaoGoT=setInterval(icaoGoTry,1500); setTimeout(icaoGoTry,700); }
+$("#icaoGo").addEventListener("keydown",e=>{ if(e.key==="Tab"){ e.preventDefault(); const b=$("#icgGo"); if(b) b.focus(); } });
+addEventListener("f0-lang",()=>{ if(!$("#icaoGo").hidden) icaoGoPaint(); });
+
 /* ===================== logros: avisos de celebración ===================== */
 // galón nuevo · cada 10 h de estudio · cada 15 tests · racha (7, 14, 30…) · asignatura preparada · subes en el ranking
 const MS_KEY="f0:ms", MS_HOURS=10, MS_TESTS=15, MS_STREAK=[2,7,14,30,60,100];   // el 2 es excepcional: motivar al empezar
@@ -2734,7 +2784,7 @@ function msCheck(){
   msSave(); ev.forEach(msPush);
 }
 function msPush(e){ if(plan13()&&e&&(e.id==="galon"||e.id==="rank")) return; msQueue.push(e); msNext(); }   // en ATPL no hay galones ni ranking
-function msBlocked(){ return ["#devNote","#login","#nameAsk","#pwReset","#news","#simGo"].some(q=>{ const el=document.querySelector(q); return el&&!el.hidden; }) || !!document.getElementById("msOv"); }
+function msBlocked(){ return ["#devNote","#login","#nameAsk","#pwReset","#news","#simGo","#icaoGo"].some(q=>{ const el=document.querySelector(q); return el&&!el.hidden; }) || !!document.getElementById("msOv"); }
 function msNext(){
   if(msBusy||!msQueue.length) return;
   if(msBlocked()){ setTimeout(msNext,2500); return; }
@@ -2821,7 +2871,7 @@ const boot = (async ()=>{
 try{ autoPlan(false); }catch(e){}   // al abrir: muestra ya el plan que toca (se guarda al cargar la cuenta)
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") autoPlan(); });
 setInterval(()=>{ if(!document.hidden) autoPlan(); },15*6e4);
-boot.then(()=>{ setTimeout(deviceNote, 400); simGoStart(); setTimeout(showNews, 1000); setTimeout(()=>{ msReady=true; msCheck(); msRank(); },2500); });
+boot.then(()=>{ setTimeout(deviceNote, 400); simGoStart(); icaoGoStart(); setTimeout(showNews, 1000); setTimeout(()=>{ msReady=true; msCheck(); msRank(); },2500); });
 /* cambio de idioma: repinta lo que genera el JS con fechas y textos propios (el resto lo traduce i18n.js) */
 addEventListener("f0-lang",()=>{ setTimeout(()=>{ try{ if($("#radar")&&!$("#radar").hidden) rdDraw(); }catch(e){} try{ renderDash(); }catch(e){} try{ renderTabs(); }catch(e){} try{ if(current==="stats") drawStats(); }catch(e){} try{ if(current==="icao") renderIcao(); }catch(e){} },30); });
 </script>
