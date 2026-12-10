@@ -114,13 +114,13 @@ function evalOne(e,mode){
   const out={};
   Object.keys(AC).forEach(k=>{ const a=AC[k], bad=[], near=[]; const xm=solo?a.xs:a.xf, tm=solo?a.ts:a.t;
     const f={vis:vis>=vmin, cig:e.ceil==null||e.ceil>=cmin, cross:w.cross<=xm, tail:-w.head<=tmax, head:w.head<=MIN.head, temp:e.temp==null||e.temp<=tm};
-    if(!f.vis) bad.push("Visibilidad "+vis+" m (mín. "+vmin+")");
-    if(!f.cig) bad.push("Techo "+e.ceil+" ft (mín. "+cmin+")");
-    if(!f.cross) bad.push("Viento cruzado "+Math.round(w.cross)+" kt (máx. "+xm+")"); else if(w.cross>=xm-2) near.push("Cruzado "+Math.round(w.cross)+" de "+xm+" kt: muy cerca del límite");
-    if(!f.head) bad.push("Viento de cara "+Math.round(w.head)+" kt (máx. "+MIN.head+")");
-    if(!f.tail) bad.push("Viento de cola "+Math.round(-w.head)+" kt (máx. "+tmax+")");
-    if(!f.temp) bad.push("Temperatura "+e.temp+" ºC (máx. "+tm+")");
-    out[k]={s:bad.length?"no":(cbts||near.length?"warn":"ok"),why:bad.concat(near,cbts?["Tormenta o CB: decide el HT o el CFI"]:[]),f,xm,tm}; });
+    if(!f.vis) bad.push(L("Visibilidad ","Visibility ")+vis+L(" m (mín. "," m (min. ")+vmin+")");
+    if(!f.cig) bad.push(L("Techo ","Ceiling ")+e.ceil+L(" ft (mín. "," ft (min. ")+cmin+")");
+    if(!f.cross) bad.push(L("Viento cruzado ","Crosswind ")+Math.round(w.cross)+L(" kt (máx. "," kt (max. ")+xm+")"); else if(w.cross>=xm-2) near.push(L("Cruzado ","Crosswind ")+Math.round(w.cross)+L(" de "," of ")+xm+L(" kt: muy cerca del límite"," kt: very close to the limit"));
+    if(!f.head) bad.push(L("Viento de cara ","Headwind ")+Math.round(w.head)+L(" kt (máx. "," kt (max. ")+MIN.head+")");
+    if(!f.tail) bad.push(L("Viento de cola ","Tailwind ")+Math.round(-w.head)+L(" kt (máx. "," kt (max. ")+tmax+")");
+    if(!f.temp) bad.push(L("Temperatura ","Temperature ")+e.temp+L(" ºC (máx. "," ºC (max. ")+tm+")");
+    out[k]={s:bad.length?"no":(cbts||near.length?"warn":"ok"),why:bad.concat(near,cbts?[L("Tormenta o CB: decide el HT o el CFI","Thunderstorm or CB: the HT or CFI decides")]:[]),f,xm,tm}; });
   return {ac:out,w,cbts};
 }
 
@@ -273,7 +273,7 @@ function drawMap(act){
     const rwOn=act&&(act.id===A.a.id||act.id===A.b.id);
     if(rwOn) L.polyline([A.a.ll,A.b.ll],{color:"#FFC400",weight:16,opacity:.3}).addTo(g);
     [A.a,A.b].forEach(e=>{ const on=act&&act.id===e.id, p=off(e.ll,e.hdg+180,60);
-      L.marker(p,{interactive:false,icon:L.divIcon({className:"op-lbl"+(on?" on":""),html:"<span>"+e.id+"</span>"+(on?"<em>EN USO</em>":""),iconSize:null})}).addTo(g); });
+      L.marker(p,{interactive:false,icon:L.divIcon({className:"op-lbl"+(on?" on":""),html:"<span>"+e.id+"</span>"+(on?"<em>"+(EN()?"IN USE":"EN USO")+"</em>":""),iconSize:null})}).addTo(g); });
     if(rwOn){ const mid=[(A.a.ll[0]+A.b.ll[0])/2,(A.a.ll[1]+A.b.ll[1])/2];
       L.marker(mid,{interactive:false,icon:L.divIcon({className:"op-dir",html:`<svg viewBox="0 0 60 60" width="46" height="46" style="transform:rotate(${act.hdg}deg)"><path d="M30 6 L48 40 L30 32 L12 40 Z" fill="#FFC400" stroke="#262A30" stroke-width="3" stroke-linejoin="round"/></svg>`,iconSize:[46,46],iconAnchor:[23,23]})}).addTo(g); }
   });
@@ -319,7 +319,7 @@ function fill(){
   const cb=$("#opCat",R); cb.hidden=false; cb.className="cat "+cat; const sn0=sun(now), night=!(sn0.rise&&sn0.set&&now>=sn0.rise&&now<sn0.set); cb.title=EN()?(night?"EASA/SERA criteria (SERA.5001 and 5005) by visibility and ceiling. At night, VFR requires a night rating and an open aerodrome.":"EASA/SERA criteria (SERA.5001 and 5005) by visibility and cloud ceiling"):(night?"Criterio EASA/SERA (SERA.5001 y 5005) por visibilidad y techo. De noche, el VFR exige habilitación nocturna y aeródromo abierto.":"Criterio EASA/SERA (SERA.5001 y 5005) por visibilidad y techo de nubes"); cb.innerHTML="<b>"+catTag(cat)+"</b><small>"+(EN()?CATE:CATT)[cat]+(night?L(" · noche"," · night"):"")+"</small>"; $("#opTop",R).classList.toggle("cl",AD.other?st.adOpen===false:!st.open);
   const age=d.obs?Math.round((now-d.obs)/60000):null;
   const nte=AD.other?(d.mSt&&d.mSt!==AD.icao?"No hay METAR de "+AD.name+": se usa "+d.mSt+(d.mKm?", a unos "+d.mKm+" km":""):""):(NOTE[d.mSt]||"");
-  $("#opSub",R).innerHTML=`${nte||d.demo?`<span class="${nte?"old":""}">${nte}${d.demo?' <b class="dm">DATOS DE EJEMPLO</b>':""}</span>`:""}`+(age==null?"":`<span class="${age>75?"old":""}">${age>75?"Dato antiguo · ":"Observado "}${age<1?"ahora":"hace "+age+" min"} · ${fz(d.obs)} Z</span>`)+`<span>☀ Orto ${fz(st.rise)} Z · Ocaso ${fz(st.set)} Z</span>`+(AD.other&&st.h?`<span>Horario AIP (${st.sched==="V"?"verano":"invierno"}) hoy: ${st.today||"cerrado"} Z</span>${st.h.n?`<span class="${st.h.mil?"old":""}">${st.h.n}</span>`:""}`:"")+(AD.other&&st.unk?`<span class="old">Sin horario publicado en la AIP: confirma por teléfono o NOTAM</span>`:"")+((d.tp&&d.tp.station&&(AD.other?d.tp.station!==AD.icao:!/^(LECU|LEVS)$/.test(d.tp.station)))?`<span class="old">TAF de ${d.tp.station==="LEMD"?"Barajas (LEMD)":d.tp.station}${AD.other&&d.tKm?", a unos "+d.tKm+" km":""}</span>`:"");
+  $("#opSub",R).innerHTML=`${nte||d.demo?`<span class="${nte?"old":""}">${nte}${d.demo?' <b class="dm">DATOS DE EJEMPLO</b>':""}</span>`:""}`+(age==null?"":`<span class="${age>75?"old":""}">${age>75?L("Dato antiguo · ","Old data · "):L("Observado ","Observed ")}${age<1?L("ahora","now"):L("hace "+age+" min",age+" min ago")} · ${fz(d.obs)} Z</span>`)+`<span>☀ ${L("Orto","Sunrise")} ${fz(st.rise)} Z · ${L("Ocaso","Sunset")} ${fz(st.set)} Z</span>`+(AD.other&&st.h?`<span>Horario AIP (${st.sched==="V"?"verano":"invierno"}) hoy: ${st.today||"cerrado"} Z</span>${st.h.n?`<span class="${st.h.mil?"old":""}">${st.h.n}</span>`:""}`:"")+(AD.other&&st.unk?`<span class="old">Sin horario publicado en la AIP: confirma por teléfono o NOTAM</span>`:"")+((d.tp&&d.tp.station&&(AD.other?d.tp.station!==AD.icao:!/^(LECU|LEVS)$/.test(d.tp.station)))?`<span class="old">${L("TAF de ","TAF from ")}${d.tp.station==="LEMD"?"Barajas (LEMD)":d.tp.station}${AD.other&&d.tKm?L(", a unos ",", about ")+d.tKm+" km":""}</span>`:"");
   // fichas compactas
   const ce=e.cavok?"CAVOK":e.ceil!=null?e.ceil.toLocaleString(EN()?"en-GB":"es-ES")+" ft":((e.clouds&&e.clouds.length)?L("Sin techo","No ceiling"):L("Despejado","Clear"));
   $("#opTiles",R).innerHTML=tile(L("Viento","Wind"),e.wind&&e.wind.spd===0&&!e.wind.gst?L("Calma","Calm"):(e.wind?(e.wind.vrb?"VRB":pad3(e.wind.dir)+"º")+" · "+e.wind.spd+" kt":"—"),e.wind&&e.wind.gst?L("rachas ","gusts ")+e.wind.gst+" kt":(e.wind&&e.wind.var?L("varía ","varying ")+e.wind.var[0]+"–"+e.wind.var[1]+"º":""),wCompass(e.wind),"wd")
@@ -331,51 +331,51 @@ function fill(){
   const hist=(d.hist&&d.hist.length?d.hist:[d.metar]).slice(0,5);
   $("#opMet",R).innerHTML=hist.map((r,i)=>{ const q=i===0?e:parseMetar(r), ob=obsDate(q,now), ag=ob?Math.round((now-ob)/60000):null; return wrow(flightCat(q),rawHtml(r.replace(/^METAR\s+/,"")),ag,esc(decShort(q))); }).join("")+(!AD.other&&/\sAUTO\s/.test(d.metar)?'<div class="auto">METAR automático: no informa de precipitación (AIP).</div>':"");
   const tp=d.tp;
-  $("#opTaf",R).innerHTML=!tp||!d.taf?'<div class="auto">No hay TAF disponible.</div>':(wrow(flightCat(tp.periods[0].e),rawHtml(d.taf.replace(/^TAF\s+(AMD\s+|COR\s+)?/,"")),null)+'<div class="tdec">'+L('Decodificado · evolución','Decoded · forecast changes')+'</div>'+tp.periods.map(p=>`<div class="wr"><span class="cc ${flightCat(p.e)}">${catTag(flightCat(p.e))}</span><span class="wt"><b>${esc(p.label)}</b>${p.rng?` <small>${esc(p.rng)}</small>`:""}<br>${esc(decShort(p.e))}</span></div>`).join(""));
+  $("#opTaf",R).innerHTML=!tp||!d.taf?'<div class="auto">No hay TAF disponible.</div>':(wrow(flightCat(tp.periods[0].e),rawHtml(d.taf.replace(/^TAF\s+(AMD\s+|COR\s+)?/,"")),null)+'<div class="tdec">'+L('Decodificado · evolución','Decoded · forecast changes')+'</div><div class="tps">'+tp.periods.map(p=>`<div class="wr tp"><span class="cc ${flightCat(p.e)}">${catTag(flightCat(p.e))}</span><span class="wt"><b>${esc(p.label)}</b>${p.rng?` <small>${esc(p.rng)}</small>`:""}<br>${esc(decShort(p.e))}</span></div>`).join("")+'</div>');
   // pista en uso
   const evF=evalOne(e,"fi"), evS=evalOne(e,"solo"), w=evF.w, wind=(e.wind&&!e.wind.vrb&&Math.max(e.wind.spd,e.wind.gst||0)>=3)?w.end:null, live=S.tr?infer(S.tr):null, trf=rwMem(live), act=st.open?(trf?(ends().find(x=>x.id===trf.id)||wind):wind):null;
   let rt;
-  if(!st.open) rt=`<div class="sign dim">—</div><div class="rt"><b>${AD.other?(st.adOpen===false?"Aeródromo cerrado":"De noche"):"Aeródromo cerrado"}</b><span>${AD.other?(st.adOpen===false?(st.openAt?"Abre "+fday(st.openAt,now)+fz(st.openAt)+" Z (AIP)":"Consulta NOTAM"):"Está abierto, pero es de noche: los vuelos de instrucción VFR son de día"):st.st==="night"?"Es de noche: el civil abre de día (orto–ocaso)":"Aún no ha abierto"}</span>${wind?`<span>Por viento sería la <b>${wind.id}</b></span>`:""}</div>`;
-  else if(trf) rt=`<div class="sign${trf.live?"":" est"}">${trf.id}</div><div class="rt"><b>${trf.live?"En uso según el tráfico":"En uso hace poco"}</b><span>${trf.live?trf.n+" "+(trf.n>1?"aviones alineados":"avión alineado")+" con la pista (ADS-B)":"Último avión alineado: hace "+(trf.ago<1?"menos de 1":trf.ago)+" min (ADS-B)"}</span>${wind?`<span>Por viento: <b>${wind.id}</b> · cara ${Math.round(w.head)} kt · cruzado ${Math.round(w.cross)} kt</span>`:""}</div>`;
-  else if(wind) rt=`<div class="sign est">${wind.id}</div><div class="rt"><b>Estimada por el viento</b><span>No hay tráfico en la pista para saber la real</span><span>${w.head>=0?"Cara":"Cola"} <b>${Math.abs(Math.round(w.head))} kt</b> · cruzado <b>${Math.round(w.cross)} kt</b>${w.side?" por la "+w.side:""}</span></div>`;
-  else rt=`<div class="sign dim">—</div><div class="rt"><b>Sin pista preferente</b><span>Viento flojo o variable (menos de 3 kt)</span></div>`;
+  if(!st.open) rt=`<div class="sign dim">—</div><div class="rt"><b>${AD.other?(st.adOpen===false?L("Aeródromo cerrado","Aerodrome closed"):L("De noche","Night")):L("Aeródromo cerrado","Aerodrome closed")}</b><span>${AD.other?(st.adOpen===false?(st.openAt?L("Abre ","Opens ")+fday(st.openAt,now)+fz(st.openAt)+" Z (AIP)":L("Consulta NOTAM","Check NOTAM")):L("Está abierto, pero es de noche: los vuelos de instrucción VFR son de día","Open, but it is night: VFR training flights are by day")):st.st==="night"?L("Es de noche: el civil abre de día (orto–ocaso)","Night: the civil side opens by day (sunrise–sunset)"):L("Aún no ha abierto","Not open yet")}</span>${wind?`<span>${L("Por viento sería la","By wind it would be")} <b>${wind.id}</b></span>`:""}</div>`;
+  else if(trf) rt=`<div class="sign${trf.live?"":" est"}">${trf.id}</div><div class="rt"><b>${trf.live?L("En uso según el tráfico","In use (traffic)"):L("En uso hace poco","Recently in use")}</b><span>${trf.live?trf.n+" "+(trf.n>1?L("aviones alineados","aircraft aligned"):L("avión alineado","aircraft aligned"))+L(" con la pista (ADS-B)"," with the runway (ADS-B)"):L("Último avión alineado: hace ","Last aircraft aligned: ")+(trf.ago<1?L("menos de 1","less than 1"):trf.ago)+L(" min (ADS-B)"," min ago (ADS-B)")}</span>${wind?`<span>${L("Por viento","By wind")}: <b>${wind.id}</b> · ${L("cara","head")} ${Math.round(w.head)} kt · ${L("cruzado","cross")} ${Math.round(w.cross)} kt</span>`:""}</div>`;
+  else if(wind) rt=`<div class="sign est">${wind.id}</div><div class="rt"><b>${L("Estimada por el viento","Estimated from wind")}</b><span>${L("No hay tráfico en la pista para saber la real","No runway traffic to confirm the actual one")}</span><span>${w.head>=0?L("Cara","Head"):L("Cola","Tail")} <b>${Math.abs(Math.round(w.head))} kt</b> · ${L("cruzado","cross")} <b>${Math.round(w.cross)} kt</b>${w.side?L(" por la "+w.side," from the "+(w.side==="derecha"?"right":"left")):""}</span></div>`;
+  else rt=`<div class="sign dim">—</div><div class="rt"><b>${L("Sin pista preferente","No preferred runway")}</b><span>${L("Viento flojo o variable (menos de 3 kt)","Light or variable wind (under 3 kt)")}</span></div>`;
   $("#opRwy",R).innerHTML=rt; drawMap(act);
   // mínimos
   const f1=evF.ac.cz.f, f2=evS.ac.cz.f, all=(ev,k)=>Object.keys(AC).map(a=>ev.ac[a].f[k]), open=st.open;
   const cell=(ok,txt,nn)=>`<td class="lim ${nn&&!open?"n":(ok===true?"g":ok===false?"r":"a")}">${txt}</td>`;
   const tri=arr=>arr.every(Boolean)?true:arr.some(Boolean)?null:false;
   // «Ahora» en ROJO en cuanto el valor incumple el límite de Instructor o de Solo (con el aeródromo cerrado los límites no aplican)
-  const nw=(txt,a,b)=>{ const bad=open&&(a!==true||b!==true); return `<td class="now${bad?" r":""}"${bad?' title="Fuera de los mínimos de instrucción"':""}><b>${txt}</b></td>`; };
-  const chips=ev=>Object.keys(AC).map(k=>{ const s=open?ev.ac[k].s:"no", why=open?(ev.ac[k].why.join(" · ")||"Dentro de todos los mínimos"):(AD.other&&st.adOpen?"De noche":"Aeródromo cerrado"); return `<span class="ac ${s}" title="${esc(why)}">${AC[k].c}</span>`; }).join("");
+  const nw=(txt,a,b)=>{ const bad=open&&(a!==true||b!==true); return `<td class="now${bad?" r":""}"${bad?' title="'+L("Fuera de los mínimos de instrucción","Outside training minima")+'"':""}><b>${txt}</b></td>`; };
+  const chips=ev=>Object.keys(AC).map(k=>{ const s=open?ev.ac[k].s:"no", why=open?(ev.ac[k].why.join(" · ")||L("Dentro de todos los mínimos","Within all minima")):(AD.other&&st.adOpen?L("De noche","Night"):L("Aeródromo cerrado","Aerodrome closed")); return `<span class="ac ${s}" title="${esc(why)}">${AC[k].c}</span>`; }).join("");
   const cT=tri(all(evF,"cross")), cS=tri(all(evS,"cross")), tT=tri(all(evF,"temp")), tS=tri(all(evS,"temp"));
-  $("#opMin",R).innerHTML=`<table class="mn"><thead><tr><th></th><th>Ahora</th><th>Instructor</th><th>Solo</th></tr></thead><tbody>
-   <tr><th>Horario</th><td class="now${open?"":" r"}"><b>${open?"Día":(AD.other&&st.adOpen===false?"Cerrado":"Noche")}</b></td>${cell(open,"de día")}${cell(open,"de día")}</tr>
-   <tr><th>Visibilidad</th>${nw(visTxt(e.vis),f1.vis,f2.vis)}${cell(f1.vis,"≥ 5 km",1)}${cell(f2.vis,"≥ 8 km",1)}</tr>
-   <tr><th>Techo</th>${nw(e.ceil==null?"Sin techo":e.ceil.toLocaleString("es-ES")+" ft",f1.cig,f2.cig)}${cell(f1.cig,"≥ 1.500 ft",1)}${cell(f2.cig,"≥ 2.500 ft",1)}</tr>
-   <tr><th>Cruzado</th>${nw(Math.round(w.cross)+" kt",cT,cS)}${cell(cT,"≤ 12 · 15 · 15",1)}${cell(cS,"≤ 10 · 12 · 12",1)}</tr>
-   <tr><th>De cara</th>${nw(Math.max(0,Math.round(w.head))+" kt",f1.head,f2.head)}${cell(f1.head,"≤ 20 kt",1)}${cell(f2.head,"≤ 20 kt",1)}</tr>
-   <tr><th>De cola</th>${nw(Math.max(0,Math.round(-w.head))+" kt",f1.tail,f2.tail)}${cell(f1.tail,"≤ 5 kt",1)}${cell(f2.tail,"0 kt",1)}</tr>
+  $("#opMin",R).innerHTML=`<table class="mn"><thead><tr><th></th><th>${L("Ahora","Now")}</th><th>Instructor</th><th>Solo</th></tr></thead><tbody>
+   <tr><th>${L("Horario","Hours")}</th><td class="now${open?"":" r"}"><b>${open?L("Día","Day"):(AD.other&&st.adOpen===false?L("Cerrado","Closed"):L("Noche","Night"))}</b></td>${cell(open,L("de día","by day"))}${cell(open,L("de día","by day"))}</tr>
+   <tr><th>${L("Visibilidad","Visibility")}</th>${nw(visTxt(e.vis),f1.vis,f2.vis)}${cell(f1.vis,"≥ 5 km",1)}${cell(f2.vis,"≥ 8 km",1)}</tr>
+   <tr><th>${L("Techo","Ceiling")}</th>${nw(e.ceil==null?L("Sin techo","No ceiling"):e.ceil.toLocaleString(EN()?"en-GB":"es-ES")+" ft",f1.cig,f2.cig)}${cell(f1.cig,L("≥ 1.500 ft","≥ 1,500 ft"),1)}${cell(f2.cig,L("≥ 2.500 ft","≥ 2,500 ft"),1)}</tr>
+   <tr><th>${L("Cruzado","Crosswind")}</th>${nw(Math.round(w.cross)+" kt",cT,cS)}${cell(cT,"≤ 12 · 15 · 15",1)}${cell(cS,"≤ 10 · 12 · 12",1)}</tr>
+   <tr><th>${L("De cara","Headwind")}</th>${nw(Math.max(0,Math.round(w.head))+" kt",f1.head,f2.head)}${cell(f1.head,"≤ 20 kt",1)}${cell(f2.head,"≤ 20 kt",1)}</tr>
+   <tr><th>${L("De cola","Tailwind")}</th>${nw(Math.max(0,Math.round(-w.head))+" kt",f1.tail,f2.tail)}${cell(f1.tail,"≤ 5 kt",1)}${cell(f2.tail,"0 kt",1)}</tr>
    <tr><th>Temp.</th>${nw(e.temp!=null?e.temp+" ºC":"—",tT,tS)}${cell(tT,"≤ 32 · 35 · 35",1)}${cell(tS,"≤ 32 ºC",1)}</tr>
-   <tr class="res"><th>¿Se puede?</th><td></td><td>${chips(evF)}</td><td>${chips(evS)}</td></tr></tbody></table>
-   <p class="nt">${open?"":(AD.other&&st.adOpen?"De noche: ":"Fuera de horario: ")+"el resto de límites no aplican. "}<b class="legr">Rojo</b> = valor fuera de mínimos. Orientativo: decide el HT o el CFI.</p>`;
+   <tr class="res"><th>${L("¿Se puede?","Go?")}</th><td></td><td>${chips(evF)}</td><td>${chips(evS)}</td></tr></tbody></table>
+   <p class="nt">${open?"":(AD.other&&st.adOpen?L("De noche: ","Night: "):L("Fuera de horario: ","Outside hours: "))+L("el resto de límites no aplican. ","the other limits do not apply. ")}<b class="legr">${L("Rojo","Red")}</b> ${L("= valor fuera de mínimos. Orientativo: decide el HT o el CFI.","= value outside minima. Guidance only: the HT or CFI decides.")}</p>`;
   const pe=$("#opPist",R); if(pe) pe.innerHTML=pistHTML(e);
-  const ts=$("#opTrSt",R); if(ts) ts.textContent=S.tr?("✈ "+S.tr.length+" aviones"+(S.tr.some(isFS)?" · "+S.tr.filter(isFS).length+" de escuela":"")+" · ADS-B"+(S.trSrc?" ("+S.trSrc+")":"")+" · "+fz(S.trAt)+" Z"):"ADS-B no disponible"+(S.trWhy?" ("+S.trWhy+")":"");
+  const ts=$("#opTrSt",R); if(ts) ts.textContent=S.tr?("✈ "+S.tr.length+L(" aviones"," aircraft")+(S.tr.some(isFS)?" · "+S.tr.filter(isFS).length+L(" de escuela"," school"):"")+" · ADS-B"+(S.trSrc?" ("+S.trSrc+")":"")+" · "+fz(S.trAt)+" Z"):L("ADS-B no disponible","ADS-B unavailable")+(S.trWhy?" ("+S.trWhy+")":"");
 }
 /* Distancias declaradas (AIP AD 2.12/2.13, uso civil, sin salidas por intersección): [pista, elev. umbral ft, TORA, TODA, ASDA, LDA] por pares de cabeceras */
 const DD={"LEVD":[["05",2767,3005,3305,3005,3005],["23",2775,3005,3211,3005,3005]],"LEBG":[["04",2941,2099,2099,2099,2099],["22",2962,2099,2099,2099,2099]],"LESA":[["03",2595,2513,2513,2788,2513],["21",2586,2513,2513,2788,2513]],"LEAB":[["09",2281,2700,3080,2700,2700],["27",2301,2700,3080,2700,2700]],"LEBA":[["03",291,2076,2136,2076,2050],["21",305,2241,2301,2241,2050]],"LEBZ":[["13",578,2852,3152,3152,2852],["31",608,2852,3152,3152,2852]],"LETL":[["18",3297,2539,2539,2825,2539],["36",3366,2825,2825,2825,2539]],"LELN":[["05",2994,3000,3000,3000,3000],["23",2996,3000,3000,3000,3000]],"LELO":[["11",1156,2200,2260,2200,2200],["29",1139,2200,2260,2200,2200]],"LESO":[["04",10,1590,1753,1590,1427],["22",14,1590,1753,1590,1427]],"LEGR":[["09",1842,2900,2960,2900,2900],["27",1860,2900,2960,2900,2900]],"LEZL":[["09",83,3364,3424,3364,3364],["27",111,3364,3424,3364,3364]],"LELC":[["04R",12,2320,2516,2320,2320],["22L",6,2320,2508,2320,2320],["04L",29,1317,1377,1746,1577],["22R",17,1268,1328,1714,1577]],"LEPP":[["15",1467,2205,2285,2205,2205],["33",1500,2405,2505,2405,1907]],"LEXJ":[["11",11,2320,2380,2320,2320],["29",12,2320,2380,2320,2320]],"LEAS":[["11",399,2205,2355,2205,2205],["29",399,2205,2325,2205,2205]],"LECH":[["06",1093,2700,2770,2770,2700],["24",1182,2700,2770,2770,2700]],"LEAM":[["07",26,3165,3225,3165,3050],["25",70,3165,3260,3165,3165]],"LEJR":[["02",68,2300,2300,2300,2300],["20",93,2300,2300,2300,2300]],"LELL":[["13",485,899,899,899,899],["31",445,899,899,899,899]]}, DDN={"LETL":"36: umbral desplazado 286 m (LDA < TORA).","LEPP":"33: umbral desplazado 500 m.","LEAM":"07: umbral desplazado 115 m.","LESO":"Ambos umbrales desplazados 163 m.","LELL":"13: últimos 150 m inutilizables (aterrizaje y despegue). 31: umbral desplazado 150 m y últimos 150 m inutilizables para despegar. Pista útil real: 899 m.","LELC":"Base militar: la AIP no la publica para civiles. Pistas 04L/22R solo militares (valores militares).","LEBG":"Salida por intersección C: pista 04 → 822 m; 22 → 1292 m (de día, VMC, envergadura ≤ 15 m, avisar al AFIS).","LEAB":"ASDA civil. Las intersecciones no publican LDA."};
 const ddTbl=(rows,t)=>{ const o=[]; for(let i=0;i+1<rows.length;i+=2) o.push([rows[i],rows[i+1]]);
-  return o.map(([a,b])=>`<table class="tbl rw"><thead><tr><th></th><th><span class="sign sm">${a[0]}</span></th><th><span class="sign sm">${b[0]}</span></th></tr></thead><tbody><tr><th>Elevación umbral</th><td>${a[1]} ft</td><td>${b[1]} ft</td></tr>${["TORA","TODA","ASDA","LDA"].map((k,j)=>`<tr><th>${k}</th><td>${a[j+2]} m</td><td>${b[j+2]} m</td></tr>`).join("")}</tbody></table>`).join(""); };
+  return o.map(([a,b])=>`<table class="tbl rw"><thead><tr><th></th><th><span class="sign sm">${a[0]}</span></th><th><span class="sign sm">${b[0]}</span></th></tr></thead><tbody><tr><th>${L("Elevación umbral","Threshold elevation")}</th><td>${a[1]} ft</td><td>${b[1]} ft</td></tr>${["TORA","TODA","ASDA","LDA"].map((k,j)=>`<tr><th>${k}</th><td>${a[j+2]} m</td><td>${b[j+2]} m</td></tr>`).join("")}</tbody></table>`).join(""); };
 function pistHTML(e){
   const w=e.wind, v=w?Math.max(w.spd,w.gst||0):0, es=ends(), calm=!w||v===0;
   const rows=es.map(r=>{ const rel=(!w||w.vrb)?0:((w.dir-r.hdg)%360+360)%360, a=rel*RAD, hd=calm?0:(w.vrb?0:Math.cos(a)*v), cr=calm?0:(w.vrb?v:Math.abs(Math.sin(a))*v), side=(w&&!w.vrb&&rel>0&&rel<180)?"derecha":"izquierda"; return {r,hd,cr,side}; });
   const best=calm?null:rows.reduce((b,x)=>!b||x.hd>b.hd+0.01?x:b,null);
   const body=rows.map(x=>{ const hc=calm?"":(x.hd>=0?"g":(-x.hd>MIN.tailFi?"r":"a")), cc=calm?"":(x.cr<=12?"g":x.cr<=15?"a":"r");
-    return `<tr class="${best&&best.r.id===x.r.id?"best":""}"><th><span class="sign sm">${x.r.id}</span></th><td>${x.r.hdg}º</td><td>${x.r.len} m<small>${x.r.surf}</small></td><td class="lim ${hc}">${calm?"—":Math.abs(Math.round(x.hd))+" kt"}<small>${calm?"":x.hd>=0?"de cara":"de cola"}</small></td><td class="lim ${cc}">${calm?"—":Math.round(x.cr)+" kt"}<small>${calm?"":"por la "+x.side}</small></td></tr>`; }).join("");
-  let h=`<table class="tbl pst"><thead><tr><th>Pista</th><th>Rumbo</th><th>Longitud</th><th>Viento</th><th>Cruzado</th></tr></thead><tbody>${body}</tbody></table>
+    return `<tr class="${best&&best.r.id===x.r.id?"best":""}"><th><span class="sign sm">${x.r.id}</span></th><td>${x.r.hdg}º</td><td>${x.r.len} m<small>${x.r.surf}</small></td><td class="lim ${hc}">${calm?"—":Math.abs(Math.round(x.hd))+" kt"}<small>${calm?"":x.hd>=0?L("de cara","headwind"):L("de cola","tailwind")}</small></td><td class="lim ${cc}">${calm?"—":Math.round(x.cr)+" kt"}<small>${calm?"":L("por la "+x.side,"from the "+(x.side==="derecha"?"right":"left"))}</small></td></tr>`; }).join("");
+  let h=`<table class="tbl pst"><thead><tr><th>${L("Pista","Runway")}</th><th>${L("Rumbo","Heading")}</th><th>${L("Longitud","Length")}</th><th>${L("Viento","Wind")}</th><th>${L("Cruzado","Crosswind")}</th></tr></thead><tbody>${body}</tbody></table>
    ${AD.other?`<p class="src">${AD.chart&&AD.chart.thr?((AD.chart.vf||AD.chart.ns)?"Umbrales, longitud y elevación: AIP ADC 1.1 (revisado "+(AD.chart.vf||AD.chart.ns)+").":"Umbrales: AIP ADC 1.1 · longitudes: OurAirports (no oficial)."):"Datos de OurAirports (no oficial): confirma en la AIP."}</p>`:""}`;
-  if(AD.other){ const r=DD[AD.icao]; h+=r?`<div class="hs">Distancias declaradas · AIP</div>${ddTbl(r)}<p class="src">AIP AD 2.12/2.13, uso civil, despegue desde el umbral (sin salidas por intersección).${DDN[AD.icao]?" "+DDN[AD.icao]:""}</p>`:`<p class="src">Sin ficha en la AIP: no hay distancias declaradas. Confirma la longitud útil con el aeródromo.</p>`; }
-  if(!AD.other){ const A=AD.main; h+=`<div class="hs">Distancias declaradas · AIP</div><table class="tbl rw"><thead><tr><th></th><th><span class="sign sm">${A.a.id}</span></th><th><span class="sign sm">${A.b.id}</span></th></tr></thead><tbody>
-      <tr><th>Elevación umbral</th><td>${A.a.el} ft</td><td>${A.b.el} ft</td></tr><tr><th>TORA</th><td>${A.a.tora} m</td><td>${A.b.tora} m</td></tr><tr><th>TODA</th><td>${A.a.toda} m</td><td>${A.b.toda} m</td></tr><tr><th>ASDA</th><td>${A.a.asda} m</td><td>${A.b.asda} m</td></tr><tr><th>LDA</th><td>${A.a.lda} m</td><td>${A.b.lda} m</td></tr><tr><th>Zona de parada</th><td>${A.a.swy} m</td><td>${A.b.swy} m</td></tr></tbody></table>`; }
+  if(AD.other){ const r=DD[AD.icao]; h+=r?`<div class="hs">${L("Distancias declaradas · AIP","Declared distances · AIP")}</div>${ddTbl(r)}<p class="src">AIP AD 2.12/2.13, uso civil, despegue desde el umbral (sin salidas por intersección).${DDN[AD.icao]?" "+DDN[AD.icao]:""}</p>`:`<p class="src">${L("Sin ficha en la AIP: no hay distancias declaradas. Confirma la longitud útil con el aeródromo.","No AIP entry: no declared distances. Confirm the usable length with the aerodrome.")}</p>`; }
+  if(!AD.other){ const A=AD.main; h+=`<div class="hs">${L("Distancias declaradas · AIP","Declared distances · AIP")}</div><table class="tbl rw"><thead><tr><th></th><th><span class="sign sm">${A.a.id}</span></th><th><span class="sign sm">${A.b.id}</span></th></tr></thead><tbody>
+      <tr><th>${L("Elevación umbral","Threshold elevation")}</th><td>${A.a.el} ft</td><td>${A.b.el} ft</td></tr><tr><th>TORA</th><td>${A.a.tora} m</td><td>${A.b.tora} m</td></tr><tr><th>TODA</th><td>${A.a.toda} m</td><td>${A.b.toda} m</td></tr><tr><th>ASDA</th><td>${A.a.asda} m</td><td>${A.b.asda} m</td></tr><tr><th>LDA</th><td>${A.a.lda} m</td><td>${A.b.lda} m</td></tr><tr><th>${L("Zona de parada","Stopway")}</th><td>${A.a.swy} m</td><td>${A.b.swy} m</td></tr></tbody></table>`; }
   return h; }
 /* ---------- cielo de la cabecera: sol y luna reales (fórmulas tipo SunCalc) según la hora Z y el aeródromo ---------- */
 const E0=RAD0*23.4397, toD=d=>d.valueOf()/864e5-0.5+2440588-2451545;
@@ -531,7 +531,7 @@ function xWx(ic){ const R=S.root, box=$("#opX",R); if(!box) return; if(!ic){ box
   S.opt.fetchWx(ic).then(r=>{ if(!r||!r.metar&&!r.taf) throw 0; const now=new Date(); let h="";
     if(r.metar){ const q=parseMetar(r.metar.raw), ob=obsDate(q,now); if(r.metar.station!==ic) h+=`<div class="auto">${esc(ic)}${L(" no emite METAR ahora: se muestra "," is not issuing a METAR now: showing ")}${esc(r.metar.station)}${r.metar.km?L(" (a unos "," (about ")+r.metar.km+" NM)":""}.</div>`;
       h+=wrow(flightCat(q),rawHtml(r.metar.raw.replace(/^METAR\s+/,"")),ob?Math.round((now-ob)/6e4):null,esc(decShort(q))); }
-    if(r.taf){ const t=parseTaf(r.taf.raw); h+=wrow(flightCat(t.periods[0].e),rawHtml(r.taf.raw.replace(/^TAF\s+(AMD\s+|COR\s+)?/,"")),null)+'<div class="tdec">'+L('TAF decodificado','Decoded TAF')+'</div>'+t.periods.map(p=>`<div class="wr"><span class="cc ${flightCat(p.e)}">${catTag(flightCat(p.e))}</span><span class="wt"><b>${esc(p.label)}</b>${p.rng?` <small>${esc(p.rng)}</small>`:""}<br>${esc(decShort(p.e))}</span></div>`).join(""); }
+    if(r.taf){ const t=parseTaf(r.taf.raw); h+=wrow(flightCat(t.periods[0].e),rawHtml(r.taf.raw.replace(/^TAF\s+(AMD\s+|COR\s+)?/,"")),null)+'<div class="tdec">'+L('TAF decodificado','Decoded TAF')+'</div><div class="tps">'+t.periods.map(p=>`<div class="wr tp"><span class="cc ${flightCat(p.e)}">${catTag(flightCat(p.e))}</span><span class="wt"><b>${esc(p.label)}</b>${p.rng?` <small>${esc(p.rng)}</small>`:""}<br>${esc(decShort(p.e))}</span></div>`).join("")+'</div>'; }
     else h+='<div class="auto">'+L('Sin TAF para este aeropuerto.','No TAF for this airport.')+'</div>';
     if($("#opXs",R)&&$("#opXs",R).value===ic) box.innerHTML=h; })
   .catch(()=>{ box.innerHTML='<div class="auto">'+L('No se ha podido descargar el METAR/TAF. Prueba en un momento.','Could not download the METAR/TAF. Try again in a moment.')+'</div>'; }); }
@@ -973,6 +973,107 @@ const CSS=`.op .wkp{background:transparent;border:0;box-shadow:none}.op .wk{bord
 .op .tl.wd{padding-right:70px}.op .tl.wd b{font-size:21px;white-space:nowrap}
 @media (max-width:560px){.op .tl{padding:8px 9px;min-height:74px}.op .strip .tl b{font-size:16px!important}.op .strip .tl.wd{padding-right:46px}.op .tl b,.op .tl.wd b{font-size:17px}.op .strip .tl.wd b{font-size:16px}.op .tl small{font-size:9.5px;letter-spacing:.1em}.op .pn>h2{font-size:11px;letter-spacing:.1em;padding:7px 10px 6px}.op .op-tabs button,.op .op-tabs a{font-size:11px;padding:12px 11px 10px;letter-spacing:.1em}
 .op .idsel b,.op .op-top .id b{font-size:30px}.op .op-top .tm b{font-size:26px}.op .cat b,.op .ad b{font-size:15px!important}.op .cat,.op .ad{min-width:0;padding-left:13px}.op .op-sub{font-size:11px}.op .op-sub::before{flex:1 1 100%;margin:0 0 3px;text-align:center}.op .rad .scr b{font-size:34px}.op .rad .key{padding-left:0;padding-right:0}.op .rad .key b{font-size:13px}.op .wr .wt,.op .raw{font-size:12.5px}}
+/* ===== v3 · sala de operaciones (oscuro técnico, rejilla uniforme). Solo estilo: estructura, pestañas y datos iguales ===== */
+.op{--bg:#09121E;--pn:#0F1B2B;--pn2:#0B1625;--ink:#E4ECF4;--mu:#8EA2B7;--ln:#22364D;--ln2:#1A2B3F;--hd:#07101B;--am:#F2B23A;--navy:#0A1424;--vfr:#3DD68C;--ifr:#FF6B5E;--ok:#3DD68C;--no:#FF7A6E;--mid:#F5B83D;--okb:rgba(61,214,140,.13);--nob:rgba(255,107,94,.14);--midb:rgba(245,184,61,.14);--k1:#6CB4FF;--k2:#F5B83D;--k3:#B9A6F5;--k4:#FF8E85;--k5:#5CD1BE;--lnk:#7FC4FF;background:radial-gradient(1200px 380px at 50% -120px,rgba(42,92,150,.28),transparent 70%),linear-gradient(180deg,#0B1726,var(--bg) 420px);color:var(--ink);color-scheme:dark}
+.op a,.op .pn>h2 small a,.op .op-note a{color:var(--lnk)}
+.op .op-sub{background:#0C1828;border-bottom:1px solid var(--ln);color:#A9BACB}
+.op .op-sub::before{background:var(--am);color:#0A1424}
+.op .op-sub>span{border-right-color:var(--ln)}
+.op .op-sub .old{color:#FF9A90}
+.op .op-tabs{background:#0B1625;border-bottom:1px solid var(--ln);box-shadow:0 8px 18px -14px rgba(0,0,0,.8)}
+.op .op-tabs button,.op .op-tabs a{color:#8EA2B7!important;border-right-color:var(--ln2);border-left-color:var(--ln2)}
+.op .op-tabs button:hover,.op .op-tabs a:hover{color:#DCE6F0!important;background:rgba(255,255,255,.03)}
+.op .op-tabs button.on{color:#fff!important;background:var(--pn);border-top-color:var(--am);box-shadow:0 1px 0 var(--pn)}
+.op .pn{background:linear-gradient(180deg,#112033,var(--pn) 60px);border:1px solid var(--ln);box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 14px 30px -18px rgba(0,0,0,.85)}
+.op .pn::after{border-color:var(--am)}
+.op .pn>h2{background:#12233A;border-bottom:1px solid var(--ln);color:#DCE6F0;box-shadow:none}
+.op .pn>h2::before{background:var(--am);color:#0A1424}
+.op .pn>h2 small{color:var(--mu)}
+.op .bd,.op .rt,.op .rt span{color:var(--ink)}
+.op .rt b{color:#DCE6F0}
+.op .hs{color:#DCE6F0}.op .hs::after{background:var(--ln)}
+/* fichas: rejilla uniforme, misma altura */
+.op .tiles,.op .tiles.strip{gap:8px!important;align-items:stretch}
+.op .tl{background:linear-gradient(180deg,#132439,#0E1B2C);box-shadow:none;border:1px solid var(--ln);border-radius:4px;min-height:92px;display:flex;flex-direction:column;justify-content:flex-start}
+.op .tl small{color:#7F95AB;border-bottom-color:var(--ln2)}
+.op .tl b{color:#F3F7FB}
+.op .tl span{color:#9FB2C6}
+.op .tl svg circle{fill:#0B1625}
+/* cabeceras METAR / TAF */
+.op .wh{border-bottom-color:var(--ln);margin-top:14px}
+.op .wh b{background:var(--am);color:#0A1424!important}
+.op .wh .hz{color:var(--mu)}
+.op .catlg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:2px 0 4px;padding:8px 10px;border:1px dashed var(--ln);border-radius:4px;font:500 11.5px/1.35 var(--mono);color:#A9BACB}
+.op .catlg>span:not(.cc){margin-right:10px}
+.op .catlg small{margin-left:auto;color:var(--mu);font:500 10.5px var(--mono);letter-spacing:.06em}
+/* categorías: indicador claro y lleno */
+.op .cc{display:inline-flex;align-items:center;justify-content:center;min-width:58px;font:700 11.5px/1 var(--mono);letter-spacing:.08em;padding:5px 8px 4px;border-radius:3px;border:1px solid var(--vfr);color:#6BE3A6;background:rgba(61,214,140,.12)!important;box-shadow:inset 3px 0 0 var(--vfr)}
+.op .cc.VMCW{border-color:var(--mid);color:#FFCF6E;background:rgba(245,184,61,.13)!important;box-shadow:inset 3px 0 0 var(--mid)}
+.op .cc.IMC{border-color:var(--ifr);color:#FF9C93;background:rgba(255,107,94,.14)!important;box-shadow:inset 3px 0 0 var(--ifr)}
+/* filas METAR/TAF: cada una es una tarjeta; el crudo arriba en monoespaciado y el decodificado debajo */
+.op .wl{display:grid;gap:8px;margin-bottom:12px}
+.op .wr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;row-gap:6px;align-items:start;padding:10px 12px;border:1px solid var(--ln);border-top:1px solid var(--ln)!important;border-radius:4px;background:var(--pn2)}
+.op .wr .cc{grid-column:1;grid-row:1;margin-top:1px}
+.op .wr .wt{grid-column:2;grid-row:1;color:#EAF0F6;font:500 14px/1.55 var(--mono)}
+.op .wr em{grid-column:3;grid-row:1;align-self:start;margin-top:3px;color:var(--mu);font:500 11px var(--mono);letter-spacing:.04em;white-space:nowrap}
+.op .wr .wt .dec{margin-top:7px;padding-top:7px;border-top:1px dashed var(--ln);font:500 13px/1.5 Barlow,system-ui,sans-serif;color:#A9BACB}
+.op .wr .wt b{color:#F3F7FB}
+.op .wr .wt small{color:var(--mu)}
+.op .wr .wt:not(:has(.k)){font:500 14px/1.5 Barlow,system-ui,sans-serif;color:#DCE6F0}
+.op .k{border-bottom:1px dotted}
+.op .tdec{margin:6px 0 0;font:600 10.5px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
+.op .tps{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.op .wr.tp{grid-template-columns:minmax(0,1fr);height:100%;box-sizing:border-box}
+.op .wr.tp .cc{justify-self:start}
+.op .wr.tp .wt{grid-column:1;grid-row:2}
+.op .wl .auto{color:var(--mu)}
+.op .raw{background:var(--pn2);border-color:var(--ln);border-left-color:var(--am);color:#EAF0F6}
+.op .opxs{background:#0B1625;color:var(--ink);border-color:var(--ln)}
+/* tablas */
+.op .tbl th,.op .tf th,.op .mn thead th,.op .tbl.rw thead th{background:#12233A;color:#9FB2C6;border-bottom-color:var(--ln)}
+.op .tbl td,.op .mn td,.op .tf td,.op .tbl th,.op .mn th,.op .tf th{border-color:var(--ln2)!important}
+.op .mn tbody th,.op .tbl.rw th{color:#DCE6F0}
+.op .tbl,.op .mn,.op .tf{color:var(--ink)}
+.op .tbl.pst tr.best{background:rgba(61,214,140,.10)}
+/* avisos, desplegable, cartas */
+.op .wk{background:var(--pn2);color:var(--ink)}.op .wk-x{color:var(--mu);border-color:var(--ln)}
+.op .op-dd{background:#0C1828;border-bottom-color:var(--ln)}
+.op .cg button,.op .cx button{background:var(--pn2);color:var(--ink);border-color:var(--ln)}
+.op .lk a{color:var(--ink)!important;border-color:var(--ln)}
+.op .src,.op .op-note,.op .mapnote{color:var(--mu)}
+.op .op-err{background:rgba(255,107,94,.12);color:var(--ink)}.op .op-err a,.op .op-err button{color:var(--ink);border-color:var(--ln)}
+.op .nt{background:var(--pn2)}
+@media (max-width:760px){
+ .op .tiles.strip{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .op .strip .tl,.op .strip .tl.vs{grid-column:auto!important}
+ .op .tiles.strip .tl.wd{grid-column:1/-1!important}
+ .op .tl{min-height:78px}
+ .op .wr{grid-template-columns:auto minmax(0,1fr);padding:9px 10px}
+ .op .wr .cc{grid-column:1;grid-row:1}
+ .op .wr em{grid-column:2;grid-row:1;justify-self:end}
+ .op .wr .wt{grid-column:1/-1;grid-row:2;font-size:13px}
+ .op .wr.tp .wt{grid-row:2}
+ .op .tps{grid-template-columns:minmax(0,1fr)}
+ .op .op-sub{display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
+ .op .op-sub::before{display:none}
+ .op .op-sub>span{border:0;padding:0;margin:0}
+}
+
+@media (max-width:1023px){
+ .op .catlg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px}
+ .op .catlg>span:not(.cc){margin:0}
+ .op .catlg small{grid-column:1/-1;margin:0}
+ .op .op-top{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:10px}
+ .op .op-top .id{grid-column:1;grid-row:1}.op .op-top .tm{grid-column:2;grid-row:1;justify-self:end}
+ .op .op-top .ad{grid-column:1;grid-row:2;align-self:stretch;margin:0}.op .op-top .cat{grid-column:2;grid-row:2;align-self:stretch;margin:0}
+ .op .op-top .cat small,.op .op-top .ad small{text-transform:none;letter-spacing:.02em}
+}
+@media (min-width:761px) and (max-width:1023px){
+ .op .tiles.strip{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ .op .strip .tl,.op .strip .tl.vs{grid-column:auto!important}
+ .op .tiles.strip .tl.wd{grid-column:span 2!important}
+}
+
 `;
 const FQ0=[["TWR","118.705","Torre","ok"],["GND (GMC)","121.805","Rodaje","ok"],["ATIS","118.230","Información","ok"],["Emergencia","121.500","H24","ok"],["TWR (reserva)","122.505","Back-up","ok"]];
 S.rad={a:0};
@@ -1014,22 +1115,24 @@ const DOCS={
 const cartOld=w=>{ const m=/^(\d\d)-([A-Z]{3})-(\d\d)$/.exec(w), MM={JAN:0,FEB:1,MAR:2,APR:3,MAY:4,JUN:5,JUL:6,AUG:7,SEP:8,OCT:9,NOV:10,DEC:11}; return m&&Date.now()-Date.UTC(2000+ +m[3],MM[m[2]],+m[1])>365*864e5; };
 const CARTV={"LEAM-adc1":"2612","LELL-pdc1":"2612","LELL-pdc2":"2612","LELL-pdc3":"2612","LEVD-vac1":"2612","LEVD-vac2":"2612"};   // carta regenerada en el AIRAC indicado: evita la copia en caché
 const cartImg=(ic,id)=>"ops-cart-"+ic+"-"+id+".webp"+(CARTV[ic+"-"+id]?"?v="+CARTV[ic+"-"+id]:"");
+const CNE={"Aproximación visual":"Visual approach","Características":"Characteristics","Estacionam. y atraque":"Parking and docking","Guía de atraque (VDGS)":"Docking guidance (VDGS)","Interfaz pasarela":"Air-bridge interface","Luces de pista":"Runway lighting","Notas VAC":"VAC notes","Notas VAC 2":"VAC notes 2","Notas y puntos":"Notes and points","Notificación":"Reporting","Observaciones":"Remarks","Plano de aeródromo":"Aerodrome chart","Puestos":"Stands","Puntos de notificación":"Reporting points","Reactores militares (uso militar)":"Military jets (military use)"};
+const cn=t=>{ if(!EN()) return t; const m=/^(.*?)( \(\d\/\d\))?$/.exec(t); return (CNE[m[1]]||m[1])+(m[2]||""); };
 function cartasHTML(mu){
   const d=DOCS[AD.icao]; if(!d) return "";
-  const big=d.c1.map(c=>`<button type="button" data-cart="${c[0]}" class="${cartOld(c[3])?"old":""}"><img loading="lazy" alt="${c[1]} ${c[2]}" src="${cartImg(AD.icao,c[0])}"><span><b>${c[1]}</b>${c[2]}<br><small>WEF ${c[3]}</small></span></button>`).join("");
-  const sm=d.c2.map(c=>`<button type="button" data-cart="${c[0]}" class="${cartOld(c[3])?"old":""}" title="WEF ${c[3]}">${c[1]} · ${c[2]}</button>`).join("");
+  const big=d.c1.map(c=>`<button type="button" data-cart="${c[0]}" class="${cartOld(c[3])?"old":""}"><img loading="lazy" alt="${c[1]} ${c[2]}" src="${cartImg(AD.icao,c[0])}"><span><b>${c[1]}</b>${cn(c[2])}<br><small>WEF ${c[3]}</small></span></button>`).join("");
+  const sm=d.c2.map(c=>`<button type="button" data-cart="${c[0]}" class="${cartOld(c[3])?"old":""}" title="WEF ${c[3]}">${c[1]} · ${cn(c[2])}</button>`).join("");
   return `<section class="pn cart"${mu?' data-t="pist"':""}><h2>Cartas AIP · ${AD.icao} <small>© ENAIRE</small></h2><div class="bd"><div class="cg">${big}</div>${sm?`<div class="cx">${sm}</div>`:""}<p class="src" style="margin:8px 0 0">AD 2-${AD.icao==="LECU"?"LECU/LEVS":AD.icao}. Copia de las páginas descargadas de la AIP: comprueba siempre la vigente en <a target="_blank" rel="noopener" href="${aipLink()}">AIP ENAIRE ↗</a>. En ámbar, más de un año de antigüedad.</p></div></section>`;
 }
 function vacHTML(mu){
   const d=DOCS[AD.icao]; if(!d||!d.v.length) return "";
-  const v=d.v[0], ex=d.v.slice(1).map(c=>`<button type="button" data-cart="${c[0]}" class="${cartOld(c[3])?"old":""}" title="WEF ${c[3]}">${c[1]} · ${c[2]}</button>`).join("");
+  const v=d.v[0], ex=d.v.slice(1).map(c=>`<button type="button" data-cart="${c[0]}" class="${cartOld(c[3])?"old":""}" title="WEF ${c[3]}">${c[1]} · ${cn(c[2])}</button>`).join("");
   return `<section class="pn vac"${mu?' data-t="map"':""}><h2>Carta VAC · ${AD.icao} <small class="${cartOld(v[3])?"old":""}">WEF ${v[3]} · toca para ampliar</small></h2><div class="bd"><button type="button" class="vacb" data-cart="${v[0]}" aria-label="Ampliar ${v[1]}"><img loading="lazy" alt="${v[1]} Carta de aproximación visual de ${esc(AD.short||AD.name)}" src="${cartImg(AD.icao,v[0])}"></button>${ex?`<div class="cx">${ex}</div>`:""}<p class="src" style="margin:8px 0 0">AD 2-${AD.icao} VAC · © ENAIRE. Copia de la AIP: comprueba siempre la vigente en <a target="_blank" rel="noopener" href="${aipLink()}">AIP ENAIRE ↗</a>.</p></div></section>`;
 }
 function cartOpen(id){
   const d=DOCS[AD.icao]; if(!d) return; const ic=AD.icao;
   const c=d.c1.concat(d.c2,d.v).find(x=>x[0]===id); if(!c) return;
   const o=document.createElement("div"); o.className="f0cart"; o.setAttribute("role","dialog"); o.setAttribute("aria-label",c[1]+" "+c[2]);
-  o.innerHTML=`<header><b>${ic} · ${c[1]} · ${c[2]} <small style="font-weight:500;opacity:.7">WEF ${c[3]}</small></b><a target="_blank" rel="noopener" href="${aipLink()}">AIP ↗</a><button type="button" data-x aria-label="Cerrar">Cerrar ✕</button></header><div class="sc"><img alt="${c[1]} ${c[2]}" src="${cartImg(ic,id)}"></div>`;
+  o.innerHTML=`<header><b>${ic} · ${c[1]} · ${cn(c[2])} <small style="font-weight:500;opacity:.7">WEF ${c[3]}</small></b><a target="_blank" rel="noopener" href="${aipLink()}">AIP ↗</a><button type="button" data-x aria-label="Cerrar">Cerrar ✕</button></header><div class="sc"><img alt="${c[1]} ${c[2]}" src="${cartImg(ic,id)}"></div>`;
   const close=()=>{ o.remove(); document.removeEventListener("keydown",kd); }, kd=e=>{ if(e.key==="Escape") close(); };
   o.addEventListener("click",e=>{ if(e.target.closest("[data-x]")) close(); else if(e.target.tagName==="IMG") o.classList.toggle("z"); });
   document.addEventListener("keydown",kd); document.body.appendChild(o);
@@ -1198,6 +1301,7 @@ function render(el,opt,keep){
     ${supHTML()}
     ${wkSec()}
     <section class="pn" data-t="res wx"><div class="bd"><div class="tiles strip" id="opTiles"></div>
+     <div class="catlg" data-noi18n><span class="cc VMC">VMC</span><span>${L("Vis ≥ 5 km · techo ≥ 1 500 ft","Vis ≥ 5 km · ceiling ≥ 1,500 ft")}</span><span class="cc VMCW">VMC ⚠</span><span>${L("Techo 1 000–1 499 ft: en CTR solo VFR especial","Ceiling 1,000–1,499 ft: in a CTR only special VFR")}</span><span class="cc IMC">IMC</span><span>${L("Vis < 5 km o techo < 1 000 ft","Vis < 5 km or ceiling < 1,000 ft")}</span><small>SERA.5001 · 5005(b) · 5010</small></div>
      <div class="wh"><b>METAR</b><span class="hz">${L("OACI crudo + decodificado","ICAO raw + decoded")}</span></div><div class="wl" id="opMet"></div>
      <div class="wh"><b>TAF</b><span class="hz">hora Z</span></div><div class="wl" id="opTaf"></div>
      ${S.opt&&S.opt.fetchWx?`<div class="wh"><b>${L("Otros aeropuertos","Other airports")}</b><span class="hz">${L("METAR/TAF OACI (AEMET)","ICAO METAR/TAF (AEMET)")}</span></div><select class="opxs" id="opXs" aria-label="${L("METAR y TAF de otro aeropuerto","METAR and TAF of another airport")}" data-noi18n><option value="">${L("Elige un aeropuerto…","Choose an airport…")}</option>${XAP.map(a=>`<option value="${a[0]}">${a[0]} · ${a[1]}</option>`).join("")}</select><div class="wl" id="opX"></div>`:""}</div></section>
@@ -1212,12 +1316,12 @@ function render(el,opt,keep){
     ${mu?`<section class="pn" data-t="pist"><h2>Pistas ${AD.icao} <small><a target="_blank" rel="noopener" href="${aipLink()}">Cartas AIP ↗</a></small></h2><div class="bd" id="opPist"></div></section>`:`<section class="pn"><h2>Pista ${A.id} <small><a target="_blank" rel="noopener" href="https://aip.enaire.es/AIP/#LECU/LEVS">Cartas AIP ↗</a></small></h2><div class="bd">
      <table class="tbl rw"><thead><tr><th></th><th><span class="sign sm">${A.a.id}</span></th><th><span class="sign sm">${A.b.id}</span></th></tr></thead><tbody>
       <tr><th>Rumbo magnético</th><td>${A.a.hdg}º</td><td>${A.b.hdg}º</td></tr>
-      <tr><th>Elevación umbral</th><td>${A.a.el} ft</td><td>${A.b.el} ft</td></tr>
+      <tr><th>${L("Elevación umbral","Threshold elevation")}</th><td>${A.a.el} ft</td><td>${A.b.el} ft</td></tr>
       <tr><th>TORA</th><td>${A.a.tora} m</td><td>${A.b.tora} m</td></tr>
       <tr><th>TODA</th><td>${A.a.toda} m</td><td>${A.b.toda} m</td></tr>
       <tr><th>ASDA</th><td>${A.a.asda} m</td><td>${A.b.asda} m</td></tr>
       <tr><th>LDA</th><td>${A.a.lda} m</td><td>${A.b.lda} m</td></tr>
-      <tr><th>Zona de parada</th><td>${A.a.swy} m</td><td>${A.b.swy} m</td></tr></tbody></table></div></section>`}
+      <tr><th>${L("Zona de parada","Stopway")}</th><td>${A.a.swy} m</td><td>${A.b.swy} m</td></tr></tbody></table></div></section>`}
     ${cartasHTML(mu)}
     ${mu&&S.opt.fetchNt?`<section class="pn" data-t="ntm"><h2>NOTAM ${AD.icao} <small><a target="_blank" rel="noopener" href="https://insignia.enaire.es/">ENAIRE Insignia ↗</a></small></h2><div class="bd" id="opNt"></div></section>`:""}
     <section class="pn" data-t="res"><h2>Mínimos de instrucción <small>SOP.4.1</small></h2><div class="bd" id="opMin"></div></section>

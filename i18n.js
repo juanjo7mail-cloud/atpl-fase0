@@ -55,7 +55,7 @@
   function ser(run){ var h=""; for(var i=0;i<run.length;i++) h+=sn(run[i]); return h; }
   function nk(h){ return h.replace(/\s+/g," ").trim(); }
   var NUM=/\d+(?:[.,]\d+)?/g;
-  function enNum(v){ if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(v)) return v.replace(/\./g,"\u0001").replace(",",".").replace(/\u0001/g,","); return v.replace(/(\d),(\d)/,"$1.$2"); }
+  function enNum(v){ if(/^[1-9]\d{0,2}(,\d{3})+$/.test(v)) return v; if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(v)) return v.replace(/\./g,"\u0001").replace(",",".").replace(/\u0001/g,","); return v.replace(/(\d),(\d)/,"$1.$2"); }
   function bget(k){ if(!BM) return null; var x=BM.k[k]; if(x!=null) return x; if(BM.t){ var nums=k.match(NUM); if(nums){ var tk=k.replace(NUM,"#"), y=BM.t[tk]; if(y!=null) return y.replace(/\{(\d+)\}/g,function(_,i){ var v=nums[+i]; return v==null?"":enNum(v); }); } } return null; }
   function frag(h){ var t=document.createElement("template"); t.innerHTML=h; return Array.prototype.slice.call(t.content.childNodes); }
   function swap(par,olds,news,ref){ news.forEach(function(n){ par.insertBefore(n,ref); ENN.add(n); }); olds.forEach(function(n){ if(n.parentNode===par) par.removeChild(n); }); }

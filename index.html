@@ -18,9 +18,9 @@
 <meta name="color-scheme" content="only light">
 <style>:root{color-scheme:only light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});</script>
-<script>window.F0_BUILD="1587fe2e82a8";</script>
+<script>window.F0_BUILD="240424043b76";</script>
 <script src="autoupdate.js"></script>
-<script src="i18n.js?v=12730749"></script>
+<script src="i18n.js?v=67995bd5"></script>
 <script src="vendor/supabase.js"></script>
 <script src="config.js"></script>
 <script src="radio.js"></script>
@@ -761,6 +761,94 @@ html body .sfoot .slang{display:inline-flex;align-items:center;gap:8px;margin:0 
 @media (max-width:560px){ #planBox .pl-seg button{letter-spacing:.06em;padding:7px 8px;gap:6px} }
 /* Inicio: solo tests hechos y asignaturas preparadas, simétricos */
 #kpis.kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+
+/* ===== barra superior v3: herramientas uniformes (icono + rótulo), asignaturas a la derecha; móvil en celdas iguales ===== */
+.tabbar .tabs{align-items:center}
+.tabbar .tgrp{display:flex;align-items:center;gap:5px;flex:none;padding:0 10px 0 2px;margin-right:4px;box-shadow:1px 0 0 rgba(255,255,255,.14)}
+.tabbar .tab.tool{flex:none;flex-direction:row;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 10px;border-radius:7px;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.045);color:#C9D8E5;position:relative;transition:background .15s,color .15s,border-color .15s}
+.tabbar .tab.tool:hover{background:rgba(255,255,255,.11);color:#fff}
+.tabbar .tab.tool .ti{position:relative;display:grid;place-items:center;width:15px;height:15px;flex:none}
+.tabbar .tab.tool .ti svg{width:15px;height:15px;display:block}
+.tabbar .tab.tool b{font:700 12.5px/1 var(--display);letter-spacing:.1em;color:inherit}
+.tabbar .tab.tool .sh{display:none}
+.tabbar .tab.tool span,.tabbar .tab.tool[aria-selected="true"] span{color:inherit;font:inherit}
+.tabbar .tab.tool[aria-selected="true"]{background:#EAF2F8;border-color:#EAF2F8;color:#0E2A44;box-shadow:0 2px 10px -3px rgba(0,0,0,.6)}
+.tabbar .tab.tool .lv{position:absolute;right:-5px;top:-4px;width:6px;height:6px;border-radius:50%;background:#3DD68C;box-shadow:0 0 6px rgba(61,214,140,.8);animation:lvp 2.4s ease-in-out infinite}
+.tabbar .tab.t-ops{color:#FFD98A;border-color:rgba(255,200,95,.5);background:rgba(240,170,40,.13)}
+.tabbar .tab.t-ops:hover{background:rgba(240,170,40,.24)}
+.tabbar .tab.t-ops[aria-selected="true"]{background:#F2B23A;border-color:#F2B23A;color:#1C1300}
+.tabbar .tab.t-icao{color:#fff;border-color:#5BBDF2;background:linear-gradient(180deg,#2A93D3,#1A6CA6);box-shadow:0 0 0 1px rgba(91,189,242,.25),0 0 14px -4px rgba(91,189,242,.8)}
+.tabbar .tab.t-icao:hover{background:linear-gradient(180deg,#36A3E4,#1E78B6)}
+.tabbar .tab.t-icao[aria-selected="true"]{background:#8FDBFF;border-color:#8FDBFF;color:#06263D}
+.tabbar .tab.t-sim{color:#BFF5E1;border-color:rgba(120,230,190,.45);background:rgba(60,200,150,.13)}
+.tabbar .tab.t-sim[aria-selected="true"]{background:#7EE6BF;border-color:#7EE6BF;color:#05301F}
+.tabbar .tab.tool em{font:700 9px/1 var(--body);font-style:normal;background:#E4572E;color:#fff;border-radius:99px;padding:3px 5px;letter-spacing:.05em}
+.tabbar .tab.subj{height:38px}
+#rankBtn.p13off,#gaPop.p13off{display:none!important}
+.mbtn .ml{display:none}
+@media (prefers-reduced-motion:reduce){.tabbar .tab.tool .lv{animation:none}}
+@media (max-width:760px){
+ .tabbar{align-items:center;gap:4px;padding:5px 0}
+ .tabbar .tabs{overflow:visible}
+ .tabbar .tab.subj{display:none}
+ #tabPrev,#tabNext{display:none!important}
+ .tabbar .tgrp{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:0;margin:0;box-shadow:none}
+ .tabbar .tab.tool{flex-direction:column;height:46px;padding:0 2px;gap:4px;border-radius:9px;min-width:0}
+ .tabbar .tab.tool .ti,.tabbar .tab.tool .ti svg{width:18px;height:18px}
+ .tabbar .tab.tool b{font-size:9.5px;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+ .tabbar .tab.tool .lg{display:none}.tabbar .tab.tool .sh{display:inline}
+ .tabbar .tab.tool em{position:absolute;top:2px;right:2px;font-size:7px;padding:2px 3px}
+ .tabbar .tab.tool .lv{right:-4px;top:-2px}
+ .mbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:50px;height:46px;margin:0;border-radius:9px;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.045);border-bottom-width:1px}
+ .mbtn svg{width:18px;height:18px}
+ .mbtn .ml{display:block;font:700 9.5px/1 var(--display);letter-spacing:.05em}
+ .mbtn.on{background:#EAF2F8;border-color:#EAF2F8;color:#0E2A44}
+}
+@media (max-width:380px){.tabbar .tab.tool b,.mbtn .ml{font-size:8.5px;letter-spacing:.02em}.mbtn{width:44px}}
+/* ICAO English (en preparación) */
+#v-icao .icx{max-width:980px;margin:24px auto;display:grid;gap:16px}
+#v-icao .icx-h{position:relative;padding:22px 24px;border-radius:10px;background:linear-gradient(135deg,#123552,#0B2238);color:#fff;border:1px solid #05111D;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 12px 26px -16px rgba(5,17,29,.8)}
+#v-icao .icx-k{font:700 11px/1 var(--display);letter-spacing:.18em;color:#8FDBFF}
+#v-icao .icx-h h1{margin:8px 0 4px;font:700 34px/1.05 var(--display);letter-spacing:.04em}
+#v-icao .icx-h p{margin:0;color:#B9CCDD;font:500 15px/1.4 var(--body)}
+#v-icao .icx-s{position:absolute;right:20px;top:20px;display:inline-flex;align-items:center;gap:7px;font:700 11px/1 var(--display);letter-spacing:.12em;text-transform:uppercase;color:#FFD98A;border:1px solid rgba(255,200,95,.55);background:rgba(240,170,40,.14);border-radius:99px;padding:6px 10px}
+#v-icao .icx-s i{width:7px;height:7px;border-radius:50%;background:#F2B23A}
+#v-icao .icx-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#v-icao .icx-c{display:flex;flex-direction:column;gap:3px;padding:14px 16px;border-radius:8px;background:#fff;border:1px solid var(--line);box-shadow:0 1px 2px rgba(20,48,74,.06)}
+#v-icao .icx-c b{font:700 12px/1 var(--display);letter-spacing:.14em;color:#1A6CA6}
+#v-icao .icx-c span{font:700 17px/1.2 var(--display);letter-spacing:.03em;color:var(--ink)}
+#v-icao .icx-c small{font:500 13px/1.2 var(--body);color:var(--muted)}
+#v-icao .icx-n{margin:0;color:var(--muted);font:500 13.5px/1.45 var(--body)}
+@media (max-width:640px){#v-icao .icx{margin:14px auto}#v-icao .icx-g{grid-template-columns:repeat(2,minmax(0,1fr))}#v-icao .icx-s{position:static;margin-top:12px}#v-icao .icx-h h1{font-size:28px}}
+
+/* ===== acceso / registro: misma estética que la Home (cabecera azul noche, etiqueta SBF, tarjeta centrada) ===== */
+.sheet.auth,#login.auth{background:radial-gradient(900px 420px at 50% 112%,rgba(242,178,58,.16),transparent 60%),repeating-linear-gradient(90deg,transparent 0 46%,rgba(255,255,255,.07) 46% 54%,transparent 54% 100%) 50% 100%/120px 3px no-repeat,linear-gradient(180deg,#0A1A2C 0%,#12304B 55%,#1C4565 100%);place-items:center;padding-top:max(16px,env(safe-area-inset-top,0px));padding-bottom:max(16px,env(safe-area-inset-bottom,0px));overflow:auto}
+.sheet.auth::before{content:"";position:absolute;left:50%;bottom:0;width:min(560px,90vw);height:34vh;transform:translateX(-50%);background:linear-gradient(90deg,transparent 49.2%,rgba(255,255,255,.55) 49.2% 50.8%,transparent 50.8%) 0 0/100% 34px repeat-y;clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);opacity:.18;pointer-events:none;-webkit-mask:linear-gradient(0deg,#000,transparent);mask:linear-gradient(0deg,#000,transparent)}
+.sheet.auth .box{position:relative;max-width:440px;padding:20px 24px 22px;border-radius:14px;gap:14px;background:#fff;border:1px solid #05111D;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 30px 60px -24px rgba(0,0,0,.75)}
+.sheet.auth .au-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-20px -24px 4px;padding:12px 16px;border-radius:13px 13px 0 0;background:linear-gradient(180deg,#14304A,#0E2236);color:#fff}
+.sheet.auth .au-brand{display:inline-flex;align-items:center;gap:9px;font:700 18px/1 var(--display);letter-spacing:.04em}
+.sheet.auth .au-brand svg{width:34px;height:34px;flex:none}
+.sheet.auth .au-brand small{display:block;font:500 11px/1.2 var(--body);letter-spacing:.06em;color:#B4C7D6;margin-top:3px}
+.sheet.auth .au-lang{display:inline-flex;gap:3px;padding:3px;border-radius:8px;background:#08131F;border:1px solid #05080B;box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
+.sheet.auth .au-lang button{all:unset;cursor:pointer;font:700 12px/1 var(--display);letter-spacing:.12em;color:#9FB0C0;padding:7px 10px;border-radius:5px;min-width:22px;text-align:center}
+.sheet.auth .au-lang button[aria-pressed="true"]{background:linear-gradient(180deg,#4A5867,#2D3946);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
+.sheet.auth .au-lang button:focus-visible{outline:2px solid #7FD3FF;outline-offset:1px}
+.sheet.auth .rbf{align-self:center;margin:6px 0 2px}
+.sheet.auth h2{text-align:center;font-size:25px;color:#0E2A44;text-wrap:balance}
+.sheet.auth .box>p.muted:not(.au-forgot){text-align:center;font-size:14.5px;line-height:1.45}
+.sheet.auth .fld{font:700 11.5px var(--display);letter-spacing:.12em;text-transform:uppercase;color:#4A6378}
+.sheet.auth .fld input{font:16px var(--body);background:#F4F7FA;border:1px solid #C5D3DE;border-radius:8px;padding:11px 12px;transition:border-color .15s,box-shadow .15s}
+.sheet.auth .fld input:focus{outline:0;border-color:#2F6FA3;box-shadow:0 0 0 3px rgba(47,111,163,.18);background:#fff}
+.sheet.auth .okline{font-size:12.5px;line-height:1.45;padding:10px 12px;border-radius:8px;background:#F4F7FA;border:1px solid #DCE5EC}
+#lgForm:has(#lgNames[hidden]) .okline{display:none}
+.sheet.auth .au-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sheet.auth .au-btns .btn,.sheet.auth .box>.row .btn{min-height:46px;border-radius:9px;font-size:15px;justify-content:center}
+.sheet.auth .box>.row:not(.au-btns) .btn{flex:1}
+.sheet.auth .au-forgot{margin:0;text-align:center}
+.sheet.auth .au-forgot button{background:none;border:0;padding:0;color:#2F6FA3;font:600 13.5px var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.sheet.auth .msg{text-align:center}
+.sheet.auth .msg:empty{display:none}
+@media (max-width:420px){.sheet.auth .box{padding:18px 16px 18px}.sheet.auth .au-top{margin:-18px -16px 2px}.sheet.auth .au-btns{grid-template-columns:1fr}.sheet.auth h2{font-size:22px}}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="pl" viewBox="0 0 48 20"><path fill="currentColor" d="M3 10.5c0-2.2 2-3.6 5-3.6h27c6 0 10 2.2 11.5 3.6-1.5 1.4-5.5 3.6-11.5 3.6H8c-3 0-5-1.4-5-3.6z"/><path fill="currentColor" d="M3.5 7.2 1 1h6l5.5 6.2z"/><path fill="currentColor" d="M19 13.6 27.5 19.5h5L29 13.6z"/><path fill="#fff" fill-opacity=".85" d="M34.5 8.2h6c1.6.4 3 1.3 3.8 2.2H34.5z"/></symbol></defs></svg>
@@ -812,6 +900,9 @@ html body .sfoot .slang{display:inline-flex;align-items:center;gap:8px;margin:0 
   </section>
   <section class="view" id="v-radio" role="tabpanel" hidden>
     <div class="dash" id="radio"></div>
+  </section>
+  <section class="view" id="v-icao" role="tabpanel" hidden>
+    <div class="dash" id="icao" data-noi18n></div>
   </section>
   <section class="view" id="v-rank" role="tabpanel" hidden>
     <div class="dash" id="rank"></div>
@@ -882,8 +973,9 @@ html body .sfoot .slang{display:inline-flex;align-items:center;gap:8px;margin:0 
   </form>
 </div>
 
-<div class="sheet" id="nameAsk" hidden role="dialog" aria-modal="true" aria-labelledby="naT">
+<div class="sheet auth" id="nameAsk" hidden role="dialog" aria-modal="true" aria-labelledby="naT">
   <form class="box" id="naForm" autocomplete="on">
+    <div class="au-top" data-noi18n><span class="au-brand"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-7 32 32)"><rect x="3" y="18" width="58" height="32" rx="7" fill="#8E0B20"/><rect x="3" y="14" width="58" height="32" rx="7" fill="#C8102E"/><rect x="8" y="19" width="48" height="22" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="3.2 2.4"/><circle cx="15" cy="30" r="5" fill="#fff"/><circle cx="15" cy="30" r="2.4" fill="#8E0B20"/><text x="39" y="37" font-family="Arial Black,Impact,Arial,sans-serif" font-weight="900" font-size="15.5" text-anchor="middle" fill="#fff">SBF</text></g></svg><span>ATPL<small>by Juanjo Ruano</small></span></span><span class="au-lang" role="group" aria-label="Language / Idioma"><button type="button" data-aulang="en" aria-pressed="false">EN</button><button type="button" data-aulang="es" aria-pressed="false">ES</button></span></div>
     <h2 id="naT">Antes de seguir: tu nombre</h2>
     <p class="muted">Ahora es obligatorio poner nombre y apellidos. Salen en el ranking (y yo los veo en las estadísticas). Entras automáticamente en el ranking de cada asignatura al hacer 5 tests.</p>
     <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px">
@@ -895,8 +987,9 @@ html body .sfoot .slang{display:inline-flex;align-items:center;gap:8px;margin:0 
   </form>
 </div>
 
-<div class="sheet" id="login" hidden role="dialog" aria-modal="true" aria-labelledby="lgT">
+<div class="sheet auth" id="login" hidden role="dialog" aria-modal="true" aria-labelledby="lgT">
   <form class="box" id="lgForm" autocomplete="on">
+    <div class="au-top" data-noi18n><span class="au-brand"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-7 32 32)"><rect x="3" y="18" width="58" height="32" rx="7" fill="#8E0B20"/><rect x="3" y="14" width="58" height="32" rx="7" fill="#C8102E"/><rect x="8" y="19" width="48" height="22" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="3.2 2.4"/><circle cx="15" cy="30" r="5" fill="#fff"/><circle cx="15" cy="30" r="2.4" fill="#8E0B20"/><text x="39" y="37" font-family="Arial Black,Impact,Arial,sans-serif" font-weight="900" font-size="15.5" text-anchor="middle" fill="#fff">SBF</text></g></svg><span>ATPL<small>by Juanjo Ruano</small></span></span><span class="au-lang" role="group" aria-label="Language / Idioma"><button type="button" data-aulang="en" aria-pressed="false">EN</button><button type="button" data-aulang="es" aria-pressed="false">ES</button></span></div>
     <div class="rbf" aria-hidden="true"><span class="rbf-ring"></span><span class="rbf-txt">STUDY BEFORE FLIGHT</span></div>
     <h2 id="lgT">Último check antes de despegar</h2>
     <p class="muted">Entra o crea tu cuenta y quita la etiqueta. Tu progreso viaja contigo en cualquier móvil u ordenador.</p>
@@ -907,11 +1000,11 @@ html body .sfoot .slang{display:inline-flex;align-items:center;gap:8px;margin:0 
       <label class="fld" for="lgLast">Apellidos<input id="lgLast" autocomplete="family-name" maxlength="40"></label>
     </div>
     <label class="okline" for="lgOk"><input type="checkbox" id="lgOk"><span>Acepto la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>: se guardan mi nombre y apellidos (los verán los demás en el ranking, que es obligatorio a partir de 5 tests por asignatura), mi email, mi progreso y cuándo y cuánto uso la app. (Solo para crear cuenta.)</span></label>
-    <div class="row">
+    <div class="row au-btns">
       <button class="btn" type="submit" id="lgIn">Entrar y despegar</button>
       <button class="btn sec" type="button" id="lgUp">Crear cuenta</button>
     </div>
-    <p class="muted" style="margin:0"><button type="button" id="lgForgot" style="background:none;border:0;padding:0;color:var(--accent);font:600 14px var(--body);text-decoration:underline;cursor:pointer">¿Olvidaste la contraseña? Te enviamos un email para cambiarla</button></p>
+    <p class="muted au-forgot"><button type="button" id="lgForgot">¿Olvidaste la contraseña? Te enviamos un email para cambiarla</button></p>
     <div id="lgCode" hidden style="display:grid;gap:8px;margin:2px 0 4px;padding:10px;border:1px dashed var(--line);border-radius:10px">
       <label class="fld" for="lgCodeIn" style="margin:0">Código del correo<input id="lgCodeIn" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="8" placeholder="6 dígitos"></label>
       <div class="row"><button class="btn sec" type="button" id="lgCodeGo">Usar el código</button></div>
@@ -920,8 +1013,9 @@ html body .sfoot .slang{display:inline-flex;align-items:center;gap:8px;margin:0 
   </form>
 </div>
 
-<div class="sheet" id="pwReset" hidden role="dialog" aria-modal="true" aria-labelledby="pwT">
+<div class="sheet auth" id="pwReset" hidden role="dialog" aria-modal="true" aria-labelledby="pwT">
   <form class="box" id="pwForm" autocomplete="on">
+    <div class="au-top" data-noi18n><span class="au-brand"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-7 32 32)"><rect x="3" y="18" width="58" height="32" rx="7" fill="#8E0B20"/><rect x="3" y="14" width="58" height="32" rx="7" fill="#C8102E"/><rect x="8" y="19" width="48" height="22" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="3.2 2.4"/><circle cx="15" cy="30" r="5" fill="#fff"/><circle cx="15" cy="30" r="2.4" fill="#8E0B20"/><text x="39" y="37" font-family="Arial Black,Impact,Arial,sans-serif" font-weight="900" font-size="15.5" text-anchor="middle" fill="#fff">SBF</text></g></svg><span>ATPL<small>by Juanjo Ruano</small></span></span><span class="au-lang" role="group" aria-label="Language / Idioma"><button type="button" data-aulang="en" aria-pressed="false">EN</button><button type="button" data-aulang="es" aria-pressed="false">ES</button></span></div>
     <div class="rbf" aria-hidden="true"><span class="rbf-ring"></span><span class="rbf-txt">REMOVE OLD PASSWORD</span></div>
     <h2 id="pwT">Elige tu nueva contraseña</h2>
     <p class="muted">Con el enlace del email ya has demostrado que eres tú. Escribe la nueva y entras directamente.</p>
@@ -1106,16 +1200,37 @@ let current="test";
 let authHold=/access_token=|refresh_token=|type=recovery|error_code=|[#&]error=/.test(location.hash);
 const frames={}, ready={}, pendingCmd={};
 function simNew(){ try{ return !localStorage.getItem("f0:simseen3"); }catch(e){ return false; } }
+/* Barra superior: herramientas (mismo formato, icono + rótulo) a la izquierda y asignaturas a la derecha.
+   ATPL: sin Galones ni Ranking; «ICAO English» destacada. Initial Phase: Galones y Ranking junto a ICAO English.
+   Móvil: las herramientas en celdas iguales (icono arriba, rótulo abajo); las asignaturas, en ☰ y en Inicio. */
+const TBI={
+ test:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ ops:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12 21 4l-5 17-4-7-7-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+ icao:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3.5V15H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M19 9h1a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-1v2.5L16 18h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+ rank:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 20v-6h4v6M10 20V9h4v11M14 20v-8h4v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+ radio:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="9" width="16" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 9 17 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="15" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 13.5h3M7 16.5h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+ sim:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>',
+ stats:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'};
+function tabIds(){ const p13=plan13(); return [...(isAdmin?["stats"]:[]),"test",...(window.F0Ops?["ops"]:[]),"icao",...(sbUser&&!p13?["rank"]:[]),...(sbUser&&window.F0Radio?["radio"]:[]),...(window.F0Sim?["sim"]:[])]; }
 function renderTabs(){
-  const lv = k => summary(k).lvl;
-  $("#tabs").innerHTML = (isAdmin?`<button class="tab test solo" role="tab" data-v="stats" aria-selected="${current==="stats"}"><b>STATS</b></button>`:"") +
-    `<button class="tab test solo" role="tab" data-v="test" aria-selected="${current==="test"}"><b>INICIO</b></button>` +
-    (window.F0Ops?`<button class="tab brief solo" role="tab" data-v="ops" aria-selected="${current==="ops"}" aria-label="Briefing: tiempo, pista y cartas de 23 aeródromos"><div class="bf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12 21 4l-5 17-4-7-7-2z"/></svg>BRIEFING<i class="lv" title="Datos en vivo"></i></div></button>`:"") +
-    (sbUser?`<button class="tab test solo" role="tab" data-v="rank" aria-selected="${current==="rank"}"><b>RANKING</b></button>`:"") +
-    (sbUser&&window.F0Radio?`<button class="tab test solo" role="tab" data-v="radio" aria-selected="${current==="radio"}"><b>RADIO</b></button>`:"") +
-    (window.F0Sim?`<button class="tab simt solo" role="tab" data-v="sim" aria-selected="${current==="sim"}" aria-label="Sim: juegos de vuelo"><div class="sm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>SIM${simNew()?"<em>NUEVO</em>":""}</div></button>`:"") +
-    SUBJ.map(s=>`<button class="tab" role="tab" data-v="${s.k}" aria-selected="${current===s.k}"><b>${s.code}<i class="dot ${lv(s.k)}"></i></b><span>${esc(s.short)}</span></button>`).join("");
+  const lv = k => summary(k).lvl, en=!!(window.F0i18n&&window.F0i18n.get()==="en"), p13=plan13();
+  if(p13&&current==="rank") current="test";
+  const NM={stats:["STATS","STATS"],test:["INICIO","HOME"],ops:["BRIEFING","BRIEFING","BRIEF"],icao:["ICAO ENGLISH","ICAO ENGLISH","ICAO"],rank:["RANKING","RANKING","RANK"],radio:["RADIO","RADIO"],sim:["SIM","SIM"]};
+  const tool=v=>{ const n=NM[v], lab=en?n[1]:n[0], sh=n[2]||lab, nw=v==="sim"&&simNew()?`<em>${en?"NEW":"NUEVO"}</em>`:"", live=v==="ops"?`<i class="lv" title="${en?"Live data":"Datos en vivo"}"></i>`:"";
+    return `<button class="tab tool t-${v}" role="tab" data-v="${v}" aria-selected="${current===v}" aria-label="${lab}" data-noi18n><span class="ti">${TBI[v]}${live}</span><b><span class="lg">${lab}</span><span class="sh">${sh}</span></b>${nw}</button>`; };
+  const sub=SUBJ.find(x=>x.k===current);
+  $("#tabs").innerHTML = `<div class="tgrp" role="presentation">${tabIds().map(tool).join("")}</div>` +
+    SUBJ.map(s=>`<button class="tab subj" role="tab" data-v="${s.k}" aria-selected="${current===s.k}"><b>${s.code}<i class="dot ${lv(s.k)}"></i></b><span>${esc(s.short)}</span></button>`).join("");
+  const mb=$("#menuBtn"); if(mb){ mb.classList.toggle("on",!!sub); let l=mb.querySelector(".ml"); if(!l){ l=document.createElement("span"); l.className="ml"; l.setAttribute("data-noi18n",""); mb.appendChild(l); } l.textContent=sub?sub.code:(en?"MENU":"MENÚ"); }
+  const rb=$("#rankBtn"); if(rb){ rb.classList.toggle("p13off",p13); if(p13){ const gp=$("#gaPop"); if(gp) gp.hidden=true; } }
   drawMenu(); tabArrows();
+}
+function renderIcao(){
+  const en=!!(window.F0i18n&&window.F0i18n.get()==="en"), t=(es,e)=>en?e:es;
+  const C=[["Pronunciation",t("Pronunciación","Pronunciation")],["Structure",t("Estructura","Structure")],["Vocabulary",t("Vocabulario","Vocabulary")],["Fluency",t("Fluidez","Fluency")],["Comprehension",t("Comprensión","Comprehension")],["Interactions",t("Interacción","Interactions")]];
+  $("#icao").innerHTML=`<div class="icx"><div class="icx-h"><span class="icx-k">ICAO · EASA FCL.055</span><h1>ICAO English</h1><p>${t("Competencia lingüística en radiotelefonía · niveles 4 a 6","Language proficiency for radiotelephony · levels 4 to 6")}</p><span class="icx-s"><i></i>${t("En preparación","In preparation")}</span></div>
+  <div class="icx-g">${C.map((c,i)=>`<div class="icx-c"><b>${String(i+1).padStart(2,"0")}</b><span>${c[0]}</span>${en?"":`<small>${c[1]}</small>`}</div>`).join("")}</div>
+  <p class="icx-n">${t("Los seis criterios de la escala de la OACI (Doc 9835). La nota final es la del criterio más bajo.","The six criteria of the ICAO rating scale (Doc 9835). The final level is the lowest of the six.")}</p></div>`;
 }
 function opsLoad(){   // Leaflet solo se descarga al abrir BRIEFING
   if(window.L) return Promise.resolve();
@@ -1124,7 +1239,7 @@ function opsLoad(){   // Leaflet solo se descarga al abrir BRIEFING
 }
 function drawMenu(){
   const lv = k => summary(k).lvl, it=(v,c,n,d)=>`<button role="menuitem" data-v="${v}" aria-current="${current===v}"><span class="mc">${c}</span><span class="mn">${esc(n)}</span><i class="md ${d||""}"></i></button>`;
-  $("#menu").innerHTML = (isAdmin?it("stats","STATS","Estadísticas"):"")+it("test","INICIO","Panel y progreso")+(window.F0Ops?it("ops","BRIEFING","Tiempo, pista y cartas · 23 aeródromos"):"")+(sbUser?it("rank","RANKING","Clasificación por asignatura"):"")+(sbUser&&window.F0Radio?it("radio","RADIO","Radio PTT por frecuencia"):"")+(window.F0Sim?it("sim","SIM","Siete juegos de vuelo"):"")+"<hr>"+
+  $("#menu").innerHTML = (isAdmin?it("stats","STATS","Estadísticas"):"")+it("test","INICIO","Panel y progreso")+(window.F0Ops?it("ops","BRIEFING","Tiempo, pista y cartas · 23 aeródromos"):"")+it("icao","ICAO","ICAO English")+(sbUser&&!plan13()?it("rank","RANKING","Clasificación por asignatura"):"")+(sbUser&&window.F0Radio?it("radio","RADIO","Radio PTT por frecuencia"):"")+(window.F0Sim?it("sim","SIM","Siete juegos de vuelo"):"")+"<hr>"+
     SUBJ.map(s=>it(s.k,s.code,s.short,lv(s.k))+(plan13()&&OFFICIAL[s.k]?OFFICIAL[s.k].map(x=>`<button role="menuitem" class="msub" data-v="${s.k}" data-sub="${x[0]}"><span class="mc">${x[0]}</span><span class="mn">${esc(x[2])}</span></button>`).join(""):"")).join("");
 }
 function tabArrows(){
@@ -1141,12 +1256,14 @@ function show(v, cmd){
   if(current==="ops"&&v!=="ops"){ try{ window.F0Ops&&window.F0Ops.leave(); }catch(e){} }
   if(current==="sim"&&v!=="sim"){ try{ window.F0Sim&&window.F0Sim.leave(); }catch(e){} }
   if(v==="sim"){ try{ localStorage.setItem("f0:simseen3","1"); }catch(e){} }
+  if(v==="rank"&&plan13()) v="test";
   current=v; renderTabs(); try{vswSync();}catch(e){}
   document.querySelectorAll(".view").forEach(el=>el.hidden = el.id!=="v-"+v);
   if(v==="stats"){ renderStats(); }
   else if(v==="rank"){ renderRank(); }
   else if(v==="ops"){ if(window.F0Ops) opsLoad().then(()=>window.F0Ops.render($("#ops"),{multi:true,fetchWx:ic=>fetch("/api/wx"+(ic?"?icao="+ic:""),{cache:"no-store"}).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }),fetchTr:ic=>fetch("/api/traffic"+(ic?"?icao="+ic:""),{cache:"no-store"}).then(r=>r.json().catch(()=>({})).then(j=>{ if(!r.ok||j.ok===false) throw new Error((j.why&&j.why.length?j.why.join(", "):"HTTP "+r.status)); return j; }))})); }
   else if(v==="sim"){ if(window.F0Sim) window.F0Sim.render($("#sim")); }
+  else if(v==="icao"){ renderIcao(); }
   else if(v==="radio"){ if(window.F0Radio&&sbUser) window.F0Radio.render($("#radio"),{sb,user:sbUser,name:()=>MY.name||(sbUser.email||"alumno").split("@")[0]}); }
   else if(v!=="test"){
     let view=$("#v-"+v);
@@ -1179,7 +1296,7 @@ document.addEventListener("click",e=>{ if(!$("#menu").hidden && !e.target.closes
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!$("#menu").hidden) menuOpen(false); });
 $("#tabs").addEventListener("keydown",e=>{
   if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft") return;
-  const ids=[...(isAdmin?["stats"]:[]),"test",...(window.F0Ops?["ops"]:[]),...(sbUser?["rank"]:[]),...(sbUser&&window.F0Radio?["radio"]:[]),...(window.F0Sim?["sim"]:[]),...SUBJ.map(s=>s.k)], i=ids.indexOf(current), n=ids[(i+(e.key==="ArrowRight"?1:ids.length-1))%ids.length];
+  const ids=[...tabIds(),...SUBJ.map(s=>s.k)], i=ids.indexOf(current), n=ids[(i+(e.key==="ArrowRight"?1:ids.length-1))%ids.length];
   show(n); document.querySelector(`.tab[data-v="${n}"]`).focus();
 });
 
@@ -1221,11 +1338,13 @@ function drawStripes(){
   if(!$("#gaPop").hidden) fillGaPop();
 }
 function fillGaPop(){
-  const r=ranksInfo(), next=r.g<4?NEED[r.g+1]:null, miss=next==null?0:next-r.pass;
-  $("#gaPop").innerHTML=`<h3>${r.star?"Capitán transoceánico ★":RANKS[r.g]} · ${r.g} ${r.g===1?"galón":"galones"}</h3>
-    <p>Asignaturas aprobadas (75 % o más con 5+ tests): <b>${r.pass}/${SUBJ.length}</b></p>
-    <p class="muted">${next==null?(r.star?"Has completado todo. ¡Buen vuelo!":"Cuatro galones. Para la ★: todas con 85 % o más de media."):"Siguiente galón con "+next+" aprobadas: te "+(miss===1?"falta 1":"faltan "+miss)+"."}</p>
-    <ul class="muted"><li>1 galón: 1 asignatura</li><li>2 galones: 3 asignaturas</li><li>3 galones: 6 asignaturas</li><li>4 galones: las ${SUBJ.length}</li><li>★ transoceánico: las ${SUBJ.length} con 85 % o más de media</li></ul>`;
+  const r=ranksInfo(), next=r.g<4?NEED[r.g+1]:null, miss=next==null?0:next-r.pass, en=!!(window.F0i18n&&window.F0i18n.get()==="en"), t=(es,e)=>en?e:es, N=SUBJ.length;
+  const RK=en?["Student","Cadet","Second officer","First officer","Captain"]:RANKS, gl=n=>n===1?t("galón","stripe"):t("galones","stripes");
+  $("#gaPop").setAttribute("data-noi18n","");
+  $("#gaPop").innerHTML=`<h3>${r.star?t("Capitán transoceánico ★","Long-haul captain ★"):RK[r.g]} · ${r.g} ${gl(r.g)}</h3>
+    <p>${t("Asignaturas aprobadas (75 % o más con 5+ tests)","Subjects passed (75 % or more with 5+ tests)")}: <b>${r.pass}/${N}</b></p>
+    <p class="muted">${next==null?(r.star?t("Has completado todo. ¡Buen vuelo!","All done. Have a good flight!"):t("Cuatro galones. Para la ★: todas con 85 % o más de media.","Four stripes. For the ★: all subjects with an 85 % average or more.")):t("Siguiente galón con "+next+" aprobadas: te "+(miss===1?"falta 1":"faltan "+miss)+".","Next stripe at "+next+" passed: "+miss+" to go.")}</p>
+    <ul class="muted"><li>1 ${gl(1)}: 1 ${t("asignatura","subject")}</li><li>2 ${gl(2)}: 3 ${t("asignaturas","subjects")}</li><li>3 ${gl(3)}: 6 ${t("asignaturas","subjects")}</li><li>4 ${gl(4)}: ${t("las","all")} ${N}</li><li>★ ${t("transoceánico: las "+N+" con 85 % o más de media","long-haul: all "+N+" with an 85 % average or more")}</li></ul>`;
 }
 $("#rankBtn").addEventListener("click",e=>{ e.stopPropagation(); const p=$("#gaPop"); p.hidden=!p.hidden; $("#rankBtn").setAttribute("aria-expanded",String(!p.hidden)); if(!p.hidden){ fillGaPop(); $("#onPop").hidden=true; } });
 document.addEventListener("click",e=>{ const p=$("#gaPop"); if(p&&!p.hidden&&!e.target.closest("#gaPop")){ p.hidden=true; $("#rankBtn").setAttribute("aria-expanded","false"); } });
@@ -1623,12 +1742,17 @@ function deviceNote(){
 }
 $("#dnOk").addEventListener("click", ()=>{ try{ localStorage.setItem("f0:devNote","1"); }catch(e){} $("#devNote").hidden=true; });
 
+
+/* acceso: conmutador EN | ES */
+function auLangSync(){ const l=(window.F0i18n&&window.F0i18n.get())||"en"; document.querySelectorAll("[data-aulang]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.aulang===l))); }
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-aulang]"); if(!b) return; e.preventDefault(); try{ window.F0i18n&&window.F0i18n.set(b.dataset.aulang); }catch(x){} setTimeout(auLangSync,30); });
+addEventListener("f0-lang",()=>setTimeout(auLangSync,30)); auLangSync();
 /* ===================== arranque ===================== */
 loadAllLocal();
 let start = "test";
 const h=(location.hash||"").replace("#","");
 if(h==="test") start="test"; else if(/^s\d{3}$/.test(h) && SUBJ.some(s=>"s"+s.k===h)) start=h.slice(1);
-else { try{ const t=localStorage.getItem("f0:tab"); if(t && (t==="test"||SUBJ.some(s=>s.k===t))) start=t; }catch(e){} }
+else { try{ const t=localStorage.getItem("f0:tab"); if(t && (t==="test"||t==="icao"||SUBJ.some(s=>s.k===t))) start=t; }catch(e){} }
 renderTabs(); renderDash(); show(start);
 /* ===================== web propia: cuenta obligatoria (Supabase) ===================== */
 let recovering=false;
@@ -2590,7 +2714,7 @@ function msCheck(){
   s.g=Math.max(s.g,n.g); s.h=Math.max(s.h,n.h); s.t=Math.max(s.t,n.t); s.rd=Math.max(s.rd,n.rd); s.f=Math.max(s.f,n.f); s.l=Object.assign(s.l||{},n.l);
   msSave(); ev.forEach(msPush);
 }
-function msPush(e){ msQueue.push(e); msNext(); }
+function msPush(e){ if(plan13()&&e&&(e.id==="galon"||e.id==="rank")) return; msQueue.push(e); msNext(); }   // en ATPL no hay galones ni ranking
 function msBlocked(){ return ["#devNote","#login","#nameAsk","#pwReset","#news","#simGo"].some(q=>{ const el=document.querySelector(q); return el&&!el.hidden; }) || !!document.getElementById("msOv"); }
 function msNext(){
   if(msBusy||!msQueue.length) return;
@@ -2680,7 +2804,7 @@ document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==
 setInterval(()=>{ if(!document.hidden) autoPlan(); },15*6e4);
 boot.then(()=>{ setTimeout(deviceNote, 400); simGoStart(); setTimeout(showNews, 1000); setTimeout(()=>{ msReady=true; msCheck(); msRank(); },2500); });
 /* cambio de idioma: repinta lo que genera el JS con fechas y textos propios (el resto lo traduce i18n.js) */
-addEventListener("f0-lang",()=>{ setTimeout(()=>{ try{ if($("#radar")&&!$("#radar").hidden) rdDraw(); }catch(e){} try{ renderDash(); }catch(e){} try{ renderTabs(); }catch(e){} try{ if(current==="stats") drawStats(); }catch(e){} },30); });
+addEventListener("f0-lang",()=>{ setTimeout(()=>{ try{ if($("#radar")&&!$("#radar").hidden) rdDraw(); }catch(e){} try{ renderDash(); }catch(e){} try{ renderTabs(); }catch(e){} try{ if(current==="stats") drawStats(); }catch(e){} try{ if(current==="icao") renderIcao(); }catch(e){} },30); });
 </script>
 
 </body>

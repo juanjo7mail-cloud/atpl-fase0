@@ -116,6 +116,10 @@ const CSS=`#f0sub{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:
 html.f0p13 #hotCard,html.f0p13 #failCard,html.f0p13 .pill.at,html.f0p13 .tag.at,html.f0p13 .f0p13-hide{display:none!important}
 #notes .f0ck{background:color-mix(in srgb,var(--ok) 9%,transparent)!important;border-left:3px solid var(--ok)!important}
 #notes .f0ck>b:first-child{color:var(--ok)!important;display:block;margin-bottom:2px}
+#notes .f0ck.f0gen{--em:#047857;background:linear-gradient(90deg,rgba(16,185,129,.20),rgba(16,185,129,.07) 70%)!important;border:1px solid rgba(5,150,105,.45)!important;border-left:5px solid #059669!important;border-radius:6px!important;box-shadow:0 1px 3px rgba(4,120,87,.14)!important;padding:10px 12px 9px!important}
+#notes .f0ck.f0gen>b:first-child{display:block!important;width:fit-content;margin:0 0 6px!important;padding:3px 9px 2px!important;border-radius:4px!important;background:#047857!important;color:#fff!important;font-size:12.5px!important;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 0 0 1px rgba(255,255,255,.35) inset,0 2px 6px -2px rgba(4,120,87,.6)}
+[data-theme="dark"] #notes .f0ck.f0gen{background:linear-gradient(90deg,rgba(52,211,153,.18),rgba(52,211,153,.06) 70%)!important;border-color:rgba(52,211,153,.45)!important;border-left-color:#34D399!important}
+[data-theme="dark"] #notes .f0ck.f0gen>b:first-child{background:#10B981!important;color:#052E1F!important}
 #notes .f0ck:not(.f0gen){background:none!important;border-left:2px solid var(--line,rgba(127,127,127,.35))!important;padding:2px 0 2px 12px!important}
 #notes .f0ck:not(.f0gen)>b:first-child{color:var(--ink,inherit)!important}
 #notes .f0ck ul{margin:4px 0;padding-left:18px}
