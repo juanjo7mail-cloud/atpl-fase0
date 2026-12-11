@@ -1334,6 +1334,172 @@ init(el){
   window.addEventListener("f0-lang",()=>{ if(el.isConnected) render(); });
 }};
 
+V.taclr={t:"2D · Altimetría: altitud verdadera y margen sobre el obstáculo",
+init(el){
+  el.setAttribute("data-noi18n","");   // la lámina se pinta ella misma en ES o EN
+  const EN=()=>{ try{ return !!(window.F0i18n&&window.F0i18n.get()==="en"); }catch(e){ return false; } };
+  const L=(es,en)=>EN()?en:es;
+  const N=(x,sgn)=>{ const v=Math.round(x), a=Math.abs(v), s=a>=1000?String(a).replace(/\B(?=(\d{3})+(?!\d))/g,EN()?",":"."):String(a); return (v<0?"−":(sgn&&v>0?"+":""))+s; };
+  const P=x=>{ const v=Math.round(x*10)/10; return (v<0?"−":"")+String(Math.abs(v)).replace(".",EN()?".":","); };
+  const PRE={
+    fl100:{sub:1013,qnh:1003,elev:5000,ind:10000,dev:-20,obs:8327},
+    q141:{sub:1023,qnh:1023,elev:0,ind:14100,dev:15,obs:15000},
+    q4824:{sub:1021,qnh:983,elev:1650,ind:7500,dev:0,obs:1650}};
+  const st=Object.assign({trap:false,pre:"fl100"},PRE.fl100);
+  let u=null;
+  const B=(a,v,l,on)=>`<button type="button" ${a}="${v}" aria-pressed="${on?"true":"false"}">${l}</button>`;
+  const plane=(x,y,c,dash,op)=>`<g transform="translate(${x} ${y})" opacity="${op||1}"><path d="M-22 0 L14 -3 Q22 -3 24 0 Q22 3 14 3 L-22 3 Z M-6 -1 L4 -12 L9 -12 L4 -1 Z M-6 2 L2 10 L7 10 L3 2 Z M-22 0 L-26 -9 L-20 -9 L-15 -1 Z" fill="${dash?"none":c}" stroke="${c}" stroke-width="${dash?1.6:1}" ${dash?'stroke-dasharray="3 2"':""}/></g>`;
+  function calc(){ const be=(st.sub-st.qnh)*27, alt=st.ind-be, h=alt-st.elev, pc=4*st.dev/10, te=pc/100*h, ta=alt+te, clr=ta-st.obs,
+      teW=pc/100*alt, taW=alt+teW, clrW=taW-st.obs; return {be,alt,h,pc,te,ta,clr,teW,taW,clrW}; }
+  function draw(){ const k=calc(), svg=u.q("svg");
+    const mx=Math.max(st.ind,k.ta,k.alt,st.obs,st.elev,st.trap?k.taW:0), top=mx*1.12+1500, Y=f=>268-f*236/top, XS=50, XP=232;
+    let h=`<rect width="420" height="300" fill="#12202f"/>`;
+    const stp=top>16000?4000:top>8000?2000:1000;
+    for(let f=0;f<=top;f+=stp){ h+=`<path d="M34 ${Y(f)}H420" stroke="#1d3147"/><text x="30" y="${Y(f)+4}" font-size="10" text-anchor="end" fill="#9fb3c8">${N(f)}</text>`; }
+    // terreno: meseta de la estación, montaña y bajada
+    const gS=Y(st.elev), gP=Y(st.obs), gR=Y(Math.max(0,Math.min(st.obs,st.elev)*.6));
+    h+=`<path d="M34 ${gS} L110 ${gS} C150 ${gS} 190 ${gP+40} ${XP} ${gP} C280 ${gP+30} 330 ${gR} 420 ${gR} L420 268 L34 268 Z" fill="#2d3b2c" stroke="#6f8f5f" stroke-width="1.5"/>`;
+    h+=`<path d="M${XP-14} ${gP+10} L${XP} ${gP} L${XP+12} ${gP+9}" stroke="#e9f0f7" stroke-width="2.5" fill="none" opacity=".75"/>`;
+    h+=`<path d="M34 ${Y(0)}H420" stroke="#58c4f0" stroke-dasharray="5 4" opacity=".7"/><text x="414" y="${Y(0)-4}" font-size="10" text-anchor="end" fill="#58c4f0">MSL</text>`;
+    // estación del QNH
+    h+=`<path d="M${XS} ${gS} V${gS-22}" stroke="#dfe8f1" stroke-width="2"/><path d="M${XS} ${gS-22} L${XS+16} ${gS-18} L${XS} ${gS-14} Z" fill="#ffc94d"/><text x="${XS-4}" y="${gS+14}" font-size="10" fill="#dfe8f1">${L("Estación","Station")} · QNH ${st.qnh} · ${N(st.elev)} ft</text>`;
+    // altura sobre la estación (la base del 4 %)
+    if(k.h>0){ const xb=XS+34; h+=`<path d="M${xb} ${gS} V${Y(k.alt)}" stroke="#f6b73c" stroke-width="1.5" stroke-dasharray="4 3"/><path d="M${xb-5} ${gS}H${xb+5}M${xb-5} ${Y(k.alt)}H${xb+5}" stroke="#f6b73c"/><text x="${xb+6}" y="${(gS+Y(k.alt))/2}" font-size="10" fill="#f6b73c">h = ${N(k.h)} ft</text><text x="${xb+6}" y="${(gS+Y(k.alt))/2+12}" font-size="9.5" fill="#f6b73c">${L("(base del 4 %)","(4 % base)")}</text>`; }
+    // avión indicado (gris punteado), errores a la izquierda y etiquetas a la derecha
+    h+=`<path d="M${XP-60} ${Y(st.ind)}H${XP+40}" stroke="#9fb3c8" stroke-dasharray="2 3"/>`+plane(XP,Y(st.ind),"#9fb3c8",true);
+    const xa=XP-40, xt=XP-56, ar=(x,y1,y2,c,lab,ly)=>`<path d="M${x} ${y1} V${y2}" stroke="${c}" stroke-width="2.5"/><path d="M${x-4} ${y2+(y2>y1?-6:6)} L${x} ${y2} L${x+4} ${y2+(y2>y1?-6:6)}" stroke="${c}" fill="none" stroke-width="2"/><text x="${x-6}" y="${ly}" font-size="10" text-anchor="end" fill="${c}">${lab}</text>`;
+    if(Math.abs(k.be)>=1) h+=ar(xa,Y(st.ind),Y(k.alt),"#58c4f0",N(-k.be,1),Math.min(Y(st.ind),Y(k.alt))-4);
+    if(Math.abs(k.te)>=1) h+=ar(xt,Y(k.alt),Y(k.ta),"#f6b73c",N(k.te,1),Math.max(Y(k.alt),Y(k.ta))+13);
+    if(st.trap){ h+=plane(388,Y(k.taW),"#ff8a80",true,.95)+`<text x="418" y="${Y(k.taW)+22}" font-size="9.5" text-anchor="end" fill="#ff8a80">${L("4 % AMSL","4 % AMSL")} ✗ ${N(k.taW)}</text>`; }
+    const cc=k.clr<0?"#ff8a80":k.clr<1000?"#ffc94d":"#6ee7a0";
+    const yI=Y(st.ind), yT=Y(k.ta), sep=Math.abs(yI-yT)<16;
+    h+=`<text x="${XP+30}" y="${sep&&yI>yT?yI+16:yI-7}" font-size="10" fill="#9fb3c8">${L("Indicada","Indicated")} ${N(st.ind)}</text>`;
+    h+=`<path d="M${XP} ${gP} V${yT+5}" stroke="${cc}" stroke-width="2" stroke-dasharray="${k.clr<0?"0":"5 3"}"/>`+plane(XP,yT,"#ffffff",false)
+      +`<text x="${XP+30}" y="${sep&&yI<=yT?yT+16:yT-7}" font-size="10.5" font-weight="700" fill="#ffffff">${L("Verdadera","True")} ${N(k.ta)}</text>`;
+    const ym=(gP+yT)/2+4, yc=Math.abs(ym-yT)<22?yT+32:ym;
+    h+=`<text x="${XP-12}" y="${yc}" text-anchor="end" font-size="11" font-weight="700" fill="${cc}">${k.clr<0?L("¡IMPACTO!","IMPACT!"):(L("Margen","Clearance")+" "+N(k.clr))}</text>`;
+    h+=`<text x="${XP}" y="${Math.min(282,gP+22)}" font-size="10" text-anchor="middle" fill="#dfe8f1">${N(st.obs)} ft</text>`;
+    svg.innerHTML=h;
+    // paso a paso
+    const dir=k.be>0?L("vas más bajo","you are lower"):k.be<0?L("vas más alto","you are higher"):L("sin error","no error");
+    const tdir=k.te<0?L("con frío, hacia abajo","cold, downwards"):k.te>0?L("con calor, hacia arriba","warm, upwards"):L("sin error","no error");
+    const status=k.clr<0?`<span class="bad">${L("por debajo del obstáculo","below the obstacle")}</span>`:k.clr<1000?`<span class="bad">${L("menos de 1.000 ft","less than 1,000 ft")}</span>`:`<span class="ok">${L("1.000 ft o más","1,000 ft or more")}</span>`;
+    let o=`<ol class="cf">`
+      +`<li class="on">${L("Error barométrico","Barometric error")}: (${st.sub} − ${st.qnh}) × 27 = <b>${N(Math.abs(k.be))} ft</b> (${dir}) → ${L("altitud","altitude")} ${N(st.ind)} ${k.be>=0?"−":"+"} ${N(Math.abs(k.be))} = <b>${N(k.alt)} ft</b></li>`
+      +`<li class="on">${L("Altura sobre la estación del QNH","Height above the QNH station")}: ${N(k.alt)} − ${N(st.elev)} = <b>${N(k.h)} ft</b>${k.h<0?" · "+L("el avión está por debajo de la estación: la regla del 4 % deja de tener sentido","the aircraft is below the station: the 4 % rule no longer makes sense"):""}</li>`
+      +`<li class="on">${L("Error de temperatura","Temperature error")}: 4 % × ${P(st.dev/10)} = <b>${P(k.pc)} %</b> ${L("de","of")} ${N(k.h)} = <b>${N(k.te,1)} ft</b> (${tdir})</li>`
+      +`<li class="on">${L("Altitud verdadera","True altitude")}: ${N(k.alt)} ${k.te>=0?"+":"−"} ${N(Math.abs(k.te))} = <b>${N(k.ta)} ft</b></li>`
+      +`<li class="on">${L("Margen sobre el obstáculo","Clearance over the obstacle")}: ${N(k.ta)} − ${N(st.obs)} = <b>${N(k.clr)} ft</b> · ${status}</li></ol>`;
+    if(st.trap) o+=`<span class="bad">${L("Trampa","Trap")}</span>: ${L("si aplicas el","if you apply the")} ${P(Math.abs(k.pc))} % ${L("a la altitud AMSL","to the AMSL altitude")} (${N(k.alt)}) ${L("sale","you get")} ${N(Math.abs(k.teW))} ft ${k.teW<0?L("hacia abajo","downwards"):L("hacia arriba","upwards")} → ${N(k.taW)} ft · ${L("margen","clearance")} ${N(k.clrW)} ft. ${Math.abs(k.clrW-k.clr)<1?L("Aquí coincide porque la estación está al nivel del mar.","Here it matches because the station is at sea level."):L("Es la opción equivocada típica.","It is the typical wrong option.")}<br>`;
+    if(st.pre==="q141"&&st.ind===14100&&st.obs===15000&&st.dev===15) o+=L("Pregunta de los 14.100 ft: el examen hace 6 % de 15.000 = 900 → 15.000 − 900 = <b>14.100</b>. Aquí el 6 % va sobre la lectura (14.100) y da ≈ 15.000: es la misma respuesta, solo cambia el redondeo.","The 14,100 ft question: the exam does 6 % of 15,000 = 900 → 15,000 − 900 = <b>14,100</b>. Here the 6 % is applied to the reading (14,100) and gives ≈ 15,000: same answer, only the rounding differs.");
+    if(st.pre==="q4824"&&st.obs===1650&&st.elev===1650) o+=L("Aquí el «obstáculo» es el terreno de B: el margen es la <b>altura sobre B</b>. La altitud verdadera (6.474 ft) es el distractor.","Here the «obstacle» is the terrain at B: the clearance is the <b>height above B</b>. The true altitude (6,474 ft) is the distractor.");
+    u.out.innerHTML=o;
+  }
+  function render(){
+    const r=(id,lab,min,max,step,unit)=>`<label>${lab}<input type="range" data-k="${id}" min="${min}" max="${max}" step="${step}" value="${st[id]}" aria-label="${lab}"><span class="rv"><output data-o="${id}"></output>${unit}</span></label>`;
+    const sl=r("sub",L("Subescala del altímetro","Altimeter subscale"),950,1050,1," hPa")
+      +r("qnh",L("QNH real en la zona","Actual QNH in the area"),950,1050,1," hPa")
+      +r("elev",L("Elevación de la estación del QNH","Elevation of the QNH station"),0,8000,10," ft")
+      +r("ind",L("Altitud indicada","Indicated altitude"),1000,20000,50," ft")
+      +r("dev",L("Desviación ISA","ISA deviation"),-30,30,1," °C")
+      +r("obs",L("Elevación de la montaña o del terreno","Elevation of the mountain or terrain"),0,18000,1," ft")
+      +`<span class="gl">${L("Casos de clase","Class cases")}</span>`+B("data-p","fl100",L("FL100 sobre el pico de 8.327 ft","FL100 over the 8,327 ft peak"),st.pre==="fl100")+B("data-p","q141",L("Lectura para 15.000 ft con ISA +15","Reading for 15,000 ft at ISA +15"),st.pre==="q141")+B("data-p","q4824",L("De 1021 a 983 hPa: altura en B","From 1021 to 983 hPa: height at B"),st.pre==="q4824")
+      +`<span class="gl">${L("Trampa","Trap")}</span>`+B("data-t","1",L("Ver el error de aplicar el 4 % sobre la altitud AMSL","Show the error of applying 4 % to the AMSL altitude"),st.trap);
+    u=shell(el,L("2D · Altimetría: altitud verdadera y margen sobre el obstáculo","2D · Altimetry: true altitude and clearance over the obstacle"),
+      `<svg viewBox="0 0 420 300" style="max-width:720px;margin:0 auto" role="img" aria-label="${L("Corte vertical con la estación del QNH, la montaña y el avión indicado y verdadero","Vertical cross-section with the QNH station, the mountain and the indicated and true aircraft")}"></svg>`,sl,
+      L("Modelo de examen: 27 ft por hPa y 4 % por cada 10 °C de desviación ISA aplicado a la altura sobre la estación que da el QNH. Gris punteado: donde crees que estás (indicada). Azul: error barométrico. Naranja: error de temperatura. Blanco: donde estás de verdad. El margen sale verde con 1.000 ft o más, ámbar por debajo y rojo si estás por debajo del obstáculo.",
+        "Exam model: 27 ft per hPa and 4 % per 10 °C of ISA deviation applied to the height above the station giving the QNH. Dotted grey: where you think you are (indicated). Blue: barometric error. Orange: temperature error. White: where you really are. Clearance shows green at 1,000 ft or more, amber below that and red if you are below the obstacle."));
+    bind(el,o=>{ ["sub","qnh","elev","ind","dev","obs"].forEach(k=>{ if(o[k]!=null) st[k]=o[k]; });
+      setO(el,"sub",st.sub); setO(el,"qnh",st.qnh); setO(el,"elev",N(st.elev)); setO(el,"ind",N(st.ind)); setO(el,"dev",(st.dev>0?"+":st.dev<0?"−":"")+Math.abs(st.dev)); setO(el,"obs",N(st.obs)); draw(); });
+    el.querySelectorAll("[data-p]").forEach(b=>b.addEventListener("click",()=>{ st.pre=b.getAttribute("data-p"); Object.assign(st,PRE[st.pre]); render(); }));
+    el.querySelectorAll("[data-t]").forEach(b=>b.addEventListener("click",()=>{ st.trap=!st.trap; render(); }));
+    el.querySelectorAll("input[type=range]").forEach(i=>i.addEventListener("input",()=>{ if(st.pre){ st.pre=""; el.querySelectorAll("[data-p]").forEach(b=>b.setAttribute("aria-pressed","false")); } }));
+  }
+  render();
+  window.addEventListener("f0-lang",()=>{ if(el.isConnected) render(); });
+}};
+V.stabmtn={t:"2D · Estabilidad: la parcela que sube por la montaña",
+init(el){
+  el.setAttribute("data-noi18n","");
+  const EN=()=>{ try{ return !!(window.F0i18n&&window.F0i18n.get()==="en"); }catch(e){ return false; } };
+  const L=(es,en)=>EN()?en:es;
+  const T=x=>{ const v=Math.round(x*10)/10; return (v>0?"+":v<0?"−":"")+String(Math.abs(v)).replace(".",EN()?".":",")+" °C"; };
+  const D=x=>String(Math.round(x*10)/10).replace(".",EN()?".":",");
+  const NF=x=>{ const a=Math.round(x); return a>=1000?String(a).replace(/\B(?=(\d{3})+(?!\d))/g,EN()?",":"."):String(a); };
+  const RM=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const st={elr:2,ts:15,hk:10,par:"both",salr:1.5};
+  const DALR=3;
+  let u=null;
+  const B=(a,v,l,on)=>`<button type="button" ${a}="${v}" aria-pressed="${on?"true":"false"}">${l}</button>`;
+  function cls(){ const e=st.elr, s=st.salr;
+    if(e<s) return ["stable",L("ESTABILIDAD ABSOLUTA","ABSOLUTE STABILITY"),"#6ee7a0",L("ELR menor que SALR y DALR: seca y saturada bajan","ELR lower than SALR and DALR: dry and saturated both sink")];
+    if(e===s) return ["nsat",L("NEUTRA PARA EL AIRE SATURADO","NEUTRAL FOR SATURATED AIR"),"#ffc94d",L("ELR = SALR: la saturada se queda donde la dejes; la seca baja","ELR = SALR: the saturated parcel stays where it is left; the dry one sinks")];
+    if(e<DALR) return ["cond",L("INESTABILIDAD CONDICIONAL","CONDITIONAL INSTABILITY"),"#ffc94d",L("SALR menor que ELR menor que DALR: la seca baja, la saturada sube","SALR lower than ELR lower than DALR: dry sinks, saturated rises")];
+    if(e===DALR) return ["ndry",L("NEUTRA PARA EL AIRE SECO","NEUTRAL FOR DRY AIR"),"#ffc94d",L("ELR = DALR: la seca se queda donde la dejes; la saturada sube","ELR = DALR: the dry parcel stays where it is left; the saturated one rises")];
+    return ["unst",L("INESTABILIDAD ABSOLUTA","ABSOLUTE INSTABILITY"),"#ff8a80",L("ELR mayor que DALR y SALR: seca y saturada suben","ELR higher than DALR and SALR: dry and saturated both rise")]; }
+  function draw(){ const svg=u.q("svg"), hk=st.hk, te=st.ts-st.elr*hk, td=st.ts-DALR*hk, tsat=st.ts-st.salr*hk, c=cls();
+    const G=270, TOP=118, Xb=40, Xs=196;   // base y cima de la ladera de barlovento
+    let h=`<rect width="420" height="330" fill="#12202f"/>`;
+    // montaña
+    h+=`<path d="M0 ${G} L${Xb} ${G} C110 ${G-10} 150 ${TOP+70} ${Xs} ${TOP} C240 ${TOP+70} 270 ${G-12} 300 ${G} L0 ${G} Z" fill="#2d3b2c" stroke="#6f8f5f" stroke-width="1.5"/>`;
+    h+=`<path d="M${Xs-14} ${TOP+12} L${Xs} ${TOP} L${Xs+12} ${TOP+10}" stroke="#e9f0f7" stroke-width="2.5" fill="none" opacity=".75"/>`;
+    h+=`<path d="M0 ${G}H300" stroke="#6f8f5f"/><text x="6" y="${G+16}" font-size="10" fill="#9fb3c8">${L("Superficie","Surface")} ${T(st.ts)}</text>`;
+    h+=`<path d="M${Xs+30} ${G} V${TOP}" stroke="#9fb3c8" stroke-dasharray="3 3"/><text x="${Xs+34}" y="${(G+TOP)/2}" font-size="10" fill="#9fb3c8">${NF(hk*1000)} ft</text>`;
+    // trayectoria por la ladera y partícula animada
+    const path=`M${Xb+6} ${G-10} C110 ${G-18} 150 ${TOP+60} ${Xs-6} ${TOP-6}`;
+    h+=`<path id="smp" d="${path}" stroke="#ffc94d" stroke-width="1.6" stroke-dasharray="4 4" fill="none" opacity=".8"/>`;
+    h+=`<circle cx="${Xb+6}" cy="${G-14}" r="9" fill="#ffc94d" opacity=".9"/><text x="${Xb+6}" y="${G-30}" font-size="10" text-anchor="middle" fill="#ffc94d">${T(st.ts)}</text>`;
+    if(!RM) h+=`<circle r="4" fill="#ffc94d"><animateMotion dur="3.6s" repeatCount="indefinite" path="${path}"/></circle>`;
+    // entorno en la cima
+    h+=`<rect x="${Xs+34}" y="${TOP-46}" width="70" height="30" rx="5" fill="#0f1b29" stroke="#dfe8f1"/><text x="${Xs+69}" y="${TOP-34}" font-size="9.5" text-anchor="middle" fill="#9fb3c8">${L("Entorno","Environment")}</text><text x="${Xs+69}" y="${TOP-21}" font-size="11.5" font-weight="700" text-anchor="middle" fill="#ffffff">${T(te)}</text>`;
+    // parcelas en la cima con su destino
+    const show=st.par==="both"?[["dry",td],["sat",tsat]]:st.par==="dry"?[["dry",td]]:[["sat",tsat]];
+    show.forEach(([kind,tp],i)=>{ const x=Xs-(show.length===2?(i===0?50:-6):22), y=TOP-34, d=tp-te, up=d>0, eq=Math.abs(d)<.05, col=kind==="dry"?"#f6b73c":"#58c4f0";
+      h+=`<circle cx="${x}" cy="${y}" r="17" fill="${col}" opacity=".22" stroke="${col}" stroke-width="2"/><text x="${x}" y="${y-2}" font-size="9" text-anchor="middle" fill="${col}">${kind==="dry"?L("Seca","Dry"):L("Saturada","Saturated")}</text><text x="${x}" y="${y+10}" font-size="10.5" font-weight="700" text-anchor="middle" fill="#ffffff">${T(tp)}</text>`;
+      if(eq) h+=`<text x="${x}" y="${y-22}" font-size="10" text-anchor="middle" fill="#ffc94d">=</text>`;
+      else if(up){ h+=`<path d="M${x} ${y-19} V${y-40} M${x-5} ${y-33} L${x} ${y-40} L${x+5} ${y-33}" stroke="${col}" stroke-width="2.4" fill="none"/>`;
+        if(kind==="sat") h+=`<path d="M${x-26} ${y-44} q4 -14 16 -10 q6 -12 18 -6 q12 -4 14 8 q10 2 6 10 z" fill="#e9f0f7" opacity=".85"/>`; }
+      else h+=`<path d="M${x-13} ${y+12} L${x-38} ${y+40} M${x-37} ${y+31} L${x-38} ${y+40} L${x-29} ${y+39}" stroke="${col}" stroke-width="2.4" fill="none"/>`; });
+    // perfil vertical (derecha): ELR, DALR, SALR desde la misma temperatura de superficie
+    const PX=312, PW=100, PY0=G, PY1=TOP-30, tmin=Math.min(td,te,tsat,st.ts)-3, tmax=Math.max(te,tsat,st.ts)+3, Xt=t=>PX+(t-tmin)/(tmax-tmin)*PW, Yh=f=>PY0-(f/hk)*(PY0-PY1);
+    h+=`<rect x="${PX-6}" y="${PY1-14}" width="${PW+12}" height="${PY0-PY1+30}" rx="6" fill="#0f1b29"/>`;
+    h+=`<text x="${PX+PW/2}" y="${PY1-3}" font-size="9.5" text-anchor="middle" fill="#9fb3c8">${L("T con la altura","T with height")}</text>`;
+    const ln=(t1,col,dash,w)=>`<path d="M${Xt(st.ts)} ${Yh(0)} L${Xt(t1)} ${Yh(hk)}" stroke="${col}" stroke-width="${w||2}" ${dash?`stroke-dasharray="${dash}"`:""} fill="none"/>`;
+    h+=ln(te,"#ffffff",0,2.6)+ln(td,"#f6b73c","5 3")+ln(tsat,"#58c4f0","5 3");
+    h+=`<text x="${Xt(te)+4}" y="${Yh(hk)+16}" font-size="9" fill="#ffffff">ELR</text>`;
+    h+=`<text x="${PX+2}" y="${PY0+12}" font-size="9" fill="#f6b73c">DALR ${DALR}</text><text x="${PX+PW-2}" y="${PY0+12}" font-size="9" text-anchor="end" fill="#58c4f0">SALR ${D(st.salr)}</text>`;
+    h+=`<text x="${PX+PW/2}" y="${PY0+24}" font-size="8.5" text-anchor="middle" fill="#9fb3c8">${L("→ más caliente","→ warmer")}</text>`;
+    // clasificación
+    h+=`<rect x="8" y="${G+28}" width="${Math.min(292,18+c[1].length*7.6)}" height="24" rx="5" fill="${c[2]}"/><text x="16" y="${G+45}" font-size="12.5" font-weight="800" fill="#12202f">${c[1]}</text>`;
+    svg.innerHTML=h;
+    const verb=(tp)=>{ const d=tp-te; return Math.abs(d)<.05?L("igual que el entorno: neutra","same as the environment: neutral"):d>0?`<span class="ok">${D(d)} °C ${L("más caliente","warmer")}</span> → ${L("menos densa, <b>sigue subiendo</b> y forma nube","less dense, <b>keeps rising</b> and forms cloud")}`:`<span class="bad">${D(-d)} °C ${L("más fría","colder")}</span> → ${L("más densa, <b>vuelve a bajar</b> y disipa la nube","denser, <b>sinks back</b> and dissipates cloud")}`; };
+    let o=`${L("Entorno en la cima","Environment at the summit")}: ${D(st.ts)} − ${D(st.elr)} × ${hk} = <b>${T(te)}</b><br>`;
+    if(st.par!=="sat") o+=`${L("Parcela seca (DALR 3)","Dry parcel (DALR 3)")}: ${D(st.ts)} − 3 × ${hk} = <b>${T(td)}</b> · ${verb(td)}<br>`;
+    if(st.par!=="dry") o+=`${L("Parcela saturada (SALR","Saturated parcel (SALR")} ${D(st.salr)}): ${D(st.ts)} − ${D(st.salr)} × ${hk} = <b>${T(tsat)}</b> · ${verb(tsat)}<br>`;
+    o+=`<b>${c[1]}</b>: ${c[3]}.`;
+    u.out.innerHTML=o;
+  }
+  function render(){
+    const r=(id,lab,min,max,step,unit)=>`<label>${lab}<input type="range" data-k="${id}" min="${min}" max="${max}" step="${step}" value="${st[id]}" aria-label="${lab}"><span class="rv"><output data-o="${id}"></output>${unit}</span></label>`;
+    const sl=r("elr",L("Gradiente del entorno (ELR)","Environmental lapse rate (ELR)"),0,5,.5," °C/1000 ft")
+      +r("ts",L("Temperatura en superficie","Surface temperature"),-10,30,1," °C")
+      +r("hk",L("Altura de la cima","Summit height"),2,12,1," × 1000 ft")
+      +`<span class="gl">${L("ELR de la pizarra","ELR from the board")}</span>`+B("data-e","1","ELR 1",st.elr===1)+B("data-e","2","ELR 2",st.elr===2)+B("data-e","4","ELR 4",st.elr===4)
+      +`<span class="gl">${L("Parcela","Parcel")}</span>`+B("data-a","dry",L("Seca (RH menor del 100 %)","Dry (RH below 100 %)"),st.par==="dry")+B("data-a","sat",L("Saturada (con nube)","Saturated (with cloud)"),st.par==="sat")+B("data-a","both",L("Las dos","Both"),st.par==="both")
+      +`<span class="gl">SALR</span>`+B("data-s","1.5",L("1,5 °C/1000 ft (clase)","1.5 °C/1000 ft (class)"),st.salr===1.5)+B("data-s","1.8",L("1,8 °C/1000 ft (muchos bancos)","1.8 °C/1000 ft (many banks)"),st.salr===1.8);
+    u=shell(el,L("2D · Estabilidad: la parcela que sube por la montaña","2D · Stability: the parcel climbing the mountain"),
+      `<svg viewBox="0 0 420 330" style="max-width:720px;margin:0 auto" role="img" aria-label="${L("Parcela de aire que sube por la ladera hasta la cima y su temperatura frente al entorno","Air parcel rising up the slope to the summit and its temperature against the environment")}"></svg>`,sl,
+      L("La parcela se enfría a la DALR (3 °C/1.000 ft) si está seca y a la SALR si está saturada; el entorno, a su ELR. En la cima se comparan: si la parcela queda más caliente que el entorno, sube; si queda más fría, baja. A la derecha, las tres rectas desde la misma temperatura de superficie. Los valores por defecto son los de la pizarra de clase: +15 °C y 10.000 ft.",
+        "The parcel cools at the DALR (3 °C/1,000 ft) when dry and at the SALR when saturated; the environment, at its ELR. At the summit they are compared: if the parcel ends up warmer than the environment, it rises; if colder, it sinks. On the right, the three lines from the same surface temperature. The defaults are those from the class board: +15 °C and 10,000 ft."));
+    bind(el,o=>{ st.elr=o.elr; st.ts=o.ts; st.hk=o.hk; setO(el,"elr",D(st.elr)); setO(el,"ts",(st.ts>0?"+":st.ts<0?"−":"")+Math.abs(st.ts)); setO(el,"hk",st.hk);
+      el.querySelectorAll("[data-e]").forEach(b=>b.setAttribute("aria-pressed",+b.getAttribute("data-e")===st.elr?"true":"false")); draw(); });
+    const set=(a,fn)=>el.querySelectorAll(`[${a}]`).forEach(b=>b.addEventListener("click",()=>{ fn(b.getAttribute(a)); render(); }));
+    set("data-e",v=>{ st.elr=+v; }); set("data-a",v=>{ st.par=v; }); set("data-s",v=>{ st.salr=+v; });
+  }
+  render();
+  window.addEventListener("f0-lang",()=>{ if(el.isConnected) render(); });
+}};
+
 function mount(el){ const k=el.dataset.viz, v=V[k]; if(!v||el._v) return; el._v=1;
   const go=()=>{ try{ v.init(el); }catch(e){ try{ console.error("F0Viz",k,e); }catch(_){} el.innerHTML=`<p class="lt">${v.t}</p><p class="out">No se ha podido cargar esta lámina.</p>`; } };
   if(!("IntersectionObserver" in window)){ go(); return; }
