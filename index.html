@@ -26,7 +26,7 @@
 <meta name="color-scheme" content="only light">
 <style>:root{color-scheme:only light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});</script>
-<script>window.F0_BUILD="725146be78b1";</script>
+<script>window.F0_BUILD="372f20239bc1";</script>
 <script src="autoupdate.js"></script>
 <script src="i18n.js?v=28c45db1"></script>
 <script src="vendor/supabase.js"></script>
@@ -725,6 +725,17 @@ html body .sfoot .slang{display:inline-flex;align-items:center;gap:8px;margin:0 
 @media (max-width:560px){#grid.plates{grid-template-columns:1fr 1fr;column-gap:10px;row-gap:10px}.plate{padding:12px 10px}.plate h3{font-size:13.5px}.plate .pe{display:none}.plate .pc{font-size:22px}}
 @media (max-width:360px){#grid.plates{grid-template-columns:1fr}}
 #dashFoot[hidden]{display:none!important}
+/* ATPL · cabecera y home sin ruido: insignia discreta de la flota, tarjetas que caben en cualquier móvil, selectores vacíos fantasma, sin remaches en móvil y sin doble separador al pie */
+.top .flt{position:absolute;left:50%;top:max(4px,calc(env(safe-area-inset-top,0px) + 2px));transform:translateX(-50%);z-index:3;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 11px/1.2 var(--body);letter-spacing:.02em;color:#e8f0f8;background:rgba(8,18,32,.74);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:4px 10px;pointer-events:none;opacity:0;transition:opacity .25s}
+.top .flt.on{opacity:1}
+html.p13 #grid.plates{grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr))}
+html.p13 .plate .pv{min-width:0}
+html.p13 .plate .pv select:not(.set){background-color:transparent;background-image:linear-gradient(45deg,transparent 50%,#8392a1 50%),linear-gradient(135deg,#8392a1 50%,transparent 50%);border-color:transparent;box-shadow:none;color:#7b8a99}
+html.p13 .plate .pv select:not(.set):hover,html.p13 .plate .pv select:not(.set):focus-visible{border-color:#b9c3cd;background-color:rgba(255,255,255,.5)}
+html.p13 #v-test .credit:not(:has(> :not([hidden]))){display:none}
+@media (max-width:560px){html.p13 #grid.plates{grid-template-columns:repeat(2,minmax(0,1fr))}html.p13 .plate{min-width:0}html.p13 .plate .rv{display:none}html.p13 .plate header{gap:6px;padding:0 4px}html.p13 .plate h3{margin:2px 4px 0;overflow-wrap:anywhere}html.p13 .plate dl,html.p13 .plate .pa{margin-left:4px;margin-right:4px}html.p13 .plate .pv select{max-width:100%;padding:4px 16px 4px 4px;font-size:9.5px;letter-spacing:.05em}html.p13 .plate .pa .btn{white-space:normal;font-size:11.5px;letter-spacing:0;padding:7px 4px;line-height:1.2}}
+@media (max-width:360px){html.p13 #grid.plates{grid-template-columns:1fr}}
+
 /* «Mi plan»: selector de modo tipo aviónica (EFB), compacto */
 #planBox{display:flex;align-items:center;gap:10px;margin:0 0 14px}
 #planBox .pl-t{font:700 10.5px/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:#4c5d6e}
@@ -1416,7 +1427,16 @@ function dueCount(k){
 
 /* Tarjeta compacta «BRIEFING» en INICIO (solo en modo prueba): resumen de LECU en una línea → abre la pestaña */
 let BR={t:0,d:null,busy:false};
-try{ if(window.F0Real) window.F0Real.header($("#hdrCv"),h=>{ const r=$(".top .row1"), y=r?r.offsetTop:0, v=$(".top .veil"); if(v&&v._y!==y){ v._y=y; v.style.setProperty("--r1",(y+48)+"px"); } const mob=window.innerWidth<=640; return {hz:(y+19)/h,y1:(y+30)/h,y2:(y+46)/h,sk:(y+(r?r.offsetHeight:48))/h,pm:7.2/h,x0:mob?.36:.28,x1:mob?.5:.44,lift:mob?1:.5}; }); }catch(e){}
+try{ if(window.F0Real) window.F0Real.header($("#hdrCv"),h=>{ const r=$(".top .row1"), y=r?r.offsetTop:0, v=$(".top .veil"); if(v&&v._y!==y){ v._y=y; v.style.setProperty("--r1",(y+48)+"px"); } const mob=window.innerWidth<=640; return {hz:(y+19)/h,y1:(y+30)/h,y2:(y+46)/h,sk:(y+(r?r.offsetHeight:48))/h,pm:7.2/h,x0:mob?.36:.28,x1:mob?.5:.44,lift:mob?1:.5,fl:plan13()?1:0}; }); }catch(e){}
+/* flota ATPL de la cabecera: un toque en una zona vacía dice qué avión toca y cuándo cambia; otro toque enseña el siguiente (vista previa 45 s) */
+(function(){ const top=$(".top"); if(!top||!window.F0Real||!F0Real.fleet) return; const tip=document.createElement("div"); tip.className="flt"; tip.id="fltTip"; tip.setAttribute("role","status"); tip.setAttribute("aria-live","polite"); tip.hidden=true; top.appendChild(tip);
+  const RG=["0–2","2–4","4–6","6–8","8+"]; let hide=0, shown=0;
+  const say=(i,pv)=>{ const en=!!(window.F0i18n&&F0i18n.get()==="en"), L=F0Real.fleet.list(), f=L[i], d=Math.floor((Date.now()-F0Real.fleet.t0)/864e5), nx=L[i+1], left=60*(i+1)-d;
+    tip.textContent=`✈ ${en?f.en:f.es} · ${en?"months":"meses"} ${RG[i]}`+(pv?` · ${en?"preview":"vista previa"}`:(nx&&left>0?` · ${en?nx.en+" in "+left+(left===1?" day":" days"):nx.es+" en "+left+(left===1?" día":" días")}`:""));
+    tip.hidden=false; tip.classList.add("on"); shown=Date.now(); clearTimeout(hide); hide=setTimeout(()=>{ tip.classList.remove("on"); setTimeout(()=>{ if(!tip.classList.contains("on")) tip.hidden=true; },300); },3200); };
+  top.addEventListener("click",e=>{ if(!plan13()) return; const t=e.target; if(!(t===top||t.classList.contains("row1")||t.classList.contains("veil")||t.id==="hdrCv")) return;
+    const fl=F0Real.fleet, n=fl.list().length; if(!tip.hidden&&Date.now()-shown<3200){ const i=(fl.cur()+1)%n; fl.preview(i===fl.auto()?null:i); say(fl.cur(),i!==fl.auto()); } else say(fl.cur(),fl.cur()!==fl.auto()); });
+})();
 $("#brief").addEventListener("click",e=>{ if(e.target.closest("button[data-v]")) show("ops"); });
 function zulu(){ return new Date().toISOString().slice(11,16)+" Z"; }
 function skyApply(){
