@@ -1733,6 +1733,138 @@ init(el){
   window.addEventListener("f0-lang",()=>{ if(el.isConnected) render(); });
 }};
 
+V.bbdrift={t:"2D · Buys Ballot en vuelo: deriva, altímetro y viento de superficie",
+init(el){
+  el.setAttribute("data-noi18n","");
+  const EN=()=>{ try{ return !!(window.F0i18n&&window.F0i18n.get()==="en"); }catch(e){ return false; } };
+  const L=(es,en)=>EN()?en:es;
+  const RM=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const st={c:"toL",hs:0,lv:"alt"};
+  const LV={alt:[1,0],day:[.5,30],night:[.35,40],sea:[.7,10]};
+  const TAS=100, W0=50, K=.8, CX=210, CY=150;
+  let u=null;
+  const B=(a,v,l,on)=>`<button type="button" ${a}="${v}" aria-pressed="${on?"true":"false"}">${l}</button>`;
+  const rad=d=>d*Math.PI/180, n360=d=>((Math.round(d)%360)+360)%360, d3=d=>String(n360(d)||360).padStart(3,"0");
+  const vec=(deg,m)=>[Math.sin(rad(deg))*m,-Math.cos(rad(deg))*m];
+  const arr=(x1,y1,x2,y2,c,w,da)=>{ const a=Math.atan2(y2-y1,x2-x1), h=8; return `<g stroke="${c}" fill="${c}" stroke-width="${w||3}" stroke-linecap="round"><path d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" ${da?`stroke-dasharray="${da}"`:""}/><path d="M${x2.toFixed(1)} ${y2.toFixed(1)}L${(x2-h*Math.cos(a-.45)).toFixed(1)} ${(y2-h*Math.sin(a-.45)).toFixed(1)}L${(x2-h*Math.cos(a+.45)).toFixed(1)} ${(y2-h*Math.sin(a+.45)).toFixed(1)}Z" stroke-width="1"/></g>`; };
+  const HDG={toL:270,toH:90,lLeft:0,lRight:180};
+  function draw(){
+    const svg=u.q("svg"), hs=!!st.hs, [fr,beta]=LV[st.lv];
+    const wFrom=hs?n360(0+beta):n360(180-beta), ws=W0*fr, wTo=wFrom+180;
+    const hdg=HDG[st.c], hv=vec(hdg,TAS), wv=vec(wTo,ws), gv=[hv[0]+wv[0],hv[1]+wv[1]];
+    const trk=Math.atan2(gv[0],-gv[1])*180/Math.PI; let dr=((trk-hdg+540)%360)-180;
+    const along=(hv[0]*wv[0]+hv[1]*wv[1])/TAS;   // + cola, − cara
+    let h=`<rect width="420" height="300" fill="#12202f"/>`;
+    // isobaras: anillos alrededor de L y H y líneas entre ambas
+    for(const r of [34,62]) h+=`<circle cx="62" cy="${CY}" r="${r}" stroke="#9fb3c8" stroke-width="1.2" fill="none" opacity=".55"/><circle cx="358" cy="${CY}" r="${r}" stroke="#9fb3c8" stroke-width="1.2" fill="none" opacity=".55"/>`;
+    [[150,"1004"],[210,"1008"],[270,"1012"]].forEach(([x,t])=>{ h+=`<path d="M${x} 28V272" stroke="#9fb3c8" stroke-width="1.2" opacity=".55"/><text x="${x+3}" y="292" font-size="11" fill="#9fb3c8">${t}</text>`; });
+    h+=`<text x="62" y="${CY+10}" font-size="28" font-weight="800" text-anchor="middle" fill="#ff8a80">L</text><text x="358" y="${CY+10}" font-size="28" font-weight="800" text-anchor="middle" fill="#7fc8ff">H</text>`;
+    // flujo de fondo (en altura, paralelo; en superficie, cruzando hacia L)
+    for(const y of [55,245]) for(const x of [150,270]){ const v=vec(wTo,26); h+=arr(x-v[0]/2,y-v[1]/2,x+v[0]/2,y+v[1]/2,"#7fc8ff",1.6); }
+    if(!RM){ const v=vec(wTo,230); h+=`<circle r="3.5" fill="#7fc8ff" opacity=".8"><animateMotion dur="5s" repeatCount="indefinite" path="M${(CX+70-v[0]/2).toFixed(1)} ${(CY-v[1]/2).toFixed(1)} l${v[0].toFixed(1)} ${v[1].toFixed(1)}"/></circle>`; }
+    // triángulo de velocidades
+    const hx=CX+hv[0]*K, hy=CY+hv[1]*K, gx=CX+gv[0]*K, gy=CY+gv[1]*K;
+    h+=arr(CX,CY,hx,hy,"#e9f0f7",2.4,"6 5")+arr(hx,hy,gx,gy,"#7fc8ff",3)+arr(CX,CY,gx,gy,"#6ee7a0",3.4);
+    h+=`<g transform="translate(${CX} ${CY}) rotate(${hdg})"><path d="M0 -15 L3 -5 L15 2 L15 5 L3 2 L2 11 L6 14 L6 16 L0 14 L-6 16 L-6 14 L-2 11 L-3 2 L-15 5 L-15 2 L-3 -5Z" fill="#ffc94d" stroke="#12202f" stroke-width="1"/></g>`;
+    const lab=(x,y,t,c)=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="12" font-weight="700" fill="${c}" text-anchor="middle" paint-order="stroke" stroke="#12202f" stroke-width="3">${t}</text>`;
+    const hu=[hv[0]/TAS,hv[1]/TAS], nn=[-hu[1],hu[0]], sd=dr>0?-1:1, gl=Math.hypot(gv[0],gv[1])||1;
+    h+=lab((CX+hx)/2+nn[0]*sd*16,(CY+hy)/2+nn[1]*sd*16+4,L("rumbo","heading"),"#e9f0f7")+lab(gx+gv[0]/gl*18-nn[0]*sd*20,gy+gv[1]/gl*18-nn[1]*sd*20+4,L("trayectoria","track"),"#6ee7a0")+lab(hx+hu[0]*34+nn[0]*sd*8,hy+hu[1]*34+nn[1]*sd*8+4,L("viento","wind"),"#7fc8ff");
+    const side=Math.abs(dr)<.5?L("sin deriva","no drift"):(dr>0?L("deriva DERECHA","RIGHT drift"):L("deriva IZQUIERDA","LEFT drift"));
+    h+=`<rect x="8" y="8" width="160" height="40" rx="5" fill="#1d3247"/><text x="16" y="25" font-size="12" font-weight="800" fill="#ffc94d">${side}${Math.abs(dr)>=.5?" "+Math.round(Math.abs(dr))+"°":""}</text><text x="16" y="41" font-size="11" fill="#9fb3c8">${L("viento","wind")} ${d3(wFrom)}/${Math.round(ws)} kt</text>`;
+    h+=`<text x="410" y="22" font-size="12" font-weight="700" text-anchor="end" fill="#e9f0f7">${hs?L("Hemisferio sur","Southern hemisphere"):L("Hemisferio norte","Northern hemisphere")}</text>`;
+    svg.innerHTML=h;
+    const comp=Math.abs(along)<1?"":along>0?L(` y <b>${Math.round(along)} kt de cola</b>`,` and <b>${Math.round(along)} kt tailwind</b>`):L(` y <b>${Math.round(-along)} kt de cara</b>`,` and <b>${Math.round(-along)} kt headwind</b>`);
+    const rel=Math.abs(dr)<.5?L("de cola o de cara","from behind or ahead"):(dr>0?L("por la izquierda","from the left"):L("por la derecha","from the right"));
+    const CASE={toL:L("Volando <b>hacia la baja</b>","Flying <b>towards the low</b>"),toH:L("Volando <b>de la baja hacia la alta</b>","Flying <b>from the low towards the high</b>"),lLeft:L("Volando <b>con la baja a la izquierda</b>","Flying <b>with the low on the left</b>"),lRight:L("Volando <b>con la baja a la derecha</b>","Flying <b>with the low on the right</b>")}[st.c];
+    const ALT={toL:L("La presión baja por delante: el altímetro <b>marca de más</b> y la altitud verdadera baja («High to Low, look out below»).","Pressure falls ahead: the altimeter <b>over-reads</b> and true altitude decreases («High to Low, look out below»)."),toH:L("La presión sube: el altímetro <b>marca de menos</b> y la altitud verdadera sube.","Pressure rises: the altimeter <b>under-reads</b> and true altitude increases."),lLeft:L("Vas a lo largo de la isobara: el altímetro no cambia.","You fly along the isobar: the altimeter does not change."),lRight:L("Vas a lo largo de la isobara: el altímetro no cambia.","You fly along the isobar: the altimeter does not change.")}[st.c];
+    const LVT={alt:L("En altura el viento va paralelo a las isobaras.","Aloft the wind is parallel to the isobars."),day:L(`Bajando a superficie sobre tierra de día el viento ${hs?"vira":"backs"} 30° y queda al 50 %: cruza las isobaras hacia la baja.`,`Descending to the surface over land by day the wind ${hs?"veers":"backs"} 30° and keeps 50 %: it crosses the isobars towards the low.`),night:L(`De noche sobre tierra ${hs?"vira":"backs"} unos 40° y queda al 30–40 %.`,`At night over land it ${hs?"veers":"backs"} about 40° and keeps 30–40 %.`),sea:L(`Sobre el mar solo ${hs?"vira":"backs"} unos 10° y queda al 70 %.`,`Over the sea it only ${hs?"veers":"backs"} about 10° and keeps 70 %.`)}[st.lv];
+    u.out.innerHTML=`${CASE} (${L("rumbo","heading")} ${d3(hdg)}°, TAS ${TAS} kt): ${L("el viento entra","the wind comes")} <b>${rel}</b>${comp}; <b>${side}</b>${Math.abs(dr)>=.5?" "+Math.round(Math.abs(dr))+"°":""}. ${ALT} ${LVT}`;
+  }
+  function render(){
+    const ctl=B("data-c","toL",L("Hacia la baja","Towards the low"),st.c==="toL")+B("data-c","toH",L("Hacia la alta","Towards the high"),st.c==="toH")+B("data-c","lLeft",L("Baja a la izquierda","Low on the left"),st.c==="lLeft")+B("data-c","lRight",L("Baja a la derecha","Low on the right"),st.c==="lRight")
+      +B("data-l","alt",L("En altura","Aloft"),st.lv==="alt")+B("data-l","day",L("Superficie · día","Surface · day"),st.lv==="day")+B("data-l","night",L("Superficie · noche","Surface · night"),st.lv==="night")+B("data-l","sea",L("Superficie · mar","Surface · sea"),st.lv==="sea")
+      +B("data-h","0",L("Hemisferio norte","Northern hemisphere"),!st.hs)+B("data-h","1",L("Hemisferio sur","Southern hemisphere"),!!st.hs);
+    u=shell(el,L("2D · Buys Ballot en vuelo: deriva, altímetro y viento de superficie","2D · Buys Ballot in flight: drift, altimeter and surface wind"),
+      `<svg viewBox="0 0 420 300" style="max-width:720px;margin:0 auto" role="img" aria-label="${L("Vista aérea con una baja, una alta y el triángulo de velocidades del avión","Plan view with a low, a high and the aircraft's velocity triangle")}"></svg>`,ctl,
+      L("Vista desde arriba, con el norte hacia arriba. Blanco: rumbo del avión (100 kt). Azul: viento (50 kt en altura). Verde: trayectoria real. Elige el rumbo, el nivel y el hemisferio: al bajar a superficie el viento gira y afloja, y cruza las isobaras hacia la baja.","Plan view, north up. White: aircraft heading (100 kt). Blue: wind (50 kt aloft). Green: actual track. Choose the heading, the level and the hemisphere: descending to the surface the wind turns and weakens, and crosses the isobars towards the low."));
+    draw();
+    const set=(a,fn)=>el.querySelectorAll(`[${a}]`).forEach(b=>b.addEventListener("click",()=>{ fn(b.getAttribute(a)); render(); }));
+    set("data-c",v=>{ st.c=v; }); set("data-l",v=>{ st.lv=v; }); set("data-h",v=>{ st.hs=+v; });
+  }
+  render();
+  window.addEventListener("f0-lang",()=>{ if(el.isConnected) render(); });
+}};
+V.jetfx={t:"2D · Corte del jet stream, Föhn y efecto Venturi",
+init(el){
+  el.setAttribute("data-noi18n","");
+  const EN=()=>{ try{ return !!(window.F0i18n&&window.F0i18n.get()==="en"); }catch(e){ return false; } };
+  const L=(es,en)=>EN()?en:es;
+  const RM=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const T0=el.getAttribute("data-tab");
+  const st={k:["jet","foehn","venturi"].includes(T0)?T0:"jet"};
+  let u=null;
+  const B=(a,v,l,on)=>`<button type="button" ${a}="${v}" aria-pressed="${on?"true":"false"}">${l}</button>`;
+  const tx=(x,y,t,c,o)=>{ o=o||{}; return `<text x="${x}" y="${y}" font-size="${o.s||12}" font-weight="${o.b?800:600}" text-anchor="${o.a||"middle"}" fill="${c}" paint-order="stroke" stroke="#12202f" stroke-width="3">${t}</text>`; };
+  const arr=(x1,y1,x2,y2,c,w)=>{ const a=Math.atan2(y2-y1,x2-x1), h=7; return `<g stroke="${c}" fill="${c}" stroke-width="${w||2}" stroke-linecap="round"><path d="M${x1} ${y1}L${x2} ${y2}" fill="none"/><path d="M${x2} ${y2}L${(x2-h*Math.cos(a-.45)).toFixed(1)} ${(y2-h*Math.sin(a-.45)).toFixed(1)}L${(x2-h*Math.cos(a+.45)).toFixed(1)} ${(y2-h*Math.sin(a+.45)).toFixed(1)}Z" stroke-width="1"/></g>`; };
+  const cloud=(x,y,s)=>`<g fill="#e9f0f7" opacity=".9"><circle cx="${x}" cy="${y}" r="${10*s}"/><circle cx="${x+11*s}" cy="${y-6*s}" r="${12*s}"/><circle cx="${x+23*s}" cy="${y}" r="${10*s}"/><rect x="${x-2*s}" y="${y}" width="${27*s}" height="${8*s}" rx="${4*s}"/></g>`;
+  function jet(){ const Y=fl=>270-(fl-150)/350*230; let h="";
+    h+=`<rect x="0" y="0" width="210" height="300" fill="#2b5a86" opacity=".18"/><rect x="210" y="0" width="210" height="300" fill="#7a3434" opacity=".16"/>`;
+    for(const fl of [200,300,400,500]) h+=`<path d="M62 ${Y(fl)}H412" stroke="#9fb3c8" opacity=".15"/><text x="6" y="${Y(fl)+4}" font-size="10" text-anchor="start" fill="#9fb3c8">FL${fl}</text>`;
+    // tropopausas y rotura
+    h+=`<path d="M40 ${Y(268)} L196 ${Y(306)}" stroke="#ffc94d" stroke-width="3"/><path d="M226 ${Y(440)} L412 ${Y(455)}" stroke="#ffc94d" stroke-width="3"/>`;
+    h+=tx(44,Y(268)+16,L("tropopausa polar","polar tropopause"),"#ffc94d",{s:11,a:"start"})+tx(330,Y(455)-8,L("tropopausa tropical","tropical tropopause"),"#ffc94d",{s:11})+tx(212,Y(418),L("rotura de la tropopausa","tropopause break"),"#ffc94d",{s:11,b:1})+`<path d="M212 ${Y(412)} L212 ${Y(345)}" stroke="#ffc94d" stroke-dasharray="3 3"/>`;
+    // frente polar en superficie hacia el jet
+    h+=`<path d="M318 ${Y(150)} C285 ${Y(190)} 245 ${Y(250)} 205 ${Y(292)}" stroke="#7fc8ff" stroke-width="2" stroke-dasharray="6 4" fill="none"/>`+tx(318,Y(165),L("frente polar","polar front"),"#7fc8ff",{s:11,a:"end"});
+    // núcleo e isotacas
+    const cx=212, cy=Y(300);
+    [[92,38,"60"],[58,24,"100"],[30,13,"150"]].forEach(([rx,ry,t],i)=>{ h+=`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="#ff8a80" stroke-width="${1.2+i*.5}" opacity="${.45+i*.2}"/><text x="${cx+rx*.72}" y="${cy+ry*.92}" font-size="10" fill="#ffb3ab">${t}</text>`; });
+    h+=`<circle cx="${cx}" cy="${cy}" r="7" fill="#ff8a80"/><circle cx="${cx}" cy="${cy}" r="2.4" fill="#12202f"/>`+tx(cx+16,cy-16,L("núcleo PFJ ≈ FL300","PFJ core ≈ FL300"),"#ffb3ab",{s:11,b:1,a:"start"});
+    if(!RM) h+=`<circle r="3" fill="#ffc94d"><animateMotion dur="2.4s" repeatCount="indefinite" path="M${cx+16} ${cy} a16 8 0 1 0 -32 0 a16 8 0 1 0 32 0"/></circle>`;
+    // CAT en el lado frío, cirros en el cálido
+    h+=`<defs><pattern id="jfxh" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V7" stroke="#ffc94d" stroke-width="2.2"/></pattern></defs>`;
+    h+=`<path d="M130 ${Y(296)} C150 ${Y(306)} 182 ${Y(306)} 198 ${Y(298)} C192 ${Y(272)} 160 ${Y(262)} 130 ${Y(272)} Z" fill="url(#jfxh)" opacity=".85" stroke="#ffc94d"/>`+tx(40,Y(198),L("CAT máxima · lado FRÍO","Worst CAT · COLD side"),"#ffc94d",{s:11,b:1,a:"start"})+`<path d="M112 ${Y(208)} L142 ${Y(264)}" stroke="#ffc94d"/>`;
+    for(let i=0;i<3;i++){ const y=Y(372)+i*9; h+=`<path d="M${312+i*8} ${y} q12 -6 24 0 t24 0 t24 0" stroke="#e9f0f7" stroke-width="1.8" fill="none" opacity=".85"/>`; }
+    h+=tx(350,Y(372)-14,L("cirros · lado CÁLIDO","cirrus · WARM side"),"#e9f0f7",{s:11,b:1});
+    h+=tx(70,288,L("aire frío · polar (N)","cold air · polar (N)"),"#cfe6ff",{s:11})+tx(350,288,L("aire cálido · tropical (S)","warm air · tropical (S)"),"#ffd0c9",{s:11});
+    return [h,L("Corte norte–sur en el hemisferio norte, mirando hacia donde sopla el jet (del oeste). La tropopausa polar (≈ FL300) y la tropical (≈ FL450) no se unen: en la <b>rotura</b>, sobre el frente polar, está el <b>núcleo del PFJ</b>, rodeado de isotacas (60, 100, 150 kt). La <b>peor CAT</b> está en el <b>lado frío</b>, justo bajo la tropopausa, donde las isotacas están más juntas (más cizalladura). Los <b>cirros</b>, la única señal visible, quedan en el <b>lado cálido</b>. El aire avanza en sacacorchos.","North–south cross-section in the northern hemisphere, looking downstream (the jet is westerly). The polar tropopause (≈ FL300) and the tropical one (≈ FL450) do not join: at the <b>break</b>, above the polar front, lies the <b>PFJ core</b>, surrounded by isotachs (60, 100, 150 kt). The <b>worst CAT</b> is on the <b>cold side</b>, just below the tropopause, where the isotachs are closest (more shear). The <b>cirrus</b>, the only visible sign, lies on the <b>warm side</b>. The air moves in a corkscrew.")]; }
+  function foehn(){ const G=262, Y=ft=>G-ft/10000*190; let h="";
+    h+=`<path d="M0 ${G} L40 ${G} C110 ${G-10} 150 ${Y(8000)} 210 ${Y(10000)} C270 ${Y(8000)} 310 ${G-10} 380 ${G} L420 ${G}" fill="#2d3b2c" stroke="#6f8f5f" stroke-width="1.5"/>`;
+    const yb=Y(3200);
+    h+=`<path d="M0 ${yb}H205" stroke="#9fb3c8" stroke-dasharray="5 4" opacity=".7"/>`+tx(8,yb-6,L("base de nube 3.200 ft","cloud base 3,200 ft"),"#9fb3c8",{s:11,a:"start"});
+    h+=cloud(118,yb-26,1.2)+cloud(150,Y(6200),1.15)+cloud(178,Y(8600),1);
+    for(let i=0;i<6;i++){ const x=104+i*10; h+=`<path d="M${x} ${yb+6} l-4 14" stroke="#7fc8ff" stroke-width="1.5"/>`; }
+    const p=`M40 ${G-6} C90 ${G-14} 110 ${yb+10} 130 ${yb} C160 ${Y(6500)} 190 ${Y(9600)} 210 ${Y(10000)-8} C250 ${Y(8500)} 300 ${G-30} 378 ${G-8}`;
+    h+=`<path d="${p}" stroke="#ffc94d" stroke-width="1.6" stroke-dasharray="4 4" fill="none"/>`+(RM?"":`<circle r="5" fill="#ffc94d"><animateMotion dur="6s" repeatCount="indefinite" path="${p}"/></circle>`);
+    h+=arr(8,64,46,64,"#9fb3c8")+tx(8,56,L("viento","wind"),"#9fb3c8",{s:11,a:"start"});
+    h+=tx(44,G+24,"20 °C",'#7fc8ff',{s:13,b:1,a:"start"})+tx(98,yb+30,"10,4 °C".replace(",",EN()?".":","),"#e9f0f7",{s:12,b:1,a:"end"})+tx(210,Y(10000)-16,"0,2 °C · 10.000 ft".replace(",",EN()?".":",").replace("10.000",EN()?"10,000":"10.000"),"#e9f0f7",{s:12,b:1})+tx(376,G+24,"≈ 30 °C","#ff8a80",{s:14,b:1,a:"end"});
+    h+=tx(8,G-22,"DALR 3",'#9fb3c8',{s:11,a:"start"})+tx(100,Y(5600),L("SALR 1,5 + lluvia","SALR 1.5 + rain"),"#7fc8ff",{s:11,a:"end"})+tx(300,Y(5200),L("DALR 3 · baja seco","DALR 3 · descends dry"),"#ff8a80",{s:11,a:"start"});
+    h+=tx(110,24,L("BARLOVENTO · húmedo y estable","WINDWARD · moist and stable"),"#cfe6ff",{s:11,b:1})+tx(320,24,L("SOTAVENTO · cálido y seco","LEE · warm and dry"),"#ffd0c9",{s:11,b:1});
+    return [h,L("Aire húmedo y estable forzado a subir: a la DALR hasta la base (20 → 10,4 °C), a la SALR con lluvia hasta la cima (≈ 0,2 °C) y, ya seco, baja entero a la DALR: llega a sotavento a <b>≈ 30 °C</b>, 10 °C más caliente y mucho más seco. En las Rocosas se llama <b>Chinook</b>.","Moist, stable air forced to rise: at the DALR up to the base (20 → 10.4 °C), at the SALR with rain up to the summit (≈ 0.2 °C) and, now dry, it descends entirely at the DALR: it reaches the lee side at <b>≈ 30 °C</b>, 10 °C warmer and much drier. In the Rockies it is called the <b>Chinook</b>.")]; }
+  function venturi(){ const G=262; let h="";
+    h+=`<path d="M0 ${G} L60 ${G} C130 ${G-20} 170 170 210 160 C250 170 290 ${G-20} 360 ${G} L420 ${G}" fill="#2d3b2c" stroke="#6f8f5f" stroke-width="1.5"/>`;
+    [[0,58],[1,86],[2,112]].forEach(([i,y0])=>{ const dip=[20,32,40][i]; h+=`<path d="M0 ${y0+60} C120 ${y0+60} 150 ${y0+dip+28} 210 ${y0+dip+30-(2-i)*6} C270 ${y0+dip+28} 300 ${y0+60} 420 ${y0+60}" stroke="#7fc8ff" stroke-width="1.6" fill="none" opacity=".8"/>`; });
+    if(!RM) h+=`<circle r="3.5" fill="#7fc8ff"><animateMotion dur="3s" repeatCount="indefinite" path="M0 172 C120 172 150 178 210 176 C270 178 300 172 420 172"/></circle>`;
+    h+=tx(210,40,L("líneas de corriente juntas = más velocidad = MENOS presión estática","streamlines close together = more speed = LESS static pressure"),"#7fc8ff",{s:11,b:1});
+    h+=`<path d="M150 112H270" stroke="#e9f0f7" stroke-width="1.6" stroke-dasharray="6 4"/>`+tx(274,108,L("altitud indicada","indicated altitude"),"#e9f0f7",{s:11,a:"start"});
+    h+=`<path d="M150 136H270" stroke="#ff8a80" stroke-width="2.2"/>`+tx(274,134,L("altitud verdadera","true altitude"),"#ff8a80",{s:11,b:1,a:"start"});
+    h+=`<g transform="translate(205 136)"><path d="M-16 0 L10 -3 L16 0 L10 3Z M-4 -1 L-10 -11 L-6 -11 L4 -1Z M-4 1 L-10 11 L-6 11 L4 1Z" fill="#ffc94d"/></g>`;
+    h+=arr(110,140,110,113,"#ffc94d")+tx(104,128,L("marca de más","over-reads"),"#ffc94d",{s:11,b:1,a:"end"});
+    h+=`<path d="M215 140V158" stroke="#ff8a80" stroke-width="2"/>`+tx(222,164,L("margen real","real clearance"),"#ff8a80",{s:11,a:"start"});
+    h+=arr(8,G-24,46,G-24,"#9fb3c8")+tx(8,G-32,L("viento fuerte","strong wind"),"#9fb3c8",{s:11,a:"start"});
+    return [h,L("Sobre la cresta el aire se estrecha y acelera (Venturi): su <b>presión estática baja</b>. El altímetro interpreta menos presión como más altura y <b>marca de más</b>: vas más bajo de lo que indica, justo sobre el terreno más alto. Añade margen y vigila la onda y el rotor a sotavento.","Over the crest the air is squeezed and accelerates (Venturi): its <b>static pressure falls</b>. The altimeter takes less pressure as more height and <b>over-reads</b>: you are lower than indicated, right over the highest terrain. Add margin and watch for the wave and rotor on the lee side.")]; }
+  function draw(){ const r=({jet,foehn,venturi})[st.k](); u.q("svg").innerHTML=`<rect width="420" height="300" fill="#12202f"/>`+r[0]; u.out.innerHTML=r[1]; }
+  function render(){
+    const ctl=B("data-t","jet",L("Corte del jet","Jet cross-section"),st.k==="jet")+B("data-t","foehn",L("Föhn / Chinook","Föhn / Chinook"),st.k==="foehn")+B("data-t","venturi",L("Venturi en la cresta","Venturi over the crest"),st.k==="venturi");
+    u=shell(el,L("2D · Corte del jet stream, Föhn y efecto Venturi","2D · Jet stream cross-section, Föhn and Venturi effect"),
+      `<svg viewBox="0 0 420 300" style="max-width:720px;margin:0 auto" role="img" aria-label="${L("Esquema del jet stream, del Föhn o del efecto Venturi","Diagram of the jet stream, the Föhn or the Venturi effect")}"></svg>`,ctl,
+      L("Tres láminas: el corte vertical de un jet del frente polar con la rotura de la tropopausa, la CAT y los cirros; el Föhn con sus temperaturas; y el efecto Venturi sobre una cresta con el error del altímetro.","Three sheets: the vertical cross-section of a polar front jet with the tropopause break, the CAT and the cirrus; the Föhn with its temperatures; and the Venturi effect over a crest with the altimeter error."));
+    draw();
+    el.querySelectorAll("[data-t]").forEach(b=>b.addEventListener("click",()=>{ st.k=b.getAttribute("data-t"); render(); }));
+  }
+  render();
+  window.addEventListener("f0-lang",()=>{ if(el.isConnected) render(); });
+}};
+
 function mount(el){ const k=el.dataset.viz, v=V[k]; if(!v||el._v) return; el._v=1;
   const go=()=>{ try{ v.init(el); }catch(e){ try{ console.error("F0Viz",k,e); }catch(_){} el.innerHTML=`<p class="lt">${v.t}</p><p class="out">No se ha podido cargar esta lámina.</p>`; } };
   if(!("IntersectionObserver" in window)){ go(); return; }
