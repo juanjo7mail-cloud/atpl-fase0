@@ -120,6 +120,38 @@ body .wrap .card{padding-left:14px;padding-right:14px}
 <style id="f0-mob">:root{color-scheme:only light}html .q,html .q *,html .expl,html .expl *,html #hist *{min-width:0;overflow-wrap:anywhere;word-wrap:break-word}html .q .choice{align-items:flex-start;flex-wrap:nowrap;max-width:100%}html .q .choice>span{flex:1 1 auto;min-width:0}html .q .choice>input{flex:0 0 auto}html .qhead{flex-wrap:wrap;gap:4px 12px}html .q img,html .q svg,html .q figure,html .expl img,html .expl svg{max-width:100%;height:auto}html .q table,html .expl table{display:block;max-width:100%;overflow-x:auto}html .q pre,html .q code,html .expl code{white-space:pre-wrap}@media (min-width:600px) and (max-width:1400px){html .wrap{max-width:880px;padding-left:24px;padding-right:24px}html .q{padding:16px 20px}html .qtext{font-size:18px;line-height:1.5}html .choice{font-size:17px;line-height:1.45;padding:12px 14px;min-height:48px}html .expl{font-size:16px;line-height:1.5}}.masthead{position:relative;z-index:0;display:flow-root;margin-bottom:10px}html nav[role=tablist]{position:sticky;top:0;z-index:30;display:flex;flex-wrap:nowrap;gap:0;margin:0 0 16px!important;padding:0!important;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;background:var(--ground,#fff);border-bottom:2px solid var(--ink,#14304A)}nav[role=tablist]::-webkit-scrollbar{display:none}html nav[role=tablist] button{flex:1 0 auto!important;min-width:0!important;min-height:44px!important;margin:0!important;padding:10px 14px!important;font-size:15px!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;border:0!important;border-radius:0;box-shadow:inset 0 -3px 0 transparent;touch-action:manipulation}html nav[role=tablist] button[aria-selected="true"]{box-shadow:inset 0 -3px 0 var(--accent,#1D6FB0)}</style>
 <script>addEventListener("DOMContentLoaded",function(){var n=document.querySelector("nav[role=tablist]");if(!n)return;n.addEventListener("click",function(e){var b=e.target.closest("button");if(b)setTimeout(function(){n.scrollTo({left:b.offsetLeft-(n.clientWidth-b.offsetWidth)/2,behavior:"smooth"})},0)})});</script>
 <script src="../i18n.js?v=28c45db1"></script><style id="mnemoCss">.mnemo{background:color-mix(in srgb,#f2a900 12%,transparent);border-left:3px solid #e0a000;padding:8px 10px;margin:10px 0;border-radius:4px;font-size:15px}.mnemo .mt{display:block;color:#b47a00;margin-bottom:4px;letter-spacing:.01em}[data-theme="dark"] .mnemo .mt{color:#ffc94d}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mnemo .mt{color:#ffc94d}}.mnemo ul{margin:4px 0 0;padding-left:20px}.mnemo li{margin:3px 0}.mnemo li b:first-child{color:inherit}</style><style id="phCss">html.p13 .key.ejr>b:not(:first-child){display:inline;font:inherit;font-weight:700;letter-spacing:normal;text-transform:none;color:inherit;margin:0}html.p13 [data-ph="init"]{display:none!important}.atplx{border:1px solid color-mix(in srgb,#c8102e 35%,transparent);border-left:5px solid #c8102e;border-radius:6px;padding:10px 14px;margin:16px 0 6px;background:color-mix(in srgb,#c8102e 4%,transparent)}.atplx .atag{display:inline-block;font:700 10.5px/1 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#fff;background:#c8102e;border-radius:3px;padding:4px 7px;margin:0 0 6px}.atplx h4{margin:14px 0 6px}.atplx .tablewrap{overflow-x:auto}html:not(.p13) details.lo.part>summary::after{content:"◐ Parte entra en Initial Phase";margin-left:auto;align-self:center;flex:none;font:700 10.5px/1 system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#5a3a00;background:#ffd27a;border:1px solid #d99a1b;border-radius:3px;padding:4px 7px}html:not(.p13) details.lo:has(>summary .pill.at){position:relative;border-color:#ef9aa3!important;border-left:12px solid #c8102e!important;box-shadow:0 0 0 1px rgba(200,16,46,.18)}html:not(.p13) details.lo:has(>summary .pill.at)>summary::before{content:"";position:absolute;left:-12px;top:-1px;bottom:-1px;width:12px;background:repeating-linear-gradient(135deg,#c8102e 0 7px,#fff 7px 14px);border-radius:3px 0 0 3px;pointer-events:none}html:not(.p13) details.lo:has(>summary .pill.at)>summary{background:repeating-linear-gradient(135deg,rgba(200,16,46,.075) 0 12px,transparent 12px 24px)}html:not(.p13) details.lo:has(>summary .pill.at)>summary::after{content:"⛔ Aún no entra · ATPL";margin-left:auto;align-self:center;flex:none;font:700 10.5px/1 system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#fff;background:#c8102e;border:2px solid #fff;outline:2px solid #c8102e;border-radius:3px;padding:4px 7px}html.p13 [data-ph="ini"]{display:none!important}html:not(.p13) [data-ph="atpl"]{display:none!important}html.p13 .profe:has(li):not(:has(li:not([data-ph="ini"]))){display:none!important}</style>
+<style id="loCss">
+/* Estructura por Learning Objectives EASA (solo ATPL) */
+html.p13 h2:has(+ .loCh){display:none}
+.loCh{display:grid;grid-template-columns:auto 1fr auto;gap:6px 14px;align-items:center;margin:34px 0 14px;padding:12px 14px;border-radius:8px;background:linear-gradient(135deg,#0b2a45,#123c63);color:#fff;border-left:5px solid #c8102e}
+.loCode{font:700 13px/1.1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;background:#ffffff1f;border:1px solid #ffffff40;padding:6px 8px;border-radius:5px;white-space:nowrap}
+.loOf{font:700 15px/1.25 "Barlow Condensed",Barlow,system-ui,sans-serif;letter-spacing:.03em;text-wrap:balance}
+.loEsT{font-size:13px;opacity:.8;margin-top:2px}
+.loMeta{font:700 12px/1.2 system-ui,sans-serif;background:#c8102e;padding:6px 9px;border-radius:14px;white-space:nowrap;text-align:center}
+html[lang=en] .loEsT{display:none}
+.loSub{margin:2px 0 14px;padding:10px 12px;border:1px solid var(--line,#d6dde6);border-radius:8px;background:color-mix(in srgb,#123c63 5%,transparent)}
+.loSubHd{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.loC2{font:700 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:#c8102e;letter-spacing:.05em;white-space:nowrap}
+.loO2{font-weight:700;font-size:15px}
+.loRef{font-size:12.5px;color:var(--muted,#5b6775);margin:4px 0 8px;overflow-wrap:anywhere}
+.loCard{border:1px solid color-mix(in srgb,#123c63 30%,var(--line,#d6dde6));border-left:4px solid #123c63;border-radius:6px;padding:8px 10px;margin:8px 0;background:var(--card,#fff)}
+.loHd{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.loBadge{font:700 11.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;background:#123c63;color:#fff;padding:4px 7px;border-radius:4px;white-space:nowrap}
+.loStmt{font-style:italic;font-size:14px;flex:1 1 220px;min-width:0}
+.loCnt{font-size:11px;color:var(--muted,#5b6775);white-space:nowrap}
+.loSyn{margin:6px 0 2px;font-weight:600;font-size:14.5px}
+.loAns{margin:4px 0 0;padding-left:20px;font-size:14.5px}.loAns li{margin:3px 0}
+.lo5{list-style:none;margin:8px 0 0;padding:0;border-top:1px dashed var(--line,#d6dde6)}
+.lo5 li{padding:6px 0;border-bottom:1px dashed var(--line,#d6dde6)}
+.lo5h{display:flex;gap:8px;align-items:baseline}.lo5c{font:700 11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#c8102e;white-space:nowrap}
+.lo5t{font-size:13px;font-style:italic;color:var(--muted,#5b6775);min-width:0}
+.lo5a{font-size:14.5px;margin:3px 0 0 44px}
+.loChip{display:inline-block;margin-left:6px;font:700 10.5px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:#123c63;border:1px solid #123c6366;background:#123c6312;border-radius:10px;padding:0 6px;white-space:nowrap;vertical-align:middle}
+.loRefQ{margin-top:6px;font-size:12.5px;color:var(--muted,#5b6775)}.loRefQ b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#123c63}
+.loWarn{margin-top:6px;font-size:13px;border-left:3px solid #c8102e;padding:4px 8px;background:#c8102e0f}
+html:not(.p13) .loChip,html:not(.p13) .loRefQ,html:not(.p13) .loWarn{display:none}
+@media (max-width:560px){.loCh{grid-template-columns:1fr;gap:6px}.loCode,.loMeta{justify-self:start}.loStmt{flex-basis:100%}.lo5h{flex-wrap:wrap}.lo5a{margin-left:0}}
+</style>
 <script id="phJs">/* Mi plan (f0:plan): «9» = Fase Inicial, «13» = ATPL. data-ph="ini" solo se ve en Fase Inicial y data-ph="atpl" solo en ATPL */
 (function(){ function s(){ try{ document.documentElement.classList.toggle("p13",localStorage.getItem("f0:plan")==="13"); }catch(e){} } s();
   addEventListener("storage",function(e){ if(e.key==="f0:plan") s(); }); addEventListener("message",function(e){ if(e.data&&e.data.t==="f0-plan") s(); }); })();</script>
@@ -621,6 +653,7 @@ td.k,td.n{font:700 18px "Barlow Condensed",Barlow,sans-serif;color:var(--accent)
 
 <section>
   <h2>050.01 · The atmosphere <span class="wtag">10 preg. · 12 %</span></h2>
+<div class="loCh" data-ph="atpl"><div class="loCode" data-noi18n>050 01 00 00</div><div class="loTt"><div class="loOf" data-noi18n>THE ATMOSPHERE</div><div class="loEsT">La atmósfera: composición, temperatura, presión, densidad, ISA y altimetría</div></div><div class="loMeta">10 preg. · 12 % · 67 LOs ATPL</div></div>
   <details class="lo out" id="lo-050.00.01" data-lo="050.00.01">
     <summary><span class="lonum">050.00.01</span><span class="lotitle">True altitude and transition altitude</span></summary>
     <div class="body">
@@ -637,6 +670,12 @@ td.k,td.n{font:700 18px "Barlow Condensed",Barlow,sans-serif;color:var(--accent)
   <details class="lo" id="lo-050.01.01" data-lo="050.01.01">
     <summary><span class="lonum">050.01.01</span><span class="lotitle">Composition, extent, vertical division</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 01 01 00</span><span class="loO2">Composition, extent, vertical division</span></div><div class="loRef" data-noi18n>📄 ICAO Annex 3 · WMO No. 49 · <b>10 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-01-01-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.01.01.01</span><span class="loStmt">Structure of the atmosphere</span><span class="loCnt">2 LOs</span></div><p class="loSyn">Capas de la atmósfera: troposfera, tropopausa, estratosfera…</p></div>
+<div class="loCard" id="lo4-050-01-01-02"><div class="loHd" data-noi18n><span class="loBadge">LO 050.01.01.02</span><span class="loStmt">Troposphere</span><span class="loCnt">6 LOs</span></div><p class="loSyn">Troposfera: toda la meteo; la temperatura baja con la altura; tropopausa más alta y fría en el ecuador.</p><ul class="loAns"><li>ISA: tropopausa a <b>36 090 ft</b> (11 km) y −56,5 °C. Ecuador ≈ 16–18 km · polos ≈ 8 km.</li></ul></div>
+<div class="loCard" id="lo4-050-01-01-03"><div class="loHd" data-noi18n><span class="loBadge">LO 050.01.01.03</span><span class="loStmt">Stratosphere</span><span class="loCnt">2 LOs</span></div><p class="loSyn">Estratosfera: isotermia y luego calentamiento por el ozono; muy seca.</p></div>
+</div>
+
   <p class="sec-label" id="diaComp">030.1</p>
   <h4 data-ph="init">Composición del aire seco y limpio</h4>
   <p data-ph="init"><span class="en">Nitrogen</span> (nitrógeno) <strong>78 %</strong>, <span class="en">oxygen</span> (oxígeno) <strong>21 %</strong>, el <strong>1 %</strong> restante otros gases. Esa proporción se da siempre para <span class="en">dry and clean air</span> (aire seco y limpio) — es la coletilla habitual. El nitrógeno es un <span class="en">inert gas</span>: no reacciona.</p>
@@ -713,6 +752,15 @@ td.k,td.n{font:700 18px "Barlow Condensed",Barlow,sans-serif;color:var(--accent)
   <details class="lo" id="lo-050.01.02" data-lo="050.01.02">
     <summary><span class="lonum">050.01.02</span><span class="lotitle">Air temperature</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 01 02 00</span><span class="loO2">Air temperature</span></div><div class="loRef" data-noi18n>📄 ICAO Annex 3 · WMO No. 49 · <b>28 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-01-02-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.01.02.01</span><span class="loStmt">Definition and units</span><span class="loCnt">2 LOs</span></div><p class="loSyn">Temperatura: °C, K y °F; medida a 1,25–2 m a la sombra.</p></div>
+<div class="loCard" id="lo4-050-01-02-02"><div class="loHd" data-noi18n><span class="loBadge">LO 050.01.02.02</span><span class="loStmt">Vertical distribution of temperature</span><span class="loCnt">3 LOs</span></div><p class="loSyn">Distribución vertical: gradiente ISA 1,98 °C/1000 ft hasta la tropopausa.</p></div>
+<div class="loCard" id="lo4-050-01-02-03"><div class="loHd" data-noi18n><span class="loBadge">LO 050.01.02.03</span><span class="loStmt">Transfer of heat</span><span class="loCnt">15 LOs</span></div><p class="loSyn">Transferencia de calor: radiación, conducción, convección, advección y calor latente.</p></div>
+<div class="loCard" id="lo4-050-01-02-04"><div class="loHd" data-noi18n><span class="loBadge">LO 050.01.02.04</span><span class="loStmt">Lapse rates</span><span class="loCnt">1 LO</span></div><p class="loSyn">Gradientes: DALR 3 °C/1000 ft, SALR ≈ 1,8 °C/1000 ft (variable), ELR medido.</p></div>
+<div class="loCard" id="lo4-050-01-02-05"><div class="loHd" data-noi18n><span class="loBadge">LO 050.01.02.05</span><span class="loStmt">Development of inversions, types of inversions</span><span class="loCnt">3 LOs</span></div><p class="loSyn">Inversiones: radiación, subsidencia, frontal, turbulenta y de valle.</p></div>
+<div class="loCard" id="lo4-050-01-02-06"><div class="loHd" data-noi18n><span class="loBadge">LO 050.01.02.06</span><span class="loStmt">Temperature near the Earth’s surface, insolation, surface effects, effect of clouds, effect of wind</span><span class="loCnt">4 LOs</span></div><p class="loSyn">Temperatura cerca del suelo: insolación, tipo de superficie, nubes y viento.</p><ul class="loAns"><li>Noches despejadas y en calma → enfriamiento máximo; las nubes y el viento lo reducen.</li></ul></div>
+</div>
+
   <p class="sec-label" id="diaTemp">030.7</p>
   <h4>Cómo se calienta el aire</h4>
   <p>El viento nace de una <strong>distribución irregular de la temperatura</strong>: unas superficies se calientan más que otras, el aire caliente sube, el frío baja a ocupar su sitio, se calienta y vuelve a subir. Ese ciclo es el origen de todo el movimiento del aire.</p>
@@ -765,6 +813,13 @@ td.k,td.n{font:700 18px "Barlow Condensed",Barlow,sans-serif;color:var(--accent)
   <details class="lo" id="lo-050.01.03" data-lo="050.01.03">
     <summary><span class="lonum">050.01.03</span><span class="lotitle">Atmospheric pressure</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 01 03 00</span><span class="loO2">Atmospheric pressure</span></div><div class="loRef" data-noi18n>📄 ICAO Annex 3 · WMO No. 49 · <b>12 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-01-03-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.01.03.01</span><span class="loStmt">Barometric pressure, isobars</span><span class="loCnt">5 LOs</span></div><p class="loSyn">Presión barométrica, isobaras y su medida.</p></div>
+<div class="loCard" id="lo4-050-01-03-02"><div class="loHd" data-noi18n><span class="loBadge">LO 050.01.03.02</span><span class="loStmt">Pressure variation with height, contours (isohypses)</span><span class="loCnt">3 LOs</span></div><p class="loSyn">Variación con la altura: ≈ 27 ft/hPa cerca de MSL; isohipsas en cartas de altura.</p></div>
+<div class="loCard" id="lo4-050-01-03-03"><div class="loHd" data-noi18n><span class="loBadge">LO 050.01.03.03</span><span class="loStmt">Reduction of pressure to QFF (MSL)</span><span class="loCnt">3 LOs</span></div><p class="loSyn">Reducción a QFF (al nivel del mar con la temperatura real).</p></div>
+<div class="loCard" id="lo4-050-01-03-04"><div class="loHd" data-noi18n><span class="loBadge">LO 050.01.03.04</span><span class="loStmt">Relationship between surface pressure centres and pressure centres aloft</span><span class="loCnt">1 LO</span></div><p class="loSyn">Columna cálida: la baja de superficie se debilita o se vuelve alta en altura.</p></div>
+</div>
+
   <p>Para cálculos sencillos <strong>por debajo de 5.000 ft sobre el nivel del mar</strong>, el temario indica asumir <strong>30 pies por milibar</strong>. Cuando el problema trabaja entre niveles de presión en altura, usa <strong>27 pies por milibar</strong>. El enunciado normalmente te dice cuál usar; si no lo dice, mira la altitud.</p>
 
   <div class="problem">
@@ -863,6 +918,10 @@ Campo a 1.200 ft, QNH 1003  →  AP = 1.200 + 270      = 1.470 ft</span>
   <details class="lo" id="lo-050.01.04" data-lo="050.01.04">
     <summary><span class="lonum">050.01.04</span><span class="lotitle">Air density</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 01 04 00</span><span class="loO2">Air density</span></div><div class="loRef" data-noi18n>📄 ICAO Annex 3 · WMO No. 49 · <b>2 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-01-04-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.01.04.01</span><span class="loStmt">Relationship between pressure, temperature and density</span><span class="loCnt">2 LOs</span></div><p class="loSyn">Densidad: proporcional a la presión e inversa a la temperatura (P = ρRT).</p></div>
+</div>
+
   <p>Densidad es <strong>masa por unidad de volumen</strong>, <code>ρ = M/V</code>. La gravedad mantiene más aire por unidad de volumen cerca del suelo, así que <strong>la densidad es máxima en la superficie terrestre</strong> y disminuye con la altitud.</p>
 
   <h3>Las tres formas de expresarla</h3>
@@ -994,6 +1053,10 @@ Campo a 1.200 ft, QNH 1003  →  AP = 1.200 + 270      = 1.470 ft</span>
   <details class="lo" id="lo-050.01.05" data-lo="050.01.05">
     <summary><span class="lonum">050.01.05</span><span class="lotitle">International Standard Atmosphere (ISA)</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 01 05 00</span><span class="loO2">International Standard Atmosphere (ISA)</span></div><div class="loRef" data-noi18n>📄 ICAO Doc 7488 (ISA) · <b>2 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-01-05-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.01.05.01</span><span class="loStmt">International Standard Atmosphere (ISA)</span><span class="loCnt">2 LOs</span></div><p class="loSyn">ISA: 15 °C y 1013,25 hPa al nivel del mar, 1,98 °C/1000 ft hasta 11 km.</p></div>
+</div>
+
   <p>La ISA es una vara de medir. Presión, temperatura y densidad varían mucho de un día a otro y de un lugar a otro, y se necesita una atmósfera media de referencia para comparar. Sirve para la <strong>calibración de los instrumentos del avión</strong> y para el <strong>diseño y ensayo de aeronaves</strong>. La ISA es además <strong>completamente seca</strong>, y en ella presión, temperatura y densidad disminuyen con la altura.</p>
 
   <div class="tablewrap">
@@ -1077,9 +1140,17 @@ Campo a 1.200 ft, QNH 1003  →  AP = 1.200 + 270      = 1.470 ft</span>
 </section>
 <section>
   <h2>050.02 · Wind <span class="wtag">10 preg. · 12 %</span></h2>
+<div class="loCh" data-ph="atpl"><div class="loCode" data-noi18n>050 02 00 00</div><div class="loTt"><div class="loOf" data-noi18n>WIND</div><div class="loEsT">Viento</div></div><div class="loMeta">10 preg. · 12 % · 45 LOs ATPL</div></div>
   <details class="lo" id="lo-050.01.06" data-lo="050.01.06">
     <summary><span class="lonum">050.01.06</span><span class="lotitle">Altimetry</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 01 06 00</span><span class="loO2">Altimetry</span></div><div class="loRef" data-noi18n>📄 ICAO Doc 8168 · Doc 7488 · <b>13 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-01-06-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.01.06.01</span><span class="loStmt">Terminology and definitions</span><span class="loCnt">2 LOs</span></div><p class="loSyn">QNH, QFE, QNE, altitud de presión, altitud de densidad, altitud verdadera.</p></div>
+<div class="loCard" id="lo4-050-01-06-02"><div class="loHd" data-noi18n><span class="loBadge">LO 050.01.06.02</span><span class="loStmt">Altimeter settings</span><span class="loCnt">2 LOs</span></div><p class="loSyn">Reglajes altimétricos y nivel/altitud de transición.</p></div>
+<div class="loCard" id="lo4-050-01-06-03"><div class="loHd" data-noi18n><span class="loBadge">LO 050.01.06.03</span><span class="loStmt">Calculations</span><span class="loCnt">8 LOs</span></div><p class="loSyn">Cálculos: 27 ft/hPa y 4 ft/1000 ft por cada °C de desviación ISA.</p><ul class="loAns"><li>De alta a baja (presión o temperatura), <b>cuidado abajo</b>: el altímetro marca de más.</li></ul></div>
+<div class="loCard" id="lo4-050-01-06-04"><div class="loHd" data-noi18n><span class="loBadge">LO 050.01.06.04</span><span class="loStmt">Effect of accelerated airflow due to topography</span><span class="loCnt">1 LO</span></div><p class="loSyn">Flujo acelerado sobre crestas (Venturi): presión baja y el altímetro marca de más.</p></div>
+</div>
+
 <div class="f0lab" data-lab="altimeter"></div>
   <h3>El instrumento</h3>
   <p>El altímetro es una forma de <strong>barómetro aneroide</strong>. Cualquier cambio de presión hace que la cápsula metálica parcialmente evacuada se expanda o se contraiga; la cápsula está unida a una aguja que se mueve sobre una escala calibrada en pies o metros.</p>
@@ -1399,6 +1470,10 @@ Desv. ISA = corr. temp. ÷ Indicada ÷ 4% × 10</span>
   <details class="lo" id="lo-050.02.01" data-lo="050.02.01">
     <summary><span class="lonum">050.02.01</span><span class="lotitle">Definition and measurement of wind</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 02 01 00</span><span class="loO2">Definition and measurement of wind</span></div><div class="loRef" data-noi18n>📄 ICAO Annex 3 · WMO No. 49 · <b>3 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-02-01-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.02.01.01</span><span class="loStmt">Definition and measurement</span><span class="loCnt">3 LOs</span></div><p class="loSyn">Viento: dirección de donde sopla (verdadera en informes, magnética en ATIS y torre) y velocidad a 10 m.</p></div>
+</div>
+
 
   <h3>Cómo se mide</h3>
   <p>El viento es un <span class="en">vector</span>: tiene <strong>dirección</strong> e <strong>intensidad</strong>.</p>
@@ -1458,6 +1533,12 @@ Desv. ISA = corr. temp. ÷ Indicada ÷ 4% × 10</span>
   <details class="lo" id="lo-050.02.02" data-lo="050.02.02">
     <summary><span class="lonum">050.02.02</span><span class="lotitle">Primary cause of wind</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 02 02 00</span><span class="loO2">Primary cause of wind</span></div><div class="loRef" data-noi18n>📄 ICAO Annex 3 · WMO No. 49 · <b>13 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-02-02-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.02.02.01</span><span class="loStmt">Primary cause of wind, pressure gradient, Coriolis force, gradient wind</span><span class="loCnt">7 LOs</span></div><p class="loSyn">Gradiente de presión, Coriolis y viento geostrófico y de gradiente.</p><ul class="loAns"><li>Viento geostrófico paralelo a las isobaras; con igual gradiente, más fuerte a menor latitud.</li></ul></div>
+<div class="loCard" id="lo4-050-02-02-02"><div class="loHd" data-noi18n><span class="loBadge">LO 050.02.02.02</span><span class="loStmt">Variation of wind in the friction layer</span><span class="loCnt">4 LOs</span></div><p class="loSyn">Fricción: en superficie el viento rola hacia las bajas y pierde fuerza.</p></div>
+<div class="loCard" id="lo4-050-02-02-03"><div class="loHd" data-noi18n><span class="loBadge">LO 050.02.02.03</span><span class="loStmt">Effects of convergence and divergence</span><span class="loCnt">2 LOs</span></div><p class="loSyn">Convergencia (ascenso) y divergencia (descenso).</p></div>
+</div>
+
 <div class="f0lab" data-lab="geo"></div>
   <h3>Las fuerzas que mueven el viento</h3>
 
@@ -1631,6 +1712,10 @@ Desv. ISA = corr. temp. ÷ Indicada ÷ 4% × 10</span>
   <details class="lo" id="lo-050.02.03" data-lo="050.02.03">
     <summary><span class="lonum">050.02.03</span><span class="lotitle">General global circulation</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 02 03 00</span><span class="loO2">General global circulation</span></div><div class="loRef" data-noi18n>📄 ICAO Annex 3 · WMO No. 49 · <b>3 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-02-03-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.02.03.01</span><span class="loStmt">General circulation around the globe</span><span class="loCnt">3 LOs</span></div><p class="loSyn">Circulación general: células de Hadley, Ferrel y polar; alisios y oestes.</p></div>
+</div>
+
   <h3>Circulación general del aire</h3>
   <p>Cada hemisferio tiene tres <span class="en">cells</span> (células) de circulación que llegan hasta la tropopausa, cada una en una masa de aire.</p>
 
@@ -1684,6 +1769,10 @@ Desv. ISA = corr. temp. ÷ Indicada ÷ 4% × 10</span>
   <details class="lo" id="lo-050.02.04" data-lo="050.02.04">
     <summary><span class="lonum">050.02.04</span><span class="lotitle">Local winds</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 02 04 00</span><span class="loO2">Local winds</span></div><div class="loRef" data-noi18n>📄 ICAO Annex 3 · WMO No. 49 · <b>5 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-02-04-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.02.04.01</span><span class="loStmt">Anabatic and katabatic winds, mountain and valley winds, Venturi effects, land and sea breezes</span><span class="loCnt">5 LOs</span></div><p class="loSyn">Vientos locales: anabático, catabático, brisas de mar y tierra, Venturi.</p></div>
+</div>
+
   <h3>Vientos locales</h3>
 
   <div class="diagram" id="diaLocal">
@@ -1803,6 +1892,10 @@ Desv. ISA = corr. temp. ÷ Indicada ÷ 4% × 10</span>
   <details class="lo" id="lo-050.02.05" data-lo="050.02.05">
     <summary><span class="lonum">050.02.05</span><span class="lotitle">Mountain waves (standing waves, lee waves)</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 02 05 00</span><span class="loO2">Mountain waves (standing waves, lee waves)</span></div><div class="loRef" data-noi18n>📄 ICAO Annex 3 · WMO No. 49 · <b>6 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-02-05-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.02.05.01</span><span class="loStmt">Origin and characteristics</span><span class="loCnt">6 LOs</span></div><p class="loSyn">Ondas de montaña: viento perpendicular, fuerte y estable arriba; rotores y nubes lenticulares.</p></div>
+</div>
+
   <h4>Ondas de montaña · las cifras que caen</h4>
   <ul>
     <li>Viento de <strong>más de 15 kt</strong> soplando a <strong>menos de 30° de la perpendicular</strong> a la cordillera.</li>
@@ -1818,6 +1911,12 @@ Desv. ISA = corr. temp. ÷ Indicada ÷ 4% × 10</span>
   <details class="lo" id="lo-050.02.06" data-lo="050.02.06">
     <summary><span class="lonum">050.02.06</span><span class="lotitle">Turbulence</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 02 06 00</span><span class="loO2">Turbulence</span></div><div class="loRef" data-noi18n>📄 ICAO Annex 3 · WMO No. 49 · <b>9 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-02-06-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.02.06.01</span><span class="loStmt">Description and types of turbulence</span><span class="loCnt">2 LOs</span></div><p class="loSyn">Tipos de turbulencia: mecánica, térmica, orográfica, frontal y CAT.</p></div>
+<div class="loCard" id="lo4-050-02-06-02"><div class="loHd" data-noi18n><span class="loBadge">LO 050.02.06.02</span><span class="loStmt">Formation and location of turbulence</span><span class="loCnt">2 LOs</span></div><p class="loSyn">Dónde se forma la turbulencia.</p></div>
+<div class="loCard" id="lo4-050-02-06-03"><div class="loHd" data-noi18n><span class="loBadge">LO 050.02.06.03</span><span class="loStmt">Clear-air turbulence (CAT) - description, cause and location</span><span class="loCnt">5 LOs</span></div><p class="loSyn">CAT: cizalladura en aire claro junto al jet, más en el lado frío (polar).</p></div>
+</div>
+
   <h4>Tipos por origen</h4>
   <div class="tablewrap">
     <table>
@@ -1836,9 +1935,16 @@ Desv. ISA = corr. temp. ÷ Indicada ÷ 4% × 10</span>
 </section>
 <section>
   <h2>050.03 · Thermodynamics <span class="wtag">3 preg. · 4 %</span></h2>
+<div class="loCh" data-ph="atpl"><div class="loCode" data-noi18n>050 03 00 00</div><div class="loTt"><div class="loOf" data-noi18n>THERMODYNAMICS</div><div class="loEsT">Termodinámica</div></div><div class="loMeta">3 preg. · 4 % · 33 LOs ATPL</div></div>
   <details class="lo atpl" id="lo-050.02.07" data-lo="050.02.07">
     <summary><span class="lonum">050.02.07</span><span class="lotitle">Jet streams</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 02 07 00</span><span class="loO2">Jet streams</span></div><div class="loRef" data-noi18n>📄 ICAO Annex 3 · WMO No. 49 · <b>6 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-02-07-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.02.07.01</span><span class="loStmt">Description</span><span class="loCnt">3 LOs</span></div><p class="loSyn">Jet: vientos ≥ 60 kt, de miles de km de largo, cientos de ancho y pocos km de espesor.</p></div>
+<div class="loCard" id="lo4-050-02-07-02"><div class="loHd" data-noi18n><span class="loBadge">LO 050.02.07.02</span><span class="loStmt">Formation and properties of jet streams</span><span class="loCnt">1 LO</span></div><p class="loSyn">Formación del jet por fuerte contraste térmico horizontal.</p></div>
+<div class="loCard" id="lo4-050-02-07-03"><div class="loHd" data-noi18n><span class="loBadge">LO 050.02.07.03</span><span class="loStmt">Location of jet streams and associated CAT areas</span><span class="loCnt">2 LOs</span></div><p class="loSyn">Posición del jet y zonas de CAT asociadas.</p></div>
+</div>
+
   <div class="atplbox" data-ph="ini"><b>ATPL · ampliación</b>
     <p>No se dio en la Fase Inicial. Montado desde los objetivos de aprendizaje de EASA, que es lo que se examina.</p></div>
   <p>Un <span class="en">jet stream</span> es una banda estrecha de viento muy fuerte justo bajo la tropopausa. Para que se llame jet, el núcleo tiene que alcanzar <b>60 kt</b> o más (en la carta SIGWX solo se dibujan los de 80 kt o más).</p>
@@ -1869,6 +1975,11 @@ Desv. ISA = corr. temp. ÷ Indicada ÷ 4% × 10</span>
   <details class="lo" id="lo-050.03.01" data-lo="050.03.01">
     <summary><span class="lonum">050.03.01</span><span class="lotitle">Humidity</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 03 01 00</span><span class="loO2">Humidity</span></div><div class="loRef" data-noi18n>📄 ICAO Annex 3 · WMO No. 49 · <b>10 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-03-01-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.03.01.01</span><span class="loStmt">Water vapour in the atmosphere</span><span class="loCnt">4 LOs</span></div><p class="loSyn">Vapor de agua: cantidad máxima según la temperatura.</p></div>
+<div class="loCard" id="lo4-050-03-01-03"><div class="loHd" data-noi18n><span class="loBadge">LO 050.03.01.03</span><span class="loStmt">Temperature/dew point, relative humidity</span><span class="loCnt">6 LOs</span></div><p class="loSyn">Temperatura, punto de rocío y humedad relativa.</p></div>
+</div>
+
 
   <h4>Humedad relativa</h4>
   <p>La <span class="en">humidity</span> es la cantidad de <strong>vapor de agua</strong> que hay en el aire. La <span class="en">relative humidity</span> (humedad relativa, RH) es un <strong>porcentaje</strong>: las moléculas de vapor que contiene una masa de aire frente a <strong>las máximas que podría contener a esa temperatura</strong>. Si de cuatro moléculas dos son de vapor, la RH es del 50 %.</p>
@@ -1929,6 +2040,10 @@ Desv. ISA = corr. temp. ÷ Indicada ÷ 4% × 10</span>
   <details class="lo" id="lo-050.03.02" data-lo="050.03.02">
     <summary><span class="lonum">050.03.02</span><span class="lotitle">Change of state of water</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 03 02 00</span><span class="loO2">Change of state of water</span></div><div class="loRef" data-noi18n>📄 ICAO Annex 3 · WMO No. 49 · <b>14 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-03-02-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.03.02.01</span><span class="loStmt">Condensation, evaporation, sublimation, freezing and melting, latent heat</span><span class="loCnt">14 LOs</span></div><p class="loSyn">Cambios de estado y calor latente: condensación y congelación lo liberan.</p></div>
+</div>
+
   <p>El agua está en la atmósfera en los tres estados y cambia de uno a otro sin parar. Cada cambio <b>absorbe o libera calor latente</b>, y eso es lo que mueve la energía de la atmósfera.</p>
   <div class="tablewrap"><table>
     <thead><tr><th>Cambio</th><th>Nombre</th><th>Calor</th></tr></thead>
@@ -1959,9 +2074,14 @@ Desv. ISA = corr. temp. ÷ Indicada ÷ 4% × 10</span>
 </section>
 <section>
   <h2>050.04 · Clouds and fog <span class="wtag">8 preg. · 10 %</span></h2>
+<div class="loCh" data-ph="atpl"><div class="loCode" data-noi18n>050 04 00 00</div><div class="loTt"><div class="loOf" data-noi18n>CLOUDS AND FOG</div><div class="loEsT">Nubes y niebla</div></div><div class="loMeta">8 preg. · 10 % · 36 LOs ATPL</div></div>
   <details class="lo" id="lo-050.03.03" data-lo="050.03.03">
     <summary><span class="lonum">050.03.03</span><span class="lotitle">Adiabatic processes</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 03 03 00</span><span class="loO2">Adiabatic processes</span></div><div class="loRef" data-noi18n>📄 ICAO Annex 3 · WMO No. 49 · <b>9 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-03-03-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.03.03.01</span><span class="loStmt">Adiabatic processes, stability of the atmosphere</span><span class="loCnt">9 LOs</span></div><p class="loSyn">Procesos adiabáticos y estabilidad: absoluta, condicional y absolutamente inestable.</p><ul class="loAns"><li>ELR &lt; SALR: estable · SALR &lt; ELR &lt; DALR: condicionalmente inestable · ELR &gt; DALR: absolutamente inestable.</li></ul></div>
+</div>
+
   <h4>Ascenso y subsidencia</h4>
   <div class="tablewrap" id="diaPrec">
     <table>
@@ -1995,6 +2115,13 @@ Desv. ISA = corr. temp. ÷ Indicada ÷ 4% × 10</span>
   <details class="lo" id="lo-050.04.01" data-lo="050.04.01">
     <summary><span class="lonum">050.04.01</span><span class="lotitle">Cloud formation and description</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 04 01 00</span><span class="loO2">Cloud formation and description</span></div><div class="loRef" data-noi18n>📄 WMO International Cloud Atlas · ICAO Annex 3 · <b>15 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-04-01-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.04.01.01</span><span class="loStmt">Cloud formation</span><span class="loCnt">4 LOs</span></div><p class="loSyn">Formación de nubes: ascenso y enfriamiento hasta saturación (5 mecanismos).</p></div>
+<div class="loCard" id="lo4-050-04-01-02"><div class="loHd" data-noi18n><span class="loBadge">LO 050.04.01.02</span><span class="loStmt">Cloud types and cloud classification</span><span class="loCnt">6 LOs</span></div><p class="loSyn">Diez géneros por pisos: altas (Ci, Cc, Cs), medias (Ac, As, Ns) y bajas (Sc, St, Cu, Cb).</p></div>
+<div class="loCard" id="lo4-050-04-01-03"><div class="loHd" data-noi18n><span class="loBadge">LO 050.04.01.03</span><span class="loStmt">Influence of inversions on cloud development</span><span class="loCnt">4 LOs</span></div><p class="loSyn">Las inversiones frenan el desarrollo vertical de las nubes.</p></div>
+<div class="loCard" id="lo4-050-04-01-04"><div class="loHd" data-noi18n><span class="loBadge">LO 050.04.01.04</span><span class="loStmt">Flying conditions in each cloud type</span><span class="loCnt">1 LO</span></div><p class="loSyn">Condiciones de vuelo en cada tipo de nube (turbulencia, hielo, visibilidad).</p></div>
+</div>
+
 <div class="f0lab" data-lab="lcl"></div>
   <h4>Las tres condiciones para que se forme una nube</h4>
   <div class="tablewrap">
@@ -2121,9 +2248,19 @@ Desv. ISA = corr. temp. ÷ Indicada ÷ 4% × 10</span>
 </section>
 <section>
   <h2>050.05 · Precipitation <span class="wtag">2 preg. · 2 %</span></h2>
+<div class="loCh" data-ph="atpl"><div class="loCode" data-noi18n>050 05 00 00</div><div class="loTt"><div class="loOf" data-noi18n>PRECIPITATION</div><div class="loEsT">Precipitación</div></div><div class="loMeta">2 preg. · 2 % · 12 LOs ATPL</div></div>
   <details class="lo" id="lo-050.04.02" data-lo="050.04.02">
     <summary><span class="lonum">050.04.02</span><span class="lotitle">Fog, mist, haze</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 04 02 00</span><span class="loO2">Fog, mist, haze</span></div><div class="loRef" data-noi18n>📄 ICAO Annex 3 · WMO No. 49 · <b>21 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-04-02-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.04.02.01</span><span class="loStmt">General aspects</span><span class="loCnt">5 LOs</span></div><p class="loSyn">Niebla: visibilidad &lt; 1000 m; neblina ≥ 1000 m con humedad alta; calima: partículas secas.</p></div>
+<div class="loCard" id="lo4-050-04-02-02"><div class="loHd" data-noi18n><span class="loBadge">LO 050.04.02.02</span><span class="loStmt">Radiation fog</span><span class="loCnt">3 LOs</span></div><p class="loSyn">Niebla de radiación: noche despejada, viento flojo (2–8 kt) y aire húmedo, sobre tierra.</p></div>
+<div class="loCard" id="lo4-050-04-02-03"><div class="loHd" data-noi18n><span class="loBadge">LO 050.04.02.03</span><span class="loStmt">Advection fog</span><span class="loCnt">4 LOs</span></div><p class="loSyn">Niebla de advección: aire cálido y húmedo sobre superficie fría; persiste con viento.</p></div>
+<div class="loCard" id="lo4-050-04-02-04"><div class="loHd" data-noi18n><span class="loBadge">LO 050.04.02.04</span><span class="loStmt">Sea smoke</span><span class="loCnt">3 LOs</span></div><p class="loSyn">Humo de mar (steam fog): aire muy frío sobre agua más cálida.</p></div>
+<div class="loCard" id="lo4-050-04-02-05"><div class="loHd" data-noi18n><span class="loBadge">LO 050.04.02.05</span><span class="loStmt">Frontal fog</span><span class="loCnt">3 LOs</span></div><p class="loSyn">Niebla frontal: lluvia cálida que se evapora en el aire frío delante del frente cálido.</p></div>
+<div class="loCard" id="lo4-050-04-02-06"><div class="loHd" data-noi18n><span class="loBadge">LO 050.04.02.06</span><span class="loStmt">Orographic fog (hill fog)</span><span class="loCnt">3 LOs</span></div><p class="loSyn">Niebla orográfica: aire húmedo forzado a subir una ladera.</p></div>
+</div>
+
   <h4>Dos mecanismos, cinco tipos</h4>
   <p>La forma de ordenarlos: una niebla se forma <strong>enfriando el aire</strong> hasta su punto de rocío, o bien <strong>añadiéndole agua</strong> hasta saturarlo.</p>
   <div class="tablewrap">
@@ -2169,6 +2306,10 @@ Desv. ISA = corr. temp. ÷ Indicada ÷ 4% × 10</span>
   <details class="lo" id="lo-050.05.01" data-lo="050.05.01">
     <summary><span class="lonum">050.05.01</span><span class="lotitle">Development of precipitation</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 05 01 00</span><span class="loO2">Development of precipitation</span></div><div class="loRef" data-noi18n>📄 ICAO Annex 3 · WMO No. 49 · <b>4 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-05-01-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.05.01.01</span><span class="loStmt">Process of development of precipitation</span><span class="loCnt">4 LOs</span></div><p class="loSyn">Precipitación: Bergeron-Findeisen (cristales de hielo) y coalescencia (nubes cálidas).</p></div>
+</div>
+
   <p class="sec-label" id="diaIce">030.11</p>
   <div class="axiom">
     <span class="k">Definición exacta</span>
@@ -2192,9 +2333,14 @@ Desv. ISA = corr. temp. ÷ Indicada ÷ 4% × 10</span>
 </section>
 <section>
   <h2>050.06 · Air masses and fronts <span class="wtag">7 preg. · 8 %</span></h2>
+<div class="loCh" data-ph="atpl"><div class="loCode" data-noi18n>050 06 00 00</div><div class="loTt"><div class="loOf" data-noi18n>AIR MASSES AND FRONTS</div><div class="loEsT">Masas de aire y frentes</div></div><div class="loMeta">7 preg. · 8 % · 46 LOs ATPL</div></div>
   <details class="lo" id="lo-050.05.02" data-lo="050.05.02">
     <summary><span class="lonum">050.05.02</span><span class="lotitle">Types of precipitation</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 05 02 00</span><span class="loO2">Types of precipitation</span></div><div class="loRef" data-noi18n>📄 ICAO Annex 3 · WMO No. 49 · <b>8 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-05-02-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.05.02.01</span><span class="loStmt">Types of precipitation, relationship with cloud types</span><span class="loCnt">8 LOs</span></div><p class="loSyn">Tipos de precipitación y su relación con las nubes: lluvia, llovizna, chubascos, granizo, nieve.</p><ul class="loAns"><li>Llovizna: St · chubascos: Cu y Cb · granizo: Cb · lluvia continua: Ns.</li></ul></div>
+</div>
+
   <h4>Tipos de precipitación y abreviaturas</h4>
   <p>Hay que saberse el nombre en inglés y la abreviatura, no los detalles.</p>
   <div class="tablewrap">
@@ -2225,6 +2371,11 @@ Desv. ISA = corr. temp. ÷ Indicada ÷ 4% × 10</span>
   <details class="lo" id="lo-050.06.01" data-lo="050.06.01">
     <summary><span class="lonum">050.06.01</span><span class="lotitle">Air masses</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 06 01 00</span><span class="loO2">Air masses</span></div><div class="loRef" data-noi18n>📄 ICAO Annex 3 · WMO No. 49 · <b>12 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-06-01-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.06.01.01</span><span class="loStmt">Description, classification and source regions of air masses</span><span class="loCnt">7 LOs</span></div><p class="loSyn">Masas de aire: polar, tropical, ártica; marítima o continental; regiones de origen.</p></div>
+<div class="loCard" id="lo4-050-06-01-02"><div class="loHd" data-noi18n><span class="loBadge">LO 050.06.01.02</span><span class="loStmt">Modifications of air masses</span><span class="loCnt">5 LOs</span></div><p class="loSyn">Modificación: calentada desde abajo → inestable; enfriada desde abajo → estable.</p></div>
+</div>
+
 
   <h4>Masas de aire</h4>
   <p>Una masa de aire es un <strong>gran volumen de aire</strong> con temperatura y humedad más o menos constantes en la horizontal. Adquiere esas propiedades al quedarse parada sobre una superficie uniforme, que siempre es una <strong>zona de altas presiones</strong>. Por eso <strong>en origen toda masa de aire es estable</strong>.</p>
@@ -2244,9 +2395,22 @@ Desv. ISA = corr. temp. ÷ Indicada ÷ 4% × 10</span>
 </section>
 <section>
   <h2>050.07 · Pressure systems <span class="wtag">6 preg. · 7 %</span></h2>
+<div class="loCh" data-ph="atpl"><div class="loCode" data-noi18n>050 07 00 00</div><div class="loTt"><div class="loOf" data-noi18n>PRESSURE SYSTEMS</div><div class="loEsT">Sistemas de presión</div></div><div class="loMeta">6 preg. · 7 % · 22 LOs ATPL</div></div>
   <details class="lo" id="lo-050.06.02" data-lo="050.06.02">
     <summary><span class="lonum">050.06.02</span><span class="lotitle">Fronts</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 06 02 00</span><span class="loO2">Fronts</span></div><div class="loRef" data-noi18n>📄 ICAO Annex 3 · WMO No. 49 · <b>34 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-06-02-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.06.02.01</span><span class="loStmt">General aspects</span><span class="loCnt">4 LOs</span></div><p class="loSyn">Frentes: límite entre masas de aire; pendientes y símbolos.</p></div>
+<div class="loCard" id="lo4-050-06-02-02"><div class="loHd" data-noi18n><span class="loBadge">LO 050.06.02.02</span><span class="loStmt">Warm front, associated clouds and weather</span><span class="loCnt">5 LOs</span></div><p class="loSyn">Frente cálido: pendiente suave (≈ 1:150), Ci → Cs → As → Ns, lluvia continua delante.</p></div>
+<div class="loCard" id="lo4-050-06-02-03"><div class="loHd" data-noi18n><span class="loBadge">LO 050.06.02.03</span><span class="loStmt">Cold front, associated clouds and weather</span><span class="loCnt">5 LOs</span></div><p class="loSyn">Frente frío: pendiente más fuerte (≈ 1:50 a 1:100), Cb y chubascos en el frente, rolada del viento.</p></div>
+<div class="loCard" id="lo4-050-06-02-04"><div class="loHd" data-noi18n><span class="loBadge">LO 050.06.02.04</span><span class="loStmt">Warm sector, associated clouds and weather</span><span class="loCnt">4 LOs</span></div><p class="loSyn">Sector cálido: St/Sc, llovizna, visibilidad mala.</p></div>
+<div class="loCard" id="lo4-050-06-02-05"><div class="loHd" data-noi18n><span class="loBadge">LO 050.06.02.05</span><span class="loStmt">Weather behind the cold front</span><span class="loCnt">2 LOs</span></div><p class="loSyn">Detrás del frente frío: aire frío inestable, Cu y chubascos, buena visibilidad.</p></div>
+<div class="loCard" id="lo4-050-06-02-06"><div class="loHd" data-noi18n><span class="loBadge">LO 050.06.02.06</span><span class="loStmt">Occlusions, associated clouds and weather</span><span class="loCnt">6 LOs</span></div><p class="loSyn">Oclusiones cálida y fría.</p></div>
+<div class="loCard" id="lo4-050-06-02-07"><div class="loHd" data-noi18n><span class="loBadge">LO 050.06.02.07</span><span class="loStmt">Stationary front, associated clouds and weather</span><span class="loCnt">2 LOs</span></div><p class="loSyn">Frente estacionario.</p></div>
+<div class="loCard" id="lo4-050-06-02-08"><div class="loHd" data-noi18n><span class="loBadge">LO 050.06.02.08</span><span class="loStmt">Movement of fronts and pressure systems, life cycle</span><span class="loCnt">5 LOs</span></div><p class="loSyn">Movimiento de frentes y ciclo de vida de la borrasca.</p></div>
+<div class="loCard" id="lo4-050-06-02-09"><div class="loHd" data-noi18n><span class="loBadge">LO 050.06.02.09</span><span class="loStmt">Changes of meteorological elements at a frontal wave</span><span class="loCnt">1 LO</span></div><p class="loSyn">Cambios de presión, temperatura, viento y punto de rocío al pasar los frentes.</p></div>
+</div>
+
 <div class="f0lab" data-lab="front"></div>
   <h4>Qué es un frente</h4>
   <p>Superficie de separación entre <strong>dos masas de aire de distinta temperatura</strong>. No se mezclan: el aire cálido, menos denso, <strong>siempre acaba por encima</strong> del frío. Todos los frentes tienen <strong>pendiente</strong>, así que en altura el frente está por delante de su posición en superficie. Se mueven con el viento y se dibujan en los mapas sinópticos.</p>
@@ -2300,6 +2464,10 @@ Desv. ISA = corr. temp. ÷ Indicada ÷ 4% × 10</span>
   <details class="lo" id="lo-050.07.01" data-lo="050.07.01">
     <summary><span class="lonum">050.07.01</span><span class="lotitle">The principal pressure areas</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 07 01 00</span><span class="loO2">The principal pressure areas</span></div><div class="loRef" data-noi18n>📄 ICAO Annex 3 · WMO No. 49 · <b>3 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-07-01-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.07.01.01</span><span class="loStmt">Location of the principal pressure areas</span><span class="loCnt">3 LOs</span></div><p class="loSyn">Áreas de presión principales: subtropicales altas, bajas ecuatorial y subpolar.</p></div>
+</div>
+
   <p class="sec-label" id="diaSist">030.9</p>
   <ul>
     <li><span class="en">Isobars</span> (isobaras): líneas que unen puntos de <strong>igual presión</strong>. <strong>Muy juntas = mucho viento</strong> y sistemas fuertes.</li>
@@ -2328,6 +2496,10 @@ Desv. ISA = corr. temp. ÷ Indicada ÷ 4% × 10</span>
   <details class="lo" id="lo-050.07.02" data-lo="050.07.02">
     <summary><span class="lonum">050.07.02</span><span class="lotitle">Anticyclone</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 07 02 00</span><span class="loO2">Anticyclone</span></div><div class="loRef" data-noi18n>📄 ICAO Annex 3 · WMO No. 49 · <b>8 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-07-02-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.07.02.01</span><span class="loStmt">Anticyclones, types, general properties, cold and warm anticyclones, ridges and subsidence</span><span class="loCnt">8 LOs</span></div><p class="loSyn">Anticiclones fríos y cálidos, dorsales y subsidencia.</p></div>
+</div>
+
   <p>Anticiclón (<span class="en">high</span>, H): el aire <b>divierge</b> en superficie y <b>desciende</b> (<span class="en">subsidence</span>). Al bajar se comprime, se calienta, baja la humedad relativa y las nubes se deshacen: buen tiempo.</p>
   <ul>
     <li>En el HN el aire gira en sentido <b>horario</b> alrededor de la alta; en el HS, antihorario.</li>
@@ -2344,6 +2516,10 @@ Desv. ISA = corr. temp. ÷ Indicada ÷ 4% × 10</span>
   <details class="lo" id="lo-050.07.03" data-lo="050.07.03">
     <summary><span class="lonum">050.07.03</span><span class="lotitle">Non-frontal depressions</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 07 03 00</span><span class="loO2">Non-frontal depressions</span></div><div class="loRef" data-noi18n>📄 ICAO Annex 3 · WMO No. 49 · <b>3 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-07-03-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.07.03.01</span><span class="loStmt">Thermal, orographic, polar and secondary depressions; troughs</span><span class="loCnt">3 LOs</span></div><p class="loSyn">Bajas térmicas, orográficas, polares y secundarias; vaguadas.</p></div>
+</div>
+
   <p>Depresión (<span class="en">low</span>, L): el aire <b>converge</b> en superficie y <b>asciende</b>. Al subir se expande, se enfría, satura y forma nubes: mal tiempo.</p>
   <ul>
     <li>En el HN el aire gira <b>antihorario</b> y hacia dentro; en el HS, horario.</li>
@@ -2358,9 +2534,15 @@ Desv. ISA = corr. temp. ÷ Indicada ÷ 4% × 10</span>
 </section>
 <section>
   <h2>050.08 · Climatology <span class="wtag">8 preg. · 10 %</span></h2>
+<div class="loCh" data-ph="atpl"><div class="loCode" data-noi18n>050 08 00 00</div><div class="loTt"><div class="loOf" data-noi18n>CLIMATOLOGY</div><div class="loEsT">Climatología</div></div><div class="loMeta">8 preg. · 10 % · 37 LOs ATPL</div></div>
   <details class="lo atpl" id="lo-050.07.04" data-lo="050.07.04">
     <summary><span class="lonum">050.07.04</span><span class="lotitle">Tropical revolving storms</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 07 04 00</span><span class="loO2">Tropical revolving storms</span></div><div class="loRef" data-noi18n>📄 ICAO Annex 3 · WMO No. 49 · <b>8 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-07-04-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.07.04.01</span><span class="loStmt">Characteristics of tropical revolving storms</span><span class="loCnt">6 LOs</span></div><p class="loSyn">Ciclones tropicales: agua ≥ 26–27 °C, a más de 5° del ecuador, ojo en calma.</p></div>
+<div class="loCard" id="lo4-050-07-04-02"><div class="loHd" data-noi18n><span class="loBadge">LO 050.07.04.02</span><span class="loStmt">Origin and local names, location and period of occurrence</span><span class="loCnt">2 LOs</span></div><p class="loSyn">Nombres locales y épocas: huracán, tifón, ciclón, willy-willy.</p></div>
+</div>
+
   <div class="atplbox" data-ph="ini"><b>ATPL · ampliación</b>
     <p>Capítulo que no se dio en la Fase Inicial y con peso real en el examen. Recreado desde los LO de EASA.</p></div>
   <p><b>Ciclón tropical</b> (<span class="en">tropical revolving storm</span>): la borrasca más profunda que existe. Según la zona se llama huracán (Atlántico y Pacífico este), tifón (Pacífico oeste) o ciclón (Índico).</p>
@@ -2385,6 +2567,11 @@ Desv. ISA = corr. temp. ÷ Indicada ÷ 4% × 10</span>
   <details class="lo atpl" id="lo-050.08.01" data-lo="050.08.01">
     <summary><span class="lonum">050.08.01</span><span class="lotitle">Climatic zones</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 08 01 00</span><span class="loO2">Climatic zones</span></div><div class="loRef" data-noi18n>📄 ICAO Annex 3 · WMO No. 49 · <b>4 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-08-01-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.08.01.01</span><span class="loStmt">General circulation in the troposphere and lower stratosphere</span><span class="loCnt">1 LO</span></div><p class="loSyn">Circulación general en la troposfera y baja estratosfera.</p></div>
+<div class="loCard" id="lo4-050-08-01-02"><div class="loHd" data-noi18n><span class="loBadge">LO 050.08.01.02</span><span class="loStmt">Climatic classification</span><span class="loCnt">3 LOs</span></div><p class="loSyn">Clasificación climática (Köppen).</p></div>
+</div>
+
   <div class="atplbox" data-ph="ini"><b>ATPL · ampliación</b>
     <p>Todo el capítulo 050.08 (8 preguntas, casi un 10 %) se quedó fuera de la Fase Inicial. Esto es lo que piden los LO.</p></div>
   <p>Clasificación por latitud y por continentalidad:</p>
@@ -2410,6 +2597,14 @@ Desv. ISA = corr. temp. ÷ Indicada ÷ 4% × 10</span>
   <details class="lo atpl" id="lo-050.08.02" data-lo="050.08.02">
     <summary><span class="lonum">050.08.02</span><span class="lotitle">Tropical climatology</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 08 02 00</span><span class="loO2">Tropical climatology</span></div><div class="loRef" data-noi18n>📄 ICAO Annex 3 · WMO No. 49 · <b>22 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-08-02-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.08.02.01</span><span class="loStmt">Cause and development of tropical showers and thunderstorms: humidity, temperature, tropopause</span><span class="loCnt">4 LOs</span></div><p class="loSyn">Chubascos y tormentas tropicales: humedad, temperatura y tropopausa alta.</p></div>
+<div class="loCard" id="lo4-050-08-02-02"><div class="loHd" data-noi18n><span class="loBadge">LO 050.08.02.02</span><span class="loStmt">Seasonal variations of weather and wind, typical synoptic situations</span><span class="loCnt">4 LOs</span></div><p class="loSyn">Variaciones estacionales de tiempo y viento en los trópicos.</p></div>
+<div class="loCard" id="lo4-050-08-02-03"><div class="loHd" data-noi18n><span class="loBadge">LO 050.08.02.03</span><span class="loStmt">Intertropical Convergence Zone (ITCZ), weather in the ITCZ, general seasonal movement</span><span class="loCnt">4 LOs</span></div><p class="loSyn">ITCZ: convergencia de alisios, Cb; se mueve con el sol (más al norte en julio).</p></div>
+<div class="loCard" id="lo4-050-08-02-04"><div class="loHd" data-noi18n><span class="loBadge">LO 050.08.02.04</span><span class="loStmt">Monsoon, sandstorms, cold-air outbreaks</span><span class="loCnt">9 LOs</span></div><p class="loSyn">Monzones, tormentas de arena y entradas de aire frío.</p></div>
+<div class="loCard" id="lo4-050-08-02-05"><div class="loHd" data-noi18n><span class="loBadge">LO 050.08.02.05</span><span class="loStmt">Easterly waves</span><span class="loCnt">1 LO</span></div><p class="loSyn">Ondas del este.</p></div>
+</div>
+
   <div class="atplbox"><b>ATPL · ampliación</b>
     <p>El subcapítulo más pesado de Climatología: 22 objetivos de aprendizaje de los 37 del capítulo.</p></div>
   <h4>La ITCZ</h4>
@@ -2437,6 +2632,12 @@ Desv. ISA = corr. temp. ÷ Indicada ÷ 4% × 10</span>
   <details class="lo atpl" id="lo-050.08.03" data-lo="050.08.03">
     <summary><span class="lonum">050.08.03</span><span class="lotitle">Typical weather situations in the mid-latitudes</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 08 03 00</span><span class="loO2">Typical weather situations in the mid-latitudes</span></div><div class="loRef" data-noi18n>📄 ICAO Annex 3 · WMO No. 49 · <b>7 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-08-03-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.08.03.01</span><span class="loStmt">Westerly situation (westerlies)</span><span class="loCnt">1 LO</span></div><p class="loSyn">Situación de oestes en latitudes medias.</p></div>
+<div class="loCard" id="lo4-050-08-03-02"><div class="loHd" data-noi18n><span class="loBadge">LO 050.08.03.02</span><span class="loStmt">High-pressure area</span><span class="loCnt">2 LOs</span></div><p class="loSyn">Situación anticiclónica.</p></div>
+<div class="loCard" id="lo4-050-08-03-04"><div class="loHd" data-noi18n><span class="loBadge">LO 050.08.03.04</span><span class="loStmt">Cold-air drop</span><span class="loCnt">4 LOs</span></div><p class="loSyn">Gota fría: baja fría aislada en altura, inestabilidad y tormentas.</p></div>
+</div>
+
   <div class="atplbox"><b>ATPL · ampliación</b></div>
   <p>Las latitudes medias viven en el <b>flujo del oeste</b> del frente polar: borrascas y frentes que pasan uno detrás de otro, con tiempo que cambia cada pocos días.</p>
   <ul>
@@ -2451,9 +2652,15 @@ Desv. ISA = corr. temp. ÷ Indicada ÷ 4% × 10</span>
 </section>
 <section>
   <h2>050.09 · Flight hazards <span class="wtag">14 preg. · 17 %</span></h2>
+<div class="loCh" data-ph="atpl"><div class="loCode" data-noi18n>050 09 00 00</div><div class="loTt"><div class="loOf" data-noi18n>FLIGHT HAZARDS</div><div class="loEsT">Peligros para el vuelo</div></div><div class="loMeta">14 preg. · 17 % · 92 LOs ATPL</div></div>
   <details class="lo atpl" id="lo-050.08.04" data-lo="050.08.04">
     <summary><span class="lonum">050.08.04</span><span class="lotitle">Local winds and associated weather</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 08 04 00</span><span class="loO2">Local winds and associated weather</span></div><div class="loRef" data-noi18n>📄 ICAO Annex 3 · WMO No. 49 · <b>4 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-08-04-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.08.04.01</span><span class="loStmt">Foehn, Mistral, Bora</span><span class="loCnt">3 LOs</span></div><p class="loSyn">Föhn, Mistral y Bora.</p></div>
+<div class="loCard" id="lo4-050-08-04-02"><div class="loHd" data-noi18n><span class="loBadge">LO 050.08.04.02</span><span class="loStmt">Harmattan</span><span class="loCnt">1 LO</span></div><p class="loSyn">Harmattan: viento seco y polvoriento del NE en África occidental.</p></div>
+</div>
+
   <div class="atplbox"><b>ATPL · ampliación</b>
     <p>Las brisas, el Foehn y los vientos de ladera están en 050.02.04. Lo que falta son los vientos locales <b>con nombre propio</b>, que es lo que pregunta este subcapítulo.</p></div>
   <div class="tablewrap"><table>
@@ -2476,6 +2683,13 @@ Desv. ISA = corr. temp. ÷ Indicada ÷ 4% × 10</span>
   <details class="lo" id="lo-050.09.01" data-lo="050.09.01">
     <summary><span class="lonum">050.09.01</span><span class="lotitle">Icing</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 09 01 00</span><span class="loO2">Icing</span></div><div class="loRef" data-noi18n>📄 ICAO Annex 3 · WMO No. 49 · <b>36 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-09-01-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.09.01.01</span><span class="loStmt">Conditions for ice accretion</span><span class="loCnt">12 LOs</span></div><p class="loSyn">Condiciones de engelamiento: agua subfundida, entre 0 y −40 °C.</p></div>
+<div class="loCard" id="lo4-050-09-01-02"><div class="loHd" data-noi18n><span class="loBadge">LO 050.09.01.02</span><span class="loStmt">Types of ice accretion</span><span class="loCnt">14 LOs</span></div><p class="loSyn">Tipos: hielo claro (gotas grandes, temperaturas cercanas a 0 °C), escarcha (gotas pequeñas, más frío), mixto y lluvia engelante.</p></div>
+<div class="loCard" id="lo4-050-09-01-03"><div class="loHd" data-noi18n><span class="loBadge">LO 050.09.01.03</span><span class="loStmt">Hazards of ice accretion, avoidance</span><span class="loCnt">5 LOs</span></div><p class="loSyn">Peligros del hielo y cómo evitarlo.</p></div>
+<div class="loCard" id="lo4-050-09-01-04"><div class="loHd" data-noi18n><span class="loBadge">LO 050.09.01.04</span><span class="loStmt">Ice crystal icing</span><span class="loCnt">5 LOs</span></div><p class="loSyn">Engelamiento por cristales de hielo en motores a gran altura cerca de convección.</p></div>
+</div>
+
   <h3>Lluvia engelante y los dos tipos de hielo</h3>
   <p>La <span class="en">freezing rain</span> está hecha de <span class="en">supercooled water</span>: agua todavía <strong>líquida por debajo de cero grados</strong> que se congela al golpear el avión. Es peligrosa porque <strong>modifica el perfil alar</strong>. Hay que preocuparse en zonas húmedas, con nube o precipitación a la vista, entre <strong>0 y −45 °C</strong>.</p>
 
@@ -2500,6 +2714,11 @@ Desv. ISA = corr. temp. ÷ Indicada ÷ 4% × 10</span>
   <details class="lo" id="lo-050.09.02" data-lo="050.09.02">
     <summary><span class="lonum">050.09.02</span><span class="lotitle">Turbulence</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 09 02 00</span><span class="loO2">Turbulence</span></div><div class="loRef" data-noi18n>📄 ICAO Annex 3 · WMO No. 49 · <b>7 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-09-02-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.09.02.01</span><span class="loStmt">Effects on flight, avoidance</span><span class="loCnt">5 LOs</span></div><p class="loSyn">Efectos de la turbulencia en el vuelo y cómo evitarla.</p></div>
+<div class="loCard" id="lo4-050-09-02-02"><div class="loHd" data-noi18n><span class="loBadge">LO 050.09.02.02</span><span class="loStmt">Clear-air turbulence (CAT): effects on flight, avoidance</span><span class="loCnt">2 LOs</span></div><p class="loSyn">CAT: efectos y cómo evitarla (cambiar de nivel, salir del jet).</p></div>
+</div>
+
   <p>Turbulencia es el flujo de aire normal al que se le añaden <strong>remolinos</strong> (<span class="en">eddies</span>) en movimiento: corrientes circulares de aire. Una <span class="en">wind gust</span> (racha) es un aumento breve y repentino de la intensidad del viento.</p>
   <h4>Categorías</h4>
   <div class="tablewrap">
@@ -2518,6 +2737,12 @@ Desv. ISA = corr. temp. ÷ Indicada ÷ 4% × 10</span>
   <details class="lo" id="lo-050.09.03" data-lo="050.09.03">
     <summary><span class="lonum">050.09.03</span><span class="lotitle">Wind shear</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 09 03 00</span><span class="loO2">Wind shear</span></div><div class="loRef" data-noi18n>📄 ICAO Annex 3 · WMO No. 49 · <b>5 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-09-03-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.09.03.01</span><span class="loStmt">Definition of wind shear</span><span class="loCnt">2 LOs</span></div><p class="loSyn">Cizalladura: cambio de viento en dirección o velocidad con la distancia.</p></div>
+<div class="loCard" id="lo4-050-09-03-02"><div class="loHd" data-noi18n><span class="loBadge">LO 050.09.03.02</span><span class="loStmt">Weather conditions for wind shear</span><span class="loCnt">1 LO</span></div><p class="loSyn">Condiciones meteorológicas de la cizalladura.</p></div>
+<div class="loCard" id="lo4-050-09-03-03"><div class="loHd" data-noi18n><span class="loBadge">LO 050.09.03.03</span><span class="loStmt">Effects on flight, avoidance</span><span class="loCnt">2 LOs</span></div><p class="loSyn">Efectos en el vuelo y cómo evitarla.</p></div>
+</div>
+
   <p><b>Cizalladura</b> (<span class="en">wind shear</span>): cambio de velocidad y/o dirección del viento en una distancia corta, vertical u horizontal. No es turbulencia: es un cambio de viento, y lo que mata es el salto brusco de IAS.</p>
   <ul>
     <li><b>Microburst</b>: descendente violenta que al llegar al suelo se abre en todas direcciones. Primero viento en cara (la IAS sube y el avión tiende a subir), luego descendente, luego viento en cola: la IAS se desploma y el avión se hunde.</li>
@@ -2532,6 +2757,14 @@ Desv. ISA = corr. temp. ÷ Indicada ÷ 4% × 10</span>
   <details class="lo" id="lo-050.09.04" data-lo="050.09.04">
     <summary><span class="lonum">050.09.04</span><span class="lotitle">Thunderstorms</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 09 04 00</span><span class="loO2">Thunderstorms</span></div><div class="loRef" data-noi18n>📄 ICAO Annex 3 · WMO No. 49 · <b>19 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-09-04-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.09.04.01</span><span class="loStmt">Conditions for and process of development, forecast, location, type specification</span><span class="loCnt">2 LOs</span></div><p class="loSyn">Tormentas: humedad, inestabilidad y disparador; tipos de tormenta.</p></div>
+<div class="loCard" id="lo4-050-09-04-02"><div class="loHd" data-noi18n><span class="loBadge">LO 050.09.04.02</span><span class="loStmt">Structure of thunderstorms, life cycle</span><span class="loCnt">4 LOs</span></div><p class="loSyn">Ciclo de vida: cúmulo (ascendencias), madurez (ascendencias y descendencias, precipitación) y disipación.</p></div>
+<div class="loCard" id="lo4-050-09-04-03"><div class="loHd" data-noi18n><span class="loBadge">LO 050.09.04.03</span><span class="loStmt">Electrical discharges</span><span class="loCnt">5 LOs</span></div><p class="loSyn">Descargas eléctricas y rayos.</p></div>
+<div class="loCard" id="lo4-050-09-04-04"><div class="loHd" data-noi18n><span class="loBadge">LO 050.09.04.04</span><span class="loStmt">Development and effects of downbursts</span><span class="loCnt">6 LOs</span></div><p class="loSyn">Reventones: la microrráfaga mide ≤ 4 km y dura poco (unos 5 min, rara vez más de 15).</p></div>
+<div class="loCard" id="lo4-050-09-04-05"><div class="loHd" data-noi18n><span class="loBadge">LO 050.09.04.05</span><span class="loStmt">Thunderstorm avoidance</span><span class="loCnt">2 LOs</span></div><p class="loSyn">Evitar tormentas: rodear por barlovento y lejos de los ecos fuertes.</p></div>
+</div>
+
   <h4>Las tres condiciones</h4>
   <p>Para que se forme un cumulonimbus hacen falta las tres a la vez: <strong>masa de aire inestable</strong>, <strong>humedad abundante</strong> y un <strong>disparo</strong> que inicie el ascenso (una vaguada, un frente, el calentamiento del suelo o el relieve).</p>
 
@@ -2575,6 +2808,10 @@ Desv. ISA = corr. temp. ÷ Indicada ÷ 4% × 10</span>
   <details class="lo atpl" id="lo-050.09.05" data-lo="050.09.05">
     <summary><span class="lonum">050.09.05</span><span class="lotitle">Tornadoes</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 09 05 00</span><span class="loO2">Tornadoes</span></div><div class="loRef" data-noi18n>📄 ICAO Annex 3 · WMO No. 49 · <b>5 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-09-05-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.09.05.01</span><span class="loStmt">Properties and occurrence</span><span class="loCnt">5 LOs</span></div><p class="loSyn">Tornados: propiedades y dónde se dan.</p></div>
+</div>
+
   <div class="atplbox"><b>ATPL · ampliación</b></div>
   <p><b>Tornado</b>: columna de aire en rotación violenta que une la base del cumulonimbo con el suelo.</p>
   <ul>
@@ -2589,6 +2826,10 @@ Desv. ISA = corr. temp. ÷ Indicada ÷ 4% × 10</span>
   <details class="lo" id="lo-050.09.06" data-lo="050.09.06">
     <summary><span class="lonum">050.09.06</span><span class="lotitle">Inversions</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 09 06 00</span><span class="loO2">Inversions</span></div><div class="loRef" data-noi18n>📄 ICAO Annex 3 · WMO No. 49 · <b>1 LO ATPL</b></div>
+<div class="loCard" id="lo4-050-09-06-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.09.06.01</span><span class="loStmt">Influence on aircraft performance</span><span class="loCnt">1 LO</span></div><p class="loSyn">Inversiones y prestaciones del avión.</p></div>
+</div>
+
   <p>Una <b>inversión</b> es una capa donde la temperatura <b>SUBE</b> con la altura, al contrario de lo normal. Es la situación más estable que existe.</p>
   <ul>
     <li><b>Causas:</b> radiación nocturna (inversión de superficie), subsidencia anticiclónica (inversión en altura), advección de aire cálido sobre superficie fría, y los frentes.</li>
@@ -2603,6 +2844,10 @@ Desv. ISA = corr. temp. ÷ Indicada ÷ 4% × 10</span>
   <details class="lo atpl" id="lo-050.09.07" data-lo="050.09.07">
     <summary><span class="lonum">050.09.07</span><span class="lotitle">Stratospheric conditions</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 09 07 00</span><span class="loO2">Stratospheric conditions</span></div><div class="loRef" data-noi18n>📄 ICAO Annex 3 · WMO No. 49 · <b>2 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-09-07-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.09.07.01</span><span class="loStmt">Influence on aircraft performance</span><span class="loCnt">2 LOs</span></div><p class="loSyn">Condiciones estratosféricas: ozono y radiación.</p></div>
+</div>
+
   <div class="atplbox"><b>ATPL · ampliación</b></div>
   <ul>
     <li>En la estratosfera la temperatura <b>sube</b> con la altura (ozono absorbiendo UV): capa muy <b>estable</b> y prácticamente <b>sin vapor de agua</b>. Vuelo liso, sin nubes ni engelamiento.</li>
@@ -2617,6 +2862,12 @@ Desv. ISA = corr. temp. ÷ Indicada ÷ 4% × 10</span>
   <details class="lo" id="lo-050.09.08" data-lo="050.09.08">
     <summary><span class="lonum">050.09.08</span><span class="lotitle">Hazards in mountainous areas</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 09 08 00</span><span class="loO2">Hazards in mountainous areas</span></div><div class="loRef" data-noi18n>📄 ICAO Annex 3 · WMO No. 49 · <b>7 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-09-08-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.09.08.01</span><span class="loStmt">Influence of terrain on clouds and precipitation, frontal passage</span><span class="loCnt">1 LO</span></div><p class="loSyn">Influencia del terreno en nubes y precipitación; paso de frentes.</p></div>
+<div class="loCard" id="lo4-050-09-08-02"><div class="loHd" data-noi18n><span class="loBadge">LO 050.09.08.02</span><span class="loStmt">Vertical movements, mountain waves, wind shear, turbulence, ice accretion</span><span class="loCnt">3 LOs</span></div><p class="loSyn">Montaña: movimientos verticales, ondas, cizalladura, turbulencia y hielo.</p></div>
+<div class="loCard" id="lo4-050-09-08-03"><div class="loHd" data-noi18n><span class="loBadge">LO 050.09.08.03</span><span class="loStmt">Development and effect of valley inversions</span><span class="loCnt">3 LOs</span></div><p class="loSyn">Inversiones de valle: aire frío estancado, niebla y contaminación.</p></div>
+</div>
+
   <p>Las ondas de montaña y el rotor están en 050.02.05. Este subcapítulo junta <b>todo</b> lo que la montaña le hace al avión.</p>
   <ul>
     <li><b>Turbulencia y descendentes a sotavento</b>: en el rotor pueden exceder la capacidad de ascenso. Dentro de la onda el aire va liso; debajo, no.</li>
@@ -2635,9 +2886,15 @@ Desv. ISA = corr. temp. ÷ Indicada ÷ 4% × 10</span>
 </section>
 <section>
   <h2>050.10 · Meteorological information <span class="wtag">16 preg. · 19 %</span></h2>
+<div class="loCh" data-ph="atpl"><div class="loCode" data-noi18n>050 10 00 00</div><div class="loTt"><div class="loOf" data-noi18n>METEOROLOGICAL INFORMATION</div><div class="loEsT">Información meteorológica</div></div><div class="loMeta">16 preg. · 19 % · 74 LOs ATPL</div></div>
   <details class="lo" id="lo-050.09.09" data-lo="050.09.09">
     <summary><span class="lonum">050.09.09</span><span class="lotitle">Visibility-reducing phenomena</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 09 09 00</span><span class="loO2">Visibility-reducing phenomena</span></div><div class="loRef" data-noi18n>📄 ICAO Annex 3 · WMO No. 49 · <b>10 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-09-09-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.09.09.01</span><span class="loStmt">Reduction of visibility caused by precipitation and obscurations</span><span class="loCnt">4 LOs</span></div><p class="loSyn">Visibilidad reducida por precipitación y obscurecimientos.</p></div>
+<div class="loCard" id="lo4-050-09-09-02"><div class="loHd" data-noi18n><span class="loBadge">LO 050.09.09.02</span><span class="loStmt">Reduction of visibility caused by other phenomena</span><span class="loCnt">6 LOs</span></div><p class="loSyn">Visibilidad reducida por otros fenómenos (ventisca, polvo, arena).</p></div>
+</div>
+
 
   <h4>Las tres palabras y sus cifras</h4>
   <div class="tablewrap" id="diaNiebla">
@@ -2658,6 +2915,14 @@ Desv. ISA = corr. temp. ÷ Indicada ÷ 4% × 10</span>
   <details class="lo" id="lo-050.10.01" data-lo="050.10.01">
     <summary><span class="lonum">050.10.01</span><span class="lotitle">Observation</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 10 01 00</span><span class="loO2">Observation</span></div><div class="loRef" data-noi18n>📄 ICAO Annex 3 · WMO No. 306 (códigos METAR/SPECI) · <b>41 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-10-01-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.10.01.01</span><span class="loStmt">Surface observations</span><span class="loCnt">25 LOs</span></div><p class="loSyn">Observaciones de superficie: METAR y SPECI.</p><ul class="loAns"><li>CAVOK: visibilidad ≥ 10 km, sin nubes por debajo de 5000 ft (o la MSA más alta), sin Cb/TCU y sin tiempo significativo.</li></ul></div>
+<div class="loCard" id="lo4-050-10-01-02"><div class="loHd" data-noi18n><span class="loBadge">LO 050.10.01.02</span><span class="loStmt">Radiosonde observations</span><span class="loCnt">2 LOs</span></div><p class="loSyn">Radiosondeos: perfil de temperatura, humedad y viento.</p></div>
+<div class="loCard" id="lo4-050-10-01-03"><div class="loHd" data-noi18n><span class="loBadge">LO 050.10.01.03</span><span class="loStmt">Satellite observations</span><span class="loCnt">6 LOs</span></div><p class="loSyn">Satélites: visible, infrarrojo y vapor de agua.</p></div>
+<div class="loCard" id="lo4-050-10-01-04"><div class="loHd" data-noi18n><span class="loBadge">LO 050.10.01.04</span><span class="loStmt">Weather radar observations (Refer to Subject 050 09 04 05)</span><span class="loCnt">5 LOs</span></div><p class="loSyn">Radar meteorológico de tierra: intensidad de la precipitación.</p></div>
+<div class="loCard" id="lo4-050-10-01-05"><div class="loHd" data-noi18n><span class="loBadge">LO 050.10.01.05</span><span class="loStmt">Aircraft observations and reporting</span><span class="loCnt">3 LOs</span></div><p class="loSyn">Observaciones desde el avión: AIREP y AIREP especial.</p></div>
+</div>
+
   <div class="profe"><b>★ IMPORTANTE</b><ul>
     <li><b>Todos los códigos de la página 21</b> de la Guía MET de AEMET, la tabla de tiempo significativo. Muy importante.</li>
     <li>Instalar <b>Aeroweather</b> o <b>Windy</b> para practicar METAR y TAF con aeródromos reales.</li>
@@ -2838,6 +3103,13 @@ Desv. ISA = corr. temp. ÷ Indicada ÷ 4% × 10</span>
   <details class="lo" id="lo-050.10.02" data-lo="050.10.02">
     <summary><span class="lonum">050.10.02</span><span class="lotitle">Weather charts</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 10 02 00</span><span class="loO2">Weather charts</span></div><div class="loRef" data-noi18n>📄 ICAO Annex 3 · WAFS · <b>15 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-10-02-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.10.02.01</span><span class="loStmt">Significant weather charts</span><span class="loCnt">2 LOs</span></div><p class="loSyn">Mapas de tiempo significativo (SWC/SIGWX).</p></div>
+<div class="loCard" id="lo4-050-10-02-02"><div class="loHd" data-noi18n><span class="loBadge">LO 050.10.02.02</span><span class="loStmt">Surface charts</span><span class="loCnt">2 LOs</span></div><p class="loSyn">Mapas de superficie.</p></div>
+<div class="loCard" id="lo4-050-10-02-03"><div class="loHd" data-noi18n><span class="loBadge">LO 050.10.02.03</span><span class="loStmt">Upper-air charts</span><span class="loCnt">6 LOs</span></div><p class="loSyn">Mapas de altura: isohipsas, temperaturas y vientos.</p></div>
+<div class="loCard" id="lo4-050-10-02-04"><div class="loHd" data-noi18n><span class="loBadge">LO 050.10.02.04</span><span class="loStmt">Gridded forecast products</span><span class="loCnt">5 LOs</span></div><p class="loSyn">Productos en rejilla (WAFS).</p></div>
+</div>
+
   <div class="profe"><b>★ IMPORTANTE</b><ul>
     <li>De los símbolos de la página 54, <b>solo los del punto rojo más «precipitación engelante»</b>: son los doce de la pestaña <b>Nubes y símbolos</b>.</li>
   </ul></div>
@@ -2868,6 +3140,13 @@ Desv. ISA = corr. temp. ÷ Indicada ÷ 4% × 10</span>
   <details class="lo" id="lo-050.10.03" data-lo="050.10.03">
     <summary><span class="lonum">050.10.03</span><span class="lotitle">Information for flight planning</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 10 03 00</span><span class="loO2">Information for flight planning</span></div><div class="loRef" data-noi18n>📄 ICAO Annex 3 · Doc 8896 · WMO No. 306 (TAF, SIGMET, AIRMET) · <b>11 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-10-03-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.10.03.01</span><span class="loStmt">Aviation weather messages</span><span class="loCnt">5 LOs</span></div><p class="loSyn">Mensajes: TAF, SIGMET, AIRMET, GAMET, avisos de aeródromo.</p><ul class="loAns"><li>TAF: validez de 9 a 30 h. BECMG = cambio gradual · TEMPO = &lt; 1 h cada vez y &lt; la mitad del periodo · PROB30/40.</li></ul></div>
+<div class="loCard" id="lo4-050-10-03-02"><div class="loHd" data-noi18n><span class="loBadge">LO 050.10.03.02</span><span class="loStmt">Meteorological broadcasts for aviation</span><span class="loCnt">2 LOs</span></div><p class="loSyn">Radiodifusiones: VOLMET y ATIS.</p></div>
+<div class="loCard" id="lo4-050-10-03-03"><div class="loHd" data-noi18n><span class="loBadge">LO 050.10.03.03</span><span class="loStmt">Use of meteorological documents</span><span class="loCnt">3 LOs</span></div><p class="loSyn">Documentación meteorológica para el vuelo.</p></div>
+<div class="loCard" id="lo4-050-10-03-04"><div class="loHd" data-noi18n><span class="loBadge">LO 050.10.03.04</span><span class="loStmt">Meteorological warnings</span><span class="loCnt">1 LO</span></div><p class="loSyn">Avisos meteorológicos.</p></div>
+</div>
+
 <!--f0pre--><div class="pfvnote"><b>En el vuelo real</b>El METAR, el TAF y los avisos se consultan en la AEMET antes de cada vuelo y forman parte de la carpeta del vuelo, junto con los NOTAM y las cartas. Los apuntes de SOP, apartado «Antes del vuelo», muestran el esquema completo (no se pregunta).</div>
   <h4>TAF · pronóstico de aeródromo</h4>
   <ul>
@@ -2899,6 +3178,11 @@ Desv. ISA = corr. temp. ÷ Indicada ÷ 4% × 10</span>
   <details class="lo" id="lo-050.10.04" data-lo="050.10.04">
     <summary><span class="lonum">050.10.04</span><span class="lotitle">Meteorological services</span></summary>
     <div class="body">
+<div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n><span class="loC2">050 10 04 00</span><span class="loO2">Meteorological services</span></div><div class="loRef" data-noi18n>📄 ICAO Annex 3 · WMO · <b>7 LOs ATPL</b></div>
+<div class="loCard" id="lo4-050-10-04-01"><div class="loHd" data-noi18n><span class="loBadge">LO 050.10.04.01</span><span class="loStmt">World area forecast system and meteorological offices</span><span class="loCnt">6 LOs</span></div><p class="loSyn">WAFS y oficinas meteorológicas (WAFC Londres y Washington).</p></div>
+<div class="loCard" id="lo4-050-10-04-02"><div class="loHd" data-noi18n><span class="loBadge">LO 050.10.04.02</span><span class="loStmt">International organisations</span><span class="loCnt">1 LO</span></div><p class="loSyn">Organismos internacionales: OMM y OACI.</p></div>
+</div>
+
   <h4>Los avisos y los servicios</h4>
   <div class="tablewrap">
     <table>
@@ -6552,4 +6836,20 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 <script src="../labs.js?v=7496b38f" defer></script>
 <script src="../std.js?v=3"></script>
 <script src="../sub.js?v=18"></script>
+<script id="loJs">/* LO de 4 niveles EASA en cada pregunta y en su corrección; solo se ve en ATPL */
+(function(){
+  var R={"050.01.01": [["050.01.01.03", "stratosph|ozone"], ["050.01.01.01", "layer|structure|composition|nitrogen|oxygen|78|21 ?%"], ["050.01.01.02", null]], "050.01.02": [["050.01.02.05", "inversion"], ["050.01.02.04", "lapse|DALR|SALR|ELR"], ["050.01.02.06", "surface|insolation|night|cloud cover|diurnal|land|sea"], ["050.01.02.01", "unit|kelvin|fahrenheit|measur|screen"], ["050.01.02.02", "height|vertical|altitude|isotherm"], ["050.01.02.03", null]], "050.01.03": [["050.01.03.03", "QFF|reduc|mean sea level"], ["050.01.03.04", "aloft|upper|warm column|cold column"], ["050.01.03.02", "height|altitude|hPa per|ft per|contour|isohypse|27"], ["050.01.03.01", null]], "050.01.04": [["050.01.04.01", null]], "050.01.05": [["050.01.05.01", null]], "050.01.06": [["050.01.06.04", "venturi|ridge|accelerat|mountain"], ["050.01.06.03", "calculat|true altitude|°C|ISA ?[+-]|indicat|reads|error|feet"], ["050.01.06.02", "setting|transition|1013"], ["050.01.06.01", null]], "050.02.01": [["050.02.01.01", null]], "050.02.02": [["050.02.02.02", "friction|surface wind|backs|veers|2000 ft|boundary"], ["050.02.02.03", "converg|diverg"], ["050.02.02.01", null]], "050.02.03": [["050.02.03.01", null]], "050.02.04": [["050.02.04.01", null]], "050.02.05": [["050.02.05.01", null]], "050.02.06": [["050.02.06.03", "CAT|clear.air|jet"], ["050.02.06.01", "type|mechanical|thermal|orographic|frontal|description"], ["050.02.06.02", null]], "050.02.07": [["050.02.07.03", "locat|where|side|CAT|position|latitude"], ["050.02.07.02", "form|temperature gradient|contrast"], ["050.02.07.01", null]], "050.03.01": [["050.03.01.03", "dew ?point|relative humidity|RH|saturat"], ["050.03.01.01", null]], "050.03.02": [["050.03.02.01", null]], "050.03.03": [["050.03.03.01", null]], "050.04.01": [["050.04.01.03", "inversion"], ["050.04.01.04", "flying|turbulen|icing|condition"], ["050.04.01.02", "type|genus|genera|cirr|alto|strat|cumul|nimbo|classif|high|medium|low"], ["050.04.01.01", null]], "050.04.02": [["050.04.02.02", "radiation"], ["050.04.02.03", "advection"], ["050.04.02.04", "sea smoke|steam|arctic"], ["050.04.02.05", "frontal"], ["050.04.02.06", "orographic|hill|upslope"], ["050.04.02.01", null]], "050.05.01": [["050.05.01.01", null]], "050.05.02": [["050.05.02.01", null]], "050.06.01": [["050.06.01.02", "modif|heated|cooled|travel|over"], ["050.06.01.01", null]], "050.06.02": [["050.06.02.06", "occlu"], ["050.06.02.07", "stationary|quasi"], ["050.06.02.04", "warm sector"], ["050.06.02.05", "behind the cold|after the cold|rear"], ["050.06.02.03", "cold front"], ["050.06.02.02", "warm front"], ["050.06.02.08", "move|life cycle|speed|polar front theory|wave"], ["050.06.02.09", "change|passage|pressure tendency|dew point"], ["050.06.02.01", null]], "050.07.01": [["050.07.01.01", null]], "050.07.02": [["050.07.02.01", null]], "050.07.03": [["050.07.03.01", null]], "050.07.04": [["050.07.04.02", "name|hurricane|typhoon|cyclone|willy|season|period|where"], ["050.07.04.01", null]], "050.08.01": [["050.08.01.02", "climat|K[oö]ppen|classif|zone"], ["050.08.01.01", null]], "050.08.02": [["050.08.02.03", "ITCZ|intertropical|doldrums"], ["050.08.02.04", "monsoon|sand|dust|cold.air outbreak|pampero|norther"], ["050.08.02.05", "easterly wave"], ["050.08.02.01", "thunderstorm|shower|convect"], ["050.08.02.02", null]], "050.08.03": [["050.08.03.04", "cold.air drop|cut.off|cold pool|gota"], ["050.08.03.02", "high|anticyclon|blocking"], ["050.08.03.01", null]], "050.08.04": [["050.08.04.02", "harmattan"], ["050.08.04.01", null]], "050.09.01": [["050.09.01.04", "ice crystal|engine|high altitude|TAT"], ["050.09.01.02", "type|clear ice|rime|mixed|glaze|hoar|freezing rain"], ["050.09.01.03", "hazard|avoid|effect"], ["050.09.01.01", null]], "050.09.02": [["050.09.02.02", "CAT|clear.air"], ["050.09.02.01", null]], "050.09.03": [["050.09.03.01", "defin|what is"], ["050.09.03.03", "effect|avoid|action|airspeed|approach|take.off"], ["050.09.03.02", null]], "050.09.04": [["050.09.04.04", "downburst|microburst|gust front"], ["050.09.04.03", "lightning|electric|static|discharge"], ["050.09.04.05", "avoid|radar|distance|NM"], ["050.09.04.02", "stage|cycle|mature|dissipat|cumulus stage|structure|anvil|updraught|downdraught"], ["050.09.04.01", null]], "050.09.05": [["050.09.05.01", null]], "050.09.06": [["050.09.06.01", null]], "050.09.07": [["050.09.07.01", null]], "050.09.08": [["050.09.08.03", "valley|inversion"], ["050.09.08.02", "wave|rotor|shear|turbul|icing|vertical"], ["050.09.08.01", null]], "050.09.09": [["050.09.09.02", "blowing|dust|sand|smoke|volcanic|whiteout"], ["050.09.09.01", null]], "050.10.01": [["050.10.01.02", "radiosonde|sounding"], ["050.10.01.03", "satellite|infrared|visible image|water vapour image"], ["050.10.01.04", "radar"], ["050.10.01.05", "AIREP|aircraft observation|air.report|pilot report"], ["050.10.01.01", null]], "050.10.02": [["050.10.02.01", "SWC|SIGWX|significant weather"], ["050.10.02.02", "surface chart|surface analysis|isobar"], ["050.10.02.04", "grid|WAFS|GRIB"], ["050.10.02.03", null]], "050.10.03": [["050.10.03.02", "VOLMET|ATIS|broadcast"], ["050.10.03.04", "warning|wind shear warning|aerodrome warning"], ["050.10.03.03", "document|briefing|folder"], ["050.10.03.01", null]], "050.10.04": [["050.10.04.02", "WMO|international organi"], ["050.10.04.01", null]]}, N={"050.01.01.01": "Structure of the atmosphere", "050.01.01.02": "Troposphere", "050.01.01.03": "Stratosphere", "050.01.02.01": "Definition and units", "050.01.02.02": "Vertical distribution of temperature", "050.01.02.03": "Transfer of heat", "050.01.02.04": "Lapse rates", "050.01.02.05": "Development of inversions, types of inversions", "050.01.02.06": "Temperature near the Earth’s surface, insolation, surface effects, effect of clouds, effect of wind", "050.01.03.01": "Barometric pressure, isobars", "050.01.03.02": "Pressure variation with height, contours (isohypses)", "050.01.03.03": "Reduction of pressure to QFF (MSL)", "050.01.03.04": "Relationship between surface pressure centres and pressure centres aloft", "050.01.04.01": "Relationship between pressure, temperature and density", "050.01.05.01": "International Standard Atmosphere (ISA)", "050.01.06.01": "Terminology and definitions", "050.01.06.02": "Altimeter settings", "050.01.06.03": "Calculations", "050.01.06.04": "Effect of accelerated airflow due to topography", "050.02.01.01": "Definition and measurement", "050.02.02.01": "Primary cause of wind, pressure gradient, Coriolis force, gradient wind", "050.02.02.02": "Variation of wind in the friction layer", "050.02.02.03": "Effects of convergence and divergence", "050.02.03.01": "General circulation around the globe", "050.02.04.01": "Anabatic and katabatic winds, mountain and valley winds, Venturi effects, land and sea breezes", "050.02.05.01": "Origin and characteristics", "050.02.06.01": "Description and types of turbulence", "050.02.06.02": "Formation and location of turbulence", "050.02.06.03": "Clear-air turbulence (CAT) - description, cause and location", "050.02.07.01": "Description", "050.02.07.02": "Formation and properties of jet streams", "050.02.07.03": "Location of jet streams and associated CAT areas", "050.03.01.01": "Water vapour in the atmosphere", "050.03.01.03": "Temperature/dew point, relative humidity", "050.03.02.01": "Condensation, evaporation, sublimation, freezing and melting, latent heat", "050.03.03.01": "Adiabatic processes, stability of the atmosphere", "050.04.01.01": "Cloud formation", "050.04.01.02": "Cloud types and cloud classification", "050.04.01.03": "Influence of inversions on cloud development", "050.04.01.04": "Flying conditions in each cloud type", "050.04.02.01": "General aspects", "050.04.02.02": "Radiation fog", "050.04.02.03": "Advection fog", "050.04.02.04": "Sea smoke", "050.04.02.05": "Frontal fog", "050.04.02.06": "Orographic fog (hill fog)", "050.05.01.01": "Process of development of precipitation", "050.05.02.01": "Types of precipitation, relationship with cloud types", "050.06.01.01": "Description, classification and source regions of air masses", "050.06.01.02": "Modifications of air masses", "050.06.02.01": "General aspects", "050.06.02.02": "Warm front, associated clouds and weather", "050.06.02.03": "Cold front, associated clouds and weather", "050.06.02.04": "Warm sector, associated clouds and weather", "050.06.02.05": "Weather behind the cold front", "050.06.02.06": "Occlusions, associated clouds and weather", "050.06.02.07": "Stationary front, associated clouds and weather", "050.06.02.08": "Movement of fronts and pressure systems, life cycle", "050.06.02.09": "Changes of meteorological elements at a frontal wave", "050.07.01.01": "Location of the principal pressure areas", "050.07.02.01": "Anticyclones, types, general properties, cold and warm anticyclones, ridges and subsidence", "050.07.03.01": "Thermal, orographic, polar and secondary depressions; troughs", "050.07.04.01": "Characteristics of tropical revolving storms", "050.07.04.02": "Origin and local names, location and period of occurrence", "050.08.01.01": "General circulation in the troposphere and lower stratosphere", "050.08.01.02": "Climatic classification", "050.08.02.01": "Cause and development of tropical showers and thunderstorms: humidity, temperature, tropopause", "050.08.02.02": "Seasonal variations of weather and wind, typical synoptic situations", "050.08.02.03": "Intertropical Convergence Zone (ITCZ), weather in the ITCZ, general seasonal movement", "050.08.02.04": "Monsoon, sandstorms, cold-air outbreaks", "050.08.02.05": "Easterly waves", "050.08.03.01": "Westerly situation (westerlies)", "050.08.03.02": "High-pressure area", "050.08.03.04": "Cold-air drop", "050.08.04.01": "Foehn, Mistral, Bora", "050.08.04.02": "Harmattan", "050.09.01.01": "Conditions for ice accretion", "050.09.01.02": "Types of ice accretion", "050.09.01.03": "Hazards of ice accretion, avoidance", "050.09.01.04": "Ice crystal icing", "050.09.02.01": "Effects on flight, avoidance", "050.09.02.02": "Clear-air turbulence (CAT): effects on flight, avoidance", "050.09.03.01": "Definition of wind shear", "050.09.03.02": "Weather conditions for wind shear", "050.09.03.03": "Effects on flight, avoidance", "050.09.04.01": "Conditions for and process of development, forecast, location, type specification", "050.09.04.02": "Structure of thunderstorms, life cycle", "050.09.04.03": "Electrical discharges", "050.09.04.04": "Development and effects of downbursts", "050.09.04.05": "Thunderstorm avoidance", "050.09.05.01": "Properties and occurrence", "050.09.06.01": "Influence on aircraft performance", "050.09.07.01": "Influence on aircraft performance", "050.09.08.01": "Influence of terrain on clouds and precipitation, frontal passage", "050.09.08.02": "Vertical movements, mountain waves, wind shear, turbulence, ice accretion", "050.09.08.03": "Development and effect of valley inversions", "050.09.09.01": "Reduction of visibility caused by precipitation and obscurations", "050.09.09.02": "Reduction of visibility caused by other phenomena", "050.10.01.01": "Surface observations", "050.10.01.02": "Radiosonde observations", "050.10.01.03": "Satellite observations", "050.10.01.04": "Weather radar observations (Refer to Subject 050 09 04 05)", "050.10.01.05": "Aircraft observations and reporting", "050.10.02.01": "Significant weather charts", "050.10.02.02": "Surface charts", "050.10.02.03": "Upper-air charts", "050.10.02.04": "Gridded forecast products", "050.10.03.01": "Aviation weather messages", "050.10.03.02": "Meteorological broadcasts for aviation", "050.10.03.03": "Use of meteorological documents", "050.10.03.04": "Meteorological warnings", "050.10.04.01": "World area forecast system and meteorological offices", "050.10.04.02": "International organisations"}, L={}, W=[], C={};
+  function lo4(code,txt){ if(N[code]) return code; var sub=R[code]?code:(L[code]||null); var rs=sub&&R[sub]; if(!rs) return null; var k=sub+"|"+txt; if(C[k]) return C[k];
+    for(var i=0;i<rs.length;i++){ if(rs[i][1]===null||new RegExp(rs[i][1],"i").test(txt)) return (C[k]=rs[i][0]); } return null; }
+  function tag(q){ if(q.dataset.lo4!==undefined) return; var h=q.querySelector(".qhead span"), t=q.querySelector(".qtext"); if(!h||!t) return;
+    var m=(h.textContent||"").match(/\b(0\d\d\.\d\d(?:\.\d\d){1,2}|0\d\d\.\d{1,2})\b/); var c=m?lo4(m[1],t.textContent||""):null; q.dataset.lo4=c||"";
+    if(!c) return; var sp=document.createElement("span"); sp.className="loChip"; sp.setAttribute("data-noi18n",""); sp.textContent="LO "+c; h.appendChild(sp); }
+  function ref(x){ var q=x.closest(".q"); if(!q) return; tag(q); var c=q.dataset.lo4; if(!c||x.querySelector(".loRefQ")) return;
+    var dv=document.createElement("div"); dv.className="loRefQ"; dv.setAttribute("data-noi18n",""); dv.innerHTML="📌 <b>LO "+c+"</b> · "+(N[c]||""); x.appendChild(dv);
+    var tx=(q.querySelector(".qtext")||{}).textContent||""; for(var i=0;i<W.length;i++){ if(new RegExp(W[i][0],"i").test(tx)&&!x.querySelector(".loWarn")){ var w=document.createElement("div"); w.className="loWarn"; w.innerHTML=W[i][1]; x.appendChild(w); } } }
+  function scan(root){ if(!root.querySelectorAll) return; if(root.matches&&root.matches(".q")) tag(root); root.querySelectorAll(".q").forEach(tag);
+    if(root.matches&&root.matches(".expl")) ref(root); root.querySelectorAll(".expl").forEach(ref); }
+  function go(){ scan(document.body); new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes.forEach(function(n){ if(n.nodeType===1) scan(n); }); }); }).observe(document.body,{childList:true,subtree:true}); }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go();
+})();</script>
 </body></html>
