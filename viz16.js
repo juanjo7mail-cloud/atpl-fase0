@@ -1240,7 +1240,7 @@ init(el){
     else h+=`<path d="M${x0-10} ${G-4} Q${cx} ${G-30} ${x0+FL+10} ${G-4}" fill="none" stroke="#9fd2ff" stroke-width="3" opacity=".9"/>`;
     if(k.kind==="rev"){ for(let i=0;i<7;i++){ const bx=x0+8+i*14, by=G-10-((i*7)%9); h+=`<circle cx="${bx}" cy="${by}" r="${3+(i%3)}" fill="#e9f0f7" opacity=".85"/>`; } h+=`<rect x="${x0-40}" y="${G-3}" width="40" height="3" fill="#1a1d21"/>`; }
     // flecha y etiqueta de zona
-    h+=`<path d="M300 40 L370 40 M360 33 L370 40 L360 47" stroke="#9fb3c8" stroke-width="2" fill="none"/><text x="335" y="30" text-anchor="middle" font-size="12">${L("marcha","travel")}</text>`;
+    h+=`<path d="M300 62 L370 62 M360 55 L370 62 L360 69" stroke="#9fb3c8" stroke-width="2" fill="none"/><text x="335" y="52" text-anchor="middle" font-size="12">${L("marcha","travel")}</text>`;
     const tag={ok:[L("Contacto completo","Full contact"),"#6ee7a0"],visc:[L("Viscoso: película fina sobre superficie lisa (ilustrativo)","Viscous: thin film on a smooth surface (illustrative)"),"#ffc94d"],near:[L("Cerca de Vp (umbral ilustrativo): la huella se acorta","Close to Vp (illustrative threshold): the footprint shrinks"),"#ffc94d"],dyn:[L("HIDROPLANEO DINÁMICO: el neumático flota","DYNAMIC HYDROPLANING: the tyre floats"),"#ff8a80"],rev:[L("GOMA REVERTIDA: vapor bajo el neumático","REVERTED RUBBER: steam under the tyre"),"#ff8a80"]}[k.kind];
     h+=`<text x="12" y="24" font-size="14" font-weight="700" fill="${tag[1]}">${tag[0]}</text>`;
     h+=`<text x="12" y="${G+48}" font-size="12" fill="#9fb3c8">${L("Contacto con la pista","Runway contact")}: ${Math.round(k.c*100)} %</text>`;
