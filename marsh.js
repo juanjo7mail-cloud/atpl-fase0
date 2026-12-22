@@ -119,19 +119,20 @@ function pilot(x,p){ const g=x.createLinearGradient(0,0,0,200); g.addColorStop(0
 function render(c,id,t){ const sig=S[id]; if(!sig) return; const dp=Math.min(2,window.devicePixelRatio||1), w=Math.max(60,Math.round((c.clientWidth||180)*dp)); if(c.width!==w||c.height!==w){ c.width=w; c.height=w; }
   const x=c.getContext("2d"); x.setTransform(w/200,0,0,w/200,0,0); const p=poseAt(sig,t*1);
   if(sig.pil) pilot(x,p); else marshaller(x,p,w/200); x.setTransform(w/200,0,0,w/200,0,0);
-  if(id==="m33"){ const two=p.R.h==="k2"; x.fillStyle="rgba(18,32,47,.82)"; x.beginPath(); x.roundRect?x.roundRect(8,8,64,18,4):x.rect(8,8,64,18); x.fill(); x.fillStyle="#ffc94d"; x.font="700 11px system-ui,sans-serif"; x.fillText(two?"Motor nº 2":"Motor nº 1",14,21); } }
+  if(id==="m33"){ const two=p.R.h==="k2"; x.fillStyle="rgba(18,32,47,.82)"; x.beginPath(); x.roundRect?x.roundRect(8,8,64,18,4):x.rect(8,8,64,18); x.fill(); x.fillStyle="#ffc94d"; x.font="700 11px system-ui,sans-serif"; x.fillText((document.documentElement.lang==="en"?"Engine no. ":"Motor nº ")+(two?2:1),14,21); } }
 /* ---- montaje en la lámina ---- */
 function init(){ const box=document.getElementById("marshalling"); if(!box||box._ma) return; box._ma=1;
   const st=document.createElement("style"); st.textContent=`#marshalling .mani{position:relative;aspect-ratio:1/1;background:#eef2f6}#marshalling .mani canvas{display:block;width:100%;height:100%}#marshalling .mani img{display:none}#marshalling.mofi .mani canvas{display:none}#marshalling.mofi .mani img{display:block}
 #marshalling .mctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 4px;padding:8px 10px;border:1px solid var(--line,#d5dbe2);border-radius:6px;background:var(--paper,#fff);font-size:14px}
 #marshalling .mctl .ml{font-weight:700;color:var(--muted,#5d6977);font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-right:2px}
 #marshalling .mctl button{font:600 13px system-ui,sans-serif;min-height:34px;padding:5px 10px;border-radius:6px;border:1px solid var(--line,#c5ccd5);background:transparent;color:inherit;cursor:pointer}
-#marshalling .mctl button[aria-pressed=true]{background:#ffc94d;border-color:#ffc94d;color:#12202f}#marshalling .mctl .sp{flex:1 1 auto}`;
+#marshalling .mctl button[aria-pressed=true]{background:#ffc94d;border-color:#ffc94d;color:#12202f}#marshalling .mctl .sp{flex:1 1 auto}#marshalling .mbox{min-width:0;max-width:100%}`;
   document.head.appendChild(st);
   const cards=[...box.querySelectorAll(".msig > img")]; if(!cards.length) return;
   const bar=document.createElement("div"); bar.className="mctl"; bar.setAttribute("role","group"); bar.setAttribute("aria-label","Animación de las señales");
   bar.innerHTML=`<span class="ml">Animación</span><button type="button" data-mp aria-pressed="false">⏸ Pausa</button><span class="ml" style="margin-left:6px">Velocidad</span><button type="button" data-ms="0.5" aria-pressed="false">0,5×</button><button type="button" data-ms="1" aria-pressed="true">1×</button><button type="button" data-ms="2" aria-pressed="false">2×</button><span class="sp"></span><button type="button" data-mo aria-pressed="false">Ver figuras oficiales</button>`;
-  const first=box.querySelector("h4.msg"); (first||cards[0].closest(".mgrid")).before(bar);
+  const grids=[...box.querySelectorAll(".mgrid")], first=box.querySelector("h4.msg")||grids[0], end=grids[grids.length-1], wrap0=document.createElement("div"); wrap0.className="mbox"; if(first.dataset.o) wrap0.dataset.o=first.dataset.o;
+  first.before(wrap0); wrap0.appendChild(bar); for(let n=wrap0.nextSibling;n;){ const q=n.nextSibling; wrap0.appendChild(n); if(n===end) break; n=q; }   // barra y figuras en un único bloque: el orden por LO (data-o) no puede separarlas
   const C=[]; cards.forEach(img=>{ const id=(img.getAttribute("src")||"").match(/m\d\d/); if(!id||!S[id[0]]) return; const wrap=document.createElement("div"); wrap.className="mani"; const c=document.createElement("canvas"); c.setAttribute("role","img"); c.setAttribute("aria-label","Animación · "+(img.getAttribute("alt")||"señal de marshalling")); img.replaceWith(wrap); wrap.appendChild(c); wrap.appendChild(img); c._id=id[0]; C.push(c); });
   const RM=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
   let run=!RM, sp=1, clock=0, last=0, raf=0; const vis=new Set();
