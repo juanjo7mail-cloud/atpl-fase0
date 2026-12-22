@@ -1,0 +1,49 @@
+/* Páginas de asignatura · acabado corporativo SOLO en el plan ATPL (html.p13). La Fase Inicial, POH y SOP no cargan ninguna de estas reglas. */
+html.p13{--mdesk:#E6EDF3;--msheet:#fff;--msheet2:#fff;--mrule:#D5E0E8;--mbox:#fff;--mmute:#566B7E;--mln:#D5E0E8;--mserif:Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;--sk-navy:#0B2239;--sk-sh:0 1px 2px rgba(11,34,57,.05),0 6px 18px -10px rgba(11,34,57,.20)}
+html.p13 body{background:linear-gradient(180deg,#E6EDF3,#F2F6F9 700px)}
+html.p13 body .wrap{border-radius:18px;background:#fff;box-shadow:0 1px 3px rgba(11,34,57,.08),0 24px 50px -26px rgba(11,34,57,.35)}
+html.p13 body .wrap::before{display:none}
+/* cabecera de asignatura: la pista del mirador, en franja */
+html.p13 body .wrap{--wp:24px;padding-left:var(--wp);padding-right:var(--wp)}@media (min-width:1401px){html.p13 body .wrap{--wp:54px}}@media (max-width:640px){html.p13 body .wrap{--wp:14px}}
+html.p13 body .wrap>header{margin:-22px calc(-1*var(--wp)) 0;padding:20px var(--wp) 22px;border-radius:18px 18px 0 0;color:#fff;background:linear-gradient(90deg,rgba(7,22,40,.96) 0%,rgba(7,22,40,.86) 42%,rgba(7,22,40,.30) 100%),url("s/img/hero-dawn-w.webp") 100% 52%/auto 330px no-repeat,#0B2239}
+html.p13 body .wrap>header::before{color:#C4D5E4;border-bottom-color:rgba(255,255,255,.22);font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;font-size:12.5px;letter-spacing:.16em}
+html.p13 body .wrap>header h1{color:#fff;letter-spacing:0;text-transform:none;font-size:clamp(30px,4.8vw,46px);margin:12px 0 6px}
+html.p13 body .wrap>header .code{color:#fff!important;border:0;border-radius:8px;padding:7px 11px 6px;font-size:18px;background:linear-gradient(180deg,color-mix(in srgb,var(--magenta,#0E7C86) 86%,#fff),color-mix(in srgb,var(--magenta,#0E7C86) 88%,#000));box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 3px 8px -2px rgba(0,0,0,.5)}
+html.p13 body .wrap>header p,html.p13 body .wrap>header .examline,html.p13 body .wrap>header p b,html.p13 body .wrap>header p *,html.p13 body .wrap>header .examline *{color:#DCE7F0!important}
+html.p13 body .wrap>header p,html.p13 body .wrap>header .examline{font:500 14px/1.45 Barlow,system-ui,sans-serif;letter-spacing:0}
+/* pestañas */
+html.p13 body .wrap>nav{background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);margin-top:0;border-bottom:1px solid #D5E0E8}
+html.p13 body .wrap>nav button,html.p13 body .wrap>nav[role=tablist] button{letter-spacing:.04em;font-size:15.5px;text-transform:none}
+/* capítulos y desplegables */
+html.p13 body #notes h2,html.p13 body .wrap h2[id^="ch-"]{letter-spacing:0;text-transform:none;border-top-color:#D5E0E8}
+html.p13 .loCh{border-left:0;border-radius:14px;padding:16px 18px;background:linear-gradient(120deg,#0B2239,#17426B);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 14px 28px -18px rgba(11,34,57,.8)}
+html.p13 .loCode{border-radius:7px}html.p13 .loOf{font-size:17px;letter-spacing:.01em}
+html.p13 .loMeta{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.30);border-radius:99px}
+html.p13 body .wrap .card{border-radius:14px;border-color:#D5E0E8;box-shadow:var(--sk-sh)}
+html.p13 body .wrap details.lo{border-radius:12px;border:1px solid #D5E0E8;border-left:4px solid var(--magenta,#0E7C86);background:#fff;box-shadow:0 1px 2px rgba(11,34,57,.04);transition:box-shadow .18s ease,border-color .18s ease}
+html.p13 body .wrap details.lo:hover{box-shadow:var(--sk-sh)}
+html.p13 body .wrap details.lo[open]{box-shadow:var(--sk-sh)}
+html.p13 body .wrap details.lo>summary{border-radius:11px}
+html.p13 body .wrap details.lo>summary:hover{background:#F3F7FA}
+html.p13 body .wrap details.lo .body{line-height:1.6}
+html.p13 body .wrap details.lo .body h3,html.p13 body .wrap details.lo .body h4{letter-spacing:.02em;text-transform:none;font-size:19px;color:#0F2A44}
+/* tarjetas LO */
+html.p13 .loCard{border:1px solid #D0DCE6;border-left:4px solid #17426B;border-radius:12px;padding:12px 14px;background:linear-gradient(180deg,#F6F9FC,#fff 72px);box-shadow:0 1px 2px rgba(11,34,57,.05)}
+html.p13 .loBadge{background:linear-gradient(180deg,#1C4A76,#0E2C49);border-radius:6px;padding:5px 8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+html.p13 .loSyn{font-size:16px}html.p13 .loAns{font-size:15.5px}html.p13 .lo5a{font-size:15.5px;line-height:1.55}html.p13 .loStmt{font-style:normal;color:#40566A}html.p13 .lo5t{font-style:normal}
+/* cajas: un color por función, misma forma */
+html.p13 body .wrap .body :is(.flag,.mnemo,.profe,.prof,.key,.clave,.comp){border-radius:12px;border:1px solid var(--bx-l);border-left:5px solid var(--bx-c);background:var(--bx-b)!important;padding:13px 16px 13px;margin:16px 0;box-shadow:0 1px 2px rgba(11,34,57,.04)}
+html.p13 body .wrap .body :is(.flag,.mnemo,.profe,.prof,.key,.clave,.comp)>b:first-child{display:block;margin:0 0 6px;font:700 17px/1.2 "Barlow Condensed",Barlow,sans-serif;letter-spacing:.02em;text-transform:none;color:var(--bx-t)!important}
+html.p13 body .wrap .body .flag{--bx-c:#C8322B;--bx-l:#F0CBC8;--bx-b:#FDF4F3;--bx-t:#9E211B}
+html.p13 body .wrap .body .mnemo{--bx-c:#6B4FC0;--bx-l:#D9D1F0;--bx-b:#F7F5FD;--bx-t:#513A9C;border-left-color:#6B4FC0!important}
+html.p13 body .wrap .body :is(.profe,.prof,.key,.clave){--bx-c:#D9951C;--bx-l:#EFDDB4;--bx-b:#FFFAEE;--bx-t:#805200}
+html.p13 body .wrap .body .comp{--bx-c:#0E7C86;--bx-l:#C3E0E2;--bx-b:#F1F9F9;--bx-t:#0A5C64}
+html.p13 body .wrap .body :is(.key,.clave,.flag).ejr:not(.f16t){--bx-c:#2F6FA3;--bx-l:#C8DBEA;--bx-b:#F3F8FC;--bx-t:#1D5480}
+html.p13 body .wrap .body .hdCard{border-radius:12px;border:1px solid #D5E0E8;border-top:4px solid #D9951C;box-shadow:0 1px 2px rgba(11,34,57,.04)}
+/* tablas */
+html.p13 body .wrap .body th{font:700 13.5px/1.3 "Barlow Condensed",Barlow,sans-serif;letter-spacing:.03em;text-transform:none}
+/* controles */
+html.p13 body .wrap button.btn:not(.ghost):not(.sec){border-radius:9px;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 2px 5px -1px rgba(11,34,57,.35);transition:transform .1s ease,box-shadow .15s ease}
+html.p13 body .wrap button.btn:active{transform:translateY(1px)}
+@media (max-width:640px){html.p13 body .wrap{border-radius:0;box-shadow:none}html.p13 body .wrap>header{margin:-16px -14px 0;padding:14px 14px 16px;border-radius:0}html.p13 body .wrap>header h1{font-size:30px}html.p13 body .wrap>nav button,html.p13 body .wrap>nav[role=tablist] button{font-size:14px}}
+@media (prefers-reduced-motion:reduce){html.p13 body .wrap details.lo,html.p13 body .wrap button.btn{transition:none}}

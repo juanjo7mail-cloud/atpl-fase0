@@ -26,7 +26,7 @@
 <meta name="color-scheme" content="only light">
 <style>:root{color-scheme:only light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});</script>
-<script>window.F0_BUILD="cac321d58f07";</script>
+<script>window.F0_BUILD="2746689d3171";</script>
 <script src="autoupdate.js"></script>
 <script src="i18n.js?v=28c45db1"></script>
 <script src="vendor/supabase.js"></script>
@@ -904,6 +904,7 @@ html.p13 #v-test .credit:not(:has(> :not([hidden]))){display:none}
 .sheet.auth .msg:empty{display:none}
 @media (max-width:420px){.sheet.auth .box{padding:18px 16px 18px}.sheet.auth .au-top{margin:-18px -16px 2px}.sheet.auth .au-btns{grid-template-columns:1fr}.sheet.auth h2{font-size:22px}}
 </style>
+<link rel="stylesheet" href="home.css?v=3e1fc7ee">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="pl" viewBox="0 0 48 20"><path fill="currentColor" d="M3 10.5c0-2.2 2-3.6 5-3.6h27c6 0 10 2.2 11.5 3.6-1.5 1.4-5.5 3.6-11.5 3.6H8c-3 0-5-1.4-5-3.6z"/><path fill="currentColor" d="M3.5 7.2 1 1h6l5.5 6.2z"/><path fill="currentColor" d="M19 13.6 27.5 19.5h5L29 13.6z"/><path fill="#fff" fill-opacity=".85" d="M34.5 8.2h6c1.6.4 3 1.3 3.8 2.2H34.5z"/></symbol></defs></svg>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="msg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBE08A"/><stop offset=".55" stop-color="#E8BF45"/><stop offset="1" stop-color="#B98A14"/></linearGradient><linearGradient id="msn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#25496B"/><stop offset="1" stop-color="#14304A"/></linearGradient><symbol id="msstar" viewBox="-10 -10 20 20"><path d="M0-10 2.6-2.6 10 0 2.6 2.6 0 10-2.6 2.6-10 0-2.6-2.6z" fill="#FFF3B8"/></symbol></defs></svg>
@@ -932,6 +933,7 @@ html.p13 #v-test .credit:not(:has(> :not([hidden]))){display:none}
 
 <main id="main">
   <section class="view" id="v-test" role="tabpanel" data-en>
+    <section class="hero" id="hero" data-noi18n aria-labelledby="heroT"><picture><source media="(max-width:760px) and (prefers-color-scheme:dark)" srcset="s/img/hero-dusk-t.webp"><source media="(max-width:760px)" srcset="s/img/hero-dawn-t.webp"><source media="(prefers-color-scheme:dark)" srcset="s/img/hero-dusk-w.webp"><img src="s/img/hero-dawn-w.webp" width="2200" height="900" alt="" fetchpriority="high" decoding="async"></picture><div class="hero-in" id="heroIn"></div></section>
     <div class="dash">
       <div class="dhead">
         <div class="kpis" id="kpis"></div>
@@ -1320,7 +1322,7 @@ function show(v, cmd){
   if(current==="sim"&&v!=="sim"){ try{ window.F0Sim&&window.F0Sim.leave(); }catch(e){} }
   if(v==="sim"){ try{ localStorage.setItem("f0:simseen3","1"); }catch(e){} }
   if(v==="rank"&&plan13()) v="test";
-  current=v; renderTabs(); try{vswSync();}catch(e){}
+  current=v; document.documentElement.dataset.view=v; try{ if(SUBJ.some(x=>x.k===v)) localStorage.setItem("f0:lastsubj",v); }catch(e){} if(v==="test") try{ heroBox(); }catch(e){} renderTabs(); try{vswSync();}catch(e){}
   document.querySelectorAll(".view").forEach(el=>el.hidden = el.id!=="v-"+v);
   if(v==="stats"){ renderStats(); }
   else if(v==="rank"){ renderRank(); }
@@ -1494,12 +1496,13 @@ const ATPL13=[["010","010","Derecho Aéreo","Air Law",44,"1h00",1],["021","021",
   ["040","040","Factores Humanos","Human Performance and Limitations",48,"1h30",2],["050","050","Meteorología","Meteorology",84,"2h00",2],["061","061","Navegación General","General Navigation",55,"2h15",1],["061","062","Radionavegación","Radio Navigation",66,"1h30",1],
   ["070","070","Procedimientos Operacionales","Operational Procedures",42,"1h15",1],["081","081","Principios de Vuelo (Avión)","Principles of Flight – Aeroplane",46,"1h30",2],["090","090","Comunicaciones","Communications",34,"1h00",1]];
 function plateHTML(s,x){
-  const [k,code,es,en,n,time,conv]=x, split=!!OFFICIAL[k], w=F0Weak.count(k,split?code:""), go=t=>split?`data-gosub="${k}|${code}|${t}"`:`data-go="${k}" data-tab="${t}"`;
+  const [k,code,es,en,n,time,conv]=x, split=!!OFFICIAL[k], w=F0Weak.count(k,split?code:""), m=split?subSummary(k,code):summary(k), go=t=>split?`data-gosub="${k}|${code}|${t}"`:`data-go="${k}" data-tab="${t}"`;
   return `<article class="plate" data-open="${split?`sub|${k}|${code}`:`go|${k}`}" title="Open ${esc(en)}" style="--scl:${s.c[0]};--scd:${s.c[1]}">
     <i class="rv a"></i><i class="rv b"></i><i class="rv c"></i><i class="rv d"></i>
     <header><b class="pc">${code}</b><label class="pv" title="SENASA exam sitting you plan to take"><span class="sr">Sitting</span><select data-conv="${code}"${F0Weak.conv(code)?' class="set"':""} aria-label="SENASA sitting for ${code}">${["","1","2","3","4"].map(v=>`<option value="${v}"${F0Weak.conv(code)===v?" selected":""}>${v?["","1st","2nd","3rd","4th"][v]+" sitting":"Sitting —"}</option>`).join("")}</select></label></header>
     <h3>${esc(en)}</h3>
     <dl><div><dt>Questions</dt><dd>${n}</dd></div><div><dt>Time</dt><dd>${time}</dd></div></dl>
+    <div class="pgr ${m.lvl}" title="Average of your last 5 tests. The mark on the bar is the 75 % pass mark."><div class="pt">${m.n?`<span>Last 5 tests</span><b>${m.avg5} %</b>`:`<span>No tests yet</span>`}</div><div class="pb" style="--v:${m.n?m.avg5:0}"><i></i></div></div>
     ${w?`<p class="pw on">★ ${w} weak ${w===1?"topic":"topics"}</p>`:""}
     <div class="pa"><button class="btn" type="button" ${go("notes")}>Study notes</button><button class="btn sec" type="button" ${go("test")}>SENASA mock exam</button></div>
   </article>`;
@@ -1536,6 +1539,13 @@ function subSummary(k,code){
   return {n:at.length, last:at.length?at[at.length-1].pct:null, avg5, avgAll, lvl, label, series:at.slice(-14).map(a=>a.pct)};
 }
 function goSub(k,code,tab){ try{ localStorage.setItem("f0:sub:"+k,code); }catch(e){} const f=frames[k]; if(f&&f.contentWindow){ try{ f.contentWindow.postMessage({t:"f0-sub",sub:code},"*"); }catch(e){} } show(k,{tab:tab||"notes"}); }
+/* mirador de Inicio: título y dos accesos; «seguir» abre la última asignatura visitada */
+function heroBox(){
+  const h=$("#heroIn"); if(!h) return; const p13=plan13();   // Inicio va siempre en inglés, como el resto de la portada
+  let k="010"; try{ k=localStorage.getItem("f0:lastsubj")||"010"; }catch(e){} let s=SUBJ.find(x=>x.k===k)||SUBJ[0], had=false; try{ had=!!localStorage.getItem("f0:lastsubj"); }catch(e){}
+  h.innerHTML=`<p class="hk">${p13?"ATPL(A) · "+"13 EASA subjects":"Initial Phase · 9 subjects"}</p><h1 id="heroT">Study before flight</h1><p class="hp">LO-based notes, tests and mock exams, so you reach the SENASA exam with the work done.</p><div class="ha"><button type="button" class="hbtn p" data-hgo="${s.k}">${had?"Continue with":"Start with"} ${esc(s.code)}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10.5 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="hbtn g" data-hgo="search">Search the notes</button></div>`;
+}
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-hgo]"); if(!b) return; if(b.dataset.hgo==="search"){ const q=$("#searchBtn"); if(q) q.click(); } else show(b.dataset.hgo,{tab:"notes"}); });
 function planBox(){
   let b=$("#planBox");
   if(!b){ b=document.createElement("div"); b.id="planBox"; $("#brief").before(b);
@@ -1573,7 +1583,7 @@ function renderDash(){
   const tests=sums.reduce((a,x)=>a+x.m.n,0), readyN=sums.filter(x=>x.m.lvl==="ok").length;
   const started=sums.filter(x=>x.m.n), avg = started.length ? Math.round(started.reduce((a,x)=>a+x.m.avg5,0)/started.length) : null;
   const _sk=streakInfo(); $("#kpis").innerHTML = `<div class="kpi"><b>${tests}</b><span>tests hechos</span><em>en total</em></div><div class="kpi"><b>${readyN}/${SUBJ.length}</b><span>preparadas</span><em>media ≥ 85 %</em></div>`;
-  planBox();
+  if(plan13()) needQmap(); planBox(); heroBox();
   const p13=plan13(); $("#kpis").hidden=true; document.documentElement.classList.toggle("p13",p13); $("#grid").classList.toggle("plates",p13); const ft=$("#dashFoot"); if(ft) ft.hidden=p13;
   if(p13){
     const byK=Object.fromEntries(SUBJ.map(x=>[x.k,x]));
