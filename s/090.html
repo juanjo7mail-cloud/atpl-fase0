@@ -482,6 +482,7 @@ html.p13 details.lo>.body [data-o]{min-width:0;max-width:100%}
 .loEnd{display:none}
 html.p13 .loEnd{display:block;margin:22px 0 4px;padding:6px 10px;border-top:2px solid #123c63;font:700 12.5px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;color:#123c63}
 html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o="1"]{order:1}html.p13 details.lo>.body [data-o="2"]{order:2}html.p13 details.lo>.body [data-o="3"]{order:3}html.p13 details.lo>.body [data-o="4"]{order:4}html.p13 details.lo>.body [data-o="5"]{order:5}html.p13 details.lo>.body [data-o="6"]{order:6}html.p13 details.lo>.body [data-o="7"]{order:7}html.p13 details.lo>.body [data-o="8"]{order:8}html.p13 details.lo>.body [data-o="9"]{order:9}html.p13 details.lo>.body [data-o="10"]{order:10}html.p13 details.lo>.body [data-o="11"]{order:11}html.p13 details.lo>.body [data-o="12"]{order:12}html.p13 details.lo>.body [data-o="13"]{order:13}html.p13 details.lo>.body [data-o="14"]{order:14}html.p13 details.lo>.body [data-o="15"]{order:15}html.p13 details.lo>.body [data-o="16"]{order:16}html.p13 details.lo>.body [data-o="17"]{order:17}html.p13 details.lo>.body [data-o="18"]{order:18}html.p13 details.lo>.body [data-o="19"]{order:19}html.p13 details.lo>.body [data-o="20"]{order:20}html.p13 details.lo>.body [data-o="21"]{order:21}
+html.p13 details.lo>.body [data-mg]{display:none}
 </style>
 <script id="phJs">/* Mi plan (f0:plan): «9» = Fase Inicial, «13» = ATPL. data-ph="ini" solo se ve en Fase Inicial y data-ph="atpl" solo en ATPL */
 (function(){ function s(){ try{ document.documentElement.classList.toggle("p13",localStorage.getItem("f0:plan")==="13"); }catch(e){} } s();
@@ -521,10 +522,10 @@ html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o
 <div class="loSub loOne" data-ph="atpl"><div class="loCard" id="lo4-090-01-01-01" data-o="10"><div class="loHd" data-noi18n><span class="loBadge">LO 090.01.01.01</span><span class="loStmt">Meanings and significance</span><span class="loCnt">3 LOs</span></div><p class="loSyn">Significado de los términos de la radiotelefonía (estación aeronáutica, transmisión a ciegas, radiodifusión…).</p></div>
 </div>
 
-  <div class="profe" data-o="15"><b>★ IMPORTANTE</b><ul>
+  <div class="profe" data-o="15" data-mg="1"><b>★ IMPORTANTE</b><ul>
     <li>Ojo: casi seguro sale algo sobre «<b>transmitting blind</b>»: saber <b>cuándo se dice</b> y <b>qué es</b>.</li>
   </ul></div>
-  <div class="key" data-o="15"><b>Clave</b><b>Blind transmission</b> (transmisión a ciegas): de una estación a otra cuando <b>no hay comunicación en los dos sentidos</b>, pero se cree que la otra <b>sí te recibe</b>.</div>
+  <div class="key" data-o="15" data-mg="1"><b>Clave</b><b>Blind transmission</b> (transmisión a ciegas): de una estación a otra cuando <b>no hay comunicación en los dos sentidos</b>, pero se cree que la otra <b>sí te recibe</b>.</div>
   <div class="trap" data-o="11"><b>Trampa:</b> <i>broadcast</i> no va dirigida a nadie en concreto; <i>blind</i> va dirigida a una estación que quizá te oye.</div>
   <div class="scroll" data-o="11"><table class="deftable">
     <tr><td>Blind transmission</td><td>A una estación concreta, sin respuesta, creyendo que recibe. Se empieza con «<b>transmitting blind</b>».</td></tr>
@@ -537,6 +538,7 @@ html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o
     <li><b>Expected approach time (EAT)</b>: hora a la que el ATC espera que, tras una espera, el avión deje el punto de espera para aproximar.</li>
     <li><b>Clearance limit</b>: punto hasta el que vale la autorización. <b>Control zone</b> empieza en la superficie; <b>control area</b>, a una altura sobre ella.</li>
   </ul></div>
+<div class="profe" data-ph="atpl" data-o="15"><b>Clave</b><ul><li>Ojo: casi seguro sale algo sobre «<b>transmitting blind</b>»: saber <b>cuándo se dice</b> y <b>qué es</b>.</li><li><b>Blind transmission</b> (transmisión a ciegas): de una estación a otra cuando <b>no hay comunicación en los dos sentidos</b>, pero se cree que la otra <b>sí te recibe</b>.</li></ul></div>
 </div>
 </details>
 
@@ -554,7 +556,7 @@ html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o
     <tr><td>HO</td><td><b>Service available to meet operational requirements</b>: cuando las operaciones lo necesitan</td></tr>
     <tr><td>HX</td><td><b>No specific working hours</b>: sin horario fijo</td></tr>
   </table></div>
-  <div class="mnemo" data-o="14"><b class="mt">💡 Truco de examen</b><ul><li><b>HJ = «Heure Jour»</b> (J de <i>jour</i>, día en francés) · <b>HN = «Heure Nuit»</b> (N de <i>nuit</i> y de <i>night</i>) · <b>HX</b> = la X de la incógnita: sin horario fijo.</li><li><b>HO</b> no es «horario de apertura»: es «según las necesidades operativas» (<i>operational requirements</i>).</li></ul></div>
+  <div class="mnemo" data-o="14" data-mg="1"><b class="mt">💡 Truco de examen</b><ul><li><b>HJ = «Heure Jour»</b> (J de <i>jour</i>, día en francés) · <b>HN = «Heure Nuit»</b> (N de <i>nuit</i> y de <i>night</i>) · <b>HX</b> = la X de la incógnita: sin horario fijo.</li><li><b>HO</b> no es «horario de apertura»: es «según las necesidades operativas» (<i>operational requirements</i>).</li></ul></div>
   <h4 data-o="11">Siglas de ayudas a la navegación</h4>
   <div class="scroll" data-o="11"><table class="deftable">
     <tr><td>ILS</td><td><b>Instrument Landing System</b></td></tr>
@@ -564,7 +566,7 @@ html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o
     <tr><td>DME</td><td><b>Distance Measuring Equipment</b></td></tr>
     <tr><td>MSL <span class="muted">(no es una ayuda)</span></td><td><b>Mean Sea Level</b>: nivel medio del mar</td></tr>
   </table></div>
-  <div class="mnemo" data-o="14"><b class="mt">💡 Truco de examen</b><ul><li><b>«…LS = Landing System»</b>: ILS y MLS acaban igual porque las dos son sistemas de aterrizaje; solo cambia la primera letra (<b>I</b>nstrument / <b>M</b>icrowave).</li><li><b>MSL</b> tiene las mismas letras en otro orden y es el <b>nivel del mar</b>: si no acaba en «LS», no es un sistema de aterrizaje. El <b>DME</b> mide <b>D</b>istancia; el <b>NDB</b> es la baliza <b>N</b>o <b>D</b>ireccional.</li></ul></div>
+  <div class="mnemo" data-o="14" data-mg="1"><b class="mt">💡 Truco de examen</b><ul><li><b>«…LS = Landing System»</b>: ILS y MLS acaban igual porque las dos son sistemas de aterrizaje; solo cambia la primera letra (<b>I</b>nstrument / <b>M</b>icrowave).</li><li><b>MSL</b> tiene las mismas letras en otro orden y es el <b>nivel del mar</b>: si no acaba en «LS», no es un sistema de aterrizaje. El <b>DME</b> mide <b>D</b>istancia; el <b>NDB</b> es la baliza <b>N</b>o <b>D</b>ireccional.</li></ul></div>
 
   <div class="comp" data-o="11"><b>ATPL</b>
   <p style="margin:2px 0">Se dicen <b>letra a letra</b>, salvo las marcadas con <b>*</b>, que se dicen como palabra.</p>
@@ -578,6 +580,7 @@ html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o
     <tr><td>AGL · AMSL</td><td>Sobre el suelo · sobre el nivel medio del mar</td></tr>
   </table></div></div>
 <div class="flag f16t" data-o="13"><b>Trampas de examen</b><ul><li><b>QNH</b>: altitud sobre el nivel del mar. <b>QFE</b>: altura sobre el aeródromo. <b>QNE</b>: 1013 hPa.</li><li>ATS agrupa <b>ATC, FIS y servicio de alerta</b>.</li></ul></div>
+<div class="mnemo" data-ph="atpl" data-o="14"><b class="mt">🧠 Regla nemotécnica</b><ul><li><b>HJ = «Heure Jour»</b> (J de <i>jour</i>, día en francés) · <b>HN = «Heure Nuit»</b> (N de <i>nuit</i> y de <i>night</i>) · <b>HX</b> = la X de la incógnita: sin horario fijo.</li><li><b>HO</b> no es «horario de apertura»: es «según las necesidades operativas» (<i>operational requirements</i>).</li><li><b>«…LS = Landing System»</b>: ILS y MLS acaban igual porque las dos son sistemas de aterrizaje; solo cambia la primera letra (<b>I</b>nstrument / <b>M</b>icrowave).</li><li><b>MSL</b> tiene las mismas letras en otro orden y es el <b>nivel del mar</b>: si no acaba en «LS», no es un sistema de aterrizaje. El <b>DME</b> mide <b>D</b>istancia; el <b>NDB</b> es la baliza <b>N</b>o <b>D</b>ireccional.</li></ul></div>
 </div>
 </details>
 
@@ -612,10 +615,10 @@ html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o
 <div class="loSub loOne" data-ph="atpl"><div class="loCard" id="lo4-090-01-01-04" data-o="10"><div class="loHd" data-noi18n><span class="loBadge">LO 090.01.01.04</span><span class="loStmt">Categories of messages</span><span class="loCnt">1 LO</span></div><p class="loSyn">Orden de prioridad de los mensajes.</p><ul class="loAns"><li>Socorro → urgencia → radiogoniometría → seguridad de vuelo → meteorología → regularidad.</li></ul></div>
 </div>
 
-  <div class="profe" data-o="15"><b>★ IMPORTANTE</b><ul>
+  <div class="profe" data-o="15" data-mg="1"><b>★ IMPORTANTE</b><ul>
     <li>Las <b>categorías de mensajes</b>, ordenadas por <b>importancia</b>.</li>
   </ul></div>
-  <div class="key" data-o="15"><b>Orden de prioridad</b>Distress · Urgency · Direction finding · Flight safety · Meteorological · Flight regularity.</div>
+  <div class="key" data-o="15" data-mg="1"><b>Orden de prioridad</b>Distress · Urgency · Direction finding · Flight safety · Meteorological · Flight regularity.</div>
   <div class="mnemo" data-o="14"><b class="mt">💡 Truco de examen</b><ul><li>«<b>M</b>i <b>Ú</b>ltimo <b>D</b>ía <b>S</b>iempre <b>M</b>e <b>R</b>elaja» = <b>M</b>AYDAY · <b>U</b>rgency · <b>D</b>irection finding · <b>S</b>afety · <b>M</b>eteo · <b>R</b>egularity: de la vida al horario.</li></ul></div>
   <div class="vis" id="visCat" data-o="11"><b>Ordénalas · toca de la más a la menos prioritaria</b>
     <div class="ladder2" id="catLadder"></div>
@@ -632,6 +635,7 @@ html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o
   </table></div>
   <div class="trap" data-o="11"><b>Trampa:</b> son <b>6</b> categorías (el temario dice «5 grupos» pero lista 6). La meteo va <b>por debajo</b> de la seguridad de vuelo.</div>
   <div class="flag f16t" data-o="13"><b>Trampas de examen</b><ul><li>«<b>Request radar vectors to avoid weather</b>» es <b>flight safety</b>: es una petición a ATC. No es <i>meteorological</i> (aunque diga «weather»), ni <i>direction finding</i>, ni un «service message».</li><li>Sin MAYDAY ni PAN PAN en las opciones, la más prioritaria es <b>direction finding</b>.</li></ul></div>
+<div class="profe" data-ph="atpl" data-o="15"><b>Clave</b><ul><li>Las <b>categorías de mensajes</b>, ordenadas por <b>importancia</b>.</li><li><b>Orden de prioridad</b>: Distress · Urgency · Direction finding · Flight safety · Meteorological · Flight regularity.</li></ul></div>
 </div>
 </details>
 
@@ -647,15 +651,16 @@ html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o
 <div class="loSub loOne" data-ph="atpl"><div class="loCard" id="lo4-090-02-01-01" data-o="10"><div class="loHd" data-noi18n><span class="loBadge">LO 090.02.01.01</span><span class="loStmt">Transmission of letters</span><span class="loCnt">2 LOs</span></div><p class="loSyn">Alfabeto fonético OACI.</p></div>
 </div>
 
-  <div class="profe" data-o="15"><b>★ IMPORTANTE</b><ul>
+  <div class="profe" data-o="15" data-mg="1"><b>★ IMPORTANTE</b><ul>
     <li>El <b>alfabeto</b> hay que saberlo. Excepciones al deletreo: <b>telephony designator</b> y <b>type of aircraft</b>.</li>
   </ul></div>
-  <div class="key" data-o="15"><b>Clave</b>Cada letra del indicativo se deletrea con el alfabeto, salvo el designador telefónico («Fastair») y el tipo de avión («Cessna»).</div>
+  <div class="key" data-o="15" data-mg="1"><b>Clave</b>Cada letra del indicativo se deletrea con el alfabeto, salvo el designador telefónico («Fastair») y el tipo de avión («Cessna»).</div>
   <div class="ph" data-o="11">
   <div><b>A</b>Alpha<span>AL fah</span></div><div><b>B</b>Bravo<span>BRAH voh</span></div><div><b>C</b>Charlie<span>CHAR lee / SHAR lee</span></div><div><b>D</b>Delta<span>DELL tah</span></div><div><b>E</b>Echo<span>ECK oh</span></div><div><b>F</b>Foxtrot<span>FOKS trot</span></div><div><b>G</b>Golf<span>GOLF</span></div><div><b>H</b>Hotel<span>ho TELL</span></div><div><b>I</b>India<span>IN dee ah</span></div><div><b>J</b>Juliett<span>JEW lee ETT</span></div><div><b>K</b>Kilo<span>KEY loh</span></div><div><b>L</b>Lima<span>LEE mah</span></div><div><b>M</b>Mike<span>MIKE</span></div><div><b>N</b>November<span>no VEM ber</span></div><div><b>O</b>Oscar<span>OSS cah</span></div><div><b>P</b>Papa<span>pah PAH</span></div><div><b>Q</b>Quebec<span>keh BECK</span></div><div><b>R</b>Romeo<span>ROW me oh</span></div><div><b>S</b>Sierra<span>see AIR rah</span></div><div><b>T</b>Tango<span>TANG go</span></div><div><b>U</b>Uniform<span>YOU nee form</span></div><div><b>V</b>Victor<span>VIK tah</span></div><div><b>W</b>Whiskey<span>WISS key</span></div><div><b>X</b>X-ray<span>ECKS ray</span></div><div><b>Y</b>Yankee<span>YANG key</span></div><div><b>Z</b>Zulu<span>ZOO loo</span></div>
   </div>
   <p class="src" data-o="11">Ortografía: <b>Alfa/Alpha</b>, <b>Juliett</b> con dos t, <b>Whiskey</b>. Si no hay riesgo para la inteligibilidad, el deletreo se puede omitir.</p>
 <div class="flag f16t" data-o="13"><b>Trampas de examen</b><ul><li>Se deletrea con el alfabeto OACI: <b>ALFA, BRAVO, CHARLIE…</b> y los números uno a uno; <b>NINER</b> para el 9, <b>TREE</b> y <b>FIFE</b> en la pronunciación.</li><li>El indicativo abreviado solo se usa <b>después</b> de que lo haya usado la estación de tierra.</li></ul></div>
+<div class="profe" data-ph="atpl" data-o="15"><b>Clave</b><ul><li>El <b>alfabeto</b> hay que saberlo. Excepciones al deletreo: <b>telephony designator</b> y <b>type of aircraft</b>.</li><li>Cada letra del indicativo se deletrea con el alfabeto, salvo el designador telefónico («Fastair») y el tipo de avión («Cessna»).</li></ul></div>
 </div>
 </details>
 
@@ -665,11 +670,11 @@ html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o
 <div class="loSub loOne" data-ph="atpl"><div class="loCard" id="lo4-090-02-01-02" data-o="10"><div class="loHd" data-noi18n><span class="loBadge">LO 090.02.01.02</span><span class="loStmt">Transmission of numbers</span><span class="loCnt">1 LO</span></div><p class="loSyn">Transmisión de números: dígito a dígito, salvo centenas y millares redondos.</p></div>
 </div>
 
-  <div class="profe" data-o="15"><b>★ IMPORTANTE</b><ul>
+  <div class="profe" data-o="15" data-mg="1"><b>★ IMPORTANTE</b><ul>
     <li>Números enteros: <b>thousand / hundred</b>; los <b>rumbos</b>, siempre dígito a dígito.</li>
     <li>Frecuencias: <b>6 dígitos</b>, o <b>4</b> si los dos últimos son cero. Colación obligatoria.</li>
   </ul></div>
-  <div class="key" data-o="15"><b>Clave</b>Dígito a dígito, salvo centenas y millares redondos en altitud, nubes, visibilidad y RVR. Rumbos, viento, pista, squawk y QNH: siempre dígito a dígito (QNH 1000 = «one thousand»).</div>
+  <div class="key" data-o="15" data-mg="1"><b>Clave</b>Dígito a dígito, salvo centenas y millares redondos en altitud, nubes, visibilidad y RVR. Rumbos, viento, pista, squawk y QNH: siempre dígito a dígito (QNH 1000 = «one thousand»).</div>
   <div class="trap" data-o="11"><b>Trampa:</b> heading 100 = «heading <b>one zero zero</b>», nunca «one hundred». 12 000 ft = «<b>one two</b> thousand», no «twelve». FL200 = «flight level two hundred»; FL110 = «flight level one one zero».</div>
   <div class="ph" data-o="11">
   <div><b>0</b>ZE-RO</div><div><b>1</b>WUN</div><div><b>2</b>TOO</div><div><b>3</b>TREE</div><div><b>4</b>FOW-er</div><div><b>5</b>FIFE</div><div><b>6</b>SIX</div><div><b>7</b>SEV-en</div><div><b>8</b>AIT</div><div><b>9</b>NIN-er</div><div><b>.</b>DAY-SEE-MAL</div><div><b>100</b>HUN-dred</div><div><b>1000</b>TOU-SAND</div>
@@ -693,6 +698,7 @@ html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o
   </table></div>
   <p class="src" data-o="11">La palabra <b>DECIMAL</b> siempre (en español, «coma»).</p>
 <div class="flag f16t ejr" data-o="13"><b>Trampas habituales y reglas de oro</b><ul><li>Niveles: «flight level one zero zero» (FL100); altitudes: «one thousand five hundred feet». Los miles se dicen con «thousand».</li><li>Rumbos: siempre tres cifras: «heading zero five zero».</li><li>Frecuencias: se dicen los seis dígitos salvo que los dos últimos sean cero: 118,000 → «one one eight decimal zero».</li><li>El 9 se pronuncia «<b>niner</b>» y el 3 «<b>tree</b>» para evitar confusiones.</li></ul></div>
+<div class="profe" data-ph="atpl" data-o="15"><b>Clave</b><ul><li>Números enteros: <b>thousand / hundred</b>; los <b>rumbos</b>, siempre dígito a dígito.</li><li>Frecuencias: <b>6 dígitos</b>, o <b>4</b> si los dos últimos son cero. Colación obligatoria.</li><li>Dígito a dígito, salvo centenas y millares redondos en altitud, nubes, visibilidad y RVR. Rumbos, viento, pista, squawk y QNH: siempre dígito a dígito (QNH 1000 = «one thousand»).</li></ul></div>
 </div>
 </details>
 
@@ -702,10 +708,10 @@ html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o
 <div class="loSub loOne" data-ph="atpl"><div class="loCard" id="lo4-090-02-01-03" data-o="10"><div class="loHd" data-noi18n><span class="loBadge">LO 090.02.01.03</span><span class="loStmt">Transmission of time</span><span class="loCnt">2 LOs</span></div><p class="loSyn">Transmisión de la hora en UTC: minutos (o hora y minutos si hay confusión); time check al medio minuto.</p></div>
 </div>
 
-  <div class="profe" data-o="15"><b>★ IMPORTANTE</b><ul>
+  <div class="profe" data-o="15" data-mg="1"><b>★ IMPORTANTE</b><ul>
     <li>Hora: <b>dos dígitos</b> si se puede, <b>todos</b> si puede haber confusión (las en punto). Siempre <b>UTC</b>, nunca hora local.</li>
   </ul></div>
-  <div class="key" data-o="15"><b>Clave</b>Solo los minutos, dígito a dígito; la hora completa si puede haber confusión. El <b>time check</b>, al <b>medio minuto más próximo</b>.</div>
+  <div class="key" data-o="15" data-mg="1"><b>Clave</b>Solo los minutos, dígito a dígito; la hora completa si puede haber confusión. El <b>time check</b>, al <b>medio minuto más próximo</b>.</div>
   <div class="trap" data-o="11"><b>Trampa:</b> ETA «zero seven» = <b>a los 7 minutos de la hora</b>, no «dentro de 7 minutos». El time check no se redondea siempre hacia arriba.</div>
   <div class="scroll" data-o="11"><table>
     <tr><th>Hora</th><th>Se dice</th></tr>
@@ -720,6 +726,7 @@ html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o
   <div class="out" id="tmOut"></div>
   <div class="mq" id="mqTime"></div>
 </div>
+<div class="profe" data-ph="atpl" data-o="15"><b>Clave</b><ul><li>Hora: <b>dos dígitos</b> si se puede, <b>todos</b> si puede haber confusión (las en punto). Siempre <b>UTC</b>, nunca hora local.</li><li>Solo los minutos, dígito a dígito; la hora completa si puede haber confusión. El <b>time check</b>, al <b>medio minuto más próximo</b>.</li></ul></div>
 </div>
 </details>
 
@@ -729,10 +736,10 @@ html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o
 <div class="loSub loOne" data-ph="atpl"><div class="loCard" id="lo4-090-02-01-04" data-o="10"><div class="loHd" data-noi18n><span class="loBadge">LO 090.02.01.04</span><span class="loStmt">Transmission techniques</span><span class="loCnt">1 LO</span></div><p class="loSyn">Técnica: escuchar antes, velocidad constante, micro cerca, no cortar palabras.</p></div>
 </div>
 
-  <div class="profe" data-o="15"><b>★ IMPORTANTE</b><ul>
+  <div class="profe" data-o="15" data-mg="1"><b>★ IMPORTANTE</b><ul>
     <li>Escuchar antes de transmitir · <b>no bloquear una colación</b> · conocer tu micro · tono normal y claro · <b>100 words per minute</b> · volumen constante · <b>pausa antes y después de los números</b> · nada de «er» · si te quedas callado te interrumpen · pulsar antes de hablar · nada de mensajes largos.</li>
   </ul></div>
-  <div class="key" data-o="15"><b>Clave</b>Escucha antes · ≤ 100 palabras/min (más despacio si lo apuntan) · pausa en los números · PTT pulsado antes de hablar y hasta acabar · 10 s antes de volver a llamar.</div>
+  <div class="key" data-o="15" data-mg="1"><b>Clave</b>Escucha antes · ≤ 100 palabras/min (más despacio si lo apuntan) · pausa en los números · PTT pulsado antes de hablar y hasta acabar · 10 s antes de volver a llamar.</div>
   <div class="scroll" id="secTech" data-o="11"><table>
     <tr><td>Dos estaciones a la vez</td><td>Solo se oye la primera (la segunda cree que ha transmitido) o se bloquean las dos. Otros avisan con «<b>blocked</b>» o «<b>two stations</b>».</td></tr>
     <tr><td>Mensajes largos</td><td>Cortarlos de vez en cuando para comprobar la frecuencia y dejar pedir repeticiones.</td></tr>
@@ -740,6 +747,7 @@ html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o
     <tr><td>Sin respuesta</td><td>Esperar <b>al menos 10 s</b> antes de la segunda llamada.</td></tr>
   </table></div>
 <div class="flag f16t" data-o="13"><b>Trampas de examen</b><ul><li>Ritmo: no más de <b>100 palabras por minuto</b>, con voz constante.</li><li>Antes de transmitir se <b>escucha</b> para no pisar a otro.</li><li>Si te equivocas: «<b>CORRECTION</b>» y repites el dato correcto.</li></ul></div>
+<div class="profe" data-ph="atpl" data-o="15"><b>Clave</b><ul><li>Escuchar antes de transmitir · <b>no bloquear una colación</b> · conocer tu micro · tono normal y claro · <b>100 words per minute</b> · volumen constante · <b>pausa antes y después de los números</b> · nada de «er» · si te quedas callado te interrumpen · pulsar antes de hablar · nada de mensajes largos.</li><li>Escucha antes · ≤ 100 palabras/min (más despacio si lo apuntan) · pausa en los números · PTT pulsado antes de hablar y hasta acabar · 10 s antes de volver a llamar.</li></ul></div>
 </div>
 </details>
 
@@ -749,7 +757,7 @@ html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o
 <div class="loSub loOne" data-ph="atpl"><div class="loCard" id="lo4-090-02-01-05" data-o="10"><div class="loHd" data-noi18n><span class="loBadge">LO 090.02.01.05</span><span class="loStmt">Standard words and phrases</span><span class="loCnt">5 LOs</span></div><p class="loSyn">Palabras y frases normalizadas: ROGER, WILCO, AFFIRM, NEGATIVE, STANDBY, CORRECTION…</p><ul class="loAns"><li>ROGER = recibido todo · WILCO = entendido y cumpliré · ROGER nunca responde a una pregunta de sí o no.</li></ul></div>
 </div>
 
-  <div class="profe" data-o="15"><b>★ IMPORTANTE</b><ul>
+  <div class="profe" data-o="15" data-mg="1"><b>★ IMPORTANTE</b><ul>
     <li>Saberse la tabla de <b>standard words and phrases</b> entera.</li>
     <li><b>CORRECTION</b> se usa <b>durante</b> el mensaje; <b>DISREGARD</b>, una vez acabado y sobre una comunicación anterior.</li>
     <li><b>REPORT</b>: notificas. <b>REQUEST</b>: pides.</li>
@@ -759,7 +767,7 @@ html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o
     <li><b>Apron</b>: la zona de parking. <b>Stand</b>: un puesto concreto. <b>Rolling</b>: en carrera de despegue.</li>
     <li><b>TAKE-OFF</b> solo para la autorización de despegue; si no, <b>departure</b> o <b>airborne</b>.</li>
   </ul></div>
-  <div class="key" data-o="15"><b>Clave</b>ROGER = recibido. WILCO = recibido y cumpliré. Ninguno de los dos sustituye una colación ni responde un sí/no (AFFIRM / NEGATIVE).</div>
+  <div class="key" data-o="15" data-mg="1"><b>Clave</b>ROGER = recibido. WILCO = recibido y cumpliré. Ninguno de los dos sustituye una colación ni responde un sí/no (AFFIRM / NEGATIVE).</div>
   <div class="trap" data-o="11"><b>Trampa:</b> «affirmative» no existe: es <b>AFFIRM</b>. «Go ahead» está suprimida: se contesta con los indicativos o «pass your message».</div>
   <div class="vis" id="visWords" data-o="11"><b>Visual · qué palabra para qué intención</b>
   <p style="margin:2px 0 6px;font-size:15px">Las palabras que más se fallan, ordenadas por <b>lo que quieres conseguir</b>. Lee primero tu intención y luego la palabra.</p>
@@ -832,6 +840,7 @@ html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o
     <li><b>TCAS</b>: el piloto informa «<b>TCAS RA</b>»; al acabar, «<b>clear of conflict, returning to</b> (autorización)». Si no puede cumplir una instrucción por un RA: «<b>unable, TCAS RA</b>».</li>
     <li><b>SELCAL</b>: llamada selectiva (tonos) para no escuchar la HF todo el rato. <b>ACARS</b>: mensajes de datos entre avión y compañía.</li>
   </ul></div>
+<div class="profe" data-ph="atpl" data-o="15"><b>Clave</b><ul><li>Saberse la tabla de <b>standard words and phrases</b> entera.</li><li><b>CORRECTION</b> se usa <b>durante</b> el mensaje; <b>DISREGARD</b>, una vez acabado y sobre una comunicación anterior.</li><li><b>REPORT</b>: notificas. <b>REQUEST</b>: pides.</li><li><b>CLEARED</b> solo en 5 casos: <b>landing, take-off, touch and go, low pass, low approach</b> (este último el que menos se sabe de cara a las preguntas).</li><li>Ojo: hay una pregunta cuya respuesta es <b>MAINTAIN</b> donde parecería ir <i>hold position</i>: no es lo correcto, pero es así la pregunta.</li><li><b>8.33 kHz</b> es el único número que se dice con «<b>point</b>»: «eight point three three».</li><li><b>Apron</b>: la zona de parking. <b>Stand</b>: un puesto concreto. <b>Rolling</b>: en carrera de despegue.</li><li><b>TAKE-OFF</b> solo para la autorización de despegue; si no, <b>departure</b> o <b>airborne</b>.</li><li>ROGER = recibido. WILCO = recibido y cumpliré. Ninguno de los dos sustituye una colación ni responde un sí/no (AFFIRM / NEGATIVE).</li></ul></div>
 </div>
 </details>
 
@@ -841,10 +850,10 @@ html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o
 <div class="loSub loOne" data-ph="atpl"><div class="loCard" id="lo4-090-02-01-06" data-o="10"><div class="loHd" data-noi18n><span class="loBadge">LO 090.02.01.06</span><span class="loStmt">RT call signs for aeronautical stations including use of abbreviated call signs</span><span class="loCnt">3 LOs</span></div><p class="loSyn">Indicativos de las estaciones aeronáuticas (TOWER, APPROACH, CONTROL, RADAR…).</p></div>
 </div>
 
-  <div class="profe" data-o="15"><b>★ IMPORTANTE</b><ul>
+  <div class="profe" data-o="15" data-mg="1"><b>★ IMPORTANTE</b><ul>
     <li>Saber las <b>ground stations</b>: unidad o servicio y su <b>call sign suffix</b>.</li>
   </ul></div>
-  <div class="key" data-o="15"><b>Clave</b>Lugar + sufijo: «Barcelona Approach». Con comunicación satisfactoria y sin confusión, la estación puede quedarse en «Barcelona» o «Approach».</div>
+  <div class="key" data-o="15" data-mg="1"><b>Clave</b>Lugar + sufijo: «Barcelona Approach». Con comunicación satisfactoria y sin confusión, la estación puede quedarse en «Barcelona» o «Approach».</div>
   <div class="trap" data-o="11"><b>Trampa:</b> no existe el sufijo «LANDING». Llegadas radar = <b>ARRIVAL</b>; salidas radar = <b>DEPARTURE</b>.</div>
   <div class="scroll" id="tblStations" data-o="11"><table>
   <tr><th>Unit or service</th><th>Suffix</th></tr>
@@ -863,9 +872,10 @@ html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o
   <tr><td>Company dispatch</td><td><b>DISPATCH</b></td></tr>
   <tr><td>Aeronautical station</td><td><b>RADIO</b></td></tr>
   </table></div>
-  <div class="key" data-o="15"><b>Movement area y manoeuvring area</b><b>Manoeuvring area</b> = pistas + calles de rodaje (sin plataformas). <b>Movement area</b> = manoeuvring area + <b>aprons</b> (plataformas). <b>GROUND</b> (surface movement control) lleva el rodaje; <b>TOWER</b> (aerodrome control), la pista y el circuito; <b>DELIVERY</b> solo da la autorización de ruta.</div>
+  <div class="key" data-o="15" data-mg="1"><b>Movement area y manoeuvring area</b><b>Manoeuvring area</b> = pistas + calles de rodaje (sin plataformas). <b>Movement area</b> = manoeuvring area + <b>aprons</b> (plataformas). <b>GROUND</b> (surface movement control) lleva el rodaje; <b>TOWER</b> (aerodrome control), la pista y el circuito; <b>DELIVERY</b> solo da la autorización de ruta.</div>
   <div class="mnemo" data-o="14"><b class="mt">💡 Truco de examen</b><ul><li>Por orden de vuelo: «<b>Delivery te da el papel, Ground te mueve, Tower te suelta, Approach te acerca y Control te lleva en ruta</b>». <b>Information</b> = FIS (solo informa) · <b>Radio</b> = estación aeronáutica.</li></ul></div>
   <div class="flag f16t" data-o="13"><b>Trampas de examen</b><ul><li>«La dependencia que controla el tráfico en el <b>movement area</b>» = <b>GROUND</b>, no DELIVERY: DELIVERY no controla movimiento.</li><li><b>INFORMATION</b> es FIS, no control: no da autorizaciones.</li></ul></div>
+<div class="profe" data-ph="atpl" data-o="15"><b>Clave</b><ul><li>Saber las <b>ground stations</b>: unidad o servicio y su <b>call sign suffix</b>.</li><li>Lugar + sufijo: «Barcelona Approach». Con comunicación satisfactoria y sin confusión, la estación puede quedarse en «Barcelona» o «Approach».</li><li><b>Movement area y manoeuvring area</b>: <b>Manoeuvring area</b> = pistas + calles de rodaje (sin plataformas). <b>Movement area</b> = manoeuvring area + <b>aprons</b> (plataformas). <b>GROUND</b> (surface movement control) lleva el rodaje; <b>TOWER</b> (aerodrome control), la pista y el circuito; <b>DELIVERY</b> solo da la autorización de ruta.</li></ul></div>
 </div>
 </details>
 
@@ -875,12 +885,12 @@ html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o
 <div class="loSub loOne" data-ph="atpl"><div class="loCard" id="lo4-090-02-01-07" data-o="10"><div class="loHd" data-noi18n><span class="loBadge">LO 090.02.01.07</span><span class="loStmt">RT call signs for aircraft including use of abbreviated call signs</span><span class="loCnt">6 LOs</span></div><p class="loSyn">Indicativos de aeronaves y su abreviatura, solo tras hacerlo el ATC.</p></div>
 </div>
 
-  <div class="profe" data-o="15"><b>★ IMPORTANTE</b><ul>
+  <div class="profe" data-o="15" data-mg="1"><b>★ IMPORTANTE</b><ul>
     <li>El indicativo se abrevia <b>a partir de la segunda llamada y solo si antes lo ha abreviado el controlador</b>, nunca a iniciativa del piloto. Saber las <b>tres variantes</b>.</li>
     <li>Si hay confusión, <b>cambio de indicativo</b> (lo ordena ATC).</li>
     <li>«Suelen preguntar cuándo se indica el peso»: <b>HEAVY / SUPER</b> en la <b>primera llamada</b>.</li>
   </ul></div>
-  <div class="key" data-o="15"><b>Clave</b>Al establecer contacto, <b>siempre completo</b>. El avión abrevia <b>solo después de que lo haga la estación de tierra</b>. El tipo (c) <b>nunca</b> se abrevia.</div>
+  <div class="key" data-o="15" data-mg="1"><b>Clave</b>Al establecer contacto, <b>siempre completo</b>. El avión abrevia <b>solo después de que lo haga la estación de tierra</b>. El tipo (c) <b>nunca</b> se abrevia.</div>
   <div class="trap" data-o="11"><b>Trampa:</b> «cuando la comunicación es satisfactoria» es la regla de la <b>estación de tierra</b> (puede omitir su nombre o sufijo), no la del avión.</div>
   <div class="vis" id="visCallsign" data-o="11"><b>Animación · quién abrevia primero</b>
   <p style="margin:2px 0 6px;font-size:15px">Paso a paso. Cambia el tipo de indicativo para ver cómo se abrevia cada uno.</p>
@@ -909,6 +919,7 @@ html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o
     <tr><td>Final = destino</td><td>AEGEAN 2DH a EDDH</td></tr>
   </table></div>
   <p class="src" data-o="11">Efecto más obvio: tomar como propia una autorización de otro. Mejor identificaciones cortas y sin acabar en 0 o 5.</p>
+<div class="profe" data-ph="atpl" data-o="15"><b>Clave</b><ul><li>El indicativo se abrevia <b>a partir de la segunda llamada y solo si antes lo ha abreviado el controlador</b>, nunca a iniciativa del piloto. Saber las <b>tres variantes</b>.</li><li>Si hay confusión, <b>cambio de indicativo</b> (lo ordena ATC).</li><li>«Suelen preguntar cuándo se indica el peso»: <b>HEAVY / SUPER</b> en la <b>primera llamada</b>.</li><li>Al establecer contacto, <b>siempre completo</b>. El avión abrevia <b>solo después de que lo haga la estación de tierra</b>. El tipo (c) <b>nunca</b> se abrevia.</li></ul></div>
 </div>
 </details>
 
@@ -918,17 +929,19 @@ html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o
 <div class="loSub loOne" data-ph="atpl"><div class="loCard" id="lo4-090-02-01-08" data-o="10"><div class="loHd" data-noi18n><span class="loBadge">LO 090.02.01.08</span><span class="loStmt">Transfer of communication</span><span class="loCnt">1 LO</span></div><p class="loSyn">Transferencia de comunicaciones.</p></div>
 </div>
 
-  <div class="profe" data-o="15"><b>★ IMPORTANTE</b><ul>
+  <div class="profe" data-o="15" data-mg="1"><b>★ IMPORTANTE</b><ul>
     <li>En el <b>contact</b> no se puede omitir nunca la <b>frecuencia</b>.</li>
     <li>Si te equivocas de frecuencia y en la nueva no te contesta nadie, <b>vuelve a la anterior</b> para ver si fue un error o un fallo de comunicaciones.</li>
   </ul></div>
-  <div class="key" data-o="15"><b>Clave</b>«RYR 237, contact Barcelona Approach 120.1» → «<b>120.1, Barcelona Approach, RYR 237</b>». Frecuencia y estación colacionadas, indicativo al final.</div>
+  <div class="key" data-o="15" data-mg="1"><b>Clave</b>«RYR 237, contact Barcelona Approach 120.1» → «<b>120.1, Barcelona Approach, RYR 237</b>». Frecuencia y estación colacionadas, indicativo al final.</div>
   <ul data-o="11">
     <li>Normalmente es la estación la que te pasa de frecuencia. Si quieres cambiar tú, lo <b>pides</b>: «Madrid Approach, FSM121, request change to Palma Radar 134.3» → «FSM121, approved».</li>
     <li><b>MONITOR</b> = escuchar sin llamar; <b>CONTACT</b> = llamar.</li>
   </ul>
-<div class="flag f16t" data-o="13"><b>Trampas de examen</b><ul><li>Al cambiar de frecuencia se colaciona la frecuencia. Con separación de <b>8,33 kHz</b> se dicen los seis dígitos (o cuatro si los dos últimos son ceros).</li><li>Si no hay contacto en la nueva frecuencia, se <b>vuelve a la anterior</b>.</li></ul></div>
-<div class="flag f16t ejr" data-o="13"><b>Trampas habituales y reglas de oro</b><ul><li>«<b>Contact</b>» = establece comunicación en la nueva frecuencia; «<b>monitor</b>» = escucha sin llamar.</li><li>Antes de cambiar de frecuencia se colaciona la nueva frecuencia; si no hay instrucción, se pide permiso para dejar la frecuencia.</li></ul></div>
+<div class="flag f16t" data-o="13" data-mg="1"><b>Trampas de examen</b><ul><li>Al cambiar de frecuencia se colaciona la frecuencia. Con separación de <b>8,33 kHz</b> se dicen los seis dígitos (o cuatro si los dos últimos son ceros).</li><li>Si no hay contacto en la nueva frecuencia, se <b>vuelve a la anterior</b>.</li></ul></div>
+<div class="flag f16t ejr" data-o="13" data-mg="1"><b>Trampas habituales y reglas de oro</b><ul><li>«<b>Contact</b>» = establece comunicación en la nueva frecuencia; «<b>monitor</b>» = escucha sin llamar.</li><li>Antes de cambiar de frecuencia se colaciona la nueva frecuencia; si no hay instrucción, se pide permiso para dejar la frecuencia.</li></ul></div>
+<div class="flag f16t" data-ph="atpl" data-o="13"><b>⚠️ Trampas de examen</b><ul><li>Al cambiar de frecuencia se colaciona la frecuencia. Con separación de <b>8,33 kHz</b> se dicen los seis dígitos (o cuatro si los dos últimos son ceros).</li><li>Si no hay contacto en la nueva frecuencia, se <b>vuelve a la anterior</b>.</li><li>«<b>Contact</b>» = establece comunicación en la nueva frecuencia; «<b>monitor</b>» = escucha sin llamar.</li></ul></div>
+<div class="profe" data-ph="atpl" data-o="15"><b>Clave</b><ul><li>En el <b>contact</b> no se puede omitir nunca la <b>frecuencia</b>.</li><li>Si te equivocas de frecuencia y en la nueva no te contesta nadie, <b>vuelve a la anterior</b> para ver si fue un error o un fallo de comunicaciones.</li><li>«RYR 237, contact Barcelona Approach 120.1» → «<b>120.1, Barcelona Approach, RYR 237</b>». Frecuencia y estación colacionadas, indicativo al final.</li></ul></div>
 </div>
 </details>
 
@@ -938,10 +951,10 @@ html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o
 <div class="loSub loOne" data-ph="atpl"><div class="loCard" id="lo4-090-02-01-09" data-o="10"><div class="loHd" data-noi18n><span class="loBadge">LO 090.02.01.09</span><span class="loStmt">Test procedures including readability scale</span><span class="loCnt">2 LOs</span></div><p class="loSyn">Prueba de radio y escala de legibilidad 1–5.</p></div>
 </div>
 
-  <div class="profe" data-o="15"><b>★ IMPORTANTE</b><ul>
+  <div class="profe" data-o="15" data-mg="1"><b>★ IMPORTANTE</b><ul>
     <li>Escala del <b>1 al 5</b>, siendo 5 lo más legible: «hay que sabérsela sí o sí».</li>
   </ul></div>
-  <div class="key" data-o="15"><b>Radio check</b>Estación llamada · tu indicativo · «<b>radio check</b>» · frecuencia. Respuesta: estación que responde · legibilidad.</div><div class="mnemo" data-o="14"><b class="mt">💡 Truco · regla nemotécnica ATPL</b><ul><li><b>Escala de legibilidad 1–5</b> — 1 ilegible · 2 legible a ratos · 3 legible con dificultad · 4 legible · 5 perfectamente legible.</li></ul></div>
+  <div class="key" data-o="15" data-mg="1"><b>Radio check</b>Estación llamada · tu indicativo · «<b>radio check</b>» · frecuencia. Respuesta: estación que responde · legibilidad.</div><div class="mnemo" data-o="14"><b class="mt">💡 Truco · regla nemotécnica ATPL</b><ul><li><b>Escala de legibilidad 1–5</b> — 1 ilegible · 2 legible a ratos · 3 legible con dificultad · 4 legible · 5 perfectamente legible.</li></ul></div>
   <div class="vis" id="visRead" data-o="11"><b>La escala · toca un número</b>
     <div class="rscale" id="rsBox"></div>
     <div class="out" id="rsOut"></div>
@@ -951,8 +964,10 @@ html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o
     <li>«Bristol Tower, GBNKD, radio check 118.050» → «GBNKD, Bristol Tower, reading you five».</li>
     <li><b>Test signals</b> de una estación de tierra: <b>máximo 10 segundos</b>, números hablados («one, two, three…») seguidos de su indicativo.</li>
   </ul>
-<div class="flag f16t" data-o="13"><b>Trampas de examen</b><ul><li>Escala de legibilidad: <b>1</b> ilegible · <b>2</b> legible a ratos · <b>3</b> legible con dificultad · <b>4</b> legible · <b>5</b> perfectamente legible.</li><li>La prueba de radio no debe durar más de <b>10 segundos</b>.</li></ul></div>
-<div class="flag f16t ejr" data-o="13"><b>Trampas habituales y reglas de oro</b><ul><li>Escala de legibilidad: <b>1</b> ilegible · <b>2</b> legible a ratos · <b>3</b> legible con dificultad · <b>4</b> legible · <b>5</b> perfectamente legible.</li><li>La prueba de radio se pide con la frecuencia y «radio check»; la respuesta es «readability (número)».</li></ul></div>
+<div class="flag f16t" data-o="13" data-mg="1"><b>Trampas de examen</b><ul><li>Escala de legibilidad: <b>1</b> ilegible · <b>2</b> legible a ratos · <b>3</b> legible con dificultad · <b>4</b> legible · <b>5</b> perfectamente legible.</li><li>La prueba de radio no debe durar más de <b>10 segundos</b>.</li></ul></div>
+<div class="flag f16t ejr" data-o="13" data-mg="1"><b>Trampas habituales y reglas de oro</b><ul><li>Escala de legibilidad: <b>1</b> ilegible · <b>2</b> legible a ratos · <b>3</b> legible con dificultad · <b>4</b> legible · <b>5</b> perfectamente legible.</li><li>La prueba de radio se pide con la frecuencia y «radio check»; la respuesta es «readability (número)».</li></ul></div>
+<div class="flag f16t" data-ph="atpl" data-o="13"><b>⚠️ Trampas de examen</b><ul><li>Escala de legibilidad: <b>1</b> ilegible · <b>2</b> legible a ratos · <b>3</b> legible con dificultad · <b>4</b> legible · <b>5</b> perfectamente legible.</li><li>La prueba de radio no debe durar más de <b>10 segundos</b>.</li><li>La prueba de radio se pide con la frecuencia y «radio check»; la respuesta es «readability (número)».</li></ul></div>
+<div class="profe" data-ph="atpl" data-o="15"><b>Clave</b><ul><li>Escala del <b>1 al 5</b>, siendo 5 lo más legible: «hay que sabérsela sí o sí».</li><li><b>Radio check</b>: Estación llamada · tu indicativo · «<b>radio check</b>» · frecuencia. Respuesta: estación que responde · legibilidad.</li></ul></div>
 </div>
 </details>
 
@@ -962,13 +977,13 @@ html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o
 <div class="loSub loOne" data-ph="atpl"><div class="loCard" id="lo4-090-02-01-10" data-o="10"><div class="loHd" data-noi18n><span class="loBadge">LO 090.02.01.10</span><span class="loStmt">Read-back and acknowledgement requirements</span><span class="loCnt">4 LOs</span></div><p class="loSyn">Colación obligatoria: autorizaciones, pista, rumbos, velocidades, niveles, reglajes y códigos SSR.</p></div>
 </div>
 
-  <div class="profe" data-o="15"><b>★ IMPORTANTE</b><ul>
+  <div class="profe" data-o="15" data-mg="1"><b>★ IMPORTANTE</b><ul>
     <li><b>Colaciones obligatorias</b>: importante. Level, heading y speed instructions, ATC route clearances, runway in use y autorizaciones de pista.</li>
     <li>Correcciones de rumbo de x grados: <b>sin cero delante</b> («turn left one zero degrees»).</li>
     <li>Si te cambian la velocidad respecto al plan de vuelo, al <b>cambiar de frecuencia</b> lo informas.</li>
     <li><b>Squawk</b>: colación obligatoria.</li>
   </ul></div>
-  <div class="key" data-o="15"><b>Clave</b>Se colaciona todo lo que, si se entiende mal, te pone en otro sitio: <b>nivel, rumbo, velocidad, ruta, pista, squawk, frecuencia, altímetro</b>. En la colación, <b>tu indicativo al final</b>.</div><div class="mnemo" data-o="14"><b class="mt">💡 Truco · regla nemotécnica ATPL</b><ul><li><b>Autorización IFR: CRAFT</b> — <b>C</b>learance limit · <b>R</b>oute · <b>A</b>ltitude · <b>F</b>requency · <b>T</b>ransponder. Se colacionan siempre autorizaciones e instrucciones de pista, niveles, rumbos, velocidades, frecuencias, códigos SSR y reglajes del altímetro.</li></ul></div>
+  <div class="key" data-o="15" data-mg="1"><b>Clave</b>Se colaciona todo lo que, si se entiende mal, te pone en otro sitio: <b>nivel, rumbo, velocidad, ruta, pista, squawk, frecuencia, altímetro</b>. En la colación, <b>tu indicativo al final</b>.</div><div class="mnemo" data-o="14"><b class="mt">💡 Truco · regla nemotécnica ATPL</b><ul><li><b>Autorización IFR: CRAFT</b> — <b>C</b>learance limit · <b>R</b>oute · <b>A</b>ltitude · <b>F</b>requency · <b>T</b>ransponder. Se colacionan siempre autorizaciones e instrucciones de pista, niveles, rumbos, velocidades, frecuencias, códigos SSR y reglajes del altímetro.</li></ul></div>
   <div class="trap" data-o="11"><b>Trampa:</b> la temperatura, el punto de rocío y el viento <b>no</b> se colacionan. ROGER o WILCO <b>nunca</b> sustituyen la colación.</div>
   <div class="scroll" data-o="11"><table>
     <tr><th>Se colaciona siempre</th></tr>
@@ -988,6 +1003,7 @@ html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o
   </ul>
 <div class="flag f16t ejr" data-o="13"><b>Trampas habituales y reglas de oro</b><ul><li>Se colacionan siempre: autorizaciones de ruta, instrucciones de <b>entrar, aterrizar, despegar, mantener fuera, cruzar o rodar por la pista</b>, pista en uso, reglajes de altímetro, códigos SSR, instrucciones de nivel, rumbo y velocidad, y niveles de transición.</li><li>«<b>Roger</b>» = he recibido todo; «<b>Wilco</b>» = entendido y lo cumpliré. Nunca «roger wilco».</li><li>La palabra «<b>take-off</b>» solo se usa en la autorización de despegue o al cancelarla; en el resto, «departure».</li><li>Nemotecnia de lo que se colaciona: «<b>todo lo que te mete en una pista o te cambia altura, rumbo, velocidad, código o reglaje</b>».</li></ul></div>
 <div class="f0viz" data-viz="rtcirc" data-o="11"></div>
+<div class="profe" data-ph="atpl" data-o="15"><b>Clave</b><ul><li><b>Colaciones obligatorias</b>: importante. Level, heading y speed instructions, ATC route clearances, runway in use y autorizaciones de pista.</li><li>Correcciones de rumbo de x grados: <b>sin cero delante</b> («turn left one zero degrees»).</li><li>Si te cambian la velocidad respecto al plan de vuelo, al <b>cambiar de frecuencia</b> lo informas.</li><li><b>Squawk</b>: colación obligatoria.</li><li>Se colaciona todo lo que, si se entiende mal, te pone en otro sitio: <b>nivel, rumbo, velocidad, ruta, pista, squawk, frecuencia, altímetro</b>. En la colación, <b>tu indicativo al final</b>.</li></ul></div>
 </div>
 </details>
 
@@ -1018,16 +1034,17 @@ html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o
 <div class="loSub loOne" data-ph="atpl"><div class="loCard" id="lo4-090-02-01-12" data-o="10"><div class="loHd" data-noi18n><span class="loBadge">LO 090.02.01.12</span><span class="loStmt">Level changes and reports</span><span class="loCnt">1 LO</span></div><p class="loSyn">Cambios y notificaciones de nivel (CLIMB/DESCEND, MAINTAIN, REPORT REACHING).</p></div>
 </div>
 
-  <div class="profe" data-o="15"><b>★ IMPORTANTE</b><ul>
+  <div class="profe" data-o="15" data-mg="1"><b>★ IMPORTANTE</b><ul>
     <li>«SENASA, siempre preposición»: <b>climb to / descend to</b>.</li>
   </ul></div>
-  <div class="key" data-o="15"><b>Clave</b>Altitud o altura: «<b>to</b>» + «<b>altitude</b>» o «<b>height</b>»: «descend to altitude 3000 feet» (con el QNH o QFE en el primer mensaje).</div>
+  <div class="key" data-o="15" data-mg="1"><b>Clave</b>Altitud o altura: «<b>to</b>» + «<b>altitude</b>» o «<b>height</b>»: «descend to altitude 3000 feet» (con el QNH o QFE en el primer mensaje).</div>
   <div class="trap" data-o="11"><b>Trampa:</b> ante un <b>flight level</b> se omite «to» («climb flight level 250») para que no se confunda con «two». Igual «for» con «four».</div>
   <div class="scroll" data-o="11"><table>
     <tr><td><b>Flight level</b></td><td>Con 1013,2 hPa</td><td>flight level one two zero</td></tr>
     <tr><td><b>Altitude</b></td><td>Con QNH</td><td>altitude three thousand feet</td></tr>
     <tr><td><b>Height</b></td><td>Con QFE</td><td>height one thousand five hundred feet</td></tr>
   </table></div>
+<div class="profe" data-ph="atpl" data-o="15"><b>Clave</b><ul><li>«SENASA, siempre preposición»: <b>climb to / descend to</b>.</li><li>Altitud o altura: «<b>to</b>» + «<b>altitude</b>» o «<b>height</b>»: «descend to altitude 3000 feet» (con el QNH o QFE en el primer mensaje).</li></ul></div>
 </div>
 </details>
 
@@ -1101,12 +1118,12 @@ html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o
 <div class="loSub loOne" data-ph="atpl"><div class="loCard" id="lo4-090-04-01-01" data-o="10"><div class="loHd" data-noi18n><span class="loBadge">LO 090.04.01.01</span><span class="loStmt">Action required to be taken in case of communication failure</span><span class="loCnt">9 LOs</span></div><p class="loSyn">Fallo de comunicaciones: intentos, 7600, transmisión a ciegas y procedimiento VFR/IFR de SERA.14083.</p><ul class="loAns"><li>VFR o en VMC: seguir en VMC, aterrizar en el aeródromo adecuado más cercano e informar de la llegada. <b>IFR que sigue en VMC: 7601</b>.</li><li>IFR en IMC (o que sigue IFR): <b>7600</b> y mantener el último nivel y velocidad asignados (o la altitud mínima, si es mayor) durante <b>20 min</b>, también con vigilancia ATS. Antes eran 7 min.</li><li>Después, según el plan de vuelo; descenso a la EAT acusada (o la ETA) y aterrizar en los <b>30 min</b> siguientes.</li></ul></div>
 </div>
 
-  <div class="profe" data-o="15"><b>★ IMPORTANTE</b><ul>
+  <div class="profe" data-o="15" data-mg="1"><b>★ IMPORTANTE</b><ul>
     <li>Ojo, casi seguro: «<b>transmitting blind</b>». Saber cuándo se dice y qué es.</li>
     <li><b>Crew actions in VMC</b>: continuar VMC, aterrizar en el más cercano adecuado, vigilar las señales visuales del ATC e <b>informar de la llegada</b> (cierra el plan de vuelo y evita el SAR).</li>
     <li>Un fallo total es muy raro: normalmente se llevan <b>2 o 3 radios</b>.</li>
   </ul></div>
-  <div class="key" data-o="15"><b>Clave</b>Otra frecuencia → otro avión o estación → <b>121.5</b> → <b>squawk 7600</b> → «<b>transmitting blind</b>», cada mensaje <b>dos veces</b>, con tus intenciones.</div><div class="mnemo" data-o="14"><b class="mt">💡 Truco · regla nemotécnica ATPL</b><ul><li><b>Fallo de radio: «7600, VMC y al más cercano»</b> — Squawk <b>7600</b>; si estás en VMC, sigue en VMC, aterriza en el aeródromo adecuado más cercano y notifica la llegada a los servicios de tránsito aéreo.</li></ul></div>
+  <div class="key" data-o="15" data-mg="1"><b>Clave</b>Otra frecuencia → otro avión o estación → <b>121.5</b> → <b>squawk 7600</b> → «<b>transmitting blind</b>», cada mensaje <b>dos veces</b>, con tus intenciones.</div><div class="mnemo" data-o="14" data-mg="1"><b class="mt">💡 Truco · regla nemotécnica ATPL</b><ul><li><b>Fallo de radio: «7600, VMC y al más cercano»</b> — Squawk <b>7600</b>; si estás en VMC, sigue en VMC, aterriza en el aeródromo adecuado más cercano y notifica la llegada a los servicios de tránsito aéreo.</li></ul></div>
   <div class="trap" data-ph="init" data-o="21"><b>Trampa:</b> algún texto pone 7601 para un IFR que va a aterrizar cerca; el código de fallo de radio es <b>7600</b>.</div>
   <div class="vis" id="visFail" data-o="11"><b>Paso a paso · te quedas sin radio</b>
     <div class="qaflow" id="failFlow"></div>
@@ -1147,8 +1164,10 @@ html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o
 <div class="atplx f0atpl" data-ph="atpl" data-atpl="090.04.01.01lo"><h4 data-o="12">ATPL · norma vigente: SERA.14083 (Reg. (UE) 2024/404, desde el 1 de mayo de 2025)</h4>
 <div class="scroll" data-o="12"><table><tr><th>Situación</th><th>Código</th><th>Qué haces</th></tr><tr><td>VFR</td><td>7600</td><td>Seguir en VMC, aterrizar en el aeródromo adecuado más cercano e informar de la llegada al ATS</td></tr><tr><td>IFR en VMC que decide seguir en VMC</td><td><b>7601</b></td><td>Seguir en VMC, aterrizar en el aeródromo adecuado más cercano e informar de la llegada</td></tr><tr><td>IFR en IMC, o IFR que sigue IFR aunque esté en VMC</td><td>7600</td><td><b>20 min</b> con el último nivel y velocidad asignados (o la altitud mínima si es mayor), salvo en SID/STAR; luego plan de vuelo, espera sobre la ayuda del destino, descenso a la EAT (o ETA) y aterrizaje en los 30 min siguientes</td></tr></table></div>
 <div class="flag f16t" data-o="13"><b>Trampa SENASA</b><ul><li>Bajo SERA son <b>20 min</b> también con vigilancia ATS. Los <b>7 min</b> eran la norma antigua (y siguen en el Anexo 2 de la OACI con vigilancia ATS, y en el Reino Unido).</li><li><b>7601</b> existe en Europa desde 2025: IFR sin radio que sigue en VMC al aeródromo más cercano. Si sigue IFR, aunque esté en VMC, es <b>7600</b>.</li><li>El fallo de radio no es una emergencia: <b>7600</b>, no 7700 (salvo que además haya una emergencia).</li><li>Algunas preguntas antiguas del banco dan «7 minutos» como correcta: es la norma anterior a mayo de 2025. Contesta según el banco que uses y comprueba si la pregunta está actualizada.</li></ul></div>
-<div class="mnemo" data-o="14"><b class="mt">🧠 Regla nemotécnica</b><ul><li>«<b>20 aguantas, 30 aterrizas</b>»: 20 min manteniendo nivel y velocidad; aterrizar en los 30 min siguientes a la EAT o ETA.</li><li>«<b>76-cero sigo IFR, 76-uno me bajo a VMC</b>».</li></ul></div>
-<div class="key" data-o="15"><b>Clave</b><ul><li>SERA.14083: VFR → 7600 y VMC al más cercano · IFR que sigue en VMC → 7601 · IFR en IMC → 7600, 20 min nivel y velocidad, plan de vuelo, EAT/ETA, aterrizar en 30 min.</li></ul></div>
+
+
+<div class="mnemo" data-ph="atpl" data-o="14"><b class="mt">🧠 Regla nemotécnica</b><ul><li><b>Fallo de radio: «7600, VMC y al más cercano»</b> — Squawk <b>7600</b>; si estás en VMC, sigue en VMC, aterriza en el aeródromo adecuado más cercano y notifica la llegada a los servicios de tránsito aéreo.</li><li>«<b>20 aguantas, 30 aterrizas</b>»: 20 min manteniendo nivel y velocidad; aterrizar en los 30 min siguientes a la EAT o ETA.</li><li>«<b>76-cero sigo IFR, 76-uno me bajo a VMC</b>».</li></ul></div>
+<div class="profe" data-ph="atpl" data-o="15"><b>Clave</b><ul><li>Ojo, casi seguro: «<b>transmitting blind</b>». Saber cuándo se dice y qué es.</li><li><b>Crew actions in VMC</b>: continuar VMC, aterrizar en el más cercano adecuado, vigilar las señales visuales del ATC e <b>informar de la llegada</b> (cierra el plan de vuelo y evita el SAR).</li><li>Un fallo total es muy raro: normalmente se llevan <b>2 o 3 radios</b>.</li><li>Otra frecuencia → otro avión o estación → <b>121.5</b> → <b>squawk 7600</b> → «<b>transmitting blind</b>», cada mensaje <b>dos veces</b>, con tus intenciones.</li><li>SERA.14083: VFR → 7600 y VMC al más cercano · IFR que sigue en VMC → 7601 · IFR en IMC → 7600, 20 min nivel y velocidad, plan de vuelo, EAT/ETA, aterrizar en 30 min.</li></ul></div>
 </div>
 </div>
 </details>
@@ -1165,11 +1184,11 @@ html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o
 <div class="loSub loOne" data-ph="atpl"><div class="loCard" id="lo4-090-05-01-01" data-o="10"><div class="loHd" data-noi18n><span class="loBadge">LO 090.05.01.01</span><span class="loStmt">Distress</span><span class="loCnt">9 LOs</span></div><p class="loSyn">Socorro: MAYDAY ×3, contenido del mensaje, imposición de silencio y cancelación.</p><ul class="loAns"><li>Imposición de silencio: «STOP TRANSMITTING – MAYDAY». Fin: «DISTRESS TRAFFIC ENDED» (lo dice la estación que dirige).</li></ul></div>
 </div>
 
-  <div class="profe" data-o="15"><b>★ IMPORTANTE</b><ul>
+  <div class="profe" data-o="15" data-mg="1"><b>★ IMPORTANTE</b><ul>
     <li>Las <b>5 frecuencias de emergencia</b>: hay que sabérselas todas.</li>
     <li>En MAYDAY, si puedes mantener la comunicación normal, <b>no hace falta</b> cambiar a 7700.</li>
   </ul></div>
-  <div class="key" data-o="15"><b>Distress</b>Amenaza de un peligro <b>grave y/o inminente</b> que requiere <b>ayuda inmediata</b> → <b>MAYDAY ×3</b>. En la frecuencia en uso (si no, 121.5) y manteniendo el código asignado.</div><div class="mnemo" data-o="14"><b class="mt">💡 Truco · regla nemotécnica ATPL</b><ul><li><b>MAYDAY × 3: «peligro grave e inminente»</b> — Socorro: hace falta ayuda <b>inmediata</b>. Orden del mensaje: estación llamada · indicativo · naturaleza del peligro · intenciones del comandante · posición, nivel y rumbo.</li></ul></div>
+  <div class="key" data-o="15" data-mg="1"><b>Distress</b>Amenaza de un peligro <b>grave y/o inminente</b> que requiere <b>ayuda inmediata</b> → <b>MAYDAY ×3</b>. En la frecuencia en uso (si no, 121.5) y manteniendo el código asignado.</div><div class="mnemo" data-o="14"><b class="mt">💡 Truco · regla nemotécnica ATPL</b><ul><li><b>MAYDAY × 3: «peligro grave e inminente»</b> — Socorro: hace falta ayuda <b>inmediata</b>. Orden del mensaje: estación llamada · indicativo · naturaleza del peligro · intenciones del comandante · posición, nivel y rumbo.</li></ul></div>
   <div class="trap" data-o="11"><b>Trampa:</b> las dos condiciones de emergencia son <b>distress y urgency</b>; MAYDAY y PAN PAN son sus <b>señales</b>. «Fuel emergency» no existe: «MAYDAY FUEL».</div>
   <div class="vis" id="visFreq" data-o="11"><b>Las 5 frecuencias</b>
     <div class="freqs">
@@ -1193,6 +1212,7 @@ html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o
   </ul>
 <div class="key ejr" data-o="11"><b>Ejemplo resuelto · mensaje de socorro</b>«MAYDAY MAYDAY MAYDAY, Madrid Control, EC-ABC, Cessna 172, engine failure, forced landing, 10 NM north of Toledo, 3 000 ft, heading 180, one person on board.»<br>Orden: estación · identificación · tipo de avión · naturaleza de la emergencia · intenciones · posición, nivel y rumbo · otros datos (personas a bordo, autonomía).</div>
 <div class="flag f16t ejr" data-o="13"><b>Trampas habituales y reglas de oro</b><ul><li>Socorro: <b>MAYDAY ×3</b>; urgencia: <b>PAN PAN ×3</b>. Código <b>7700</b>; frecuencia de emergencia <b>121,5 MHz</b>.</li><li>Imponer silencio: «<b>STOP TRANSMITTING – MAYDAY</b>» (la estación) o «<b>STOP TRANSMITTING</b>»; fin: «<b>DISTRESS TRAFFIC ENDED</b>».</li><li>En socorro se usa la frecuencia en la que estés; no la cambies salvo que te lo pidan o no te respondan.</li></ul></div>
+<div class="profe" data-ph="atpl" data-o="15"><b>Clave</b><ul><li>Las <b>5 frecuencias de emergencia</b>: hay que sabérselas todas.</li><li>En MAYDAY, si puedes mantener la comunicación normal, <b>no hace falta</b> cambiar a 7700.</li><li><b>Distress</b>: Amenaza de un peligro <b>grave y/o inminente</b> que requiere <b>ayuda inmediata</b> → <b>MAYDAY ×3</b>. En la frecuencia en uso (si no, 121.5) y manteniendo el código asignado.</li></ul></div>
 </div>
 </details>
 
@@ -1236,12 +1256,12 @@ html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o
 <div class="loSub loOne" data-ph="atpl"><div class="loCard" id="lo4-090-06-01-01" data-o="10"><div class="loHd" data-noi18n><span class="loBadge">LO 090.06.01.01</span><span class="loStmt">Spectrum, bands, range</span><span class="loCnt">6 LOs</span></div><p class="loSyn">Espectro VHF COM 118–136,975 MHz, canales de 25 y 8,33 kHz y alcance de línea de vista.</p><ul class="loAns"><li>Alcance (NM) ≈ 1,23 × (√h₁ + √h₂), alturas en ft.</li></ul></div>
 </div>
 
-  <div class="profe" data-o="15"><b>★ IMPORTANTE</b><ul>
+  <div class="profe" data-o="15" data-mg="1"><b>★ IMPORTANTE</b><ul>
     <li>Saber las <b>bandas</b>: nombre y frecuencias de todas, y la <b>wavelength</b> de las tres importantes, <b>HF, VHF, UHF</b>.</li>
     <li><b>VHF voice: AM, direct waves</b> (118–136.975 MHz). HF para largas distancias pero mala calidad. Hoy <b>8.33 kHz</b>.</li>
     <li>Alcance: <b>line of sight, power of transmitter, antenna height</b>. «En SENASA puede haber alguna pregunta de distancia máxima»: <b>1.23 (√h1 + √h2)</b>; si no es exacta, <b>12 √FL</b>.</li>
   </ul></div>
-  <div class="key" data-o="15"><b>Clave</b>Voz VHF: <b>118–136.975 MHz</b>, <b>AM</b>, onda directa, línea de vista. Más altura o más potencia → más alcance. Range (NM) = 1.23 (√h1 + √h2), h en ft AMSL.</div><div class="mnemo" data-o="14"><b class="mt">💡 Truco · regla nemotécnica ATPL</b><ul><li><b>Alcance VHF: «1,23 por raíz de la altura»</b> — d (NM) ≈ 1,23 × √h (ft) para una estación en el suelo: a 10.000 ft, unas 123 NM. Si las dos antenas están altas, se suman las dos raíces.</li></ul></div>
+  <div class="key" data-o="15" data-mg="1"><b>Clave</b>Voz VHF: <b>118–136.975 MHz</b>, <b>AM</b>, onda directa, línea de vista. Más altura o más potencia → más alcance. Range (NM) = 1.23 (√h1 + √h2), h en ft AMSL.</div><div class="mnemo" data-o="14"><b class="mt">💡 Truco · regla nemotécnica ATPL</b><ul><li><b>Alcance VHF: «1,23 por raíz de la altura»</b> — d (NM) ≈ 1,23 × √h (ft) para una estación en el suelo: a 10.000 ft, unas 123 NM. Si las dos antenas están altas, se suman las dos raíces.</li></ul></div>
   <div class="trap" data-o="11"><b>Trampa:</b> 108–117.95 es navegación (VOR, ILS). Se suman las <b>raíces</b>, no las alturas. Doble alcance = <b>cuádruple</b> potencia.</div>
   <div class="scroll" data-o="11"><table class="bandlist">
   <tr><th>Band</th><th>Frequency</th><th>Wavelength</th></tr>
@@ -1320,6 +1340,7 @@ html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o
 </figure>
 <div class="f0viz" data-viz="vhf" data-o="11"></div>
 <div class="f0viz" data-viz="radio3d" data-tab="vhf" data-o="11"></div>
+<div class="profe" data-ph="atpl" data-o="15"><b>Clave</b><ul><li>Saber las <b>bandas</b>: nombre y frecuencias de todas, y la <b>wavelength</b> de las tres importantes, <b>HF, VHF, UHF</b>.</li><li><b>VHF voice: AM, direct waves</b> (118–136.975 MHz). HF para largas distancias pero mala calidad. Hoy <b>8.33 kHz</b>.</li><li>Alcance: <b>line of sight, power of transmitter, antenna height</b>. «En SENASA puede haber alguna pregunta de distancia máxima»: <b>1.23 (√h1 + √h2)</b>; si no es exacta, <b>12 √FL</b>.</li><li>Voz VHF: <b>118–136.975 MHz</b>, <b>AM</b>, onda directa, línea de vista. Más altura o más potencia → más alcance. Range (NM) = 1.23 (√h1 + √h2), h en ft AMSL.</li></ul></div>
 </div>
 </details>
 
@@ -1349,11 +1370,12 @@ html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o
 <div class="loSub loOne" data-ph="atpl"><div class="loCard" id="lo4-090-07-01-02" data-o="10"><div class="loHd" data-noi18n><span class="loBadge">LO 090.07.01.02</span><span class="loStmt">Use of Morse code</span><span class="loCnt">2 LOs</span></div><p class="loSyn">Código morse: identificación de radioayudas.</p></div>
 </div>
 
-  <div class="profe" data-o="15"><b>★ IMPORTANTE</b><ul>
+  <div class="profe" data-o="15" data-mg="1"><b>★ IMPORTANTE</b><ul>
     <li>El <b>Morse</b> no hay que saberlo, pero te pueden dar la tabla y pedir a qué palabra equivale.</li>
   </ul></div>
-  <div class="key" data-o="15"><b>Clave</b>Descifra letra a letra, separando por los espacios. Así se identifica un VOR, DME o NDB por su código de 2 o 3 letras.</div>
+  <div class="key" data-o="15" data-mg="1"><b>Clave</b>Descifra letra a letra, separando por los espacios. Así se identifica un VOR, DME o NDB por su código de 2 o 3 letras.</div>
 <div class="flag f16t" data-o="13"><b>Trampas de examen</b><ul><li>Las radioayudas se identifican en <b>Morse</b>: si no se oye el indicativo, no se usa la ayuda.</li><li>SOS en Morse: <b>··· ——— ···</b>.</li></ul></div>
+<div class="profe" data-ph="atpl" data-o="15"><b>Clave</b><ul><li>El <b>Morse</b> no hay que saberlo, pero te pueden dar la tabla y pedir a qué palabra equivale.</li><li>Descifra letra a letra, separando por los espacios. Así se identifica un VOR, DME o NDB por su código de 2 o 3 letras.</li></ul></div>
 </div>
 </details>
 
@@ -4594,7 +4616,7 @@ try{ buildBank(); renderSetup(); renderNotesMeta(); const t = document.querySele
 <script src="../viz16.js?v=985505a0" defer></script>
 <script src="../viz3d.js?v=46f97ecc" defer></script>
 <script src="../std.js?v=3"></script>
-<script src="../sub.js?v=18"></script>
+<script src="../sub.js?v=19"></script>
 <script id="loJs">/* LO de 4 niveles EASA en cada pregunta y en su corrección; solo se ve en ATPL */
 (function(){
   var R={"090.01.01": [["090.01.01.01", null]], "090.02.01": [["090.02.01.01", null]], "090.03.01": [["090.03.01.01", null]], "090.04.01": [["090.04.01.01", null]], "090.05.01": [["090.05.01.01", null]], "090.06.01": [["090.06.01.01", null]], "090.07.01": [["090.07.01.01", null]]}, N={"090.01.01.01": "Meanings and significance", "090.01.01.02": "Air traffic services (ATS) abbreviations", "090.01.01.03": "Q-code groups commonly used in radiotelephony (RT) air-ground communications", "090.01.01.04": "Categories of messages", "090.02.01.01": "Transmission of letters", "090.02.01.02": "Transmission of numbers", "090.02.01.03": "Transmission of time", "090.02.01.04": "Transmission techniques", "090.02.01.05": "Standard words and phrases", "090.02.01.06": "RT call signs for aeronautical stations including use of abbreviated call signs", "090.02.01.07": "RT call signs for aircraft including use of abbreviated call signs", "090.02.01.08": "Transfer of communication", "090.02.01.09": "Test procedures including readability scale", "090.02.01.10": "Read-back and acknowledgement requirements", "090.02.01.11": "Radar procedural phraseology", "090.02.01.12": "Level changes and reports", "090.02.01.13": "Data link messages", "090.03.01.01": "Aerodrome weather terms", "090.03.01.02": "Weather broadcast", "090.04.01.01": "Action required to be taken in case of communication failure", "090.05.01.01": "Distress", "090.05.01.02": "Urgency", "090.06.01.01": "Spectrum, bands, range", "090.07.01.01": "Meteorological observations", "090.07.01.02": "Use of Morse code"}, L={}, W=[["communication failure on an IFR departure", "⚠️ <b>Norma vigente</b>: desde el 1 de mayo de 2025 (SERA.14083, Reg. (UE) 2024/404) son <b>20 minutos</b>, también con vigilancia ATS (salvo si sigue una SID). Esta pregunta del banco refleja la norma anterior de 7 minutos."]], C={};

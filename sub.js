@@ -166,11 +166,12 @@ function boxes(){ const N=document.getElementById("notes"); if(!N||N.dataset.f0b
   const absorb=(a,b)=>{ const ul=asList(a), u2=asList(b); [...u2.children].forEach(li=>ul.appendChild(li)); b.remove(); };
   const GEN=/^(★\s*)?(IMPORTANTE?|OJO\b.*|WATCH OUT\b.*|Clave|Key|Regla|Rule)\s*:?$/i;   // también en inglés: si i18n ya tradujo el título, el recuadro sigue pasando a «Clave de examen» (i18n lo vuelve a traducir)
   N.querySelectorAll(".profe:not(.ejr),.key:not(.ejr)").forEach(el=>{ el.classList.add("f0ck"); const b=ttl(el); if(b&&GEN.test((b.textContent||"").trim())){ b.textContent="★ Clave de examen"; el.classList.add("f0gen"); } });
-  N.querySelectorAll(".f0gen").forEach(el=>{ if(!el.isConnected) return; let n=el.nextElementSibling; while(n&&n.classList.contains("f0gen")&&ph(n)===ph(el)){ const nx=n.nextElementSibling; absorb(el,n); n=nx; } });
+  const p13=plan13(), lo=el=>p13?(el.dataset.o||"")+"|"+(el.dataset.mg||""):"";   // en ATPL solo se funden las del mismo LO: antes una clave podía acabar bajo otro
+  N.querySelectorAll(".f0gen").forEach(el=>{ if(!el.isConnected) return; let n=el.nextElementSibling; while(n&&n.classList.contains("f0gen")&&ph(n)===ph(el)&&lo(n)===lo(el)){ const nx=n.nextElementSibling; absorb(el,n); n=nx; } });
   const TRX=/^(⚠️\s*)?Trampa/i;
   N.querySelectorAll(".flag,.trap").forEach(el=>{ const b=ttl(el); if(b&&TRX.test((b.textContent||"").trim())){ b.textContent="⚠️ Trampas de examen"; el.classList.add("f0tr"); } });
   const seen=new Map();
-  const p13=plan13(); if(!p13) N.querySelectorAll(".f0tr").forEach(el=>{ const k=el.parentElement; let m=seen.get(k); if(!m){ m={}; seen.set(k,m); } const key=ph(el); if(m[key]&&m[key].isConnected) absorb(m[key],el); else m[key]=el; }); }
+  if(!p13) N.querySelectorAll(".f0tr").forEach(el=>{ const k=el.parentElement; let m=seen.get(k); if(!m){ m={}; seen.set(k,m); } const key=ph(el); if(m[key]&&m[key].isConnected) absorb(m[key],el); else m[key]=el; }); }
 // ATPL: el temario se lee como un manual continuo. Fuera las etiquetas «ATPL», «ATPL:» y el prefijo «ATPL ·» de los títulos de caja
 function clean(){ if(!P13) return; const N=document.getElementById("notes")||document.body;
   N.querySelectorAll(".mnemo .mt").forEach(b=>{ if(/Truco.*ATPL/i.test(b.textContent||"")) b.textContent="💡 Truco de examen"; });
