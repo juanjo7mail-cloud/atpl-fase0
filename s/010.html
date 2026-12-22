@@ -924,7 +924,9 @@ html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o
 <p data-o="12">Sectores de las luces de navegación: roja de frente a <b>110°</b> a la izquierda · verde de frente a <b>110°</b> a la derecha · blanca <b>140°</b> hacia atrás (70° a cada lado). 110 + 110 + 140 = 360°. No se muestran otras luces que puedan confundirse con estas.</p>
 <div class="scroll" data-o="12"><table><tr><th>Cuándo</th><th>Anticolisión</th><th>Navegación</th></tr><tr><td>En vuelo, <b>de noche</b></td><td>Sí</td><td>Sí (salvo globos)</td></tr><tr><td>En vuelo, <b>de día</b></td><td>Sí, si las lleva instaladas</td><td>No</td></tr><tr><td>En tierra, de noche, <b>moviéndose</b></td><td>Sí (rodando o remolcado)</td><td>Sí</td></tr><tr><td>En tierra, <b>de día</b>, rodando o remolcado</td><td>Sí, si las lleva</td><td>No</td></tr><tr><td>En tierra con <b>motores en marcha</b></td><td>Luz que indica motores en marcha (faro rojo), también de día</td><td>—</td></tr></table></div>
 <p data-o="12">De noche en el área de movimiento, además: luces que marcan los <b>extremos de la estructura</b>, salvo que esté parada y bien iluminada. <b>Noche</b> = del final del crepúsculo civil vespertino al inicio del crepúsculo civil matutino.</p>
-<div class="f0viz" data-viz="navl" data-x="1" data-o="12"></div><h4 data-o="12">De noche, el color que ves dice quién cede</h4>
+<div class="f0viz" data-viz="navl" data-x="1" data-o="12"></div>
+<div class="f0r3" data-r3="lights" data-o="12" data-noi18n></div>
+<h4 data-o="12">De noche, el color que ves dice quién cede</h4>
 <div class="scroll" data-o="12"><table><tr><th>Ves</th><th>Situación</th><th>Qué haces</th></tr><tr><td><b>Roja y verde</b></td><td>De frente (<span class="en">head-on</span>)</td><td>Los dos viran a la <b>derecha</b></td></tr><tr><td><b>Roja</b>, a tu derecha</td><td>Cruza desde tu derecha</td><td><b>Cedes tú</b>: tiene derecho de paso</td></tr><tr><td><b>Verde</b>, a tu izquierda</td><td>Cruza desde tu izquierda</td><td>Tienes derecho de paso: mantén rumbo y velocidad</td></tr><tr><td><b>Solo blanca</b></td><td>Estás detrás: le alcanzas</td><td>Apártate y adelanta por su <b>derecha</b></td></tr></table></div>
 <h4 data-o="12">Señales luminosas y pirotécnicas (SERA Apéndice 1)</h4>
 
@@ -1869,7 +1871,8 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
   <div class="flag" data-o="213" data-mg="1"><b>Trampa:</b> misma derrota, <b>2000 ft</b> (FL 250 y 270); derrota opuesta, <b>1000 ft</b> (FL 250 y 260). Sin RVSM se duplica: 4000 y 2000 ft.</div>
 
   <h4 data-o="81">Separación vertical y niveles de crucero</h4>
-  <div class="svgbox" id="svgRvsm" data-o="81"></div>
+  <div class="atplx" data-ph="atpl"><div class="f0r3" data-r3="sep" data-alt="svgRvsm" data-o="121" data-noi18n></div></div>
+<div class="svgbox" id="svgRvsm" data-o="81" data-mg="1"></div>
   <div id="visLevels" data-o="81"></div>
   <div class="scroll" data-o="81"><table>
     <tr><th></th><th>Este · 000–179°</th><th>Oeste · 180–359°</th></tr>
@@ -2032,7 +2035,8 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 
   <div class="profe" data-o="55" data-mg="1"><b>★ IMPORTANTE</b><ul><li data-ph="ini">En la Fase Inicial, de TORA, TODA, ASDA y LDA basta saber <b>qué son</b>: no hay preguntas de calcularlas.</li></ul></div>
   <div class="key" data-o="35"><b>Clave</b>TODA = TORA + clearway · ASDA = TORA + stopway · LDA = de umbral a umbral.</div>
-  <div class="svgbox" id="svgDD" data-o="31"></div>
+  <div class="atplx" data-ph="atpl"><div class="f0r3" data-r3="dist" data-alt="svgDD" data-o="31" data-noi18n></div></div>
+<div class="svgbox" id="svgDD" data-o="31" data-mg="1"></div>
   <div class="scroll" data-o="31"><table>
     <tr><td><b>TORA</b> (take-off run available)</td><td>Pista declarada disponible para la carrera de despegue. Puede incluir lo anterior a un umbral desplazado si está marcado con flechas blancas.</td></tr>
     <tr><td><b>TODA</b> (take-off distance available)</td><td>TORA + clearway, sin pasar de <b>1,5 × TORA</b></td></tr>
@@ -5712,7 +5716,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 </script>
 <script src="../viz16.js?v=985505a0" defer></script>
 <script src="../marsh.js?v=7a5ce904" defer></script>
-<script src="../viz3d.js?v=46f97ecc" defer></script><script src="../laminas.js?v=9f1029c5" defer></script><script src="../vis26.js?v=923a8b3d" defer></script>
+<script src="../viz3d.js?v=46f97ecc" defer></script><script src="../laminas.js?v=9f1029c5" defer></script><script src="../vis26.js?v=923a8b3d" defer></script><script src="../r3d.js?v=5aae805d" defer></script>
 <script src="../std.js?v=3"></script>
 <script src="../sub.js?v=19"></script>
 <script id="loJs">/* 010 · etiqueta LO (4 niveles EASA) en cada pregunta y en su corrección; solo se ve en ATPL */
