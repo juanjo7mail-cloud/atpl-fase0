@@ -1608,92 +1608,160 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 <div data-o="15" data-lo4="062.02.03.01" class="key"><b>Clave</b><ul><li>108,0–117,975 MHz · impar = ILS hasta 111,975 · radial = diferencia de fase de 30 Hz = QDR magnético · CVOR: ref FM 9960 Hz / var AM · DVOR al revés · VOT prueba receptores · ATIS en frecuencia VOR · monitor en tierra: quita ident y navegación.</li></ul></div>
 <h4 data-lo4="062.02.03.02" data-o="21">ATPL · HSI, CDI y RMI con error de brújula</h4>
 <p data-lo4="062.02.03.02" data-o="22"><b>Regla de oro</b>: la barra del CDI y la bandera TO/FROM se calculan solo con el <b>OBS</b> y el <b>radial</b> en el que estás. No usan el rumbo ni la brújula, así que un error de brújula <b>no las mueve</b>. En el HSI ese error solo gira la rosa (y con ella el dibujo). En el RMI, en cambio, la rosa arrastra la lectura: la punta da un QDM equivocado en la cantidad del error.</p>
-<div class="vis" id="sim-hsi" data-lo4="062.02.03.02" data-noi18n data-o="22"><b class="vtitle"><span data-tes="▶ Simulador HSI, CDI y RMI con error de brújula" data-ten="▶ HSI, CDI and RMI simulator with compass error">▶ Simulador HSI, CDI y RMI con error de brújula</span></b><label class="slider"><span data-tes="Rumbo magnético real (MH):" data-ten="Actual magnetic heading (MH):">Rumbo magnético real (MH):</span> <b id="hsHv"></b><input type="range" id="hsH" min="0" max="359" value="78" aria-label="MH"></label><label class="slider"><span data-tes="Curso seleccionado (OBS):" data-ten="Selected course (OBS):">Curso seleccionado (OBS):</span> <b id="hsOv"></b><input type="range" id="hsO" min="0" max="359" value="90" aria-label="OBS"></label><label class="slider"><span data-tes="Error de brújula / desvío:" data-ten="Compass / deviation error:">Error de brújula / desvío:</span> <b id="hsEv"></b><input type="range" id="hsE" min="-15" max="15" value="0" aria-label="error"></label><div class="visbtns"><button class="btn sec" type="button" data-c="a"><span data-tes="a · Viento cruzado" data-ten="a · Crosswind">a · Viento cruzado</span></button><button class="btn sec" type="button" data-c="b"><span data-tes="b · Error +10°: HSI frente a RMI" data-ten="b · +10° error: HSI vs RMI">b · Error +10°: HSI frente a RMI</span></button><button class="btn sec" type="button" data-c="c"><span data-tes="c · Reverse sensing" data-ten="c · Reverse sensing">c · Reverse sensing</span></button></div><div class="row" style="align-items:flex-start;gap:12px;flex-wrap:wrap"><div style="width:230px;max-width:100%"><svg id="hsMap" viewBox="0 0 240 240" role="img" aria-label="VOR" style="width:100%;height:auto;touch-action:none;cursor:grab"></svg><div style="font-size:12.5px;color:var(--muted)"><span data-tes="Arrastra el avión alrededor del VOR." data-ten="Drag the aircraft around the VOR.">Arrastra el avión alrededor del VOR.</span></div></div><div id="hsInstr" style="flex:1;min-width:240px;display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px"></div></div><div class="readout" id="hsRead"></div><div class="vismsg" id="hsMsg"></div></div>
-<script id="hsiJs" data-lo4="062.02.03.02" data-o="41">/* 062.02.03 ATPL · simulador HSI / CDI / RMI con error de brújula (bilingüe) */
+<div class="comp ckB" data-lo4="062.02.03.01" data-noi18n data-o="12"><div><span class="es"><b>ATPL · VOR por dentro: DVOR, identificación, monitor y VOT</b></span><span class="en"><b>ATPL · Inside the VOR: DVOR, identification, monitor and VOT</b></span></div><ul><li><span class="es"><b>DVOR:</b> la rotación es simulada con un anillo de unas <b>48-50 antenas</b> (≈ 13,5 m de diámetro) que se conmutan electrónicamente; gira en <b>sentido contrario</b> para que el mismo receptor de a bordo sirva aunque la referencia sea AM y la variable FM.</span><span class="en"><b>DVOR:</b> the rotation is simulated by a ring of about <b>48-50 antennas</b> (≈ 13.5 m across) switched electronically; it rotates the <b>opposite way</b> so the same airborne receiver works even though the reference is AM and the variable FM.</span></li><li><span class="es"><b>Identificación:</b> 3 letras en Morse con un tono de <b>1020 Hz</b>, al menos <b>3 veces cada 30 s</b> (puede añadir voz). Sin identificación, o si suena <b>«TST»</b>, la estación está en pruebas: <b>no se usa</b>, aunque las agujas se muevan.</span><span class="en"><b>Identification:</b> 3-letter Morse code on a <b>1020 Hz</b> tone, at least <b>3 times every 30 s</b> (voice may be added). No identification, or <b>"TST"</b>, means the station is under test: <b>do not use it</b>, even if the needles move.</span></li><li><span class="es"><b>Monitor automático</b> (Anexo 10): si la marcación se desvía <b>más de 1°</b> o las componentes de navegación pierden <b>más de un 15 % de modulación</b>, retira la identificación y la navegación (o pasa al equipo de reserva).</span><span class="en"><b>Automatic monitor</b> (Annex 10): if the bearing shifts <b>more than 1°</b> or the navigation components lose <b>more than 15 % modulation</b>, it removes the identification and navigation (or changes over to the standby equipment).</span></li><li><span class="es"><b>VOT</b> (VOR de prueba): emite el <b>radial 360</b> en todas direcciones. OBS 360 → aguja centrada y <b>FROM</b>; OBS 180 → centrada y <b>TO</b>. Tolerancia habitual del receptor: <b>±4°</b>.</span><span class="en"><b>VOT</b> (test VOR): transmits the <b>360 radial</b> in every direction. OBS 360 → needle centred and <b>FROM</b>; OBS 180 → centred and <b>TO</b>. Usual receiver tolerance: <b>±4°</b>.</span></li></ul></div>
+<div class="vis" id="sim-hsi" data-lo4="062.02.03.02" data-noi18n data-o="22"><b class="vtitle"><span data-tes="▶ Simulador VOR/DME de cabina: mapa, OBI, HSI, RMI y DME" data-ten="▶ Cockpit VOR/DME simulator: map, OBI, HSI, RMI and DME">▶ Simulador VOR/DME de cabina: mapa, OBI, HSI, RMI y DME</span></b><div class="ckSim"><div class="ckMapW"><svg id="hsMap" viewBox="0 0 240 254" role="img" aria-label="VOR"></svg><div class="ckMask" id="hsMask" hidden><div><b>?</b><span><span data-tes="Mapa oculto" data-ten="Map hidden">Mapa oculto</span></span><small><span data-tes="Deduce con el OBI, el HSI y el RMI en qué radial está el avión y hacia dónde vuela" data-ten="Use the OBI, HSI and RMI to work out which radial the aircraft is on and where it is heading">Deduce con el OBI, el HSI y el RMI en qué radial está el avión y hacia dónde vuela</span></small></div></div><div class="ckHint" id="hsHint"><span data-tes="Norte arriba, VOR/DME en el centro. Zona sombreada = FROM; la otra mitad = TO; la línea discontinua es el través. Arrastra el avión." data-ten="North up, VOR/DME in the centre. Shaded half = FROM; the other half = TO; the dashed line is abeam. Drag the aircraft.">Norte arriba, VOR/DME en el centro. Zona sombreada = FROM; la otra mitad = TO; la línea discontinua es el través. Arrastra el avión.</span></div></div><div class="ckIns" id="hsInstr"></div></div><div class="ckCtl" id="hsCtl"><label class="slider"><span data-tes="Radial del avión (QDR):" data-ten="Aircraft radial (QDR):">Radial del avión (QDR):</span> <b id="hsRv"></b><input type="range" id="hsR" min="0" max="359" step="1" value="254" aria-label="Radial del avión (QDR):"></label><label class="slider"><span data-tes="Distancia en tierra:" data-ten="Ground distance:">Distancia en tierra:</span> <b id="hsDv"></b><input type="range" id="hsD" min="0" max="60" step="1" value="30" aria-label="Distancia en tierra:"></label><label class="slider"><span data-tes="Rumbo magnético real (MH):" data-ten="Actual magnetic heading (MH):">Rumbo magnético real (MH):</span> <b id="hsHv"></b><input type="range" id="hsH" min="0" max="359" step="1" value="90" aria-label="Rumbo magnético real (MH):"></label><label class="slider"><span data-tes="Curso seleccionado (OBS/CRS):" data-ten="Selected course (OBS/CRS):">Curso seleccionado (OBS/CRS):</span> <b id="hsOv"></b><input type="range" id="hsO" min="0" max="359" step="1" value="80" aria-label="Curso seleccionado (OBS/CRS):"></label><label class="slider"><span data-tes="Error de brújula / desvío:" data-ten="Compass / deviation error:">Error de brújula / desvío:</span> <b id="hsEv"></b><input type="range" id="hsE" min="-15" max="15" step="1" value="0" aria-label="Error de brújula / desvío:"></label><label class="slider"><span data-tes="Altitud:" data-ten="Altitude:">Altitud:</span> <b id="hsAv"></b><input type="range" id="hsA" min="0" max="40000" step="1000" value="10000" aria-label="Altitud:"></label></div><div class="visbtns" id="hsPre" style="margin-top:8px"><button class="btn sec" type="button" data-c="a"><span data-tes="a · Viento cruzado" data-ten="a · Crosswind">a · Viento cruzado</span></button><button class="btn sec" type="button" data-c="b"><span data-tes="b · Error +10°: HSI frente a RMI" data-ten="b · +10° error: HSI vs RMI">b · Error +10°: HSI frente a RMI</span></button><button class="btn sec" type="button" data-c="c"><span data-tes="c · Reverse sensing" data-ten="c · Reverse sensing">c · Reverse sensing</span></button><button class="btn sec" type="button" data-c="in"><span data-tes="Inbound normal" data-ten="Normal inbound">Inbound normal</span></button><button class="btn sec" type="button" data-c="bt"><span data-tes="Antes del través (TO)" data-ten="Before abeam (TO)">Antes del través (TO)</span></button><button class="btn sec" type="button" data-c="at"><span data-tes="Después del través (FROM)" data-ten="After abeam (FROM)">Después del través (FROM)</span></button><button class="btn sec" type="button" data-c="co"><span data-tes="Cono de confusión" data-ten="Cone of confusion">Cono de confusión</span></button><button class="btn sec" type="button" data-c="44"><span data-tes="Ejemplo 044" data-ten="Example 044">Ejemplo 044</span></button><button class="btn sec" type="button" data-c="hc"><span data-tes="HSI: rumbo ≠ curso" data-ten="HSI: heading ≠ course">HSI: rumbo ≠ curso</span></button><button class="btn sec" type="button" data-c="ar"><span data-tes="Arco DME de 12 NM" data-ten="12 NM DME arc">Arco DME de 12 NM</span></button><button class="btn sec" type="button" data-c="ov"><span data-tes="Encima a FL360: DME = altura" data-ten="Overhead at FL360: DME = height">Encima a FL360: DME = altura</span></button></div><div class="ckTr"><button class="btn sec" type="button" id="hsTrOn" aria-pressed="false"><span data-tes="🧭 Modo Práctica Espacial (ocultar mapa)" data-ten="🧭 Spatial Practice Mode (hide map)">🧭 Modo Práctica Espacial (ocultar mapa)</span></button><div id="hsTrBox" hidden><div class="ckTrG"><label for="hsTrR"><span data-tes="Tu radial" data-ten="Your radial">Tu radial</span><input id="hsTrR" inputmode="numeric" maxlength="3" placeholder="000" autocomplete="off"></label><label for="hsTrD"><span data-tes="El avión…" data-ten="The aircraft…">El avión…</span><select id="hsTrD"><option value="">—</option><option value="in" data-tes="se acerca a la estación" data-ten="is flying towards the station">se acerca a la estación</option><option value="out" data-tes="se aleja de la estación" data-ten="is flying away from the station">se aleja de la estación</option><option value="x" data-tes="lleva la estación de lado" data-ten="has the station on its side">lleva la estación de lado</option></select></label></div><div class="visbtns"><button class="btn sec" type="button" id="hsTrRev"><span data-tes="Revelar mapa" data-ten="Reveal map">Revelar mapa</span></button><button class="btn sec" type="button" id="hsTrNew"><span data-tes="Nuevo escenario" data-ten="New scenario">Nuevo escenario</span></button></div></div><div class="ckRes" id="hsTrRes" hidden aria-live="polite"></div></div><div class="readout" id="hsRead"></div><div class="vismsg" id="hsMsg" aria-live="polite"></div></div>
+<script id="hsiJs" data-lo4="062.02.03.02" data-o="41">/* 062.02.03-04 ATPL · simulador VOR/DME de cabina con error de brújula y Modo Práctica Espacial (bilingüe; instrumentos de window.CK) */
 (function(){
 if(window.__hsi) return; window.__hsi=1;
 function EN(){ return document.documentElement.lang==="en"; }
 function L(es,en){ return EN()?en:es; }
 function g(id){ return document.getElementById(id); }
-function n3(x){ return ((Math.round(x)%360)+360)%360; }
-function P(x){ return String(n3(x)).padStart(3,"0"); }
-function nd(x){ x=((x%360)+540)%360-180; return x; }
+function N(a){ return ((a%360)+360)%360; }
+function D(a){ a=N(a); return a>180?a-360:a; }
+function P(x){ return String(Math.round(N(x))%360).padStart(3,"0"); }
 function sg(d){ return (d>0?"+":d<0?"−":"")+Math.abs(d)+"°"; }
+function f1(x){ return (+x).toFixed(1); }
+function dec(x){ return EN()?String(x):String(x).replace(".",","); }
 function pol(cx,cy,r,a){ var t=a*Math.PI/180; return [cx+r*Math.sin(t),cy-r*Math.cos(t)]; }
-function f1(x){ return x.toFixed(1); }
 function tx(root){ root.querySelectorAll("[data-tes]").forEach(function(e){ e.textContent=EN()?e.getAttribute("data-ten"):e.getAttribute("data-tes"); }); }
-function plane(x,y,s,r,c){ return (typeof planeMini==="function")?planeMini(x,y,s,r,c):'<circle cx="'+x+'" cy="'+y+'" r="7" style="fill:'+c+'"/>'; }
-var S={r:90,d:70};
-/* lógica VOR: posición p (este,norte) respecto al VOR y curso u del OBS */
-function vor(r,obs){
-  var p=[Math.sin(r*Math.PI/180),Math.cos(r*Math.PI/180)], u=[Math.sin(obs*Math.PI/180),Math.cos(obs*Math.PI/180)];
-  var dot=p[0]*u[0]+p[1]*u[1], cr=u[0]*p[1]-u[1]*p[0], from=dot>=0;
-  var dev=Math.acos(Math.min(1,Math.abs(dot)))*180/Math.PI;  /* ángulo con la línea del curso */
-  return {from:from,dev:dev,right:cr>0,dots:Math.min(5,dev/2)};
+var K=["hsR","hsD","hsH","hsO","hsE","hsA"], TR={on:false};
+function st(){ return {R:+g("hsR").value,D:+g("hsD").value,MH:+g("hsH").value,OBS:+g("hsO").value,E:+g("hsE").value,A:+g("hsA").value}; }
+/* lógica VOR: bandera y desviación (grados, + = aguja a la derecha) */
+function calc(s){
+  var dev=D(s.R-s.OBS), cone=s.D<2, abeam=Math.abs(Math.abs(dev)-90)<1.5, from=Math.abs(dev)<90;
+  var x=from?-dev:D(s.R-s.OBS-180), h=s.A/6076, slant=Math.sqrt(s.D*s.D+h*h);
+  return {dev:dev,cone:cone,abeam:abeam,from:from,x:x,deg:Math.abs(x),rev:Math.abs(D(s.MH-s.OBS))>90,h:h,slant:slant,
+    flag:cone||abeam?"OFF":(from?"FROM":"TO"),qdm:N(s.R+180),hd:N(s.MH+s.E)};
 }
-function card(cx,cy,R,rot){ var s='<g transform="rotate('+(-rot)+' '+cx+' '+cy+')">';
-  for(var a=0;a<360;a+=10){ var l=a%30?6:11, p1=pol(cx,cy,R,a), p2=pol(cx,cy,R-l,a); s+='<line x1="'+f1(p1[0])+'" y1="'+f1(p1[1])+'" x2="'+f1(p2[0])+'" y2="'+f1(p2[1])+'" style="stroke:#fff;stroke-width:'+(a%30?1:1.8)+'"/>';
-    if(a%30===0){ var t=pol(cx,cy,R-20,a), lab={0:"N",90:"E",180:"S",270:"W"}[a]||String(a/10); s+='<text x="'+f1(t[0])+'" y="'+f1(t[1]+4)+'" text-anchor="middle" transform="rotate('+a+' '+f1(t[0])+' '+f1(t[1])+')" style="fill:#fff;font:700 11px sans-serif">'+lab+'</text>'; } }
-  return s+'</g>'; }
-function hsiSVG(hd,obs,v){
-  var c=60, s='<svg viewBox="0 0 120 138" style="width:100%;height:auto"><circle cx="60" cy="60" r="58" style="fill:#16202b"/>'+card(c,c,56,hd);
-  s+='<g transform="rotate('+(obs-hd)+' 60 60)">';
-  for(var i=-5;i<=5;i++) if(i) s+='<circle cx="'+(60+i*7)+'" cy="60" r="1.6" style="fill:#fff"/>';
-  s+='<line x1="60" y1="8" x2="60" y2="30" style="stroke:var(--magenta,#d63384);stroke-width:4"/><polygon points="60,4 54,14 66,14" style="fill:var(--magenta,#d63384)"/><line x1="60" y1="90" x2="60" y2="112" style="stroke:var(--magenta,#d63384);stroke-width:4"/>';
-  var bx=60+(v.right?1:-1)*v.dots*7; s+='<line x1="'+f1(bx)+'" y1="32" x2="'+f1(bx)+'" y2="88" style="stroke:var(--magenta,#d63384);stroke-width:4"/>';
-  s+=v.from?'<polygon points="60,82 54,72 66,72" style="fill:#fff"/>':'<polygon points="60,38 54,48 66,48" style="fill:#fff"/>';
-  s+='</g><polygon points="60,1 56,-6 64,-6" style="fill:#f5a623"/><line x1="60" y1="0" x2="60" y2="8" style="stroke:#f5a623;stroke-width:3"/>';
-  s+='<path d="M60 52 L60 70 M50 60 L70 60 M55 68 L65 68" style="stroke:#f5a623;stroke-width:3;fill:none"/>';
-  return s+'<text x="60" y="133" text-anchor="middle" style="font:700 11px sans-serif;fill:var(--ink)">HSI · HDG '+P(hd)+'</text></svg>'; }
-function cdiSVG(obs,v,rev){
-  var s='<svg viewBox="0 0 120 138" style="width:100%;height:auto"><circle cx="60" cy="60" r="58" style="fill:#16202b"/>'+card(60,60,56,obs);
-  for(var i=-5;i<=5;i++) if(i) s+='<circle cx="'+(60+i*8)+'" cy="62" r="1.6" style="fill:#fff"/>';
-  var x=60+(v.right?1:-1)*v.dots*8; s+='<line x1="'+f1(x)+'" y1="24" x2="'+f1(x)+'" y2="100" style="stroke:#fff;stroke-width:3"/>';
-  s+='<rect x="74" y="72" width="34" height="14" rx="2" style="fill:#000;stroke:#fff"/><text x="91" y="83" text-anchor="middle" style="fill:#fff;font:700 9px sans-serif">'+(v.from?"FROM":"TO")+'</text>';
-  s+='<polygon points="60,1 56,-6 64,-6" style="fill:#f5a623"/>';
-  return s+'<text x="60" y="133" text-anchor="middle" style="font:700 11px sans-serif;fill:'+(rev?"var(--bad)":"var(--ink)")+'">CDI · OBS '+P(obs)+'</text></svg>'; }
+var K_NM=100/60;
+function map(s,c){
+  var cx=120,cy=120,R=112,o='<circle cx="120" cy="120" r="'+R+'" style="fill:var(--paper);stroke:var(--line);stroke-width:2"/>';
+  var a1=pol(cx,cy,R,s.OBS-90), a2=pol(cx,cy,R,s.OBS+90);
+  o+='<path d="M'+f1(a1[0])+' '+f1(a1[1])+' A'+R+' '+R+' 0 0 1 '+f1(a2[0])+' '+f1(a2[1])+' Z" style="fill:var(--warn);opacity:.14"/>';
+  o+='<line x1="'+f1(a1[0])+'" y1="'+f1(a1[1])+'" x2="'+f1(a2[0])+'" y2="'+f1(a2[1])+'" style="stroke:var(--muted);stroke-width:1.2;stroke-dasharray:5 4"/>';
+  for(var a=0;a<360;a+=30){ var p=pol(cx,cy,R,a),q=pol(cx,cy,R-(a%90?6:10),a); o+='<line x1="'+f1(p[0])+'" y1="'+f1(p[1])+'" x2="'+f1(q[0])+'" y2="'+f1(q[1])+'" style="stroke:var(--muted);stroke-width:1.4"/>';
+    if(a%90===0){ var t=pol(cx,cy,R-19,a); o+='<text x="'+f1(t[0])+'" y="'+f1(t[1]+4.5)+'" text-anchor="middle" style="fill:var(--muted);font:700 12px Barlow,sans-serif">'+{0:"N",90:"E",180:"S",270:"W"}[a]+'</text>'; } }
+  var b1=pol(cx,cy,R,s.OBS+180), b2=pol(cx,cy,R-4,s.OBS);
+  o+='<line x1="'+f1(b1[0])+'" y1="'+f1(b1[1])+'" x2="'+f1(b2[0])+'" y2="'+f1(b2[1])+'" style="stroke:var(--warn);stroke-width:2.6"/>';
+  var ah=pol(cx,cy,R-2,s.OBS), al=pol(cx,cy,R-16,s.OBS-4), ar=pol(cx,cy,R-16,s.OBS+4);
+  o+='<path d="M'+f1(ah[0])+' '+f1(ah[1])+' L'+f1(al[0])+' '+f1(al[1])+' L'+f1(ar[0])+' '+f1(ar[1])+'Z" style="fill:var(--warn)"/>';
+  var fz=pol(cx,cy,R*0.55,s.OBS+25), tz=pol(cx,cy,R*0.55,s.OBS+205);
+  o+='<text x="'+f1(fz[0])+'" y="'+f1(fz[1]+4)+'" text-anchor="middle" style="fill:var(--warn);font:700 13px Barlow,sans-serif">FROM</text><text x="'+f1(tz[0])+'" y="'+f1(tz[1]+4)+'" text-anchor="middle" style="fill:var(--muted);font:700 13px Barlow,sans-serif">TO</text>';
+  if(c.cone) o+='<circle cx="120" cy="120" r="14" style="fill:var(--bad);opacity:.18;stroke:var(--bad)"/>';
+  o+='<polygon points="120,111 128,115.5 128,124.5 120,129 112,124.5 112,115.5" style="fill:var(--paper);stroke:var(--blue);stroke-width:2"/><circle cx="120" cy="120" r="2" style="fill:var(--blue)"/>';
+  var ap=pol(cx,cy,Math.max(0,s.D)*K_NM,s.R);
+  o+='<line x1="120" y1="120" x2="'+f1(ap[0])+'" y2="'+f1(ap[1])+'" style="stroke:var(--blue);stroke-width:1.3;stroke-dasharray:3 3"/>';
+  o+='<g transform="translate('+f1(ap[0])+' '+f1(ap[1])+') rotate('+s.MH+') scale(1.15)"><path d="M0,-14 L2.5,-5 L13,1 L13,3.5 L2.5,1 L2,9 L5.5,12 L5.5,14 L0,12.5 L-5.5,14 L-5.5,12 L-2,9 L-2.5,1 L-13,3.5 L-13,1 L-2.5,-5 Z" style="fill:var(--ink);stroke:var(--paper);stroke-width:1"/></g>';
+  o+='<text x="120" y="250" text-anchor="middle" style="fill:var(--muted);font:600 11px Barlow,sans-serif">R'+P(s.R)+' · '+s.D+' NM · OBS '+P(s.OBS)+'</text>';
+  g("hsMap").innerHTML=o;
+}
 function draw(){
-  if(!g("hsH")) return;
-  var mh=+g("hsH").value, obs=+g("hsO").value, e=+g("hsE").value, r=S.r, hd=n3(mh+e), qdm=n3(r+180), v=vor(r,obs), rb=n3(qdm-mh), head=n3(hd+rb);
-  var rev=Math.abs(nd(mh-obs))>90;
-  g("hsHv").textContent=P(mh)+"°"; g("hsOv").textContent=P(obs)+"°"; g("hsEv").textContent=sg(e);
-  var s='<circle cx="120" cy="120" r="108" style="fill:var(--paper);stroke:var(--line);stroke-width:2"/><text x="120" y="10" text-anchor="middle" class="sm bd">'+L("N magnético","Magnetic N")+'</text>';
-  var a1=pol(120,120,108,obs), a2=pol(120,120,108,obs+180); s+='<line x1="'+f1(a2[0])+'" y1="'+f1(a2[1])+'" x2="'+f1(a1[0])+'" y2="'+f1(a1[1])+'" style="stroke:var(--magenta);stroke-width:2;stroke-dasharray:6 4"/>';
-  s+='<text x="4" y="236" class="sm tm bd">OBS '+P(obs)+'</text>';
-  var ap=pol(120,120,S.d,r); s+='<line x1="120" y1="120" x2="'+f1(ap[0])+'" y2="'+f1(ap[1])+'" style="stroke:var(--blue);stroke-width:1.5"/>';
-  s+='<polygon points="120,110 129,115 129,125 120,130 111,125 111,115" style="fill:var(--paper);stroke:var(--ink);stroke-width:2"/><text x="120" y="146" text-anchor="middle" class="sm bd">VOR</text>';
-  s+=plane(ap[0],ap[1],1.3,mh,"var(--ink)");
-  var lp=pol(120,120,S.d+22,r); s+='<text x="'+f1(lp[0])+'" y="'+f1(lp[1])+'" text-anchor="middle" class="sm tb bd">R'+P(r)+'</text>';
-  g("hsMap").innerHTML=s;
-  var rmi=(typeof instrADF==="function")?instrADF("RMI",hd,rb,"RMI"):"";
-  g("hsInstr").innerHTML='<div>'+hsiSVG(hd,obs,v)+'</div><div>'+cdiSVG(obs,v,rev)+'</div><div>'+rmi+'</div>';
-  var dv=Math.round(v.dev*10)/10, side=v.right?L("derecha","right"):L("izquierda","left");
-  g("hsRead").innerHTML=[[L("Radial","Radial"),P(r)],["QDM",P(qdm)],["OBS",P(obs)],["TO/FROM",v.from?"FROM":"TO"],[L("Desviación","Deviation"),(dv<0.5?"0":(EN()?dv:String(dv).replace(".",",")))+"°"],[L("HSI marca HDG","HSI shows HDG"),P(hd)],[L("RMI punta","RMI head"),P(head)]].map(function(x){ return '<div>'+x[0]+'<b>'+x[1]+'</b></div>'; }).join("");
-  var m=L("<b>CDI y TO/FROM</b> salen de OBS "+P(obs)+" y radial "+P(r)+": "+(v.from?"FROM":"TO")+(dv<0.5?", aguja centrada.":", aguja "+(Math.round(v.dots*10)/10).toString().replace(".",",")+" puntos a la "+side+"."),
-          "<b>CDI and TO/FROM</b> come from OBS "+P(obs)+" and radial "+P(r)+": "+(v.from?"FROM":"TO")+(dv<0.5?", needle centred.":", needle "+(Math.round(v.dots*10)/10)+" dots "+side+"."));
-  if(e) m+="<br>"+L("<b>Error de brújula "+sg(e)+"</b>: la rosa del HSI marca "+P(hd)+" (real "+P(mh)+"), pero la barra y el TO/FROM no cambian. En el <b>RMI</b> la punta marca "+P(head)+" en vez del QDM "+P(qdm)+": radial aparente "+P(head+180)+" en lugar del "+P(r)+".",
-                    "<b>Compass error "+sg(e)+"</b>: the HSI card shows "+P(hd)+" (actual "+P(mh)+"), but the bar and TO/FROM do not change. On the <b>RMI</b> the head reads "+P(head)+" instead of QDM "+P(qdm)+": apparent radial "+P(head+180)+" instead of "+P(r)+".");
-  else m+="<br>"+L("Sin error de brújula: la punta del RMI da el QDM "+P(qdm)+" y la cola el radial "+P(r)+".","No compass error: the RMI head gives QDM "+P(qdm)+" and the tail radial "+P(r)+".");
-  if(rev&&dv>=0.5) m+='<br><b class="fail">'+L("Reverse sensing","Reverse sensing")+'</b> '+L("en el CDI: vuelas contra el curso seleccionado y la aguja indica al revés. El HSI dibuja bien la barra; en el CDI, pon el OBS en "+P(obs+180)+".","on the CDI: you are flying against the selected course and the needle senses the wrong way. The HSI draws the bar correctly; on the CDI, set the OBS to "+P(obs+180)+".");
+  if(!g("hsR")||!window.CK) return;
+  var s=st(), c=calc(s);
+  g("hsRv").textContent=P(s.R)+"°"; g("hsDv").textContent=s.D+" NM"; g("hsHv").textContent=P(s.MH)+"°"; g("hsOv").textContent=P(s.OBS)+"°"; g("hsEv").textContent=sg(s.E); g("hsAv").textContent=s.A.toLocaleString(EN()?"en-GB":"es-ES")+" ft";
+  map(s,c);
+  var ox=c.cone?(Math.sin(Date.now())*9):c.x, rb=N(c.qdm-s.MH);
+  g("hsInstr").innerHTML='<div>'+CK.obi({obs:s.OBS,dev:ox,flag:c.flag})+'</div><div>'+CK.hsi({hdg:c.hd,crs:s.OBS,dev:c.x,flag:c.flag})+'</div>'+
+    '<div>'+CK.adf({kind:"RMI",card:c.hd,rb:rb,title:"RMI · VOR · HDG "+P(c.hd)})+'</div><div>'+CK.dme({nm:f1(c.slant),line:L("Tierra ","Ground ")+s.D+" NM · "+L("altura ","height ")+dec(f1(c.h))+" NM"})+'</div>';
+  if(TR.on) return;
+  var dots=Math.min(c.deg,10)/2, side=c.x>0?L("derecha","right"):L("izquierda","left"), head=N(c.qdm+s.E);
+  g("hsRead").innerHTML=[[L("Radial","Radial"),P(s.R)],["QDM",P(c.qdm)],["OBS",P(s.OBS)],["TO/FROM",c.flag],[L("Aguja","Needle"),c.flag==="OFF"?"—":(c.deg<0.5?"0":dec(Math.round(dots*10)/10)+(EN()?" dots":" pts"))],
+    [L("HSI marca HDG","HSI shows HDG"),P(c.hd)],[L("RMI punta","RMI head"),P(head)],["DME",dec(f1(c.slant))+" NM"]].map(function(x){ return '<div>'+x[0]+'<b>'+x[1]+'</b></div>'; }).join("");
+  var m;
+  if(c.cone) m=L("<b>Cono de confusión:</b> estás casi encima del VOR. La bandera marca OFF u oscila y la aguja no es fiable. Mantén el rumbo hasta salir.","<b>Cone of confusion:</b> you are almost overhead the VOR. The flag shows OFF or flickers and the needle is unreliable. Hold your heading until you are out of it.");
+  else if(c.abeam) m=L("<b>Través de la estación:</b> estás en la perpendicular al curso. La bandera está cambiando entre TO y FROM (OFF).","<b>Abeam the station:</b> you are on the line perpendicular to the course. The flag is changing between TO and FROM (OFF).");
+  else{
+    var nd=c.deg<0.5?L("aguja centrada","needle centred"):L("aguja ","needle ")+dec(Math.round(dots*10)/10)+L(" puntos a la "," dots ")+side+(c.deg>=10?L(" (a fondo)"," (full scale)"):"");
+    m=L("<b>Bandera "+c.flag+"</b>: el radial "+P(s.R)+" está a "+Math.round(Math.abs(c.dev))+"° del OBS "+P(s.OBS)+". <b>"+nd+"</b>: estás a "+Math.round(c.deg)+"° del radial de curso "+P(c.from?s.OBS:s.OBS+180)+".",
+        "<b>"+c.flag+" flag</b>: radial "+P(s.R)+" is "+Math.round(Math.abs(c.dev))+"° from OBS "+P(s.OBS)+". <b>"+nd.charAt(0).toUpperCase()+nd.slice(1)+"</b>: you are "+Math.round(c.deg)+"° from the course radial "+P(c.from?s.OBS:s.OBS+180)+".");
+    if(c.deg>=0.5&&c.deg<5) m+=L(" Menos de media escala: establecido según el Doc 8168."," Less than half scale: established according to Doc 8168.");
+    if(c.deg>=0.5){ if(c.rev){ var turn=c.x>0?L("izquierda","left"):L("derecha","right");
+        m+="<br>"+L('<b class="fail">Reverse sensing</b> en el OBI: tu rumbo '+P(s.MH)+' está a más de 90° del OBS. La aguja marca a la '+side+', pero el curso te queda a la <b>'+turn+'</b>. El HSI dibuja la barra en su sitio; en el OBI, pon el OBS en '+P(s.OBS+180)+'.',
+                       '<b class="fail">Reverse sensing</b> on the OBI: your heading '+P(s.MH)+' is more than 90° from the OBS. The needle shows '+side+', but the course is on your <b>'+turn+'</b>. The HSI draws the bar where it really is; on the OBI, set the OBS to '+P(s.OBS+180)+'.'); }
+      else m+="<br>"+L("Sentido normal: vuela hacia la aguja (gira a la "+side+").","Normal sensing: fly towards the needle (turn "+side+")."); }
+  }
+  if(s.E) m+="<br>"+L("<b>Error de brújula "+sg(s.E)+"</b>: la rosa del HSI marca "+P(c.hd)+" (real "+P(s.MH)+"), pero la barra y el TO/FROM no cambian. En el <b>RMI</b> la punta marca "+P(head)+" en vez del QDM "+P(c.qdm)+": radial aparente "+P(head+180)+" en lugar del "+P(s.R)+".",
+                       "<b>Compass error "+sg(s.E)+"</b>: the HSI card shows "+P(c.hd)+" (actual "+P(s.MH)+"), but the bar and TO/FROM do not change. On the <b>RMI</b> the head reads "+P(head)+" instead of QDM "+P(c.qdm)+": apparent radial "+P(head+180)+" instead of "+P(s.R)+".");
+  else m+="<br>"+L("<b>RMI:</b> punta en "+P(c.qdm)+" (QDM) y cola en "+P(s.R)+" (radial), con cualquier rumbo.","<b>RMI:</b> head on "+P(c.qdm)+" (QDM) and tail on "+P(s.R)+" (radial), whatever the heading.");
+  m+=" "+L("<b>DME:</b> "+dec(f1(c.slant))+" NM oblicuos = √("+s.D+"² + "+dec(f1(c.h))+"²).","<b>DME:</b> "+f1(c.slant)+" NM slant = √("+s.D+"² + "+f1(c.h)+"²).");
   g("hsMsg").innerHTML=m;
+}
+function set(v){ K.forEach(function(k,i){ if(v[i]!=null) g(k).value=v[i]; }); draw(); }
+/* R, D, MH, OBS, E, A */
+var C={a:[90,25,78,90,0,6000],b:[90,25,78,90,10,6000],c:[275,25,90,270,0,6000],"in":[254,30,90,80,0,10000],bt:[186,30,90,90,0,8000],at:[174,30,90,90,0,8000],
+  co:[120,1,300,300,0,5000],"44":[44,35,40,40,0,9000],hc:[141,30,250,315,0,12000],ar:[60,12,150,60,0,4000],ov:[90,0,90,90,0,36000]};
+/* ---- Modo Práctica Espacial ---- */
+function ri(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+function trNew(){
+  var v;
+  for(var i=0;i<200;i++){ var R=ri(0,359), OBS=N((Math.random()<.5?R:R+180)+ri(-9,9));
+    v=[R,ri(8,50),ri(0,359),OBS,0,1000*ri(2,30)]; var c=calc({R:v[0],D:v[1],MH:v[2],OBS:v[3],E:0,A:v[5]});
+    if(!c.cone&&!c.abeam&&Math.abs(Math.abs(c.dev)-90)>=8) break; }
+  set(v); g("hsMask").hidden=false; g("hsTrRes").hidden=true; g("hsTrR").value=""; g("hsTrD").value="";
+}
+function trMode(on){
+  TR.on=on; var b=g("hsTrOn"); b.setAttribute("aria-pressed",String(on)); b.classList.toggle("on",on);
+  b.innerHTML=on?L("Salir del modo práctica (ver mapa y mandos)","Leave practice mode (show map and controls)"):L("🧭 Modo Práctica Espacial (ocultar mapa)","🧭 Spatial Practice Mode (hide map)");
+  g("hsTrBox").hidden=!on; ["hsCtl","hsPre","hsRead","hsMsg","hsHint"].forEach(function(id){ g(id).hidden=on; });
+  if(on) trNew(); else { g("hsMask").hidden=true; g("hsTrRes").hidden=true; draw(); }
+}
+function trReveal(){
+  var s=st(), c=calc(s), dd=Math.abs(D(s.MH-c.qdm)), dir=dd<80?"in":dd>100?"out":"x";
+  var dt={"in":L("se acerca a la estación","is flying towards the station"),out:L("se aleja de la estación","is flying away from the station"),x:L("lleva la estación de lado","has the station on its side")};
+  var gs=g("hsTrR").value.trim(), gv=/^[0-9]{1,3}$/.test(gs)?N(+gs):null, err=gv==null?null:Math.abs(D(gv-s.R)), gd=g("hsTrD").value;
+  var t=L("<b>Posición real:</b> radial "+P(s.R)+" a "+s.D+" NM, rumbo "+P(s.MH)+": el avión <b>"+dt[dir]+"</b> (QDM "+P(c.qdm)+"; la estación está a "+Math.round(dd)+"° del morro).",
+          "<b>Actual position:</b> radial "+P(s.R)+" at "+s.D+" NM, heading "+P(s.MH)+": the aircraft <b>"+dt[dir]+"</b> (QDM "+P(c.qdm)+"; the station is "+Math.round(dd)+"° off the nose).")+"<br>";
+  t+=gv==null?L("No has escrito un radial. ","You did not enter a radial. "):(err<=5?'<span class="okk">'+L("Radial: acierto","Radial: correct")+'</span> ('+L("dijiste ","you said ")+P(gv)+", "+L("error ","error ")+Math.round(err)+"°). ":'<span class="bad">'+L("Radial: fallo","Radial: wrong")+'</span> ('+L("dijiste ","you said ")+P(gv)+", "+L("error ","error ")+Math.round(err)+"°). ");
+  if(gd) t+=gd===dir?'<span class="okk">'+L("Dirección: acierto.","Direction: correct.")+'</span>':'<span class="bad">'+L("Dirección: fallo.","Direction: wrong.")+'</span>';
+  var pts=Math.min(c.deg,10)/2, side=c.x>0?L("derecha","right"):L("izquierda","left"), plus=c.from?c.x<0:c.x>0, base=c.from?s.OBS:s.OBS+180;
+  var ag=c.deg<0.5?L("aguja centrada","needle centred"):L("aguja ","needle ")+dec(Math.round(pts*10)/10)+L(" puntos a la "," dots ")+side+(c.deg>=10?L(" (a fondo: solo dice el lado)"," (full scale: it only gives the side)"):"");
+  t+="<br>"+L("<b>Cómo se saca:</b> <b>RMI</b> → la cola marca el radial "+P(s.R)+" y la punta el QDM "+P(c.qdm)+". <b>OBI/HSI</b> → bandera "+c.flag+", "+ag+": curso de partida "+P(base),
+              "<b>How to get it:</b> <b>RMI</b> → the tail shows radial "+P(s.R)+" and the head QDM "+P(c.qdm)+". <b>OBI/HSI</b> → "+c.flag+" flag, "+ag+": start from course "+P(base))+
+     (c.deg<0.5?"":" "+(plus?"+":"−")+" "+Math.round(c.deg)+"°")+" → "+L("radial ","radial ")+P(s.R)+". "+
+     L("<b>Dirección</b> → compara el rumbo "+P(s.MH)+" con el QDM "+P(c.qdm)+": "+Math.round(dd)+"° de diferencia.","<b>Direction</b> → compare heading "+P(s.MH)+" with QDM "+P(c.qdm)+": "+Math.round(dd)+"° apart.");
+  g("hsTrRes").innerHTML=t; g("hsTrRes").hidden=false; g("hsMask").hidden=true;
 }
 function init(){
   var root=g("sim-hsi"); if(!root) return;
-  ["hsH","hsO","hsE"].forEach(function(id){ g(id).addEventListener("input",draw); });
-  var C={a:[90,70,78,90,0],b:[90,70,78,90,10],c:[275,70,90,270,0]};
-  root.querySelector(".visbtns").addEventListener("click",function(ev){ var b=ev.target.closest("button[data-c]"); if(!b) return; var c=C[b.getAttribute("data-c")];
-    S.r=c[0]; S.d=c[1]; g("hsH").value=c[2]; g("hsO").value=c[3]; g("hsE").value=c[4]; draw(); });
+  K.forEach(function(id){ g(id).addEventListener("input",draw); });
+  g("hsPre").addEventListener("click",function(ev){ var b=ev.target.closest("button[data-c]"); if(!b) return; set(C[b.getAttribute("data-c")]); });
+  g("hsTrOn").addEventListener("click",function(){ trMode(!TR.on); });
+  g("hsTrNew").addEventListener("click",trNew); g("hsTrRev").addEventListener("click",trReveal);
   var svg=g("hsMap"), drag=false;
-  function at(ev){ var b=svg.getBoundingClientRect(), x=(ev.clientX-b.left)*240/b.width-120, y=(ev.clientY-b.top)*240/b.height-120;
-    S.r=n3(Math.atan2(x,-y)*180/Math.PI); S.d=Math.max(22,Math.min(96,Math.sqrt(x*x+y*y))); draw(); }
-  svg.addEventListener("pointerdown",function(ev){ drag=true; try{ svg.setPointerCapture(ev.pointerId); }catch(x){} at(ev); });
+  function at(ev){ if(TR.on) return; var b=svg.getBoundingClientRect(), x=(ev.clientX-b.left)*240/b.width-120, y=(ev.clientY-b.top)*254/b.height-120;
+    g("hsR").value=N(Math.round(Math.atan2(x,-y)*180/Math.PI)); g("hsD").value=Math.max(0,Math.min(60,Math.round(Math.sqrt(x*x+y*y)/K_NM))); draw(); }
+  svg.addEventListener("pointerdown",function(ev){ if(TR.on) return; drag=true; try{ svg.setPointerCapture(ev.pointerId); }catch(x){} at(ev); });
   svg.addEventListener("pointermove",function(ev){ if(drag) at(ev); });
   ["pointerup","pointercancel"].forEach(function(k){ svg.addEventListener(k,function(){ drag=false; }); });
-  draw();
 }
-function all(){ var r=g("sim-hsi"); if(r){ tx(r); draw(); } }
+function all(){ var r=g("sim-hsi"); if(!r) return; tx(r); var b=g("hsTrOn"); if(b) b.innerHTML=TR.on?L("Salir del modo práctica (ver mapa y mandos)","Leave practice mode (show map and controls)"):L("🧭 Modo Práctica Espacial (ocultar mapa)","🧭 Spatial Practice Mode (hide map)");
+  draw(); if(TR.on&&!g("hsTrRes").hidden) trReveal(); }
 function go(){ init(); all(); new MutationObserver(all).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]}); window.addEventListener("f0-lang",function(){ setTimeout(all,0); }); }
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else setTimeout(go,0);
+})();</script>
+<div class="ckB" data-lo4="062.02.03.02" data-noi18n data-o="22"><div class="es"><div class="ckTitle">ATPL · Las seis partes del HSI (062.02.03.02.02 y .04)</div></div><div class="en"><div class="ckTitle">ATPL · The six parts of the HSI (062.02.03.02.02 and .04)</div></div><div class="ckHsi6"><div class="ckFig" data-ckfig="hsi6"></div><div><ol><li><span class="es"><b>Rosa de rumbos.</b> Gira sola: bajo el índice superior está el <b>rumbo (HDG)</b>, 250 en el dibujo.</span><span class="en"><b>Compass card.</b> It turns by itself: under the top index is the <b>heading (HDG)</b>, 250 in the picture.</span></li><li><span class="es"><b>Flecha de curso.</b> Apunta al curso que fijas con el mando CRS/OBS (315). Hace el papel del OBS: <b>no es el rumbo</b>.</span><span class="en"><b>Course arrow.</b> It points to the course set with the CRS/OBS knob (315). It does the job of the OBS: <b>it is not the heading</b>.</span></li><li><span class="es"><b>Barra de desviación (CDI).</b> El tramo central de la flecha. Se desplaza <b>respecto a la flecha</b>, mirando en el sentido de la flecha. Es la <b>línea del curso</b>, no el avión.</span><span class="en"><b>Deviation bar (CDI).</b> The middle section of the arrow. It moves <b>relative to the arrow</b>, looking along the arrow. It is the <b>course line</b>, not the aircraft.</span></li><li><span class="es"><b>Triángulo TO/FROM.</b> Del lado de la punta = TO; del lado de la cola = FROM. En el dibujo: FROM.</span><span class="en"><b>TO/FROM triangle.</b> On the head side = TO; on the tail side = FROM. In the picture: FROM.</span></li><li><span class="es"><b>Símbolo del avión.</b> Fijo en el centro, con el morro hacia el índice superior.</span><span class="en"><b>Aircraft symbol.</b> Fixed in the centre, nose towards the top index.</span></li><li><span class="es"><b>Puntos de desviación.</b> Aquí 5 a cada lado y 1 punto = 2°, como en el OBI. Algunos HSI reales tienen 2 por lado: si el enunciado da otra escala, manda la del enunciado.</span><span class="en"><b>Deviation dots.</b> Here 5 each side and 1 dot = 2°, as on the OBI. Some real HSIs have 2 per side: if the question gives another scale, use that one.</span></li></ol></div></div></div>
+<div class="ckB" data-lo4="062.02.03.02" data-noi18n data-o="22"><div class="es"><div class="ckTitle">ATPL · Cosas para recordar (VOR, OBI y HSI)</div></div><div class="en"><div class="ckTitle">ATPL · Things to remember (VOR, OBI and HSI)</div></div><div class="ckCards"><div class="ckCard"><div class="es"><h5>Truco visual del HSI: ¿TO o FROM?</h5></div><div class="en"><h5>HSI visual trick: TO or FROM?</h5></div><div class="ckFig" data-ckfig="remTF"></div><ul><li><span class="es">Punta de la flecha y triángulo <b>hacia el mismo sitio → TO</b>.</span><span class="en">Arrow head and triangle pointing <b>the same way → TO</b>.</span></li><li><span class="es">En <b>sentidos opuestos → FROM</b>.</span><span class="en">Pointing <b>opposite ways → FROM</b>.</span></li><li><span class="es">Vale con cualquier rumbo: mira la flecha, no el morro del avión.</span><span class="en">It works with any heading: look at the arrow, not at the aircraft nose.</span></li></ul></div><div class="ckCard"><div class="es"><h5>¿Sumo o resto los puntos?</h5></div><div class="en"><h5>Do I add or subtract the dots?</h5></div><div class="ckScroll"><div class="es"><table><thead><tr><th>Bandera (curso de partida)</th><th>Aguja a la derecha</th><th>Aguja a la izquierda</th></tr></thead><tbody><tr><td><b>TO</b> (OBS + 180)</td><td><b>suma</b> puntos × 2</td><td><b>resta</b> puntos × 2</td></tr><tr><td><b>FROM</b> (OBS)</td><td><b>resta</b> puntos × 2</td><td><b>suma</b> puntos × 2</td></tr></tbody></table></div><div class="en"><table><thead><tr><th>Flag (starting course)</th><th>Needle right</th><th>Needle left</th></tr></thead><tbody><tr><td><b>TO</b> (OBS + 180)</td><td><b>add</b> dots × 2</td><td><b>subtract</b> dots × 2</td></tr><tr><td><b>FROM</b> (OBS)</td><td><b>subtract</b> dots × 2</td><td><b>add</b> dots × 2</td></tr></tbody></table></div></div><ul><li><span class="es"><b>Regla:</b> «En TO la derecha suma; en FROM, todo al revés».</span><span class="en"><b>Rule:</b> "On TO, right adds; on FROM, everything is the other way round".</span></li><li><span class="es">TO, OBS 230, 2 puntos a la derecha → 050 + 4 = <b>054</b>. FROM, OBS 040, 2 puntos a la izquierda → 040 + 4 = <b>044</b>.</span><span class="en">TO, OBS 230, 2 dots right → 050 + 4 = <b>054</b>. FROM, OBS 040, 2 dots left → 040 + 4 = <b>044</b>.</span></li><li><span class="es">En el HSI, «derecha» e «izquierda» se miran respecto a la flecha, en su sentido.</span><span class="en">On the HSI, "right" and "left" are judged relative to the arrow, looking along it.</span></li></ul></div><div class="ckCard"><div class="es"><h5>Zonas TO y FROM: OBS ± 90°</h5></div><div class="en"><h5>TO and FROM zones: OBS ± 90°</h5></div><div style="max-width:260px;margin:4px auto 8px"><svg viewBox="0 0 240 240" role="img" aria-label="OBS 080: FROM / TO" style="width:100%;height:auto;display:block"><circle cx="120" cy="120" r="104" style="fill:var(--paper);stroke:var(--line);stroke-width:2"/><path d="M101.9 17.6 A104 104 0 0 1 138.1 222.4 Z" style="fill:var(--warn);opacity:.16"/><line x1="101.9" y1="17.6" x2="138.1" y2="222.4" style="stroke:var(--muted);stroke-width:1.3;stroke-dasharray:5 4"/><line x1="17.6" y1="138.1" x2="218.5" y2="102.6" style="stroke:var(--warn);stroke-width:2.6"/><path d="M220.5 102.3 L205.4 98.7 L207.5 110.8Z" style="fill:var(--warn)"/><text x="120.0" y="34.0" text-anchor="middle" style="fill:var(--muted);font:700 12px Barlow,sans-serif">N</text><text x="210.0" y="124.0" text-anchor="middle" style="fill:var(--muted);font:700 12px Barlow,sans-serif">E</text><text x="120.0" y="214.0" text-anchor="middle" style="fill:var(--muted);font:700 12px Barlow,sans-serif">S</text><text x="30.0" y="124.0" text-anchor="middle" style="fill:var(--muted);font:700 12px Barlow,sans-serif">W</text><text x="106.1" y="45.2" text-anchor="middle" style="fill:var(--ink);font:700 11px Barlow,sans-serif">R350</text><text x="133.9" y="202.8" text-anchor="middle" style="fill:var(--ink);font:700 11px Barlow,sans-serif">R170</text><text x="169.5" y="141.1" text-anchor="middle" style="fill:var(--warn);font:700 15px Barlow,sans-serif">FROM</text><text x="70.5" y="108.9" text-anchor="middle" style="fill:var(--muted);font:700 15px Barlow,sans-serif">TO</text><polygon points="120,111 128,115.5 128,124.5 120,129 112,124.5 112,115.5" style="fill:var(--paper);stroke:var(--blue);stroke-width:2"/><text x="188.4" y="93.5" text-anchor="middle" style="fill:var(--warn);font:700 12px Barlow,sans-serif">OBS 080</text></svg></div><ul><li><span class="es"><b>Zona FROM:</b> los radiales a menos de 90° del OBS, el semicírculo que rodea al radial seleccionado.</span><span class="en"><b>FROM zone:</b> radials within 90° of the OBS, the half circle around the selected radial.</span></li><li><span class="es"><b>Zona TO:</b> el semicírculo opuesto.</span><span class="en"><b>TO zone:</b> the opposite half circle.</span></li><li><span class="es">La frontera es la perpendicular al curso por la estación (el través), no el radial en el que estás.</span><span class="en">The boundary is the line through the station at 90° to the course (abeam), not the radial you are on.</span></li><li><span class="es">Con OBS 080: FROM entre los radiales 350 y 170 pasando por el 080; TO entre el 170 y el 350 pasando por el 260.</span><span class="en">With OBS 080: FROM between radials 350 and 170 through 080; TO between 170 and 350 through 260.</span></li></ul></div><div class="ckCard"><div class="es"><h5>La aguja es la línea, no el avión</h5></div><div class="en"><h5>The needle is the line, not the aircraft</h5></div><ul><li><span class="es">La aguja blanca del OBI y la barra ámbar del HSI marcan <b>dónde está la línea del curso seleccionado</b>.</span><span class="en">The white OBI needle and the amber HSI bar show <b>where the selected course line is</b>.</span></li><li><span class="es">El avión es el <b>centro</b> del instrumento: el círculo central del OBI o el símbolo naranja del HSI.</span><span class="en">The aircraft is the <b>centre</b> of the instrument: the OBI centre circle or the orange HSI symbol.</span></li><li><span class="es">Aguja a la izquierda = la línea está a tu izquierda (mirando en el sentido del OBS), así que tú estás a su <b>derecha</b>.</span><span class="en">Needle left = the line is on your left (looking along the OBS), so you are to its <b>right</b>.</span></li><li><span class="es">Por eso, si vuelas en el sentido del curso, «vuela hacia la aguja». Al revés hay reverse sensing (solo en el OBI).</span><span class="en">That is why, flying in the course direction, you "fly towards the needle". The other way round you get reverse sensing (OBI only).</span></li></ul></div></div></div>
+<div class="comp ckB" data-lo4="062.02.03.02" data-noi18n data-o="22"><div><span class="es"><b>ATPL · Radial, QDM, QTE y QUJ desde un VOR</b> (avión en el radial 060, variación 5°W en la estación)</span><span class="en"><b>ATPL · Radial, QDM, QTE and QUJ from a VOR</b> (aircraft on radial 060, variation 5°W at the station)</span></div><div class="ckScroll"><div class="es"><table style="border-collapse:collapse;width:100%;font-size:14.5px"><tbody><tr><td><b>Radial = QDR</b></td><td>marcación magnética desde la estación</td><td><b>060</b></td></tr><tr><td><b>QDM</b></td><td>rumbo magnético hacia la estación (sin viento) = radial ± 180</td><td><b>240</b></td></tr><tr><td><b>QTE</b></td><td>marcación verdadera desde la estación: 060 − 5 (oeste)</td><td><b>055</b></td></tr><tr><td><b>QUJ</b></td><td>marcación verdadera hacia la estación</td><td><b>235</b></td></tr></tbody></table></div><div class="en"><table style="border-collapse:collapse;width:100%;font-size:14.5px"><tbody><tr><td><b>Radial = QDR</b></td><td>magnetic bearing from the station</td><td><b>060</b></td></tr><tr><td><b>QDM</b></td><td>magnetic heading to the station (zero wind) = radial ± 180</td><td><b>240</b></td></tr><tr><td><b>QTE</b></td><td>true bearing from the station: 060 − 5 (west)</td><td><b>055</b></td></tr><tr><td><b>QUJ</b></td><td>true bearing to the station</td><td><b>235</b></td></tr></tbody></table></div></div></div>
+<script id="ckFigJs" data-o="41">/* figuras de cabina de las fichas ATPL de 062.02.03 (window.CK) */
+(function(){
+function L(es,en){ return document.documentElement.lang==="en"?en:es; }
+function go(){ if(!window.CK) return;
+  document.querySelectorAll('[data-ckfig="hsi6"]').forEach(function(el){
+    var H=250,S=315,x=-6,svg=CK.hsi({hdg:H,crs:S,dev:x,flag:"FROM"}), t=(S-H)*Math.PI/180;
+    function pos(dx,dy){ return [120+dx*Math.cos(t)-dy*Math.sin(t),120+dx*Math.sin(t)+dy*Math.cos(t)]; }
+    var it=[[1,[120,6],[150,18]],[2,pos(0,-72),null],[3,pos(x/2*13,0),null],[4,pos(30,34),null],[5,[120,120],[152,154]],[6,pos(3*13,0),null]], o="";
+    it.forEach(function(a){ var tx=a[1][0],ty=a[1][1],bx,by; if(a[2]){bx=a[2][0];by=a[2][1];} else { var vx=tx-120,vy=ty-120,l=Math.hypot(vx,vy)||1; bx=tx+vx/l*22; by=ty+vy/l*22; }
+      o+='<line x1="'+tx.toFixed(1)+'" y1="'+ty.toFixed(1)+'" x2="'+bx.toFixed(1)+'" y2="'+by.toFixed(1)+'" stroke="#ffd54a" stroke-width="1.6"/><circle cx="'+bx.toFixed(1)+'" cy="'+by.toFixed(1)+'" r="10" fill="#ffd54a"/><text x="'+bx.toFixed(1)+'" y="'+(by+4.5).toFixed(1)+'" text-anchor="middle" font-size="13" font-weight="700" font-family="B612,sans-serif" fill="#0a0b0d">'+a[0]+'</text>'; });
+    el.innerHTML=svg.replace("</svg>",CK.sty(o)+"</svg>").replace('aria-label="','aria-label="'+L("HSI con seis partes numeradas · ","HSI with six numbered parts · "));
+  });
+  document.querySelectorAll('[data-ckfig="remTF"]').forEach(function(el){
+    el.style.display="grid"; el.style.gridTemplateColumns="1fr 1fr"; el.style.gap="6px"; el.style.maxWidth="360px";
+    el.innerHTML='<div>'+CK.hsi({hdg:0,crs:0,dev:0,flag:"TO",title:L("TO · mismo sentido","TO · same way")})+'</div><div>'+CK.hsi({hdg:0,crs:0,dev:0,flag:"FROM",title:L("FROM · opuestos","FROM · opposite")})+'</div>';
+  });
+}
+function run(){ setTimeout(go,0); }
+if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",run); else run();
+new MutationObserver(run).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
 })();</script>
 <div data-lo4="062.02.03.02" class="key ejr" data-o="22"><b>Ejemplo resuelto 1 · en ruta con viento cruzado</b>Saliendo por el radial 090 (OBS 090, FROM), TAS 150 kt y viento 360/30.<br>WCA ≈ 30 ÷ 150 × 60 = <b>12°</b> hacia el viento (izquierda) → rumbo <b>078°</b>.<br>HSI: rosa en 078, flecha de curso 12° a la derecha del morro, barra centrada, FROM. RMI: cola en <b>090</b> (radial), punta en 270.</div>
 <div data-lo4="062.02.03.02" class="key ejr" data-o="22"><b>Ejemplo resuelto 2 · error de brújula de +10° en HSI y RMI</b>Mismo caso, pero el sistema de rumbo marca 10° de más: la rosa muestra <b>088</b> con rumbo real 078.<br>HSI: la flecha de curso sigue en 090 sobre la rosa (ahora solo 2° a la derecha del morro), la barra <b>sigue centrada</b> y sigue FROM: el CDI no usa la brújula.<br>RMI: la aguja apunta bien a la estación (RB real = 270 − 078 = 192), pero sobre una rosa girada: punta = 088 + 192 = <b>280</b> → QDM 280 y radial 100. Error de <b>+10°</b>: el RMI dice radial 100 mientras el HSI dice que estás en el 090.</div>
@@ -1742,6 +1810,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 <div class="f0viz" data-viz="ssrdme3d" data-tab="dme" data-o="41"></div>
 <div class="loEnd" data-ph="atpl" data-o="50">Repaso del subtema · varios LOs</div>
 <div class="profe" data-ph="atpl" data-o="55"><b>Clave</b><ul><li>«Si vuelas <b>encima del DME</b>, lees tu <b>altitud</b>.»</li><li>«¿Puedes saber la GS volando un <b>arco DME</b>? <b>No</b>.» Solo vale directo hacia o desde la estación.</li><li>Mide la <b>hipotenusa</b> (slant range). UHF.</li><li>El <b>avión interroga</b> y la tierra contesta (radar secundario)</li><li><b>slant range</b></li><li>encima de la estación marca tu <b>altura en NM</b> (≈ 6.000 ft = 1 NM)</li><li>≈ <b>100 aviones</b> a la vez.</li></ul></div>
+<div class="atplx f0atpl" data-ph="atpl"><div class="comp ckB" data-lo4="062.02.04.01" data-noi18n data-o="12"><div><span class="es"><b>ATPL · DME por dentro</b></span><span class="en"><b>ATPL · Inside the DME</b></span></div><ul><li><span class="es">El <b>interrogador</b> va en el avión y el <b>transpondedor</b> en tierra: es un radar secundario al revés.</span><span class="en">The <b>interrogator</b> is in the aircraft and the <b>transponder</b> on the ground: a secondary radar the other way round.</span></li><li><span class="es">Distancia = (tiempo total − 50 µs) × c ÷ 2. Una milla náutica son unos <b>12,36 µs</b> de ida y vuelta.</span><span class="en">Distance = (total time − 50 µs) × c ÷ 2. One nautical mile is about <b>12.36 µs</b> there and back.</span></li><li><span class="es"><b>VORTAC</b> = VOR civil + TACAN militar en el mismo sitio. El avión civil no usa el azimut del TACAN, pero <b>sí su DME</b>.</span><span class="en"><b>VORTAC</b> = civil VOR + military TACAN on one site. A civil aircraft cannot use the TACAN azimuth, but <b>can use its DME</b>.</span></li></ul></div><div class="comp ckB" data-lo4="062.02.04.02" data-noi18n data-o="22"><div><span class="es"><b>ATPL · Identificación, pantalla y arco DME</b></span><span class="en"><b>ATPL · Identification, display and DME arc</b></span></div><ul><li><span class="es">Junto a un VOR, el DME usa las mismas letras con un tono <b>más agudo: 1350 Hz</b> (el VOR, 1020 Hz), una de cada cuatro identificaciones (≈ cada 40 s).</span><span class="en">Co-located with a VOR, the DME uses the same letters on a <b>higher tone: 1350 Hz</b> (VOR 1020 Hz), one identification in four (≈ every 40 s).</span></li><li><span class="es">La <b>GS y el tiempo</b> de la pantalla solo valen volando <b>directo hacia la estación o alejándote</b>.</span><span class="en">The displayed <b>GS and time</b> are only valid flying <b>directly to or from the station</b>.</span></li><li><span class="es"><b>Ground = √(slant² − h²)</b>, con h en NM = altitud (ft) ÷ 6076. Ejemplo: DME 10 NM a FL360 → h = 5,9 → ground ≈ <b>8,1 NM</b>.</span><span class="en"><b>Ground = √(slant² − h²)</b>, with h in NM = altitude (ft) ÷ 6076. Example: DME 10 NM at FL360 → h = 5.9 → ground ≈ <b>8.1 NM</b>.</span></li><li><span class="es"><b>Arco DME</b> (Doc 8168): estación a 90° del rumbo (aguja del RMI en la punta del ala); vira unos 0,5 NM antes de la distancia del arco; si la aguja se va unos 10° por detrás del ala, gira 10° hacia la estación; el <b>lead radial</b> publicado avisa de cuándo virar al radial final.</span><span class="en"><b>DME arc</b> (Doc 8168): station 90° off the heading (RMI needle on the wing tip); start the turn about 0.5 NM before the arc distance; when the needle drops about 10° behind the wing, turn 10° towards the station; the published <b>lead radial</b> tells you when to turn onto the final radial.</span></li></ul></div></div>
 </div>
 </details>
 
@@ -6443,7 +6512,148 @@ initSims();
 renderNotesMeta();
 showTab(((location.hash||"").match(/^#v-(\w+)/)||[])[1]||"notes");
 loadState().then(()=>{ renderSetup(); renderNotesMeta(); const t=document.querySelector('nav [aria-selected="true"]').dataset.tab; if(t==="map") renderMap(); if(t==="hist") renderHist(); });
-</script><style id="f0-col">:root{--magenta:#2A7A40;--accent:#2A7A40;--teal:#2A7A40;--compbg:#E5EFE8}@media (max-width:0px){:root:not([data-theme="light"]){--magenta:#7ACB8D;--accent:#7ACB8D;--teal:#7ACB8D;--compbg:#274042}}:root[data-theme="dark"]{--magenta:#7ACB8D;--accent:#7ACB8D;--teal:#7ACB8D;--compbg:#274042}mark.f0hit.first{outline-color:#2A7A40}</style>
+</script>
+<style id="ckCss">
+/* instrumentos de cabina (062 ATPL) */
+.ckIns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ckIns>div{background:#101215;border-radius:10px;padding:6px;min-width:0}
+.ckIns svg{width:100%;height:auto;display:block}
+html.p13 .instrrow>div:has(svg[data-ck]){background:#101215}
+.ckSim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px;align-items:start}
+@media (max-width:760px){.ckSim{grid-template-columns:minmax(0,1fr)}}
+.ckMapW{position:relative;min-width:0}
+.ckMapW svg{width:100%;height:auto;display:block;touch-action:none;cursor:grab}
+.ckMask{position:absolute;inset:0;border-radius:8px;display:grid;place-items:center;text-align:center;padding:14px;
+  background:repeating-linear-gradient(45deg,var(--bg) 0 12px,var(--paper) 12px 24px);border:1px dashed var(--line)}
+.ckMask b{display:block;font:700 72px/1 B612,"Barlow Condensed",sans-serif;color:var(--warn)}
+.ckMask span{display:block;font:700 17px "Barlow Condensed",Barlow,sans-serif;color:var(--ink)}
+.ckMask small{display:block;color:var(--muted);font-size:13.5px;margin-top:4px}
+.ckHint{font-size:12.5px;color:var(--muted);margin-top:2px}
+.ckCtl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:0 18px;margin-top:10px}
+.ckTr{margin:10px 0;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--bg)}
+.ckTr .btn.on{background:var(--ink);color:var(--paper)}
+.ckTrG{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:10px;margin:8px 0}
+.ckTrG label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+.ckTrG input,.ckTrG select{min-height:42px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font:700 17px B612,"Barlow Condensed",sans-serif;width:100%;box-sizing:border-box}
+.ckTrG select{font:600 15px Barlow,sans-serif}
+.ckRes{margin-top:8px;font-size:15px;background:var(--paper);border-left:4px solid var(--warn);border-radius:6px;padding:8px 10px}
+.ckRes .okk{color:var(--ok);font-weight:700}.ckRes .bad{color:var(--bad);font-weight:700}
+#sim-hsi [hidden]{display:none!important}
+/* textos bilingües dentro de data-noi18n */
+html:not([lang="en"]) .ckB .en,html[lang="en"] .ckB .es{display:none!important}
+/* fichas «Cosas para recordar» y bloques de teoría ATPL */
+.ckCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px;margin:12px 0}
+.ckCard{background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--warn);border-radius:8px;padding:12px 14px;min-width:0}
+.ckCard h5{margin:0 0 6px;font:700 17px "Barlow Condensed",Barlow,sans-serif;color:var(--ink)}
+.ckCard ul{margin:.3em 0;padding-left:1.2em}.ckCard li{margin:.25em 0}
+.ckCard .ckFig{max-width:320px;margin:4px auto 8px;background:#101215;border-radius:10px;padding:6px}
+.ckCard .ckFig svg{width:100%;height:auto;display:block}
+.ckCard table{border-collapse:collapse;width:100%;font-size:14.5px}
+.ckCard th,.ckCard td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left;vertical-align:top}
+.ckTitle{font:700 19px "Barlow Condensed",Barlow,sans-serif;color:var(--blue);margin:16px 0 4px}
+.ckHsi6{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:680px){.ckHsi6{grid-template-columns:minmax(0,1fr)}.ckHsi6 .ckFig{max-width:300px}}
+.ckHsi6 .ckFig{background:#101215;border-radius:10px;padding:6px}
+.ckHsi6 ol{margin:.2em 0;padding-left:1.3em}.ckHsi6 li{margin:.3em 0}
+.ckScroll{overflow-x:auto}
+</style>
+<script id="ckJs">/* Instrumentos de cabina (window.CK). En ATPL sustituyen a los dibujos de instrADF, instrCDI, instrHSI, instrILS e instrRMI2; en Fase Inicial no cambia nada. */
+(function(){
+if(window.CK) return;
+try{ if(!document.getElementById("ckFont")){ var l=document.createElement("link"); l.id="ckFont"; l.rel="stylesheet"; l.href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&family=B612+Mono:wght@700&display=swap"; document.head.appendChild(l); } }catch(e){}
+var C={face:"#0a0b0d",ring:"#17191c",cas:"#26292d",edge:"#3b4046",mk:"#f1f0e8",crs:"#f2b43a",ndl:"#f4f4ef",acft:"#ff8a1e",flag:"#c62828",rmi:"#79c47a",rmi2:"#7fd0ff",amb:"#ffb000",pl:"#c9cdd2"};
+var F="B612,'Barlow Condensed',Barlow,sans-serif", FM="'B612 Mono',B612,monospace";
+function EN(){ return document.documentElement.lang==="en"; }
+function L(es,en){ return EN()?en:es; }
+function N(a){ return ((a%360)+360)%360; }
+function P3(a){ return String(Math.round(N(a))%360).padStart(3,"0"); }
+function f1(x){ return (+x).toFixed(1); }
+function rad(a){ return a*Math.PI/180; }
+function esc(t){ return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"); }
+function screw(x,y){ return '<circle cx="'+x+'" cy="'+y+'" r="4.2" fill="#4a4f56" stroke="#141618"/><line x1="'+f1(x-2.8)+'" y1="'+f1(y+2.8)+'" x2="'+f1(x+2.8)+'" y2="'+f1(y-2.8)+'" stroke="#141618" stroke-width="1.3"/>'; }
+function bezel(cx,cy,R){ var a=cx-R-12,b=cy-R-12,w=2*R+24;
+  return '<rect x="'+a+'" y="'+b+'" width="'+w+'" height="'+w+'" rx="16" fill="'+C.cas+'" stroke="'+C.edge+'" stroke-width="1.5"/>'+screw(a+11,b+11)+screw(a+w-11,b+11)+screw(a+11,b+w-11)+screw(a+w-11,b+w-11)+
+  '<circle cx="'+cx+'" cy="'+cy+'" r="'+(R+8)+'" fill="'+C.ring+'" stroke="#000" stroke-width="1.5"/><circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="'+C.face+'"/>'; }
+/* placa inferior: fuera de la esfera, con letra que encoge si el texto es largo */
+function plate(t,html){ t=String(t==null?"":t); var n=t.replace(/<[^>]+>/g,"").length||1, fs=Math.min(13,212/(n*0.64)), w=Math.min(228,Math.max(120,n*fs*0.64+22));
+  return '<rect x="'+f1(120-w/2)+'" y="246" width="'+f1(w)+'" height="22" rx="4" fill="'+C.cas+'" stroke="'+C.edge+'"/><text x="120" y="261.5" fill="'+C.pl+'" font-size="'+f1(fs)+'" font-weight="700" font-family="'+FM+'" text-anchor="middle">'+(html?t:esc(t))+'</text>'; }
+function navFlag(x,y){ return '<rect x="'+x+'" y="'+y+'" width="46" height="20" rx="2" fill="'+C.flag+'"/><path d="M'+(x+6)+' '+(y+20)+' l10 -20 M'+(x+20)+' '+(y+20)+' l10 -20 M'+(x+34)+' '+(y+20)+' l10 -20" stroke="#fff" stroke-width="3" opacity=".3"/><text x="'+(x+23)+'" y="'+(y+14.5)+'" fill="#fff" font-size="11.5" font-weight="700" font-family="'+F+'" text-anchor="middle">NAV</text>'; }
+/* rosa: rot = grados que gira la rosa (−rumbo para que el rumbo quede arriba) */
+function rose(cx,cy,R,rot){ var s='<g transform="rotate('+f1(rot)+' '+cx+' '+cy+')">';
+  for(var a=0;a<360;a+=5){ var l=a%30?(a%10?4:7):12; s+='<line x1="'+cx+'" y1="'+(cy-R)+'" x2="'+cx+'" y2="'+(cy-R+l)+'" stroke="'+C.mk+'" stroke-width="'+(a%10?1:1.7)+'" transform="rotate('+a+' '+cx+' '+cy+')"/>';
+    if(a%30===0){ var t={0:"N",90:"E",180:"S",270:"W"}[a]||String(a/10); s+='<text x="'+cx+'" y="'+(cy-R+27)+'" fill="'+C.mk+'" font-size="'+(a%90?15:17)+'" font-weight="700" font-family="'+F+'" text-anchor="middle" transform="rotate('+a+' '+cx+' '+cy+')">'+t+'</text>'; } }
+  return s+'</g>'; }
+function dots(cx,cy,sp){ var s=""; for(var i=-5;i<=5;i++){ if(!i) continue; s+='<circle cx="'+(cx+i*sp)+'" cy="'+cy+'" r="'+(Math.abs(i)%5?3.2:4.2)+'" fill="none" stroke="'+C.mk+'" stroke-width="1.8"/>'; } return s; }
+function idx(cx,top,col){ return '<path d="M'+cx+' '+(top-2)+' l-8 -10 h16z" fill="'+col+'" stroke="#000" stroke-width=".8"/>'; }
+/* la hoja de estilo de la página pinta los <text> de los SVG: el color y la letra van en style, que manda sobre ella */
+function sty(inner){ return inner.replace(/<(text|tspan)([^>]*)>/g,function(m,t,a){ var f=/ fill="([^"]*)"/.exec(a), fs=/font-size="([^"]*)"/.exec(a), fw=/font-weight="([^"]*)"/.exec(a), ff=/font-family="([^"]*)"/.exec(a);
+  var st=(f?"fill:"+f[1]+";":"")+(fs?"font-size:"+fs[1]+"px;":"")+(fw?"font-weight:"+fw[1]+";":"")+(ff?"font-family:"+ff[1]+";":""); return st?"<"+t+a+' style="'+st+'">':m; }); }
+function wrap(inner,label){ return '<svg data-ck="1" viewBox="0 0 240 270" role="img" aria-label="'+esc(label)+'" style="width:100%;height:auto;display:block">'+sty(inner)+'</svg>'; }
+function cl(x){ return Math.max(-10,Math.min(10,x)); }
+/* OBI: o.obs, o.dev (grados, + = aguja a la derecha), o.flag TO/FROM/OFF, o.title */
+function obi(o){ var cx=120,cy=120,R=108,sp=15,s=bezel(cx,cy,R)+rose(cx,cy,R,-o.obs);
+  s+=idx(cx,cy-R,C.crs)+'<path d="M'+cx+' '+(cy+R+2)+' l-6 8 h12z" fill="'+C.mk+'"/>';
+  s+=dots(cx,cy+18,sp)+'<circle cx="'+cx+'" cy="'+(cy+18)+'" r="6" fill="none" stroke="'+C.mk+'" stroke-width="1.8"/>';
+  var wx=cx+14,wy=cy-42; s+='<rect x="'+wx+'" y="'+wy+'" width="52" height="26" rx="3" fill="#000" stroke="'+C.edge+'"/>';
+  if(o.flag==="OFF") s+=navFlag(wx+3,wy+3);
+  else if(o.flag==="TO") s+='<path d="M'+(wx+12)+' '+(wy+5)+' l-7 14 h14z" fill="'+C.mk+'"/><text x="'+(wx+23)+'" y="'+(wy+18)+'" fill="'+C.mk+'" font-size="12" font-weight="700" font-family="'+F+'">TO</text>';
+  else s+='<path d="M'+(wx+11)+' '+(wy+20)+' l-6 -14 h12z" fill="'+C.mk+'"/><text x="'+(wx+20)+'" y="'+(wy+17.5)+'" fill="'+C.mk+'" font-size="10" font-weight="700" font-family="'+F+'">FROM</text>';
+  var nx=cx+cl(o.dev||0)/2*sp, hl=Math.sqrt(Math.max(0,70*70-(nx-cx)*(nx-cx))); s+='<line x1="'+f1(nx)+'" y1="'+f1(cy-hl)+'" x2="'+f1(nx)+'" y2="'+f1(cy+hl)+'" stroke="'+C.ndl+'" stroke-width="4" stroke-linecap="round"/>';
+  return wrap(s+plate(o.title||("OBS "+P3(o.obs))), L("OBI con OBS ","OBI with OBS ")+P3(o.obs)+", "+o.flag); }
+/* HSI: o.hdg (lo que marca la rosa), o.crs, o.dev, o.flag */
+function hsi(o){ var cx=120,cy=120,R=108,sp=13,s=bezel(cx,cy,R);
+  s+='<g transform="rotate('+f1(-o.hdg)+' '+cx+' '+cy+')">'+rose(cx,cy,R,0)+'<g transform="rotate('+f1(o.crs)+' '+cx+' '+cy+')">'+dots(cx,cy,sp);
+  s+='<line x1="'+cx+'" y1="'+(cy-62)+'" x2="'+cx+'" y2="'+(cy-34)+'" stroke="'+C.crs+'" stroke-width="5"/><path d="M'+cx+' '+(cy-74)+' l-9 14 h18z" fill="'+C.crs+'" stroke="#000" stroke-width=".6"/><line x1="'+cx+'" y1="'+(cy+34)+'" x2="'+cx+'" y2="'+(cy+68)+'" stroke="'+C.crs+'" stroke-width="5"/>';
+  if(o.flag!=="OFF"){ var bx=cx+cl(o.dev||0)/2*sp; s+='<line x1="'+f1(bx)+'" y1="'+(cy-30)+'" x2="'+f1(bx)+'" y2="'+(cy+30)+'" stroke="'+C.crs+'" stroke-width="5"/>';
+    s+=o.flag==="FROM"?'<path d="M'+(cx+30)+' '+(cy+40)+' l-8 -12 h16z" fill="'+C.mk+'"/>':'<path d="M'+(cx+30)+' '+(cy-40)+' l-8 12 h16z" fill="'+C.mk+'"/>'; }
+  s+='</g></g>';
+  [45,135,225,315].forEach(function(a){ var x1=cx+(R+1)*Math.sin(rad(a)),y1=cy-(R+1)*Math.cos(rad(a)),x2=cx+(R+7)*Math.sin(rad(a)),y2=cy-(R+7)*Math.cos(rad(a)); s+='<line x1="'+f1(x1)+'" y1="'+f1(y1)+'" x2="'+f1(x2)+'" y2="'+f1(y2)+'" stroke="'+C.mk+'" stroke-width="2"/>'; });
+  s+='<path d="M'+cx+' '+(cy-R-2)+' l-7 -9 h14z" fill="'+C.acft+'"/>';
+  s+='<path d="M'+cx+' '+(cy-14)+' v26 M'+(cx-16)+' '+(cy-2)+' h32 M'+(cx-7)+' '+(cy+11)+' h14" stroke="'+C.acft+'" stroke-width="3.5" stroke-linecap="round" fill="none"/>';
+  if(o.flag==="OFF") s+=navFlag(cx-60,cy-50);
+  return wrap(s+plate(o.title||("HDG "+P3(o.hdg)+" · CRS "+P3(o.crs))), "HSI · HDG "+P3(o.hdg)+" · CRS "+P3(o.crs)+", "+o.flag); }
+function needle(cx,cy,ang,col,dbl){ var s='<g transform="rotate('+f1(ang)+' '+cx+' '+cy+')">';
+  if(dbl) s+='<line x1="'+(cx-3.5)+'" y1="'+(cy+78)+'" x2="'+(cx-3.5)+'" y2="'+(cy-66)+'" stroke="'+col+'" stroke-width="2.6"/><line x1="'+(cx+3.5)+'" y1="'+(cy+78)+'" x2="'+(cx+3.5)+'" y2="'+(cy-66)+'" stroke="'+col+'" stroke-width="2.6"/><path d="M'+cx+' '+(cy-90)+' l-10 22 h20z" fill="none" stroke="'+col+'" stroke-width="2.6"/><path d="M'+(cx-10)+' '+(cy+94)+' l10 -14 l10 14" fill="none" stroke="'+col+'" stroke-width="2.6"/>';
+  else s+='<line x1="'+cx+'" y1="'+(cy+80)+'" x2="'+cx+'" y2="'+(cy-70)+'" stroke="'+col+'" stroke-width="5"/><path d="M'+cx+' '+(cy-88)+' l-11 22 h22z" fill="'+col+'" stroke="#000" stroke-width=".6"/><path d="M'+(cx-9)+' '+(cy+92)+' l9 -14 l9 14" fill="none" stroke="'+col+'" stroke-width="4"/>';
+  return s+'</g>'; }
+/* ADF / RMI: o.card (rumbo arriba; 0 = RBI de card fija), o.rb (marcación relativa), o.rb2 (2.ª aguja, opcional), o.title */
+function adf(o){ var cx=120,cy=120,R=108,s=bezel(cx,cy,R)+rose(cx,cy,R,-(o.card||0));
+  s+='<path d="M'+cx+' '+(cy-R-2)+' l-7 -9 h14z" fill="'+C.acft+'"/>';
+  if(o.rb2!=null) s+=needle(cx,cy,o.rb2,C.rmi2,true);
+  s+=needle(cx,cy,o.rb,C.rmi,false)+'<circle cx="'+cx+'" cy="'+cy+'" r="7" fill="#3a3f45" stroke="#000"/>';
+  return wrap(s+plate(o.title||"RMI",o.html), (o.kind||"RMI")+" · "+P3(o.card||0)); }
+/* DME: o.nm (texto), o.line */
+function dme(o){ var s='<rect x="6" y="56" width="228" height="128" rx="12" fill="'+C.cas+'" stroke="'+C.edge+'" stroke-width="1.5"/>'+screw(17,67)+screw(223,67)+screw(17,173)+screw(223,173)+'<rect x="28" y="70" width="184" height="70" rx="5" fill="#070502" stroke="#000"/>';
+  s+='<text x="194" y="122" fill="'+C.amb+'" font-size="36" font-weight="700" text-anchor="end" font-family="'+FM+'">'+esc(o.nm)+'</text><text x="204" y="135" fill="'+C.amb+'" font-size="10" text-anchor="end" font-family="'+F+'">NM</text>';
+  if(o.line) s+='<text x="120" y="164" fill="'+C.pl+'" font-size="12" text-anchor="middle" font-family="'+F+'">'+esc(o.line)+'</text>';
+  return wrap(s+plate(o.title||"DME"), "DME "+o.nm+" NM"); }
+/* ILS: o.loc (+ = aguja a la derecha), o.gs (+ = barra arriba), en puntos (±2,5) */
+function ils(o){ var cx=120,cy=116,sp=18,s='<rect x="8" y="4" width="224" height="224" rx="16" fill="'+C.cas+'" stroke="'+C.edge+'" stroke-width="1.5"/>'+screw(20,16)+screw(220,16)+screw(20,216)+screw(220,216)+'<rect x="26" y="22" width="188" height="188" rx="12" fill="'+C.face+'" stroke="#000"/>';
+  for(var i=-2;i<=2;i++){ if(i){ s+='<circle cx="'+(cx+i*sp*2)+'" cy="'+cy+'" r="4" fill="none" stroke="'+C.mk+'" stroke-width="1.8"/><circle cx="'+cx+'" cy="'+(cy+i*sp*2)+'" r="4" fill="none" stroke="'+C.mk+'" stroke-width="1.8"/>'; } }
+  s+='<circle cx="'+cx+'" cy="'+cy+'" r="9" fill="none" stroke="'+C.mk+'" stroke-width="1.8"/>';
+  var lx=cx+Math.max(-2.5,Math.min(2.5,o.loc))*sp*2, gy=cy-Math.max(-2.5,Math.min(2.5,o.gs))*sp*2;
+  s+='<line x1="'+f1(lx)+'" y1="34" x2="'+f1(lx)+'" y2="198" stroke="'+C.ndl+'" stroke-width="4" stroke-linecap="round"/><line x1="38" y1="'+f1(gy)+'" x2="202" y2="'+f1(gy)+'" stroke="'+C.ndl+'" stroke-width="4" stroke-linecap="round"/>';
+  s+='<text x="36" y="40" fill="'+C.pl+'" font-size="11" font-weight="700" font-family="'+F+'">LOC</text><text x="204" y="206" fill="'+C.pl+'" font-size="11" font-weight="700" font-family="'+F+'" text-anchor="end">GS</text>';
+  return wrap(s+plate(o.title||"LOC · GS"), "ILS"); }
+window.CK={sty:sty,C:C,obi:obi,hsi:hsi,adf:adf,dme:dme,ils:ils,P3:P3,L:L};
+/* ---- en ATPL, los instrumentos de siempre se dibujan con el aspecto de cabina ---- */
+function on(){ return document.documentElement.classList.contains("p13"); }
+var M={
+  instrADF:function(kind,card,rb,title){ return adf({kind:kind,card:card,rb:rb,title:title||kind}); },
+  instrCDI:function(obs,dev,flag,title){ return obi({obs:obs,dev:dev,flag:flag,title:title}); },
+  instrHSI:function(hdg,crs,dev,flag){ return hsi({hdg:hdg,crs:crs,dev:dev,flag:flag}); },
+  instrILS:function(loc,gs){ return ils({loc:loc,gs:gs}); },
+  instrRMI2:function(card,b1,b2){ return adf({kind:"RMI",card:card,rb:b1-card,rb2:b2-card,html:1,title:'<tspan fill="'+C.rmi+'">1 ━ NDB</tspan>  <tspan fill="'+C.rmi2+'">2 ═ VOR</tspan>'}); }
+};
+Object.keys(M).forEach(function(k){ var o=window[k]; if(typeof o!=="function"||o.__ck) return; var f=function(){ return on()?M[k].apply(null,arguments):o.apply(this,arguments); }; f.__ck=1; window[k]=f; });
+/* al pasar de Fase Inicial a ATPL (o al revés) se repintan los simuladores que usan estos instrumentos */
+function repaint(){ ["voR","adH","hsR"].forEach(function(id){ var e=document.getElementById(id); if(e) e.dispatchEvent(new Event("input",{bubbles:true})); }); }
+/* los simuladores de la Fase Inicial (VOR, ADF) ya se dibujaron antes de cargar esta librería: en ATPL se repintan una vez */
+if(on()) repaint();
+var was=on(); new MutationObserver(function(){ var n=on(); if(n===was) return; was=n; repaint();
+  try{ window.dispatchEvent(new Event("f0-lang")); }catch(e){} }).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
+})();</script>
+<style id="f0-col">:root{--magenta:#2A7A40;--accent:#2A7A40;--teal:#2A7A40;--compbg:#E5EFE8}@media (max-width:0px){:root:not([data-theme="light"]){--magenta:#7ACB8D;--accent:#7ACB8D;--teal:#7ACB8D;--compbg:#274042}}:root[data-theme="dark"]{--magenta:#7ACB8D;--accent:#7ACB8D;--teal:#7ACB8D;--compbg:#274042}mark.f0hit.first{outline-color:#2A7A40}</style>
 <script>/* órdenes de la app: abrir pestaña o modo de test */
 (function(){
 function go(tab,mode,start){
