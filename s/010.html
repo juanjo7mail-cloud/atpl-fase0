@@ -372,6 +372,12 @@ html[lang=en] .loEsT{display:none}
 .loRefQ{margin-top:6px;font-size:12.5px;color:var(--muted)}.loRefQ b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#123c63}
 html:not(.p13) .loChip,html:not(.p13) .loRefQ{display:none}
 @media (max-width:560px){.loCh{grid-template-columns:1fr;gap:6px}.loCode,.loMeta{justify-self:start}.loStmt{flex-basis:100%}}
+.lo5{list-style:none;margin:8px 0 0;padding:0;border-top:1px dashed var(--line,#d6dde6)}
+.lo5 li{padding:6px 0;border-bottom:1px dashed var(--line,#d6dde6)}
+.lo5h{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}.lo5c{font:700 11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:#c8102e;white-space:nowrap}
+.lo5t{font-size:13px;font-style:italic;color:var(--muted,#5b6775);min-width:0}
+.lo5a{font-size:14.5px;margin:3px 0 0}
+html.p13 .loCard:has(.lo5) .loAns{display:none}
 </style>
 <style id="ordCss">/* Orden ATPL por LO: cada bloque bajo su LO (solo ATPL; la Fase Inicial no cambia) */
 html.p13 details.lo>.body:has(.loCard){display:flex;flex-direction:column}
@@ -941,6 +947,8 @@ html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o
 <p data-o="12">Con contrato ADS-C, el ATS se entera automáticamente por enlace de datos cuando se superan los umbrales.</p>
 <p data-o="12"><b>VFR controlado que no podrá seguir en VMC</b>: pedir una autorización enmendada para seguir en VMC (a destino, a una alternativa o para salir del espacio que exige autorización) · si no se obtiene, seguir en VMC y avisar de que sale de ese espacio o aterriza en el aeródromo adecuado más cercano · dentro de un CTR, pedir <b>VFR especial</b> · o pedir autorización para pasar a <b>IFR</b>.</p>
 <p data-o="12"><b>Cierre (SERA.4020)</b>: el piloto da el <b>informe de llegada</b> en persona, por radio o por enlace de datos, lo antes posible tras aterrizar, a la dependencia ATS del aeródromo de llegada. Contiene: identificación, aeródromo de salida, aeródromo de destino (solo si ha desviado), aeródromo de llegada y hora de llegada. No hace falta si la dependencia ATS ha visto el aterrizaje por radio o señales visuales. Si en el aeródromo no hay ATS, se avisa cuanto antes, por el medio más rápido, a la dependencia ATS más cercana.</p>
+<div class="comp" data-ph="atpl" data-lo4="010.05.03.01" data-o="12"><b>ATPL · Si no cierras el plan de vuelo</b><ul><li>En un aeródromo con torre, normalmente la llegada la notifica el ATS; en uno <b>sin servicio ATS</b>, el piloto debe dar el informe de llegada (por radio, teléfono o en persona) a la dependencia ATS más próxima, cuanto antes.</li><li>Si no llega el informe de llegada, a los <b>30 min</b> de la ETA el ATS declara la fase de incertidumbre (<b>INCERFA</b>) y se pone en marcha la búsqueda y salvamento.</li></ul></div>
+
 <p data-o="12"><b>Quién lo cierra</b>: en un aeródromo con dependencia ATS que ha visto el aterrizaje, lo cierra el ATS; en uno sin ATS, el <b>piloto</b>, lo antes posible y por el medio más rápido. Si en los <b>30 min</b> siguientes a la ETA no hay informe de llegada ni noticias, el ATS declara la fase de incertidumbre (<b>INCERFA</b>) y arranca el servicio de alerta y, si hace falta, la búsqueda y salvamento.</p>
 
 <h4 data-o="12">Autorizaciones y notificación de posición</h4>
@@ -1259,22 +1267,322 @@ html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o
 <summary><span class="lonum">010.06.05</span><span class="lotitle">Holding procedures - ICAO Doc 8168, Volume I</span></summary>
 <div class="body">
 <div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n data-o="0"><span class="loC2">010 06 05 00</span><span class="loO2">Holding procedures</span></div><div class="loRef" data-noi18n data-o="1">📄 ICAO Doc 8168, Volume I · <b>14 LOs ATPL</b></div>
-<div class="loCard" id="lo4-010-06-05-01" data-o="10"><div class="loHd" data-noi18n><span class="loBadge">LO 010.06.05.01</span><span class="loStmt">Entry and holding</span><span class="loCnt">12 LOs</span></div><p class="loSyn">Entradas y patrón de espera.</p><ul class="loAns"><li>Virajes a la <b>derecha</b>; alejamiento <b>1 min</b> hasta FL140, <b>1,5 min</b> por encima. Entradas: directa (180°), paralela (110°) y desplazada (70°), ±5° según el <b>rumbo</b>.</li><li>Velocidades máximas: <b>230 kt</b> hasta FL140 · <b>240 kt</b> hasta FL200 · <b>265 kt</b> hasta FL340 · <b>M0,83</b> por encima.</li></ul></div>
-<div class="loCard" id="lo4-010-06-05-02" data-o="20"><div class="loHd" data-noi18n><span class="loBadge">LO 010.06.05.02</span><span class="loStmt">Obstacle clearance</span><span class="loCnt">2 LOs</span></div><p class="loSyn">Margen de obstáculos en la espera.</p></div>
+<div class="loCard" id="lo4-010-06-05-01" data-o="10"><div class="loHd" data-noi18n><span class="loBadge">LO 010.06.05.01</span><span class="loStmt">Entry and holding</span><span class="loCnt">12 LOs</span></div><p class="loSyn">Entradas y patrón de espera.</p><ul class="loAns"><li>Virajes a la <b>derecha</b>; alejamiento <b>1 min</b> hasta FL140, <b>1,5 min</b> por encima. Entradas: directa (180°), paralela (110°) y desplazada (70°), ±5° según el <b>rumbo</b>.</li><li>Velocidades máximas: <b>230 kt</b> hasta FL140 · <b>240 kt</b> hasta FL200 · <b>265 kt</b> hasta FL340 · <b>M0,83</b> por encima.</li></ul><ol class="lo5"><li><div class="lo5h" data-noi18n><span class="lo5c">01.01</span><span class="lo5t">Explain why deviations from the in-flight procedures of a holding established in accordance with ICAO Doc 8168 are dangerous.</span></div><div class="lo5a">El área protegida se diseña para el procedimiento tal cual (velocidad, alabeo, tiempos). Si te sales de él, puedes quedar <b>fuera del área protegida</b>: sin margen de obstáculos garantizado ni separación con otras esperas.</div></li><li><div class="lo5h" data-noi18n><span class="lo5c">01.02</span><span class="lo5t">State that if for any reason a pilot is unable to conform to the procedures for normal conditions laid down for any particular holding pattern, this pilot should advise ATC as early as possible.</span></div><div class="lo5a">Si por cualquier motivo no puedes cumplir el procedimiento normal, <b>avisa al ATC lo antes posible</b>.</div></li><li><div class="lo5h" data-noi18n><span class="lo5c">01.03</span><span class="lo5t">Describe the shape and terminology associated with the holding pattern.</span></div><div class="lo5a">Hipódromo anclado en el <b>fijo de espera</b>: tramo de <b>acercamiento</b> (inbound) hacia el fijo, viraje, tramo de <b>alejamiento</b> (outbound) y su extremo; <b>través</b> del fijo (abeam); <b>lado de espera</b> y <b>lado de no espera</b>. Estándar = virajes a la derecha; no estándar = a la izquierda.</div></li><li><div class="lo5h" data-noi18n><span class="lo5c">01.04</span><span class="lo5t">State the bank angle and rate of turn to be used whilst flying in a holding pattern.</span></div><div class="lo5a"><b>25° de alabeo o 3°/s</b>, lo que requiera <b>menos</b> alabeo.</div></li><li><div class="lo5h" data-noi18n><span class="lo5c">01.05</span><span class="lo5t">Explain why a pilot in a holding pattern should attempt to maintain tracks and how this can be achieved.</span></div><div class="lo5a">Los procedimientos dibujan <b>derrotas</b>: corrige el viento conocido <b>en el rumbo y en el tiempo</b>, en la entrada y en la espera, para no salir del área protegida.</div></li><li><div class="lo5h" data-noi18n><span class="lo5c">01.06</span><span class="lo5t">Describe where outbound timing begins in a holding pattern.</span></div><div class="lo5a">Sobre el fijo o al <b>través</b> del fijo, <b>lo que ocurra más tarde</b>. Si no se puede saber cuándo estás al través, al completar el viraje de alejamiento.</div></li><li><div class="lo5h" data-noi18n><span class="lo5c">01.07</span><span class="lo5t">State where the outbound leg in a holding terminates if the outbound leg is based on DME.</span></div><div class="lo5a">En cuanto se alcanza la <b>distancia DME límite</b>.</div></li><li><div class="lo5h" data-noi18n><span class="lo5c">01.08</span><span class="lo5t">Describe the three heading entry sectors for entries into a holding pattern.</span></div><div class="lo5a">Tres sectores respecto a la derrota de acercamiento: <b>S1 de 110°</b> (paralela), <b>S2 de 70°</b> (desplazada) y <b>S3 de 180°</b> (directa), con <b>±5°</b> de flexibilidad en cada límite. Se elige con el <b>rumbo</b> de llegada al fijo.</div></li><li><div class="lo5h" data-noi18n><span class="lo5c">01.09</span><span class="lo5t">Describe the terms ‘parallel entry’, ‘offset entry’ and ‘direct entry’.</span></div><div class="lo5a"><b>Paralela</b>: en el fijo, vira hacia el lado de <b>no espera</b> a rumbo de alejamiento; tras el tiempo, vira hacia el lado de espera para cortar el acercamiento o volver al fijo. <b>Desplazada</b>: en el fijo, derrota a <b>30°</b> del recíproco del acercamiento hacia el lado de espera; tras el tiempo o el DME, vira hacia el lado de espera hasta el acercamiento. <b>Directa</b>: al llegar al fijo, vira y sigue el circuito.</div></li><li><div class="lo5h" data-noi18n><span class="lo5c">01.10</span><span class="lo5t">Determine the correct entry procedure for a given holding pattern.</span></div><div class="lo5a">Con la regla rápida del simulador: estándar, Directa de inbound −70° a +110°, Gota de recíproco −70° al recíproco, Paralela del recíproco a +110°. No estándar: todo en espejo.</div></li><li><div class="lo5h" data-noi18n><span class="lo5c">01.11</span><span class="lo5t">State the still-air time for flying the outbound entry heading with or without DME.</span></div><div class="lo5a"><b>1 min</b> hasta 14 000 ft inclusive y <b>1,5 min</b> por encima; con DME, hasta la distancia límite (y el radial límite, si se publica).</div></li><li><div class="lo5h" data-noi18n><span class="lo5c">01.12</span><span class="lo5t">Describe what the pilot is expected to do when clearance is received specifying the time of departure from the holding point.</span></div><div class="lo5a">Ajusta el circuito dentro de los límites del procedimiento para <b>dejar el fijo a la hora indicada</b>.</div></li></ol></div>
+<div class="loCard" id="lo4-010-06-05-02" data-o="20"><div class="loHd" data-noi18n><span class="loBadge">LO 010.06.05.02</span><span class="loStmt">Obstacle clearance</span><span class="loCnt">2 LOs</span></div><p class="loSyn">Margen de obstáculos en la espera.</p><ol class="lo5"><li><div class="lo5h" data-noi18n><span class="lo5c">02.01</span><span class="lo5t">Describe the layout of the basic holding area, entry area and buffer area of a holding pattern.</span></div><div class="lo5a"><b>Área básica de espera</b>: el espacio del circuito a cada nivel (velocidad, viento, errores de tiempo y tipo de fijo). <b>Área de entrada</b>: el espacio adicional para el procedimiento de entrada. <b>Buffer</b>: <b>5 NM</b> más allá del límite del área de espera.</div></li><li><div class="lo5h" data-noi18n><span class="lo5c">02.02</span><span class="lo5t">State which obstacle clearance is provided by a minimum permissible holding level referring to the holding area, the buffer area (general only) and over high terrain or in mountainous areas.</span></div><div class="lo5a">Nivel mínimo de espera: <b>300 m (984 ft)</b> sobre los obstáculos del área de espera; en el buffer el margen baja hasta <b>60 m (197 ft)</b> en el borde exterior; sobre terreno alto o montañoso, margen adicional hasta un total de <b>600 m (1969 ft)</b>.</div></li></ol></div>
 </div>
 
-  <div class="key" data-o="35"><b>Clave</b>Virajes a la derecha · 1 min hasta 14 000 ft, 1,5 min por encima · 25° de alabeo o 3°/s.</div>
-  <div id="visHold" data-o="11"></div>
-  <div class="comp" data-o="11"><b>ATPL</b><ul>
+  <div class="key" data-o="35" data-mg="1"><b>Clave</b>Virajes a la derecha · 1 min hasta 14 000 ft, 1,5 min por encima · 25° de alabeo o 3°/s.</div>
+  <div id="visHold" data-o="11" data-mg="1"></div>
+  <div class="comp" data-o="11" data-mg="1"><b>ATPL</b><ul>
     <li>Entradas: <b>directa</b> (sector de 180°), <b>paralela</b> (110°) y <b>desplazada</b> o lágrima (70°, 30° hacia el lado de la espera), con ±5° de margen.</li>
     <li>El tiempo de alejamiento empieza al través del fijo o al alcanzar el rumbo, lo que ocurra después.</li>
     <li>Velocidades máximas: hasta 14 000 ft <b>230 kt</b> (170 kt cat A y B) · hasta 20 000 ft 240 · hasta 34 000 ft 265 · por encima M0,83.</li>
     <li>Si no puedes cumplir el procedimiento, avisa al ATC cuanto antes.</li>
   </ul></div>
-<div class="f0viz" data-viz="hold" data-o="11"></div>
-<div class="f0viz" data-viz="hold3d" data-o="11"></div>
-<div class="flag f16t" data-o="33"><b>Trampas de examen</b><ul><li>Viraje estándar <b>a la derecha</b>. Alejamiento: <b>1 min</b> hasta FL140 inclusive, <b>1,5 min</b> por encima.</li><li>Velocidades máximas: <b>230 kt</b> hasta FL140, <b>240 kt</b> hasta FL200, <b>265 kt</b> hasta FL340 y M 0,83 por encima.</li><li>Los sectores de entrada tienen una flexibilidad de <b>±5°</b> y se basan en el <b>rumbo</b>, no en la derrota.</li></ul></div>
-<div class="loEnd" data-ph="atpl" data-o="30">Repaso del subtema · varios LOs</div>
+<div class="f0viz" data-viz="hold" data-o="11" data-mg="1"></div>
+<div class="f0viz" data-viz="hold3d" data-o="11" data-mg="1"></div>
+<div class="flag f16t" data-o="33" data-mg="1"><b>Trampas de examen</b><ul><li>Viraje estándar <b>a la derecha</b>. Alejamiento: <b>1 min</b> hasta FL140 inclusive, <b>1,5 min</b> por encima.</li><li>Velocidades máximas: <b>230 kt</b> hasta FL140, <b>240 kt</b> hasta FL200, <b>265 kt</b> hasta FL340 y M 0,83 por encima.</li><li>Los sectores de entrada tienen una flexibilidad de <b>±5°</b> y se basan en el <b>rumbo</b>, no en la derrota.</li></ul></div>
+<style id="hdCss">
+.hdW{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:760px){.hdW{grid-template-columns:minmax(0,1fr)}}
+.hdMap{position:relative;min-width:0}
+#sim-trl .hdSeg{display:flex;width:max-content;max-width:100%;margin:8px 0}
+.hdMap svg{width:100%;height:auto;display:block;border-radius:8px;background:var(--paper)}
+.hdMask{position:absolute;inset:0;border-radius:8px;display:grid;place-items:center;text-align:center;padding:14px;background:repeating-linear-gradient(45deg,var(--bg) 0 12px,var(--paper) 12px 24px);border:1px dashed var(--line)}
+.hdMask b{display:block;font:700 64px/1 "Barlow Condensed",Barlow,sans-serif;color:var(--warn)}
+.hdMask span{display:block;font:700 16px Barlow,sans-serif;color:var(--ink)}
+.hdSeg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:0 6px 8px 0;vertical-align:middle}
+.hdSeg button{border:0;background:var(--paper);color:var(--ink);padding:8px 12px;font:600 14.5px Barlow,sans-serif;cursor:pointer;min-height:40px}
+.hdSeg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.hdData{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0}
+.hdData div{background:var(--bg);border-radius:6px;padding:6px 8px;font-size:13px;color:var(--muted)}
+.hdData div b{display:block;font:700 19px "Barlow Condensed",Barlow,sans-serif;color:var(--ink)}
+.hdPick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.hdPick .btn{flex:1 1 140px}
+.hdRes{margin-top:6px;font-size:15px;border-left:4px solid var(--warn);background:var(--bg);border-radius:6px;padding:8px 10px}
+.hdRes .okk{color:var(--ok);font-weight:700}.hdRes .bad{color:var(--bad);font-weight:700}
+.hdLab{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center;margin:4px 0}
+#sim-hold [hidden],#sim-trl [hidden]{display:none!important}
+.hdCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px;margin:12px 0}
+.hdCard{background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--warn);border-radius:8px;padding:12px 14px;min-width:0}
+.hdCard h5{margin:0 0 6px;font:700 17px "Barlow Condensed",Barlow,sans-serif;color:var(--ink)}
+.hdCard ul{margin:.3em 0;padding-left:1.2em}.hdCard li{margin:.25em 0}
+.hdCard table{border-collapse:collapse;width:100%;font-size:14px}
+.hdCard th,.hdCard td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+.hdCard .scroll{overflow-x:auto}
+.hdFig{max-width:340px;margin:4px auto 8px}
+.hdFig svg{width:100%;height:auto;display:block}
+.hdTitle{font:700 19px "Barlow Condensed",Barlow,sans-serif;color:var(--blue);margin:16px 0 4px}
+</style>
+<div class="atplx f0atpl" data-ph="atpl"><div class="vis" id="sim-hold" data-lo4="010.06.05.01" data-noi18n data-o="11"><b class="vtitle"><span data-tes="▶ Simulador de esperas (Doc 8168): sectores, entradas, 2D y 3D" data-ten="▶ Holding simulator (Doc 8168): sectors, entries, 2D and 3D">▶ Simulador de esperas (Doc 8168): sectores, entradas, 2D y 3D</span></b><div class="hdW"><div class="hdMap"><div id="hdMap"></div><div class="hdMask" id="hdMask" hidden><div><b>?</b><span><span data-tes="Elige el sector y se revela la trayectoria" data-ten="Pick the sector to reveal the track">Elige el sector y se revela la trayectoria</span></span></div></div></div><div><div id="hdCtl"><div class="hdSeg" role="group" aria-label="Standard"><button type="button" data-std="1"><span data-tes="Estándar (derecha)" data-ten="Standard (right)">Estándar (derecha)</span></button><button type="button" data-std="0"><span data-tes="No estándar (izquierda)" data-ten="Non-standard (left)">No estándar (izquierda)</span></button></div><label class="slider"><span data-tes="Derrota de acercamiento (inbound):" data-ten="Inbound track:">Derrota de acercamiento (inbound):</span> <b id="hdIv"></b><input type="range" id="hdI" min="0" max="355" step="5" value="310" aria-label="Derrota de acercamiento (inbound):"></label><label class="slider"><span data-tes="Rumbo del avión al llegar al fijo:" data-ten="Aircraft heading at the fix:">Rumbo del avión al llegar al fijo:</span> <b id="hdHv"></b><input type="range" id="hdH" min="0" max="359" step="1" value="100" aria-label="Rumbo del avión al llegar al fijo:"></label><div class="visbtns"><button class="btn sec" type="button" id="hd3d" aria-pressed="false">3D</button></div><label class="hdLab" hidden><input type="checkbox" id="hdMt"> <span data-tes="Terreno montañoso (MOC 600 m)" data-ten="Mountainous terrain (MOC 600 m)">Terreno montañoso (MOC 600 m)</span></label></div><div class="visbtns" id="hdCases"><button class="btn sec" type="button" data-c="d"><span data-tes="Directa" data-ten="Direct">Directa</span></button><button class="btn sec" type="button" data-c="p"><span data-tes="Paralela (estándar)" data-ten="Parallel (standard)">Paralela (estándar)</span></button><button class="btn sec" type="button" data-c="o"><span data-tes="Gota (estándar)" data-ten="Teardrop (standard)">Gota (estándar)</span></button><button class="btn sec" type="button" data-c="n"><span data-tes="No estándar (izquierda)" data-ten="Non-standard (left)">No estándar (izquierda)</span></button><button class="btn sec" type="button" data-c="x"><span data-tes="Caso límite ±5°" data-ten="±5° boundary case">Caso límite ±5°</span></button></div><button class="btn sec" type="button" id="hdTrOn">🎯</button><div id="hdTrBox" hidden><div class="hdData" id="hdTrData"></div><div class="hdPick"><button class="btn sec" type="button" data-pick="1"><span data-tes="S1 · Paralela" data-ten="S1 · Parallel">S1 · Paralela</span></button><button class="btn sec" type="button" data-pick="2"><span data-tes="S2 · Gota" data-ten="S2 · Teardrop">S2 · Gota</span></button><button class="btn sec" type="button" data-pick="3"><span data-tes="S3 · Directa" data-ten="S3 · Direct">S3 · Directa</span></button></div><button class="btn sec" type="button" id="hdTrNew"><span data-tes="Nuevo caso" data-ten="New case">Nuevo caso</span></button><div class="hdRes" id="hdTrRes" hidden aria-live="polite"></div></div></div></div><div class="vismsg" id="hdMsg" aria-live="polite"></div></div>
+<div class="hdCards" data-o="12"><div class="hdCard"><h5>Cálculo rápido del sector (con el rumbo)</h5><div class="scroll"><table><tr><th>Entrada</th><th>Estándar (derecha)</th><th>No estándar (izquierda)</th></tr><tr><td><b>S3 · Directa</b> (180°)</td><td>INB −70° … INB +110°</td><td>INB −110° … INB +70°</td></tr><tr><td><b>S2 · Gota</b> (70°)</td><td>REC −70° … REC</td><td>REC … REC +70°</td></tr><tr><td><b>S1 · Paralela</b> (110°)</td><td>REC … REC +110°</td><td>REC −110° … REC</td></tr></table></div><ul><li>INB = derrota de acercamiento; REC = su recíproco (INB ± 180). Si te dan el alejamiento, ese número ya es el REC.</li><li>Ejemplo de clase: INB 310°, estándar → Directa 240–060, Gota 060–130, Paralela 130–240.</li><li>Derrota de la gota: REC − 30° (estándar) o REC + 30° (no estándar). INB 310 estándar → 100°.</li></ul></div><div class="hdCard"><h5>Velocidades máximas en espera (Tabla II-6-2-1)</h5><div class="scroll"><table><tr><th>Nivel</th><th>Normal</th><th>Turbulencia</th></tr><tr><td>Hasta 14 000 ft inclusive</td><td>230 kt (170 kt solo cat. A y B)</td><td>280 kt (170 kt cat. A y B)</td></tr><tr><td>14 000 – 20 000 ft</td><td>240 kt</td><td>280 kt o M 0,80, la menor</td></tr><tr><td>20 000 – 34 000 ft</td><td>265 kt</td><td>280 kt o M 0,80, la menor</td></tr><tr><td>Por encima de 34 000 ft</td><td>M 0,83</td><td>M 0,83</td></tr></table></div><ul><li>Los niveles son altitudes o niveles de vuelo, según el reglaje en uso. Las cifras se redondean al múltiplo de 5 más próximo.</li></ul></div></div>
+<div class="flag f16t" data-o="13"><b>⚠️ Trampas de examen</b><ul><li>Los sectores salen del <b>rumbo</b> del avión al llegar al fijo, con norte magnético. Si te dan la derrota de <b>alejamiento</b>, pásala antes a acercamiento (recíproco).</li><li>Zona de <b>±5°</b>: puedes elegir cualquiera de las dos entradas, salvo que el enunciado ya te dé el procedimiento: entonces no marques «cualquiera de las dos».</li><li><b>No estándar</b> = virajes a la izquierda: todo el esquema se invierte respecto al acercamiento.</li><li>Cronómetro: sobre o al través del fijo, <b>lo que ocurra más tarde</b>. 14 000 ft <b>inclusive</b> = 1 min, no 1,5.</li><li>La velocidad de turbulencia (280 kt / M 0,80) necesita <b>autorización previa del ATC</b>, salvo que la publicación diga que el área la admite.</li><li>Solo «recortas» la espera si el ATC te da una <b>hora de salida</b> (EAT): ajustas el circuito para dejar el fijo a esa hora.</li></ul></div>
+<div class="mnemo" data-o="14"><b class="mt">🧠 Regla nemotécnica</b><ul><li><b>110 + 70 + 180 = 360</b>: S1 Paralela, S2 Gota, S3 Directa.</li><li>«Gota = recíproco menos 30 a la derecha; más 30 a la izquierda».</li><li>Rate one: 3°/s → 180° en 1 min; por eso el circuito estándar es 1-1-1-1 (4 min).</li></ul></div>
+<div class="profe" data-o="15"><b>Clave</b><ul><li>Alabeo: <b>25° o 3°/s</b>, lo que requiera menos alabeo.</li><li>Alejamiento: <b>1 min</b> hasta 14 000 ft inclusive, <b>1,5 min</b> por encima, o hasta la distancia DME límite.</li><li>Velocidad máxima normal: <b>230 kt</b> (170 kt cat. A y B) · <b>240</b> · <b>265 kt</b> · <b>M 0,83</b>.</li><li>Viento: corrige en rumbo <b>y</b> en tiempo. Si no puedes cumplir el procedimiento, <b>avisa al ATC</b> cuanto antes.</li></ul></div>
+<div class="hdCards" data-o="22"><div class="hdCard"><h5>Margen de obstáculos: área de espera y buffer</h5><div data-hdfig="mocx" data-noi18n></div><div class="scroll"><table><tr><th>Distancia más allá del área de espera</th><th>MOC (terreno llano)</th></tr><tr><td>Área de espera</td><td>300 m · 984 ft</td></tr><tr><td>0 – 1 NM</td><td>300 m · 984 ft</td></tr><tr><td>1 – 2 NM</td><td>150 m · 492 ft</td></tr><tr><td>2 – 3 NM</td><td>120 m · 394 ft</td></tr><tr><td>3 – 4 NM</td><td>90 m · 295 ft</td></tr><tr><td>4 – 5 NM</td><td>60 m · 197 ft</td></tr><tr><td>Terreno alto o montañoso</td><td>hasta un total de 600 m · 1969 ft</td></tr></table></div></div></div>
+<div class="flag f16t" data-o="23"><b>⚠️ Trampas de examen</b><ul><li>El buffer son <b>5 NM</b> más allá del área de espera, y el margen <b>baja</b> por escalones: 300 → 150 → 120 → 90 → <b>60 m</b> en el borde exterior.</li><li>Montaña: margen <b>hasta un total de 600 m</b> (1969 ft), no 600 m añadidos a los 300.</li></ul></div>
+<div class="profe" data-o="25"><b>Clave</b><ul><li>Nivel mínimo de espera: <b>300 m (984 ft)</b> sobre los obstáculos del área de espera.</li><li>Un obstáculo significativo en el buffer <b>sube</b> el nivel mínimo de espera.</li></ul></div>
+</div>
+<script id="hdJs">/* 010.06.05-06 ATPL · esperas Doc 8168 (2D/3D, práctica), TA/TRL y RVSM; figuras de preguntas (window.F0FIG). Bilingüe. */
+(function(){
+if(window.__hd8168) return; window.__hd8168=1;
+function EN(){ return document.documentElement.lang==="en"; }
+function L(es,en){ return EN()?en:es; }
+function g(id){ return document.getElementById(id); }
+function N(a){ return ((a%360)+360)%360; }
+function P(a){ return String(Math.round(N(a))%360).padStart(3,"0"); }
+function f1(x){ return (+x).toFixed(1); }
+function V(a){ var t=a*Math.PI/180; return [Math.sin(t),Math.cos(t)]; }
+function ad(p,q,k){ k=(k==null?1:k); return [p[0]+q[0]*k,p[1]+q[1]*k]; }
+function ng(v){ return [-v[0],-v[1]]; }
+function dot(a,b){ return a[0]*b[0]+a[1]*b[1]; }
+function rgt(t){ return [t[1],-t[0]]; }
+function tx(root){ root.querySelectorAll("[data-tes]").forEach(function(e){ e.textContent=EN()?e.getAttribute("data-ten"):e.getAttribute("data-tes"); }); }
+var RM=false; try{ RM=matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
+/* ---------- lógica de sectores (Doc 8168) ---------- */
+function sector(I,H,std){ var B=N(H+180), d=std?N(B-I):N(I-B), s=d<110?1:(d<290?3:2), near=null;
+  if(d<=5||d>=355) near=[1,2]; else if(Math.abs(d-110)<=5) near=[1,3]; else if(Math.abs(d-290)<=5) near=[3,2];
+  return {s:s,d:d,B:B,near:near}; }
+var NM={1:["Paralela","Parallel"],2:["Desplazada (gota)","Offset (teardrop)"],3:["Directa","Direct"]};
+function nm(s){ return L(NM[s][0],NM[s][1]); }
+function offT(I,std){ return N(I+180+(std?-30:30)); }
+function ranges(I,std){ var R=N(I+180);
+  return std?{3:[N(I-70),N(I+110)],2:[N(R-70),R],1:[R,N(R+110)]}:{3:[N(I-110),N(I+70)],2:[R,N(R+70)],1:[N(R-110),R]}; }
+/* ---------- geometría (NM; x este, y norte) ---------- */
+var LEG=3.5, RR=1.1;
+function arc(c,p,sw,n){ var o=[],k,a=sw*Math.PI/180,vx=p[0]-c[0],vy=p[1]-c[1]; for(k=1;k<=n;k++){ var t=a*k/n, cs=Math.cos(t), sn=Math.sin(t); o.push([c[0]+vx*cs-vy*sn,c[1]+vx*sn+vy*cs]); } return o; }
+function turn(p,t,side,sw,r){ /* gira desde p con rumbo t hacia el lado «side» */ var right=dot(side,rgt(t))>0, c=ad(p,rgt(t),right?r:-r); return arc(c,p,right?-sw:sw,Math.max(8,Math.round(sw/8))); }
+function bz(p0,t0,p1,t1,k,n){ var c0=ad(p0,t0,k), c1=ad(p1,t1,-k), o=[],i; for(i=1;i<=n;i++){ var t=i/n,u=1-t; o.push([u*u*u*p0[0]+3*u*u*t*c0[0]+3*u*t*t*c1[0]+t*t*t*p1[0], u*u*u*p0[1]+3*u*u*t*c0[1]+3*u*t*t*c1[1]+t*t*t*p1[1]]); } return o; }
+function last(a){ return a[a.length-1]; }
+function build(I,H,std){
+  var F=[0,0], u=V(I), h=V(H), w=std?rgt(u):ng(rgt(u)), sc=sector(I,H,std), S0=ad(F,u,-LEG);
+  var pat=[S0,F].concat(turn(F,u,w,180,RR)); var p2=last(pat); pat.push(ad(p2,u,-LEG)); pat=pat.concat(turn(last(pat),ng(u),w,180,RR));
+  var arr=[ad(F,h,-3.8),F], ent=[F];
+  if(sc.s===1){ var Q1=ad(ad(F,u,-0.9),w,-0.55); ent=ent.concat(bz(F,h,Q1,ng(u),0.9,14)); var Q2=ad(Q1,u,-(LEG-0.9)); ent.push(Q2); ent=ent.concat(turn(Q2,ng(u),w,200,RR)); ent.push(F); }
+  else if(sc.s===2){ var o=V(offT(I,std)), Q1b=ad(F,o,LEG); ent=ent.concat(bz(F,h,ad(F,o,0.9),o,0.5,10)); ent.push(Q1b); ent=ent.concat(turn(Q1b,o,w,210,RR)); ent.push(F); }
+  return {F:F,u:u,w:w,h:h,pat:pat,arr:arr,ent:ent,sc:sc,S0:S0};
+}
+/* ---------- dibujo 2D ---------- */
+var COL={1:"#c9891a",2:"#3577b5",3:"#2f9a63"};
+function P2(s,cx,cy){ return function(p){ return [cx+p[0]*s, cy-p[1]*s]; }; }
+function pl(pts,T){ return pts.map(function(p){ var q=T(p); return f1(q[0])+","+f1(q[1]); }).join(" "); }
+function wedge(T,a0,a1,R,s,cx,cy){ var span=N(a1-a0)||360, p0=V(a0), p1=V(a1); return "M"+cx+" "+cy+" L"+f1(cx+p0[0]*R*s)+" "+f1(cy-p0[1]*R*s)+" A"+f1(R*s)+" "+f1(R*s)+" 0 "+(span>180?1:0)+" 1 "+f1(cx+p1[0]*R*s)+" "+f1(cy-p1[1]*R*s)+" Z"; }
+function plane(x,y,hd,sc,col){ return '<g transform="translate('+f1(x)+' '+f1(y)+') rotate('+f1(hd)+') scale('+(sc||1)+')"><path d="M0,-14 L2.5,-5 L13,1 L13,3.5 L2.5,1 L2,9 L5.5,12 L5.5,14 L0,12.5 L-5.5,14 L-5.5,12 L-2,9 L-2.5,1 L-13,3.5 L-13,1 L-2.5,-5 Z" style="fill:'+(col||"var(--ink)")+';stroke:var(--paper);stroke-width:1"/></g>'; }
+function txt(x,y,t,st,anc){ return '<text x="'+f1(x)+'" y="'+f1(y)+'" text-anchor="'+(anc||"middle")+'" style="'+st+'">'+t+'</text>'; }
+function arrowAt(T,a,b,col){ var p=T(a),q=T(b),dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,m=[(p[0]+q[0])/2,(p[1]+q[1])/2];
+  return '<path d="M'+f1(m[0]+ux*6)+' '+f1(m[1]+uy*6)+' L'+f1(m[0]-ux*4-uy*5)+' '+f1(m[1]-uy*4+ux*5)+' L'+f1(m[0]-ux*4+uy*5)+' '+f1(m[1]-uy*4-ux*5)+'Z" style="fill:'+col+'"/>'; }
+function draw2D(I,H,std,opt){
+  opt=opt||{}; var W=380,HH=404,cx=190,cy=190,s=22,Rs=7.4,T=P2(s,cx,cy),G=build(I,H,std),o="",sm="font:600 10.5px Barlow,sans-serif";
+  o+='<defs><pattern id="hdHat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--muted);stroke-width:2;opacity:.55"/></pattern></defs>';
+  o+='<rect width="'+W+'" height="'+HH+'" style="fill:var(--paper)"/>';
+  if(!opt.hideSect){ var rg=ranges(I,std);
+    [3,2,1].forEach(function(k){ o+='<path d="'+wedge(T,rg[k][0],rg[k][1],Rs,s,cx,cy)+'" style="fill:'+COL[k]+';opacity:'+(G.sc.s===k?.26:.10)+'"/>'; });
+    [std?N(I+110):N(I-110),std?N(I-70):N(I+70),I].forEach(function(b){ o+='<path d="'+wedge(T,N(b-5),N(b+5),Rs,s,cx,cy)+'" style="fill:url(#hdHat)"/>'; });
+    [I,N(I+180),std?N(I+110):N(I-110),std?N(I-70):N(I+70)].forEach(function(b){ var p=V(b);
+      o+='<line x1="'+cx+'" y1="'+cy+'" x2="'+f1(cx+p[0]*Rs*s)+'" y2="'+f1(cy-p[1]*Rs*s)+'" style="stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4"/>';
+      o+=txt(cx+p[0]*(Rs*s+13),cy-p[1]*(Rs*s+13)+4,P(b)+"°","fill:var(--muted);font:700 11px Barlow,sans-serif"); });
+    [1,2,3].forEach(function(k){ var a=rg[k][0], sp=N(rg[k][1]-rg[k][0]), mb=k===2?N(I+180+(std?-63:63)):N(a+sp/2), p=V(mb), /* S2: lejos del extremo de alejamiento */ r=(k===2?0.9:0.86)*Rs*s, t1="S"+k+" · "+(k===1?"110°":k===2?"70°":"180°"), t2=nm(k),
+        hw=Math.max(t1.length,t2.length)*3.3+4, x=Math.min(W-6-hw,Math.max(6+hw,cx+p[0]*r)), y=cy-p[1]*r, hl="paint-order:stroke;stroke:var(--paper);stroke-width:3px;fill:"+COL[k]+";";
+      o+=txt(x,y-2,t1,hl+"font:700 12.5px Barlow,sans-serif")+txt(x,y+12,t2,hl+"font:600 11.5px Barlow,sans-serif"); });
+  }
+  var ab=ad(G.F,G.w,2*RR); o+='<line x1="'+f1(T(G.F)[0])+'" y1="'+f1(T(G.F)[1])+'" x2="'+f1(T(ab)[0])+'" y2="'+f1(T(ab)[1])+'" style="stroke:var(--muted);stroke-width:1.2;stroke-dasharray:2 3"/>';
+  o+='<polyline points="'+pl(G.pat,T)+'" style="fill:none;stroke:var(--ink);stroke-width:2.6"/>';
+  o+=arrowAt(T,G.S0,G.F,"var(--ink)"); var ob=G.pat.length; o+=arrowAt(T,G.pat[Math.floor(ob*0.45)],G.pat[Math.floor(ob*0.45)+1],"var(--ink)");
+  if(!opt.hideSect&&!opt.hideEnt){ o+='<polyline points="'+pl(G.arr.concat(G.ent.slice(1)),T)+'" style="fill:none;stroke:'+COL[G.sc.s]+';stroke-width:3;stroke-dasharray:7 4"/>'; }
+  /* rótulos fuera del circuito: «lado de espera» más allá del alejamiento, «no espera» al otro lado del acercamiento */
+  var st="paint-order:stroke;stroke:var(--paper);stroke-width:3px;";
+  var hs=T(ad(ad(G.F,G.u,-LEG*0.5),G.w,2*RR+0.75)), nh=T(ad(ad(G.F,G.u,-LEG*0.78),G.w,-1.15)), ib=T(ad(ad(G.F,G.u,-LEG*0.32),G.w,-0.5));
+  o+=txt(hs[0],hs[1]+4,L("lado de espera","holding side"),st+"fill:var(--ink);"+sm);
+  o+=txt(nh[0],nh[1]+4,L("lado de no espera","non-holding side"),st+"fill:var(--muted);"+sm);
+  o+=txt(ib[0],ib[1]+4,"INB "+P(I)+"°",st+"fill:var(--ink);font:700 11px Barlow,sans-serif");
+  var Fs=T(G.F), fo=T(ad(ad(G.F,G.u,0.55),G.w,-0.35)); o+='<path d="M'+f1(Fs[0])+' '+f1(Fs[1]-9)+' l8 14 h-16z" style="fill:var(--warn);stroke:var(--ink);stroke-width:1.2"/>'+txt(fo[0],fo[1]+4,"IAF",st+"fill:var(--ink);font:700 11px Barlow,sans-serif");
+  var A=T(G.arr[0]), hl=T(ad(G.arr[0],G.h,-0.9)); o+=plane(A[0],A[1],H,1.1,"var(--blue)")+txt(hl[0],hl[1]+4,"HDG "+P(H)+"°",st+"fill:var(--blue);font:700 12px Barlow,sans-serif");
+  o+='<path d="M'+(W-22)+' 34 l-6 14 h12z" style="fill:var(--muted)"/>'+txt(W-22,30,"N","fill:var(--muted);font:700 12px Barlow,sans-serif");
+  o+=txt(10,HH-8,(std?L("Estándar · virajes a la derecha","Standard · right turns"):L("No estándar · virajes a la izquierda","Non-standard · left turns")),"fill:var(--muted);font:600 11.5px Barlow,sans-serif","start");
+  return '<svg viewBox="0 0 '+W+' '+HH+'" role="img" aria-label="'+L("Espera y sectores de entrada","Holding and entry sectors")+'">'+o+'</svg>';
+}
+/* ---------- 3D ligero (proyección oblicua en SVG) ---------- */
+var MOCF=[[300,984],[300,984],[150,492],[120,394],[90,295],[60,197]];
+function draw3D(I,H,std,mount,tm){
+  var G=build(I,H,std), az=(I+200)*Math.PI/180, el=0.66, zk=0.016, zl=9.9, VW=420, VH=330, BX=[8,8,272,300];
+  function raw(p,z){ var X=p[0]*Math.cos(az)-p[1]*Math.sin(az), Y=p[0]*Math.sin(az)+p[1]*Math.cos(az); return [X, -(Y*Math.sin(el)+(z||0)*Math.cos(el))]; }
+  function rect(x0,x1,y0,y1){ var u=G.u,w=G.w,c=[]; [[x0,y0],[x1,y0],[x1,y1],[x0,y1]].forEach(function(a){ c.push(ad(ad(G.F,u,-a[0]),w,a[1])); }); return c; }
+  var x0=-1.4,x1=LEG+RR+1.2,y0=-1.6,y1=2*RR+1.3, area=mount?600:300, za=zl-area*zk;
+  /* encuadre automático: todo cabe en BX sea cual sea la derrota */
+  var ext=[1e9,1e9,-1e9,-1e9]; function acc(q){ ext[0]=Math.min(ext[0],q[0]); ext[1]=Math.min(ext[1],q[1]); ext[2]=Math.max(ext[2],q[0]); ext[3]=Math.max(ext[3],q[1]); }
+  rect(x0-5,x1+5,y0-5,y1+5).forEach(function(p){ acc(raw(p,zl-60*zk)); acc(raw(p,0)); }); rect(x0,x1,y0,y1).forEach(function(p){ acc(raw(p,zl+1.2)); });
+  G.arr.forEach(function(p){ acc(raw(p,zl)); });
+  var s=Math.min((BX[2]-BX[0])/(ext[2]-ext[0]),(BX[3]-BX[1])/(ext[3]-ext[1])), ox=BX[0]+((BX[2]-BX[0])-(ext[2]-ext[0])*s)/2-ext[0]*s, oy=BX[1]+((BX[3]-BX[1])-(ext[3]-ext[1])*s)/2-ext[1]*s;
+  function pr(p,z){ var q=raw(p,z); return [ox+q[0]*s, oy+q[1]*s]; }
+  function poly(pts,z){ return pts.map(function(p){ var q=pr(p,z); return f1(q[0])+","+f1(q[1]); }).join(" "); }
+  var o='<rect width="'+VW+'" height="'+VH+'" style="fill:var(--paper)"/>';
+  for(var k=5;k>=1;k--){ var z=zl-MOCF[k][0]*zk; o+='<polygon points="'+poly(rect(x0-k,x1+k,y0-k,y1+k),z)+'" style="fill:#7f8c99;opacity:'+(0.08+0.06*(6-k))+';stroke:var(--line);stroke-width:1"/>'; }
+  o+='<polygon points="'+poly(rect(x0,x1,y0,y1),za)+'" style="fill:'+(mount?"#9b6b3a":"#5f8f5a")+';opacity:.45;stroke:var(--ink);stroke-width:1"/>';
+  var mp=ad(ad(G.F,G.u,-x1*0.6),G.w,y1+0.2), cs=pr(mp,zl), cg=pr(mp,za);
+  o+='<line x1="'+f1(cs[0])+'" y1="'+f1(cs[1])+'" x2="'+f1(cg[0])+'" y2="'+f1(cg[1])+'" style="stroke:var(--bad);stroke-width:2.2"/><path d="M'+f1(cg[0]-4)+' '+f1(cg[1]-7)+' L'+f1(cg[0])+' '+f1(cg[1])+' L'+f1(cg[0]+4)+' '+f1(cg[1]-7)+'" style="fill:none;stroke:var(--bad);stroke-width:2"/>';
+  o+='<polyline points="'+poly(G.pat,zl)+'" style="fill:none;stroke:var(--ink);stroke-width:2.4"/>';
+  o+='<polyline points="'+poly(G.arr.concat(G.ent.slice(1)),zl)+'" style="fill:none;stroke:'+COL[G.sc.s]+';stroke-width:3;stroke-dasharray:7 4"/>';
+  var F0=pr(G.F,za), F1=pr(G.F,zl); o+='<line x1="'+f1(F0[0])+'" y1="'+f1(F0[1])+'" x2="'+f1(F1[0])+'" y2="'+f1(F1[1])+'" style="stroke:var(--warn);stroke-width:1.5;stroke-dasharray:3 3"/><path d="M'+f1(F1[0])+' '+f1(F1[1]-8)+' l7 12 h-14z" style="fill:var(--warn);stroke:var(--ink)"/>';
+  var path=G.arr.concat(G.ent.slice(1)).concat(G.pat.slice(1)), segs=[], tot=0, i;
+  for(i=1;i<path.length;i++){ var d=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]); segs.push(d); tot+=d; }
+  var at=(tm||0)%tot, jj=0; while(jj<segs.length-1&&at>segs[jj]){ at-=segs[jj]; jj++; }
+  var a=path[jj], b=path[jj+1]||path[jj], fr=segs[jj]?at/segs[jj]:0, pp=[a[0]+(b[0]-a[0])*fr,a[1]+(b[1]-a[1])*fr], q0=pr(pp,zl), q1=pr([pp[0]+(b[0]-a[0])*0.1,pp[1]+(b[1]-a[1])*0.1],zl), hd=Math.atan2(q1[0]-q0[0],-(q1[1]-q0[1]))*180/Math.PI;
+  o+=plane(q0[0],q0[1],hd,0.95,"var(--blue)");
+  /* leyenda lateral (sin rótulos flotando sobre el dibujo) */
+  var lx=286, ly=26, sm="font:600 11px Barlow,sans-serif;fill:var(--ink)";
+  o+=txt(lx,ly,L("Margen sobre obstáculos","Obstacle clearance"),"font:700 11.5px Barlow,sans-serif;fill:var(--ink)","start");
+  o+='<line x1="'+lx+'" y1="'+(ly+11)+'" x2="'+(lx+16)+'" y2="'+(ly+11)+'" style="stroke:var(--bad);stroke-width:2.2"/>'+txt(lx+22,ly+15,(mount?L("Área: 600 m · 1969 ft","Area: 600 m · 1969 ft"):L("Área: 300 m · 984 ft","Area: 300 m · 984 ft")),"font:700 11px Barlow,sans-serif;fill:var(--bad)","start");
+  o+=txt(lx,ly+36,L("Buffer (5 NM):","Buffer (5 NM):"),sm,"start");
+  for(k=1;k<=5;k++){ var yy=ly+40+k*17; o+='<rect x="'+lx+'" y="'+(yy-10)+'" width="16" height="12" style="fill:#7f8c99;opacity:'+(0.08+0.06*(6-k)+0.15)+';stroke:var(--line)"/>'+txt(lx+22,yy,(k-1)+"–"+k+" NM · "+MOCF[k][0]+" m",sm,"start"); }
+  o+=txt(lx,ly+160,L("Nivel de espera arriba;","Holding level on top;"),"font:600 10.5px Barlow,sans-serif;fill:var(--muted)","start")+txt(lx,ly+174,L("debajo, la superficie MOC.","MOC surface below."),"font:600 10.5px Barlow,sans-serif;fill:var(--muted)","start");
+  return '<svg viewBox="0 0 '+VW+' '+VH+'" role="img" aria-label="'+L("Espera en 3D con área de espera y buffer","3D holding with holding and buffer areas")+'">'+o+'</svg>';
+}
+/* ---------- simulador ---------- */
+var ST={std:true,I:310,H:100,v3:false,tr:null,mount:false,t:0,raf:0};
+var CASES={d:[true,310,280],p:[true,310,160],o:[true,310,100],n:[false,310,100],x:[true,310,243]};
+function msg(){
+  var sc=sector(ST.I,ST.H,ST.std), rg=ranges(ST.I,ST.std), R=N(ST.I+180), m;
+  m=L("Llegas con rumbo <b>"+P(ST.H)+"°</b> a una espera "+(ST.std?"<b>estándar</b> (derecha)":"<b>no estándar</b> (izquierda)")+" de acercamiento <b>"+P(ST.I)+"°</b> → <b>S"+sc.s+" · "+nm(sc.s)+"</b>.",
+      "You arrive heading <b>"+P(ST.H)+"°</b> at a "+(ST.std?"<b>standard</b> (right-hand)":"<b>non-standard</b> (left-hand)")+" hold, inbound <b>"+P(ST.I)+"°</b> → <b>S"+sc.s+" · "+nm(sc.s)+"</b>.");
+  if(sc.near) m+=' <b class="fail">'+L("Zona de ±5°:","±5° zone:")+'</b> '+L("puedes elegir "+nm(sc.near[0])+" o "+nm(sc.near[1])+" (salvo que el enunciado ya te dé el procedimiento).","you may choose "+nm(sc.near[0])+" or "+nm(sc.near[1])+" (unless the question already gives you the procedure).");
+  m+="<br>"+L("Regla rápida (rumbo): Directa "+P(rg[3][0])+"–"+P(rg[3][1])+" · Gota "+P(rg[2][0])+"–"+P(rg[2][1])+" · Paralela "+P(rg[1][0])+"–"+P(rg[1][1])+" (recíproco "+P(R)+").",
+               "Quick rule (heading): Direct "+P(rg[3][0])+"–"+P(rg[3][1])+" · Teardrop "+P(rg[2][0])+"–"+P(rg[2][1])+" · Parallel "+P(rg[1][0])+"–"+P(rg[1][1])+" (reciprocal "+P(R)+").");
+  if(sc.s===2) m+="<br>"+L("Gota: en el fijo, derrota <b>"+P(offT(ST.I,ST.std))+"°</b> (recíproco "+P(R)+(ST.std?" − 30":" + 30")+"), 1 min (1,5 min por encima de 14 000 ft) o hasta el límite DME; luego viraje hacia el lado de la espera hasta el acercamiento.",
+                       "Teardrop: at the fix, track <b>"+P(offT(ST.I,ST.std))+"°</b> (reciprocal "+P(R)+(ST.std?" − 30":" + 30")+"), 1 min (1.5 min above 14 000 ft) or to the DME limit; then turn towards the holding side onto the inbound.");
+  else if(sc.s===1) m+="<br>"+L("Paralela: en el fijo, vira hacia el lado de <b>no espera</b> a rumbo de alejamiento <b>"+P(R)+"°</b>, 1 min; luego vira hacia el lado de la espera (más de 180°) para cortar el acercamiento o volver al fijo.",
+                            "Parallel: at the fix, turn towards the <b>non-holding</b> side onto the outbound heading <b>"+P(R)+"°</b>, 1 min; then turn towards the holding side (more than 180°) to intercept the inbound or return to the fix.");
+  else m+="<br>"+L("Directa: al llegar al fijo, vira "+(ST.std?"a la derecha":"a la izquierda")+" y sigue la espera.","Direct: on reaching the fix, turn "+(ST.std?"right":"left")+" and follow the hold.");
+  g("hdMsg").innerHTML=m;
+}
+function render(){
+  if(!g("hdMap")) return;
+  g("hdIv").textContent=P(ST.I)+"°"; g("hdHv").textContent=P(ST.H)+"°";
+  document.querySelectorAll("#sim-hold [data-std]").forEach(function(b){ b.setAttribute("aria-pressed",String((b.getAttribute("data-std")==="1")===ST.std)); });
+  g("hd3d").setAttribute("aria-pressed",String(ST.v3)); g("hd3d").textContent=ST.v3?L("Vista 2D","2D view"):L("Vista 3D","3D view");
+  g("hdMt").parentNode.hidden=!ST.v3;
+  var tr=ST.tr, hide=tr&&!tr.done;
+  if(ST.v3) g("hdMap").innerHTML=draw3D(ST.I,ST.H,ST.std,ST.mount,ST.t);
+  else g("hdMap").innerHTML=draw2D(ST.I,ST.H,ST.std,{hideSect:hide});
+  g("hdMask").hidden=!hide;
+  if(!tr) msg();
+}
+function loop(ts){ ST.raf=0; if(!ST.v3||RM) return; var r=g("hdMap"); if(!r) return; var b=r.getBoundingClientRect(); if(b.bottom<0||b.top>innerHeight){ ST.raf=requestAnimationFrame(loop); return; }
+  ST.t+=0.045; g("hdMap").innerHTML=draw3D(ST.I,ST.H,ST.std,ST.mount,ST.t); ST.raf=requestAnimationFrame(loop); }
+function anim(){ if(ST.v3&&!RM&&!ST.raf) ST.raf=requestAnimationFrame(loop); }
+function ri(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+function trNew(){
+  var std=Math.random()<0.6, I=ri(0,71)*5, H, sc, edge=Math.random()<0.2, k;
+  for(k=0;k<200;k++){ H=ri(0,359); sc=sector(I,H,std); if(edge?!!sc.near:!sc.near) break; }
+  ST.std=std; ST.I=I; ST.H=H; ST.v3=false; ST.tr={given:Math.random()<0.5?"in":"out",done:false};
+  g("hdI").value=I; g("hdH").value=H; trShow(); render();
+}
+function trShow(){
+  var tr=ST.tr; g("hdTrBox").hidden=!tr; ["hdCtl","hdCases","hdMsg"].forEach(function(id){ g(id).hidden=!!tr; });
+  g("hdTrOn").innerHTML=tr?L("Salir de la práctica","Leave practice"):L("🎯 Modo Práctica SENASA","🎯 SENASA practice mode");
+  if(!tr) return;
+  var trk=tr.given==="in"?ST.I:N(ST.I+180);
+  g("hdTrData").innerHTML='<div>'+L("Espera","Hold")+'<b>'+(ST.std?L("Estándar","Standard"):L("No estándar","Non-standard"))+'</b></div><div>'+(tr.given==="in"?L("Derrota de acercamiento","Inbound track"):L("Derrota de alejamiento","Outbound track"))+'<b>'+P(trk)+'°</b></div><div>'+L("Rumbo del avión","Aircraft heading")+'<b>'+P(ST.H)+'°</b></div>';
+  if(!tr.done) g("hdTrRes").hidden=true;
+}
+function trPick(s){
+  var tr=ST.tr; if(!tr||tr.done) return; var sc=sector(ST.I,ST.H,ST.std), ok=s===sc.s||(sc.near&&sc.near.indexOf(s)>=0);
+  tr.done=true; render();
+  var I=ST.I, R=N(I+180), rg=ranges(I,ST.std);
+  var t=(ok?'<span class="okk">'+L("¡Correcto!","Correct!")+'</span> ':'<span class="bad">'+L("No.","No.")+'</span> ')+L("Es <b>S"+sc.s+" · "+nm(sc.s)+"</b>.","It is <b>S"+sc.s+" · "+nm(sc.s)+"</b>.");
+  if(sc.near) t+=" "+L("Estás a menos de 5° del límite: valen "+nm(sc.near[0])+" y "+nm(sc.near[1])+".","You are within 5° of the boundary: "+nm(sc.near[0])+" and "+nm(sc.near[1])+" are both valid.");
+  if(tr.given==="out") t+="<br>"+L("Paso 1: el acercamiento es el recíproco del alejamiento: "+P(R)+" → <b>"+P(I)+"°</b>.","Step 1: the inbound is the reciprocal of the outbound: "+P(R)+" → <b>"+P(I)+"°</b>.");
+  t+="<br>"+L("Paso 2 ("+(ST.std?"estándar":"no estándar")+"): Directa "+P(rg[3][0])+"–"+P(rg[3][1])+" · Gota "+P(rg[2][0])+"–"+P(rg[2][1])+" · Paralela "+P(rg[1][0])+"–"+P(rg[1][1])+". Tu rumbo "+P(ST.H)+"° cae en <b>"+nm(sc.s)+"</b>.",
+              "Step 2 ("+(ST.std?"standard":"non-standard")+"): Direct "+P(rg[3][0])+"–"+P(rg[3][1])+" · Teardrop "+P(rg[2][0])+"–"+P(rg[2][1])+" · Parallel "+P(rg[1][0])+"–"+P(rg[1][1])+". Your heading "+P(ST.H)+"° falls in <b>"+nm(sc.s)+"</b>.");
+  g("hdTrRes").innerHTML=t; g("hdTrRes").hidden=false;
+}
+function initHold(){
+  var root=g("sim-hold"); if(!root||root.__ok) return; root.__ok=1;
+  g("hdI").addEventListener("input",function(){ ST.I=+this.value; render(); });
+  g("hdH").addEventListener("input",function(){ ST.H=+this.value; render(); });
+  root.querySelectorAll("[data-std]").forEach(function(b){ b.addEventListener("click",function(){ ST.std=b.getAttribute("data-std")==="1"; render(); }); });
+  g("hd3d").addEventListener("click",function(){ if(ST.tr&&!ST.tr.done) return; ST.v3=!ST.v3; render(); anim(); });
+  g("hdMt").addEventListener("change",function(){ ST.mount=this.checked; render(); });
+  g("hdCases").addEventListener("click",function(ev){ var b=ev.target.closest("button[data-c]"); if(!b) return; var c=CASES[b.getAttribute("data-c")]; ST.std=c[0]; ST.I=c[1]; ST.H=c[2]; g("hdI").value=c[1]; g("hdH").value=c[2]; render(); anim(); });
+  g("hdTrOn").addEventListener("click",function(){ if(ST.tr){ ST.tr=null; trShow(); render(); } else trNew(); });
+  g("hdTrNew").addEventListener("click",trNew);
+  root.querySelectorAll("[data-pick]").forEach(function(b){ b.addEventListener("click",function(){ trPick(+b.getAttribute("data-pick")); }); });
+  render();
+}
+/* ---------- TA / TRL / capa de transición ---------- */
+function trl(TA,Q){ var pa=TA+(1013-Q)*27, first=Math.floor(pa/1000)*10+10, layer=first*100-pa, rule=layer<500?first+10:first; return {pa:pa,first:first,layer:layer,rule:rule,lay2:rule*100-pa}; }
+function drawTrl(TA,Q,up,quiz){ /* quiz: figura de pregunta, sin revelar el TRL */
+  /* eje vertical con corte: solo se dibuja la franja útil (TA − 2000 ft … TRL + 1500 ft); el MSL va abajo, tras el corte */
+  var r=trl(TA,Q), dz=(1013-Q)*27, tA=r.rule*100-dz, W=360, H=250, lo=TA-2000, hi=tA+1500, k=(H-62)/(hi-lo), y=function(ft){ return H-46-(ft-lo)*k; };
+  var fs="font:700 12px Barlow,sans-serif", hl="paint-order:stroke;stroke:var(--paper);stroke-width:3px;", o='<rect width="'+W+'" height="'+H+'" style="fill:var(--paper)"/>', nf=function(v){ return Math.round(v).toLocaleString(EN()?"en-GB":"es-ES"); };
+  o+='<rect x="60" y="'+f1(y(tA))+'" width="'+(W-66)+'" height="'+f1(y(TA)-y(tA))+'" style="fill:var(--warn);opacity:.2"/>';
+  o+='<line x1="60" x2="'+(W-6)+'" y1="'+f1(y(TA))+'" y2="'+f1(y(TA))+'" style="stroke:var(--blue);stroke-width:2.2"/>'+txt(66,y(TA)+16,"TA "+nf(TA)+" ft · QNH",hl+"fill:var(--blue);"+fs,"start");
+  o+='<line x1="60" x2="'+(W-6)+'" y1="'+f1(y(tA))+'" y2="'+f1(y(tA))+'" style="stroke:var(--magenta);stroke-width:2.2"/>'+txt(66,y(tA)-6,quiz?"TRL ?":"TRL FL"+String(r.rule).padStart(3,"0")+" · 1013",hl+"fill:var(--magenta);"+fs,"start");
+  var lh=y(TA)-y(tA), lt=L("Capa de transición","Transition layer")+(quiz?" ≥ 500 ft":" · "+nf(r.lay2)+" ft");
+  o+= lh>=18 ? txt(W-12,(y(TA)+y(tA))/2+4,lt,hl+"fill:var(--ink);font:700 11.5px Barlow,sans-serif","end") : txt(W-12,y(tA)-6,lt,hl+"fill:var(--ink);font:700 11.5px Barlow,sans-serif","end");
+  /* corte del eje y nivel del mar */
+  var yb=H-36; o+='<path d="M0 '+(yb-3)+' l10 6 l10 -6 l10 6 l10 -6 l10 6 l10 -6 M0 '+(yb+3)+' l10 6 l10 -6 l10 6 l10 -6 l10 6 l10 -6" style="fill:none;stroke:var(--muted);stroke-width:1.2"/>';
+  o+='<rect x="0" y="'+(H-22)+'" width="'+W+'" height="22" style="fill:#3b7fb5;opacity:.3"/>'+txt(8,H-7,L("Nivel del mar · 0 ft","Mean sea level · 0 ft"),"fill:var(--ink);font:600 11px Barlow,sans-serif","start");
+  o+=quiz?txt(W-6,H-7,"QNH "+Q+" hPa","fill:var(--ink);font:700 11px Barlow,sans-serif","end"):txt(W-6,H-7,L("1013 hPa: "+nf(Math.abs(dz))+" ft "+(dz>=0?"bajo":"sobre")+" el MSL","1013 hPa: "+nf(Math.abs(dz))+" ft "+(dz>=0?"below":"above")+" MSL"),"fill:var(--muted);font:600 10.5px Barlow,sans-serif","end");
+  var ax=34, c=up?"var(--ok)":"var(--bad)", yt=up?y(TA):y(tA);
+  o+='<line x1="'+ax+'" x2="'+ax+'" y1="'+f1(up?yb-12:14)+'" y2="'+f1(up?14:yb-12)+'" style="stroke:'+c+';stroke-width:3;stroke-dasharray:6 4"/>';
+  o+='<path d="M'+(ax-6)+' '+(up?22:yb-20)+' L'+ax+' '+(up?12:yb-10)+' L'+(ax+6)+' '+(up?22:yb-20)+'" style="fill:none;stroke:'+c+';stroke-width:3"/>';
+  o+='<circle cx="'+ax+'" cy="'+f1(yt)+'" r="7" style="fill:'+c+'"/>';
+  o+=txt(ax+10,up?y(TA)+34:y(tA)-24,up?L("ascenso: 1013 aquí","climb: set 1013 here"):L("descenso: QNH aquí","descent: set QNH here"),hl+"fill:"+c+";font:700 11.5px Barlow,sans-serif","start");
+  return {svg:'<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="TA, TRL">'+o+'</svg>',r:r};
+}
+function initTrl(){
+  var root=g("sim-trl"); if(!root||root.__ok) return; root.__ok=1; var up=true;
+  function go(){ var TA=+g("tlA").value, Q=+g("tlQ").value, d=drawTrl(TA,Q,up), r=d.r;
+    g("tlAv").textContent=TA.toLocaleString(EN()?"en-GB":"es-ES")+" ft"; g("tlQv").textContent=Q+" hPa"; g("tlFig").innerHTML=d.svg;
+    root.querySelectorAll("[data-up]").forEach(function(b){ b.setAttribute("aria-pressed",String((b.getAttribute("data-up")==="1")===up)); });
+    var m=L("Altitud de presión de la TA = "+TA+" + (1013 − "+Q+") × 27 = <b>"+Math.round(r.pa)+" ft</b>. Primer FL por encima: <b>FL"+String(r.first).padStart(3,"0")+"</b> (capa de "+Math.round(r.layer)+" ft).",
+            "Pressure altitude of the TA = "+TA+" + (1013 − "+Q+") × 27 = <b>"+Math.round(r.pa)+" ft</b>. First FL above: <b>FL"+String(r.first).padStart(3,"0")+"</b> (layer "+Math.round(r.layer)+" ft).");
+    if(r.rule!==r.first) m+=" "+L("La capa quedaría por debajo de 500 ft → el TRL sube a <b>FL"+String(r.rule).padStart(3,"0")+"</b>.","The layer would be under 500 ft → the TRL goes up to <b>FL"+String(r.rule).padStart(3,"0")+"</b>.");
+    m+="<br>"+(up?L("<b>Ascenso:</b> QNH hasta la TA; al cruzar la TA, 1013,2 y niveles de vuelo. En la capa, se notifica en <b>nivel de vuelo</b>.","<b>Climb:</b> QNH up to the TA; passing the TA, 1013.2 and flight levels. In the layer, report a <b>flight level</b>.")
+                 :L("<b>Descenso:</b> 1013,2 hasta el TRL; al cruzar el TRL, QNH y altitudes. En la capa, se notifica en <b>altitud</b>.","<b>Descent:</b> 1013.2 down to the TRL; passing the TRL, QNH and altitudes. In the layer, report an <b>altitude</b>."));
+    m+=" "+L("QNH bajo → TRL más alto.","Low QNH → higher TRL.");
+    g("tlMsg").innerHTML=m; }
+  ["tlA","tlQ"].forEach(function(id){ g(id).addEventListener("input",go); });
+  root.querySelectorAll("[data-up]").forEach(function(b){ b.addEventListener("click",function(){ up=b.getAttribute("data-up")==="1"; go(); }); });
+  root.__go=go; go();
+}
+/* ---------- niveles de crucero por derrota (Anexo 2, Apéndice 3 / SERA) ---------- */
+function initRvsm(){
+  var root=g("sim-rvsm"); if(!root||root.__ok) return; root.__ok=1;
+  function go(){ var t=+g("rvT").value, gen=t<180?"odd":"even", fi=(t>=90&&t<270)?"odd":"even";
+    g("rvTv").textContent=P(t)+"°";
+    function lab(x){ return x==="odd"?L("IMPARES","ODD"):L("PARES","EVEN"); }
+    function ex(x){ return x==="odd"?"… FL250 · FL270 | RVSM FL290 · FL310 … FL410 | FL450 · FL490":"… FL260 · FL280 | RVSM FL300 · FL320 … FL400 | FL430 · FL470"; }
+    g("rvOut").innerHTML='<div class="readout"><div>'+L("Regla general (000–179 / 180–359)","General rule (000–179 / 180–359)")+' <b>'+lab(gen)+'</b></div><div>'+L("Francia e Italia (090–269 / 270–089)","France and Italy (090–269 / 270–089)")+' <b>'+lab(fi)+'</b></div></div>'+
+      '<div class="vismsg">'+L("General: ","General: ")+ex(gen)+'<br>'+L("Francia/Italia: ","France/Italy: ")+ex(fi)+(gen!==fi?'<br><b class="fail">'+L("¡Trampa! Con esta derrota las dos reglas dan distinto.","Trap! On this track the two rules differ.")+'</b>':'')+'</div>'; }
+  g("rvT").addEventListener("input",go); root.__go=go; go();
+}
+/* ---------- figuras de preguntas ---------- */
+function figHold(I,H,std){ var W=300,cx=150,cy=150,s=19,T=P2(s,cx,cy),G=build(I,H,std),o='<rect width="'+W+'" height="'+W+'" style="fill:var(--paper)"/>';
+  o+='<polyline points="'+pl(G.pat,T)+'" style="fill:none;stroke:var(--ink);stroke-width:2.4"/>'+arrowAt(T,G.S0,G.F,"var(--ink)");
+  var Fs=T(G.F); o+='<path d="M'+f1(Fs[0])+' '+f1(Fs[1]-9)+' l8 14 h-16z" style="fill:var(--warn);stroke:var(--ink)"/>';
+  var ib=T(ad(ad(G.F,G.u,-LEG*0.6),G.w,-0.75)); o+=txt(ib[0],ib[1]+5,P(I)+"°","paint-order:stroke;stroke:var(--paper);stroke-width:3px;fill:var(--ink);font:700 13px Barlow,sans-serif");
+  var A=T(ad(G.F,G.h,-4.6)); o+=plane(A[0],A[1],H,1.2,"var(--blue)")+txt(A[0],A[1]+(A[1]<cy?-18:28),"HDG "+P(H)+"°","fill:var(--blue);font:700 13px Barlow,sans-serif");
+  o+='<path d="M'+(W-20)+' 30 l-6 14 h12z" style="fill:var(--muted)"/>'+txt(W-20,26,"N","fill:var(--muted);font:700 12px Barlow,sans-serif");
+  return '<div class="hdFig"><svg viewBox="0 0 '+W+' '+W+'" role="img" aria-label="Holding pattern">'+o+'</svg></div>'; }
+function figMoc(x){ var W=360,H=170,o='<rect width="'+W+'" height="'+H+'" style="fill:var(--paper)"/>',b=150,k=34;
+  o+='<rect x="20" y="40" width="'+(b-20)+'" height="80" style="fill:#5f8f5a;opacity:.25"/>'+txt((20+b)/2,60,x==null?L("Espera · 300 m","Holding · 300 m"):"Holding · 300 m","fill:var(--ink);font:700 11.5px Barlow,sans-serif");
+  [300,150,120,90,60].forEach(function(m,i){ var hh=80*m/300; o+='<rect x="'+(b+i*k)+'" y="'+(120-hh)+'" width="'+k+'" height="'+hh+'" style="fill:#7f8c99;opacity:.3;stroke:var(--line)"/>'+txt(b+i*k+k/2,134,(i)+"–"+(i+1),"fill:var(--muted);font:600 10px Barlow,sans-serif")+txt(b+i*k+k/2,116-hh,m+"","fill:var(--ink);font:700 10.5px Barlow,sans-serif"); });
+  o+=txt(b+2.5*k,152,(x==null?L("Buffer: NM fuera del área · MOC (m)","Buffer: NM beyond the area · MOC (m)"):"Buffer: NM beyond the area · MOC (m)"),"fill:var(--muted);font:600 10.5px Barlow,sans-serif");
+  if(x!=null){ var px=b+x*k; o+='<path d="M'+f1(px-7)+' 120 l7 -22 l7 22z" style="fill:var(--bad)"/>'+txt(px,92,"obstacle","fill:var(--bad);font:700 10.5px Barlow,sans-serif"); }
+  o+='<line x1="20" x2="'+(b+5*k)+'" y1="120" y2="120" style="stroke:var(--ink)"/>';
+  return '<div class="hdFig" style="max-width:380px"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Holding and buffer areas">'+o+'</svg></div>'; }
+window.F0FIG=function(k){ k=String(k||""); var m;
+  if((m=/^hold:(\d+)_(\d+)_([sn])$/.exec(k))) return figHold(+m[1],+m[2],m[3]==="s");
+  if((m=/^moc:([\d.]+)$/.exec(k))) return figMoc(+m[1]);
+  if(k==="mocx") return figMoc(null);
+  if((m=/^trl:(\d+)_(\d+)$/.exec(k))) return '<div class="hdFig">'+drawTrl(+m[1],+m[2],false,true).svg+'</div>';
+  return ""; };
+function figs(){ document.querySelectorAll("[data-hdfig]").forEach(function(e){ e.innerHTML=window.F0FIG(e.getAttribute("data-hdfig")); }); }
+function all(){ figs(); ["sim-hold","sim-trl","sim-rvsm"].forEach(function(id){ var r=g(id); if(r) tx(r); }); initHold(); initTrl(); initRvsm(); if(g("sim-hold")){ trShow(); render(); } var t=g("sim-trl"); if(t&&t.__go) t.__go(); var v=g("sim-rvsm"); if(v&&v.__go) v.__go(); anim(); }
+function go(){ all(); new MutationObserver(all).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]}); window.addEventListener("f0-lang",function(){ setTimeout(all,0); }); }
+if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else setTimeout(go,0);
+})();</script>
 </div>
 </details>
 
@@ -1282,8 +1590,8 @@ html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o
 <summary><span class="lonum">010.06.06</span><span class="lotitle">Altimeter-setting procedures - ICAO Doc 8168</span></summary>
 <div class="body">
 <div class="loSub" data-ph="atpl"><div class="loSubHd" data-noi18n data-o="0"><span class="loC2">010 06 06 00</span><span class="loO2">Altimeter-setting procedures</span></div><div class="loRef" data-noi18n data-o="1">📄 ICAO Doc 8168, Volume I · Doc 4444 · <b>27 LOs ATPL</b></div>
-<div class="loCard" id="lo4-010-06-06-01" data-o="10"><div class="loHd" data-noi18n><span class="loBadge">LO 010.06.06.01</span><span class="loStmt">Basic requirements and procedures</span><span class="loCnt">22 LOs</span></div><p class="loSyn">Altitud y nivel de transición, QNH, QFE y estándar.</p><ul class="loAns"><li>Subiendo: 1013 al cruzar la <b>altitud de transición</b>. Bajando: QNH al cruzar el <b>nivel de transición</b>. Entre ambos, la capa de transición: en ascenso se reporta en nivel, en descenso en altitud.</li></ul></div>
-<div class="loCard" id="lo4-010-06-06-02" data-o="20"><div class="loHd" data-noi18n><span class="loBadge">LO 010.06.06.02</span><span class="loStmt">Procedures for operators and pilots</span><span class="loCnt">5 LOs</span></div><p class="loSyn">Comprobaciones y reglaje del altímetro por la tripulación.</p></div>
+<div class="loCard" id="lo4-010-06-06-01" data-o="10"><div class="loHd" data-noi18n><span class="loBadge">LO 010.06.06.01</span><span class="loStmt">Basic requirements and procedures</span><span class="loCnt">22 LOs</span></div><p class="loSyn">Altitud y nivel de transición, QNH, QFE y estándar.</p><ul class="loAns"><li>Subiendo: 1013 al cruzar la <b>altitud de transición</b>. Bajando: QNH al cruzar el <b>nivel de transición</b>. Entre ambos, la capa de transición: en ascenso se reporta en nivel, en descenso en altitud.</li></ul><ol class="lo5"><li><div class="lo5h" data-noi18n><span class="lo5c">01.01</span><span class="lo5t">Describe the two main objectives of altimeter settings.</span></div><div class="lo5a"><b>Franqueamiento del terreno</b> en todas las fases del vuelo y <b>separación vertical</b> entre aeronaves.</div></li><li><div class="lo5h" data-noi18n><span class="lo5c">01.02</span><span class="lo5t">Define the terms ‘QNH’ and ‘QFE’.</span></div><div class="lo5a"><b>QNH</b>: reglaje con el que el altímetro marca la <b>elevación</b> en tierra (en vuelo, altitud). <b>QFE</b>: presión en la elevación del aeródromo (o del umbral); en tierra marca <b>cero</b> (en vuelo, altura).</div></li><li><div class="lo5h" data-noi18n><span class="lo5c">01.03</span><span class="lo5t">Describe the different terms for ALT or flight levels (FLs) respectively, which are the references during climb or descent to change the altimeter settings from QNH to 1013.2 hPa and vice versa.</span></div><div class="lo5a">Subiendo, el cambio a 1013,2 se hace en la <b>altitud de transición (TA)</b>; bajando, el cambio a QNH se hace en el <b>nivel de transición (TRL)</b>.</div></li><li><div class="lo5h" data-noi18n><span class="lo5c">01.04</span><span class="lo5t">Define the term ‘flight level (FL)’.</span></div><div class="lo5a">Superficie de presión constante referida a <b>1013,2 hPa</b>, separada de las demás por intervalos de presión determinados.</div></li><li><div class="lo5h" data-noi18n><span class="lo5c">01.05</span><span class="lo5t">State where FL zero shall be located.</span></div><div class="lo5a">FL 0 está en el nivel de presión de <b>1013,2 hPa</b>.</div></li><li><div class="lo5h" data-noi18n><span class="lo5c">01.06</span><span class="lo5t">State the interval by which consecutive FLs shall be separated.</span></div><div class="lo5a">Al menos <b>500 ft (152,4 m)</b> en la atmósfera tipo.</div></li><li><div class="lo5h" data-noi18n><span class="lo5c">01.07</span><span class="lo5t">Describe how FLs are defined.</span></div><div class="lo5a">Por la tabla de números de nivel: el FL es la altitud de presión en <b>cientos de pies</b> (FL 50 = 5000 ft en ISA).</div></li><li><div class="lo5h" data-noi18n><span class="lo5c">01.08</span><span class="lo5t">Define the term ‘transition altitude (TA)’.</span></div><div class="lo5a">Altitud a la cual o <b>por debajo</b> de la cual la posición vertical se controla por referencia a <b>altitudes</b>.</div></li><li><div class="lo5h" data-noi18n><span class="lo5c">01.09</span><span class="lo5t">State how TAs shall normally be specified.</span></div><div class="lo5a">Para cada aeródromo, lo más baja posible y normalmente <b>no menos de 3000 ft</b>. Dos o más aeródromos próximos con procedimientos coordinados: <b>una sola TA, la más alta</b>.</div></li><li><div class="lo5h" data-noi18n><span class="lo5c">01.10</span><span class="lo5t">Explain how the HGT of the TA is calculated and expressed in practice.</span></div><div class="lo5a">Se calcula una altura según el terreno y se <b>redondea al millar de pies superior</b>. Europa: una TA por aeródromo o grupo; Norteamérica: 18 000 ft fija.</div></li><li><div class="lo5h" data-noi18n><span class="lo5c">01.11</span><span class="lo5t">State where TAs shall be published.</span></div><div class="lo5a">En la <b>AIP</b> del Estado y en las <b>cartas</b>.</div></li><li><div class="lo5h" data-noi18n><span class="lo5c">01.12</span><span class="lo5t">Define the term ‘transition level (TRL)’.</span></div><div class="lo5a">El <b>nivel de vuelo más bajo disponible</b> por encima de la TA.</div></li><li><div class="lo5h" data-noi18n><span class="lo5c">01.13</span><span class="lo5t">State when the TRL is normally passed on to the aircraft.</span></div><div class="lo5a">En las autorizaciones de <b>aproximación y aterrizaje</b>.</div></li><li><div class="lo5h" data-noi18n><span class="lo5c">01.14</span><span class="lo5t">State how the vertical position of the aircraft shall be expressed at or below the TA and TRL.</span></div><div class="lo5a">En la TA o por debajo: <b>altitudes</b> (QNH). En el TRL o por encima: <b>niveles de vuelo</b> (1013,2).</div></li><li><div class="lo5h" data-noi18n><span class="lo5c">01.15</span><span class="lo5t">Define the term ‘transition layer’.</span></div><div class="lo5a">El espacio aéreo <b>entre la TA y el TRL</b>.</div></li><li><div class="lo5h" data-noi18n><span class="lo5c">01.16</span><span class="lo5t">Describe when the vertical position of an aircraft passing through the transition layer shall be expressed in terms of FLs and when in terms of ALT.</span></div><div class="lo5a">Subiendo a través de la capa: <b>niveles de vuelo</b>. Bajando: <b>altitudes</b>.</div></li><li><div class="lo5h" data-noi18n><span class="lo5c">01.17</span><span class="lo5t">State when the QNH altimeter setting shall be made available to departing aircraft.</span></div><div class="lo5a">En las <b>autorizaciones de rodaje</b> antes del despegue.</div></li><li><div class="lo5h" data-noi18n><span class="lo5c">01.18</span><span class="lo5t">Explain when the vertical separation of an aircraft during en-route flight shall be assessed in terms of ALT and when in terms of FLs.</span></div><div class="lo5a">En ruta: por debajo de la TA, en <b>altitudes</b>; en el TRL o por encima, en <b>niveles de vuelo</b>. Donde no hay TA establecida, en niveles de vuelo.</div></li><li><div class="lo5h" data-noi18n><span class="lo5c">01.19</span><span class="lo5t">Explain when, in air-ground communications during an en-route flight, the vertical position of an aircraft shall be expressed in terms of ALT and when in terms of FLs.</span></div><div class="lo5a">En las comunicaciones en ruta: en la TA o por debajo, <b>altitud</b>; en el TRL o por encima, <b>nivel de vuelo</b>.</div></li><li><div class="lo5h" data-noi18n><span class="lo5c">01.20</span><span class="lo5t">Describe why QNH altimeter-setting reports should be provided from sufficient locations.</span></div><div class="lo5a">Para que el franqueamiento del terreno se pueda determinar con <b>precisión suficiente</b> en toda la zona.</div></li><li><div class="lo5h" data-noi18n><span class="lo5c">01.21</span><span class="lo5t">State how a QNH altimeter setting shall be made available to aircraft approaching a controlled aerodrome (AD) for landing.</span></div><div class="lo5a">En las autorizaciones de <b>aproximación</b> y en las de <b>entrada en el circuito</b> de tránsito.</div></li><li><div class="lo5h" data-noi18n><span class="lo5c">01.22</span><span class="lo5t">State under which circumstances the vertical position of an aircraft above the TRL may be referenced in ALT.</span></div><div class="lo5a">Al iniciar el <b>descenso para aterrizar</b>, por encima del TRL se puede usar <b>altitud (QNH)</b> si no está previsto ni indicado volar nivelado por encima de la TA.</div></li></ol></div>
+<div class="loCard" id="lo4-010-06-06-02" data-o="20"><div class="loHd" data-noi18n><span class="loBadge">LO 010.06.06.02</span><span class="loStmt">Procedures for operators and pilots</span><span class="loCnt">5 LOs</span></div><p class="loSyn">Comprobaciones y reglaje del altímetro por la tripulación.</p><ol class="lo5"><li><div class="lo5h" data-noi18n><span class="lo5c">02.01</span><span class="lo5t">State on which setting at least one altimeter shall be set prior to take-off.</span></div><div class="lo5a">Al menos un altímetro con el <b>último QNH</b> del aeródromo.</div></li><li><div class="lo5h" data-noi18n><span class="lo5c">02.02</span><span class="lo5t">State where during the climb the altimeter setting shall be changed from QNH to 1013.2 hPa.</span></div><div class="lo5a">Al <b>cruzar la TA</b> en ascenso.</div></li><li><div class="lo5h" data-noi18n><span class="lo5c">02.03</span><span class="lo5t">Describe when a pilot of an aircraft intending to land at an AD shall obtain the TRL.</span></div><div class="lo5a">Antes de comenzar la <b>aproximación inicial</b>.</div></li><li><div class="lo5h" data-noi18n><span class="lo5c">02.04</span><span class="lo5t">Describe when a pilot of an aircraft intending to land at an AD shall obtain the actual QNH altimeter setting.</span></div><div class="lo5a">Antes de <b>descender por debajo del TRL</b>.</div></li><li><div class="lo5h" data-noi18n><span class="lo5c">02.05</span><span class="lo5t">State where the altimeter settings shall be changed from 1013.2 hPa to QNH during descent for landing.</span></div><div class="lo5a">Al <b>cruzar el TRL</b> en descenso.</div></li></ol></div>
 </div>
 
   <div class="profe" data-o="35" data-mg="1"><b>★ IMPORTANTE</b><ul>
@@ -1322,10 +1630,19 @@ html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o
     <li>El QNH se da desde suficientes puntos y se redondea <b>hacia abajo</b>.</li>
   </ul></div>
 <div class="key ejr" data-o="11"><b>Ejemplo resuelto · nivel de transición</b>Altitud de transición (TA) 6 000 ft, QNH 993 hPa. Diferencia con 1013: 20 hPa × 27 ft = <b>540 ft</b>.<br>6 000 ft de altitud equivalen a una altitud de presión de 6 000 + 540 = <b>6 540 ft</b>.<br>El nivel de transición (TL) es el primer nivel de vuelo utilizable por encima: <b>FL070</b>. La capa de transición queda entre 6 000 ft y FL070.</div>
-<div class="flag f16t ejr" data-o="13"><b>Trampas habituales y reglas de oro</b><ul><li>En <b>ascenso</b>, 1013 al cruzar la <b>altitud</b> de transición; en <b>descenso</b>, QNH al cruzar el <b>nivel</b> de transición.</li><li>Por debajo de la TA se habla en <b>altitudes</b>; por encima del TL, en <b>niveles de vuelo</b>; dentro de la capa de transición nunca se vuela nivelado.</li><li>QNH <b>bajo</b> → el TL <b>sube</b>; QNH alto → el TL baja.</li><li>1 hPa ≈ <b>27 ft</b> (en las cuentas de examen; 30 ft es la regla «gorda»).</li></ul></div>
+<div class="flag f16t ejr" data-o="13" data-mg="1"><b>Trampas habituales y reglas de oro</b><ul><li>En <b>ascenso</b>, 1013 al cruzar la <b>altitud</b> de transición; en <b>descenso</b>, QNH al cruzar el <b>nivel</b> de transición.</li><li>Por debajo de la TA se habla en <b>altitudes</b>; por encima del TL, en <b>niveles de vuelo</b>; dentro de la capa de transición nunca se vuela nivelado.</li><li>QNH <b>bajo</b> → el TL <b>sube</b>; QNH alto → el TL baja.</li><li>1 hPa ≈ <b>27 ft</b> (en las cuentas de examen; 30 ft es la regla «gorda»).</li></ul></div>
 <div class="f0viz" data-viz="vfr3d" data-tab="lvl" data-o="11"></div>
 <div class="loEnd" data-ph="atpl" data-o="30">Repaso del subtema · varios LOs</div>
 <div class="profe" data-ph="atpl" data-o="35"><b>Clave</b><ul><li>La <b>TA no es menor de 3000 ft</b>.</li><li>En la <b>capa de transición</b> no se vuela nivelado, y nunca tiene menos de <b>500 ft</b>.</li><li>Con <b>QNH</b>, al aterrizar el altímetro marca la elevación del aeródromo.</li><li>Subiendo: 1013,2 al cruzar la <b>TA</b>. Bajando: QNH al cruzar el <b>TRL</b>. Por debajo, altitudes; por encima, niveles de vuelo.</li></ul></div>
+<div class="atplx f0atpl" data-ph="atpl"><div class="vis" id="sim-trl" data-lo4="010.06.06.01" data-noi18n data-o="12"><b class="vtitle"><span data-tes="▶ TA, TRL y capa de transición" data-ten="▶ TA, TRL and transition layer">▶ TA, TRL y capa de transición</span></b><div class="hdSeg" role="group" aria-label="Climb or descent"><button type="button" data-up="1"><span data-tes="Ascenso" data-ten="Climb">Ascenso</span></button><button type="button" data-up="0"><span data-tes="Descenso" data-ten="Descent">Descenso</span></button></div><label class="slider"><span data-tes="Altitud de transición (TA):" data-ten="Transition altitude (TA):">Altitud de transición (TA):</span> <b id="tlAv"></b><input type="range" id="tlA" min="3000" max="8000" step="1000" value="6000" aria-label="Altitud de transición (TA):"></label><label class="slider"><span data-tes="QNH:" data-ten="QNH:">QNH:</span> <b id="tlQv"></b><input type="range" id="tlQ" min="960" max="1050" step="1" value="993" aria-label="QNH:"></label><div class="hdFig" id="tlFig" style="max-width:420px"></div><div class="vismsg" id="tlMsg" aria-live="polite"></div></div>
+<div class="vis" id="sim-rvsm" data-lo4="010.06.06.01" data-noi18n data-o="12"><b class="vtitle"><span data-tes="▶ Niveles de crucero según la derrota magnética" data-ten="▶ Cruising levels by magnetic track">▶ Niveles de crucero según la derrota magnética</span></b><label class="slider"><span data-tes="Derrota magnética:" data-ten="Magnetic track:">Derrota magnética:</span> <b id="rvTv"></b><input type="range" id="rvT" min="0" max="359" step="1" value="200" aria-label="Derrota magnética:"></label><div id="rvOut"></div></div>
+<div class="hdCards" data-o="12"><div class="hdCard"><h5>QNH y QFE: lo que pregunta SENASA</h5><ul><li>Los reglajes que da el ATC se redondean <b>hacia abajo</b>, al hectopascal entero inferior (1013,8 → 1013).</li><li>El QFE usa la elevación del <b>umbral</b> en las pistas de <b>aproximación de precisión</b> y en las pistas de vuelo instrumental cuyo umbral esté <b>2 m (7 ft) o más por debajo</b> de la elevación del aeródromo.</li><li>Donde no hay TA establecida, en ruta se vuela en <b>niveles de vuelo</b>.</li></ul></div><div class="hdCard"><h5>Niveles de crucero (Anexo 2, Apéndice 3)</h5><ul><li>Regla general: derrota magnética <b>000–179 → impares</b>; <b>180–359 → pares</b>.</li><li><b>Francia e Italia</b>: <b>090–269 → impares</b>; <b>270–089 → pares</b>.</li><li>RVSM (FL290–FL410): 1000 ft de separación. Impares FL290, 310 … 410; pares FL300, 320 … 400; por encima, de 4000 en 4000 ft (FL430, 450, 470…).</li></ul></div></div>
+<div class="flag f16t" data-ph="atpl" data-o="13"><b>⚠️ Trampas de examen</b><ul><li>En <b>ascenso</b>, 1013 al cruzar la <b>altitud</b> de transición; en <b>descenso</b>, QNH al cruzar el <b>nivel</b> de transición.</li><li>Por debajo de la TA se habla en <b>altitudes</b>; por encima del TL, en <b>niveles de vuelo</b>; dentro de la capa de transición nunca se vuela nivelado.</li><li>QNH <b>bajo</b> → el TL <b>sube</b>; QNH alto → el TL baja.</li><li>1 hPa ≈ <b>27 ft</b> (en las cuentas de examen; 30 ft es la regla «gorda»).</li><li>Cálculo del TRL: altitud de presión de la TA = TA + (1013 − QNH) × 27 ft; el TRL es el primer FL por encima. Si el enunciado (o el AIP) exige una capa de <b>al menos 500 ft</b> y no llega, sube al nivel siguiente.</li><li>Dos aeródromos próximos coordinados: <b>una sola TA, la más alta</b>, no la media ni la más baja.</li><li>Excepción: iniciado el descenso para aterrizar, puedes usar <b>QNH por encima del TRL</b> si no vas a volar nivelado por encima de la TA.</li><li>QFE con el umbral si está <b>7 ft (2 m) o más</b> por debajo de la elevación del aeródromo (pista instrumental), y siempre en pistas de precisión.</li></ul></div>
+<div class="mnemo" data-ph="atpl" data-o="14"><b class="mt">🧠 Regla nemotécnica</b><ul><li>«La TA es fija y la publican; el TRL es variable y te lo dan» (ATIS o ATC).</li><li>«Siete pies abajo, umbral»: QFE del umbral con 7 ft o más por debajo.</li><li>«Francia e Italia giran la regla 90°»: impares de 090 a 269.</li></ul></div>
+<div class="profe" data-ph="atpl" data-o="15"><b>Clave</b><ul><li>TA: altitud <b>a la cual o por debajo</b> de la cual se usan altitudes; ≥ 3000 ft, redondeada al millar superior, en AIP y cartas.</li><li>TRL: el <b>nivel de vuelo más bajo disponible</b> por encima de la TA; se da en las autorizaciones de aproximación y aterrizaje.</li><li>Ajustes altimétricos del ATC redondeados <b>hacia abajo</b>, al hPa entero.</li></ul></div>
+<div class="flag f16t" data-ph="atpl" data-o="23"><b>⚠️ Trampas de examen</b><ul><li>Dos momentos distintos: el <b>TRL</b> se obtiene antes de la <b>aproximación inicial</b>; el <b>último QNH</b>, antes de <b>bajar del TRL</b>.</li><li>Antes del despegue basta con <b>un</b> altímetro en el último QNH; el cambio a 1013,2 es al <b>cruzar la TA</b>, no al despegar ni en el TRL.</li></ul></div>
+<div class="profe" data-ph="atpl" data-o="25"><b>Clave</b><ul><li>Despegue: QNH → <b>TA</b>: 1013,2. Llegada: TRL y QNH → <b>TRL</b>: QNH.</li></ul></div>
+</div>
 </div>
 </details>
 
@@ -3051,6 +3368,7 @@ function svgNavL(){
 <text x="160" y="22" text-anchor="middle" font-size="15" fill="#9db0c2" font-family="Barlow,Arial,sans-serif">▲ morro</text></svg>`; }
 function figHTML(k){
   if(!k) return "";
+  if(window.F0FIG){ const r=window.F0FIG(k); if(r) return r; }
   const [t,v]=String(k).split(":"); let c="";
   if(t==="ph") c = PHOTOS[v] ? `<img src="${PHOTOS[v]}" alt="Anexo de la pregunta">` : "";
   else if(t==="thr") c = svgThrFig(+v);
@@ -4114,7 +4432,19 @@ const BASE = [
 ["ra63", "010.05.04", "a", "vmc", "Which minimum applies to a VFR flight at night?", ["A ceiling of at least 1 500 ft, without the reduced flight visibility provisions", "A ceiling of 600 ft and 1 500 m flight visibility at 140 kt IAS or less", "A ceiling of 1 000 ft and 3 km visibility", "No ceiling requirement if the surface is in sight"], "VFR nocturno: techo ≥ 1 500 ft (450 m) y sin las reducciones de visibilidad de la tabla: 5 km. Los 600 ft y 1 500 m son del VFR especial, que de noche no se aplica."],
 ["ra64", "010.05.04", "a", "vmc", "Night VFR in Class E at 2 800 ft AMSL; the highest terrain and obstacles within 8 km are at 1 500 ft. In addition to the normal VMC minima, the pilot must:", ["Maintain continuous sight of the surface", "Remain at least 2 000 ft above the terrain", "Obtain a Special VFR clearance", "Keep the flight visibility at 1 500 m or more only"], "De noche, a 3 000 ft AMSL o 1 000 ft sobre el terreno (lo más alto: aquí 3 000 ft AMSL) o por debajo, hay que mantener la superficie a la vista de forma continua. A 2 800 ft AMSL estás por debajo. La altura mínima nocturna (1 000 ft sobre el obstáculo más alto en 8 km) se cumple: 1 300 ft."],
 ["ra65", "010.05.05", "a", "ifr", "An IFR flight in Class C wishes to continue under VFR. The pilot shall:", ["Notify ATC specifically \"CANCELLING MY IFR FLIGHT\" together with the changes to the current flight plan", "Request and obtain an ATC clearance to change to VFR", "Wait until ATC suggests the change once VMC are reported", "Squawk 7000 and continue VFR"], "IFR → VFR lo inicia el piloto con «CANCELLING MY IFR FLIGHT» y los cambios al plan; solo si espera seguir en VMC ininterrumpidas. El ATS nunca lo propone y solo contesta «IFR FLIGHT CANCELLED AT…». En clase A no es posible."],
-["ra66", "010.05.05", "a", "cruise", "IFR flight in non-RVSM airspace above FL 290, magnetic track 090°. The correct cruising level is:", ["FL 330", "FL 310", "FL 320", "FL 340"], "Sin RVSM, por encima de FL290 los niveles van cada 4 000 ft por sentido: hacia el este (000°–179°) FL290, 330, 370; hacia el oeste FL310, 350, 390. FL320 y FL340 solo existen con RVSM (y son del oeste)."]
+["ra66", "010.05.05", "a", "cruise", "IFR flight in non-RVSM airspace above FL 290, magnetic track 090°. The correct cruising level is:", ["FL 330", "FL 310", "FL 320", "FL 340"], "Sin RVSM, por encima de FL290 los niveles van cada 4 000 ft por sentido: hacia el este (000°–179°) FL290, 330, 370; hacia el oeste FL310, 350, 390. FL320 y FL340 solo existen con RVSM (y son del oeste)."],
+["hd01", "010.06.05", "a", "hold", "Refer to the diagram (standard holding pattern, inbound track 310°). The aircraft arrives at the holding fix on a heading of 100°. The correct entry is:", ["Offset (teardrop)", "Parallel", "Direct", "Either parallel or direct"], "Estándar, INB 310 → REC 130. Gota de REC −70 a REC: 060–130. El rumbo 100 cae dentro → desplazada. Paralela sería 130–240 y directa 240–060.", "hold:310_100_s"],
+["hd02", "010.06.05", "a", "hold", "Refer to the diagram (standard holding pattern, inbound track 040°). The aircraft arrives at the fix on a heading of 255°. The correct entry is:", ["Parallel", "Offset (teardrop)", "Direct", "Either offset or direct"], "INB 040 → REC 220. Paralela de REC a REC +110: 220–330. El rumbo 255 cae dentro → paralela.", "hold:40_255_s"],
+["hd03", "010.06.05", "a", "hold", "Refer to the diagram. A NON-STANDARD (left-hand) holding pattern has an inbound track of 180°. The aircraft arrives at the fix on a heading of 330°. The correct entry is:", ["Parallel", "Offset (teardrop)", "Direct", "Either offset or parallel"], "No estándar: todo en espejo. INB 180 → REC 000. Paralela de REC −110 a REC: 250–360; el rumbo 330 cae dentro → paralela. Trampa: si lo calculas como estándar te sale gota.", "hold:180_330_n"],
+["hd04", "010.06.05", "a", "hold", "Refer to the diagram (standard holding pattern, inbound track 090°). The aircraft arrives at the fix on a heading of 203°. Which entry may be used?", ["Either direct or offset, because the heading is within 5° of the sector boundary", "Direct only", "Offset only", "Parallel only"], "INB 090: directa 020–200 y gota 200–270. El rumbo 203 está a 3° del límite 200 → zona de ±5°: vale directa o gota. Si el enunciado te diera ya el procedimiento, no marcarías «cualquiera».", "hold:90_203_s"],
+["hd05", "010.06.05", "a", "hold", "A standard (right-hand) holding pattern has an inbound track of 270°. On an offset (teardrop) entry, the track to fly after passing the fix is:", ["060°", "120°", "090°", "240°"], "REC de 270 = 090. Estándar: REC − 30 = 060°. 120° es el de la no estándar (REC + 30) y 090° olvida los 30°."],
+["hd06", "010.06.05", "a", "hold", "An aircraft (category C) holds at FL160 in normal conditions with timing specified. The maximum holding speed and the outbound leg time are:", ["240 kt and 1.5 minutes", "230 kt and 1 minute", "240 kt and 1 minute", "265 kt and 1.5 minutes"], "FL160 está entre 14 000 y 20 000 ft: 240 kt. Por encima de 14 000 ft el alejamiento es de 1,5 min. Con turbulencia serían 280 kt o M 0,80 (la menor), con autorización previa del ATC."],
+["hd07", "010.06.05", "a", "hold", "Outbound timing in a holding pattern begins:", ["Over or abeam the fix, whichever occurs later", "Over or abeam the fix, whichever occurs first", "When the turn to outbound is started", "Over the fix in all cases"], "Doc 8168: sobre o al través del fijo, lo que ocurra más tarde. Solo si no se puede saber el través, al completar el viraje de alejamiento."],
+["hd08", "010.06.05", "a", "hold", "Refer to the diagram. Over low flat terrain, the minimum obstacle clearance provided by the minimum holding level over an obstacle located 2.5 NM beyond the boundary of the holding area is:", ["120 m (394 ft)", "300 m (984 ft)", "150 m (492 ft)", "60 m (197 ft)"], "Buffer, por millas desde el borde del área de espera: 0–1 NM 300 m, 1–2 NM 150 m, 2–3 NM 120 m, 3–4 NM 90 m y 4–5 NM 60 m. 2,5 NM → 120 m.", "moc:2.5"],
+["hd09", "010.06.05", "a", "hold", "Over high terrain or in mountainous areas, the minimum holding level provides an obstacle clearance in the holding area of up to a total of:", ["600 m (1969 ft)", "300 m (984 ft)", "900 m (2953 ft)", "450 m (1476 ft)"], "Margen adicional por turbulencia, descendencias y errores del altímetro hasta un total de 600 m. Trampa: 900 m sumaría 600 a los 300."],
+["hd10", "010.06.06", "a", "alt", "The transition altitude is 4000 ft and the QNH is 998 hPa. Assuming 27 ft per hPa and a transition layer of at least 500 ft, the transition level is:", ["FL050", "FL040", "FL045", "FL060"], "Altitud de presión de la TA = 4000 + (1013 − 998) × 27 = 4000 + 405 = 4405 ft. El primer FL por encima es FL050 y la capa queda de 595 ft (≥ 500). FL040 está por debajo de la TA.", "trl:4000_998"],
+["hd11", "010.06.06", "a", "alt", "For an instrument runway whose threshold is 8 ft below the aerodrome elevation, the QFE given to the aircraft refers to:", ["The threshold elevation", "The aerodrome elevation", "Mean sea level", "The highest point of the runway"], "Si el umbral está 7 ft (2 m) o más por debajo de la elevación del aeródromo, el QFE se da con la elevación del umbral (y siempre en pistas de aproximación de precisión). 8 ft ≥ 7 ft → umbral."],
+["hd12", "010.05.03", "a", "alt", "An IFR flight below FL290 on a magnetic track of 200°. Which cruising levels apply under the general ICAO rule, and which in France and Italy?", ["General rule: even levels; France and Italy: odd levels", "Odd levels in both cases", "Even levels in both cases", "General rule: odd levels; France and Italy: even levels"], "Regla general: 180–359 → pares. Francia e Italia: 090–269 → impares. Con 200° las dos reglas dan distinto: es la trampa típica."]
 ];
 const PROFE = new Set(["A05-07", "A05-08", "A05-09", "A06-25", "A07-02", "A07-05", "A08-01", "A09-10", "A09-20", "A11-01", "D3-02", "D3-08", "D3-15", "D3-16", "D3-21", "D3-22", "D3-25", "D3-29", "D3-33", "D3-45", "D3-47", "D3-48", "D3-51", "D3-54", "D3-59", "D3-60", "D3-61", "D3-62", "D3-63", "D3-64", "D3-65", "D3-80", "D3-82", "D3-84", "D3-85", "D3-88", "D3-89", "D3-90", "D3-93", "D4-03", "D4-05", "D4-07", "D4-08", "D4-09", "D4-100", "D4-102", "D4-103", "D4-104", "D4-20", "D4-22", "D4-23", "D4-24", "D4-25", "D4-28", "D4-29", "D4-34", "D4-35", "D4-37", "D4-38", "D4-39", "D4-41", "D4-42", "D4-43", "D4-44", "D4-45", "D4-46", "D4-53", "D4-54", "D4-55", "D4-56", "D4-69", "D4-70", "D4-73", "D4-76", "D4-80", "D4-81", "D4-82", "D4-83", "D4-84", "D4-85", "D4-86", "D4-87", "D4-88", "D4-90", "D4-91", "D4-93", "D4-94", "D4-96", "D4-97", "D4-98", "l04", "l05", "l06", "l09", "l10", "l11", "ls1", "ls2", "ls3", "ls4", "ls5", "pf1", "pf10", "pf11", "pf2", "pf3", "pf4", "pf5", "pf6", "pf7", "pf8", "pf9", "r01", "r02", "r11", "r17", "r18", "r19", "r20", "r21", "r22", "r23", "r24", "rv1", "rv2", "v04", "v05", "v06", "v07", "v08", "v09", "v10", "vh1", "vh2", "vl2", "vr3", "vs1", "vs2", "vs3", "vv3"]);
 // fotos de las diapositivas del profesor (anexos de las preguntas y apuntes)
