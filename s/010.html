@@ -1275,7 +1275,7 @@ html.p13 details.lo>.body [data-o="0"]{order:0}html.p13 details.lo>.body [data-o
   <div id="visHold" data-o="11" data-mg="1"></div>
   <div class="comp" data-o="11" data-mg="1"><b>ATPL</b><ul>
     <li>Entradas: <b>directa</b> (sector de 180°), <b>paralela</b> (110°) y <b>desplazada</b> o lágrima (70°, 30° hacia el lado de la espera), con ±5° de margen.</li>
-    <li>El tiempo de alejamiento empieza al través del fijo o al alcanzar el rumbo, lo que ocurra después.</li>
+    <li>El tiempo de alejamiento empieza sobre el fijo o al través (abeam), lo que ocurra más tarde (o al completar el viraje si no se puede determinar el abeam).</li>
     <li>Velocidades máximas: hasta 14 000 ft <b>230 kt</b> (170 kt cat A y B) · hasta 20 000 ft 240 · hasta 34 000 ft 265 · por encima M0,83.</li>
     <li>Si no puedes cumplir el procedimiento, avisa al ATC cuanto antes.</li>
   </ul></div>
@@ -1629,7 +1629,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
     <li>En ruta, la separación vertical va en altitudes por debajo de la TA y en niveles de vuelo por encima.</li>
     <li>El QNH se da desde suficientes puntos y se redondea <b>hacia abajo</b>.</li>
   </ul></div>
-<div class="key ejr" data-o="11"><b>Ejemplo resuelto · nivel de transición</b>Altitud de transición (TA) 6 000 ft, QNH 993 hPa. Diferencia con 1013: 20 hPa × 27 ft = <b>540 ft</b>.<br>6 000 ft de altitud equivalen a una altitud de presión de 6 000 + 540 = <b>6 540 ft</b>.<br>El nivel de transición (TL) es el primer nivel de vuelo utilizable por encima: <b>FL070</b>. La capa de transición queda entre 6 000 ft y FL070.</div>
+<div class="key ejr" data-o="11"><b>Ejemplo resuelto · nivel de transición</b>Altitud de transición (TA) 6 000 ft, QNH 993 hPa. Diferencia con 1013: 20 hPa × 27 ft = <b>540 ft</b>.<br>6 000 ft de altitud equivalen a una altitud de presión de 6 000 + 540 = <b>6 540 ft</b>.<br>El primer nivel de vuelo por encima es FL070, pero dejaría una capa de solo 460 ft y debe tener al menos <b>500 ft</b>: el nivel de transición (TL) es <b>FL080</b>. La capa de transición queda entre 6 000 ft y FL080 (1 460 ft).</div>
 <div class="flag f16t ejr" data-o="13" data-mg="1"><b>Trampas habituales y reglas de oro</b><ul><li>En <b>ascenso</b>, 1013 al cruzar la <b>altitud</b> de transición; en <b>descenso</b>, QNH al cruzar el <b>nivel</b> de transición.</li><li>Por debajo de la TA se habla en <b>altitudes</b>; por encima del TL, en <b>niveles de vuelo</b>; dentro de la capa de transición nunca se vuela nivelado.</li><li>QNH <b>bajo</b> → el TL <b>sube</b>; QNH alto → el TL baja.</li><li>1 hPa ≈ <b>27 ft</b> (en las cuentas de examen; 30 ft es la regla «gorda»).</li></ul></div>
 <div class="f0viz" data-viz="vfr3d" data-tab="lvl" data-o="11"></div>
 <div class="loEnd" data-ph="atpl" data-o="30">Repaso del subtema · varios LOs</div>
