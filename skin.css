@@ -47,3 +47,37 @@ html.p13 body .wrap button.btn:not(.ghost):not(.sec){border-radius:9px;box-shado
 html.p13 body .wrap button.btn:active{transform:translateY(1px)}
 @media (max-width:640px){html.p13 body .wrap{border-radius:0;box-shadow:none}html.p13 body .wrap>header{margin:-16px -14px 0;padding:14px 14px 16px;border-radius:0}html.p13 body .wrap>header h1{font-size:30px}html.p13 body .wrap>nav button,html.p13 body .wrap>nav[role=tablist] button{font-size:14px}}
 @media (prefers-reduced-motion:reduce){html.p13 body .wrap details.lo,html.p13 body .wrap button.btn{transition:none}}
+/* == lectura editorial (dic-2026): iPad y ordenador. Solo ATPL == */
+html.p13 body .wrap details.lo>.body .comp.comp{padding:14px 18px!important;border:1px solid var(--bx-l)!important;border-left:5px solid var(--bx-c)!important;border-radius:12px!important;margin:18px 0!important}
+html.p13 body .wrap .body :is(h3,h4){text-wrap:balance}
+html.p13 body .wrap .body :is(p,li,td){text-wrap:pretty}
+html.p13 body .wrap .body td{font-variant-numeric:tabular-nums}
+html.p13 body .wrap .body .small.muted,html.p13 .loRef{color:#50667A}
+html.p13 body .wrap :is(details.lo,.loCard,.f0r3,.f0nv,.f0lam){scroll-margin-top:64px}
+html.p13 body .wrap .body .photo img{border-radius:12px}
+html.p13 body .wrap .body :is(a,button,summary,input,select):focus-visible{outline:3px solid #E8930C;outline-offset:2px;border-radius:8px}
+html.p13 body .wrap .body .sq{background:none;padding:0;min-width:0;letter-spacing:0;border-radius:0;gap:12px}
+html.p13 body .wrap .body .sq div{border:1px solid #F0CBC8;border-top:4px solid #C8322B;border-radius:12px;background:#fff;padding:14px 12px}
+html.p13 body .wrap .body .sq b{color:#9E211B;letter-spacing:.06em}
+html.p13 body .wrap .body .sq span{display:block;margin-top:6px;font:600 14.5px/1.35 Barlow,system-ui,sans-serif;color:#33485B}
+@media (min-width:700px){
+html.p13 body .wrap details.lo>.body{font-size:16.5px;line-height:1.62}
+html.p13 body .wrap details.lo .body :is(h3,h4){font-size:22px;line-height:1.2;margin:34px 0 10px}
+html.p13 body .wrap details.lo .body h4.msg{font-size:19px;margin-top:24px}
+html.p13 body .wrap .body .loCard{padding:16px 18px;margin-top:22px}
+html.p13 body .wrap .body .scroll{margin:14px 0 22px}
+html.p13 body .wrap .body .scroll>table{width:100%}
+html.p13 body .wrap .body .scroll td{font-size:15.5px;line-height:1.5;padding:11px 12px}
+html.p13 body .wrap .body .scroll th{font-size:15px;padding:10px 12px;letter-spacing:.02em}
+html.p13 body .wrap .body .scroll tr>td:first-child{padding-left:4px;color:#0F2A44}
+html.p13 body .wrap .body :is(.flag,.mnemo,.profe,.prof,.key,.clave,.comp){padding:16px 20px;margin:20px 0}
+html.p13 body .wrap .body :is(.flag,.mnemo,.profe,.prof,.key,.clave,.comp) li{margin-block:5px}
+html.p13 body .wrap .body>:is(ul,ol)>li,html.p13 body .wrap .body .atplx>:is(ul,ol)>li{margin-block:7px}
+html.p13 body .wrap .body .small.muted{font-size:14.5px;line-height:1.5}
+}
+@media (pointer:coarse) and (min-width:700px){
+html.p13 body .wrap .body :is(button,select,summary):not(.f0r3 *):not(.f0nv *):not(.mg *){min-height:44px}
+html.p13 body .wrap .body input[type=range]{min-height:44px}
+html.p13 body .wrap .body :is(input[type=radio],input[type=checkbox]){width:22px;height:22px;vertical-align:-5px}
+html.p13 body .wrap .body button{touch-action:manipulation}
+}
