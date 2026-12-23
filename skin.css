@@ -177,3 +177,8 @@ html.p13 body .wrap details.lo>:is(.f0viz,.f0lab){width:auto}
 html.p13 details.lo[id^="lo-X."]>.body{display:flex;flex-direction:column}html.p13 details.lo[id^="lo-X."]>.body>*{min-width:0}
 html.p13 details.lo[id^="lo-X."]>.body>.flag{order:3}html.p13 details.lo[id^="lo-X."]>.body>:is(.mnemo,.trk){order:4}html.p13 details.lo[id^="lo-X."]>.body>:is(.profe,.key:not(.trk)){order:5}
 html.p13 body .wrap .body .trk{--bx-c:#6B4FC0;--bx-l:#D9D1F0;--bx-b:#F7F5FD;--bx-t:#513A9C}
+
+/* retirado en ATPL también fuera de los subtemas (láminas de cabecera de capítulo) */
+html.p13 [data-mg]{display:none!important}
+
+html:not([lang="en"]) .loRef .en,html[lang="en"] .loRef .es{display:none}
