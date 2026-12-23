@@ -101,49 +101,30 @@ async function notams(icao) {
 }
 const J = (o, ok, age) => new Response(JSON.stringify(o), { status: ok ? 200 : 502, headers: { "content-type": "application/json; charset=utf-8", "cache-control": ok ? "public, max-age=" + age : "no-store", "access-control-allow-origin": "*" } });
 
-// ---- /api/news: titulares RSS públicos (EASA, AESA, Aviation Herald). Sin IA, sin claves. Caché 6 h; últimos 50 sin duplicar URL.
+// ---- /api/news: titulares RSS públicos (EASA, AESA, Aviation Herald). Sin IA, sin claves. Caché 2 h; últimos 50 sin duplicar URL.
 const GN = (q, es) => "https://news.google.com/rss/search?q=" + encodeURIComponent(q) + (es ? "&hl=es&gl=ES&ceid=ES:es" : "&hl=en-GB&gl=GB&ceid=GB:en");   // Google News RSS (búsqueda abierta). Los títulos acaban en « - Medio»: se separa en readFeed
 const FEEDS = [   // Solo fuentes abiertas. ✓ = verificada con datos; ? = sin verificar (si devuelve 0 se omite sola; /api/news?debug=1 muestra el recuento por feed). r = ES España · EU Europa · INT mundo
   { src: "EASA", cat: "Regulación", url: "https://www.easa.europa.eu/en/newsroom-and-events/news/rss.xml" },                   // ? regulación (se mantiene)
   { src: "Simple Flying", cat: "Industria", url: "https://simpleflying.com/feed/" },                                              // ✓ flota, compras, curiosidades
   { src: "AeroTime", cat: "Industria", url: "https://www.aerotime.aero/rss" },                                                    // ✓ actualidad e industria
   { src: "Aviation24.be", cat: "Industria", url: "https://www.aviation24.be/feed/" },                                             // ? actualidad aérea
-  { src: "Airliner Watch", cat: "Flota", url: "https://airlinerwatch.com/feed/" },                                                // ? flotas y pedidos
   { src: "Airline Weekly", cat: "Industria", url: "https://airlineweekly.skift.com/feed/" },                                      // ✓
   { src: "Flightradar24", cat: "Seguridad", url: "https://www.flightradar24.com/blog/category/aviation-safety/feed/" },          // ✓ accidentes
   { src: "The Aviationist", cat: "Seguridad", url: "https://theaviationist.com/category/aviation-safety/feed/" },                // ✓ accidentes
   { src: "Google News · Flota", cat: "Flota", url: GN("aerolínea pedido aviones flota", true), gn: 1 },                           // ? búsqueda abierta, respaldo de flota
-  // ---------- EMPLEO (foco): portales especializados ----------
-  { src: "Pilot Career News", cat: "Empleo", r: "INT", url: "https://pilotcareernews.com/feed/" },                                // ? empleo de pilotos
-  { src: "Latest Pilot Jobs", cat: "Empleo", r: "INT", url: "https://www.latestpilotjobs.com/feed/" },                            // ? ofertas de piloto
-  { src: "AviationJobSearch", cat: "Empleo", r: "INT", url: "https://www.aviationjobsearch.com/blog/feed" },                     // ? blog/ofertas
-  { src: "Pilot Job Board", cat: "Empleo", r: "INT", url: "https://www.pilotjobsboard.com/feed/" },                              // ? ofertas
-  { src: "Aviacionline", cat: "Empleo", r: "ES", url: "https://www.aviacionline.com/feed/", kwOnly: 1 },                         // ? prensa en español; solo entran los titulares de empleo
+  // ---------- EMPLEO: prensa (los titulares). Las OFERTAS salen de OFFERS, más abajo. Retiradas el 24/12/26 por muertas: Pilot Career News (0), Latest Pilot Jobs (404), AviationJobSearch (404), Pilot Job Board (530), Aviacionline (404), Aviation Insider (sin feed) ----------
   { src: "Preferente", cat: "Empleo", r: "ES", url: "https://www.preferente.com/feed", kwOnly: 1 },                              // ? prensa aérea española; solo empleo
   { src: "Aviación Digital", cat: "Empleo", r: "ES", url: "https://www.aviaciondigital.com/feed/", kwOnly: 1 },                  // ? idem
   // ---------- EMPLEO: búsquedas abiertas en Google News (últimos 30 días) ----------
   { src: "Google News · Empleo ES", cat: "Empleo", r: "ES", gn: 1, url: GN("pilotos aerolínea contratación OR convocatoria OR oferta when:30d", true) },
   { src: "Google News · Iberia/Air Europa", cat: "Empleo", r: "ES", gn: 1, url: GN("(Iberia OR \"Air Europa\" OR Vueling OR Binter OR Volotea OR \"Iberia Express\" OR Ryanair OR Level) pilotos contratación OR cadetes OR selección when:60d", true) },
-  { src: "Google News · Cadetes ES", cat: "Empleo", r: "ES", gn: 1, url: GN("convocatoria cadetes pilotos OR \"programa cadete\" OR \"escuela de vuelo\" OR \"piloto cadete\" when:60d", true) },
-  { src: "Google News · Instructores", cat: "Empleo", r: "ES", gn: 1, url: GN("\"instructor de vuelo\" OR \"instructores de vuelo\" oferta OR busca OR contrata when:90d", true) },
   { src: "Google News · Pilot jobs EU", cat: "Empleo", r: "EU", gn: 1, url: GN("airline pilot recruitment Europe OR \"cadet programme\" OR \"first officer\" hiring when:30d", false) },
   { src: "Google News · Cadet schemes", cat: "Empleo", r: "EU", gn: 1, url: GN("\"cadet pilot\" OR \"pilot academy\" OR \"pilot training scheme\" airline Europe when:60d", false) },
   { src: "Google News · Cargo pilots", cat: "Empleo", r: "EU", gn: 1, url: GN("cargo airline pilot hiring OR recruitment OR \"first officer\" (DHL OR Cargolux OR \"Air Atlanta\" OR \"ASL Airlines\" OR \"Swiftair\" OR \"Air Hamburg\" OR \"Atlas Air\" OR FedEx OR UPS OR Challenge OR \"Tarom\" OR \"Qatar Cargo\") when:60d", false) },
-  { src: "Google News · Business aviation", cat: "Empleo", r: "EU", gn: 1, url: GN("business aviation pilot jobs OR hiring OR \"bizjet\" captain OR \"first officer\" (NetJets OR Flexjet OR VistaJet OR \"Luxaviation\" OR \"Jetfly\" OR \"Air Hamburg\" OR \"Eastern Airways\") when:60d", false) },
-  { src: "Google News · FI / flight schools", cat: "Empleo", r: "EU", gn: 1, url: GN("\"flight instructor\" OR \"FI\" OR \"CRI\" vacancy OR hiring OR recruiting \"flight school\" OR \"ATO\" Europe when:60d", false) },
   { src: "Google News · Aerotime careers", cat: "Empleo", r: "EU", gn: 1, url: GN("site:aerotime.aero (pilots OR hiring OR recruitment OR cadet OR careers) when:60d", false) },
-  { src: "Google News · FlightGlobal jobs", cat: "Empleo", r: "INT", gn: 1, url: GN("site:flightglobal.com pilots (recruitment OR hiring OR shortage OR cadets) when:60d", false) },
-  { src: "Google News · AviationJobSearch", cat: "Empleo", r: "INT", gn: 1, url: GN("aviationjobsearch OR \"aviation job search\" pilot jobs when:60d", false) },
-  { src: "Google News · Wizz/Ryanair/easyJet", cat: "Empleo", r: "EU", gn: 1, url: GN("(Ryanair OR easyJet OR \"Wizz Air\" OR Transavia OR Lufthansa OR KLM OR \"Air France\" OR TAP OR ITA OR SAS OR Norwegian OR Jet2 OR TUI OR Condor OR Eurowings) pilot recruitment OR \"cadet\" OR \"direct entry\" OR hiring when:45d", false) },
   // ---------- FUENTES VIGILADAS (v:1 → ★ en el Radar; wl:1 → los titulares de oferta entran siempre en Empleo; keep:1 → la fuente se muestra con su nombre) ----------
-  { src: "Aviation Insider", cat: "Empleo", r: "EU", v: 1, wl: 1, url: "https://aviationinsider.com/category/pilot-recruitment/feed/" },   // ✗ 24/11/26: 0 titulares (web con JavaScript, sin feed público); se mantiene por si lo habilitan
-  { src: "Aviation Insider", cat: "Industria", r: "EU", v: 1, wl: 1, url: "https://aviationinsider.com/feed/" },                              // ? WordPress: feed general (solo entra lo que habla de empleo)
-  { src: "Aviation Insider", cat: "Empleo", r: "EU", v: 1, wl: 1, keep: 1, gn: 1, url: GN("site:aviationinsider.com (pilot OR recruitment OR \"first officer\" OR cadet OR hiring) when:120d", false) },
   { src: "FCi Aviation", cat: "Empleo", r: "INT", v: 1, wl: 1, url: "https://fci.aero/feed/" },   // ✓ WordPress de FCi (verificado 24/11/26: 6 titulares)
   { src: "Brookfield Aviation", cat: "Industria", r: "INT", v: 1, wl: 1, url: "https://www.brookfieldav.com/blog-feed.xml" },                   // ✓ (verificado 24/11/26: 8 titulares) Wix: resúmenes mensuales «Aviation Jobs Worldwide»
-  { src: "Brookfield Aviation", cat: "Empleo", r: "INT", v: 1, wl: 1, keep: 1, gn: 1, url: GN("site:brookfieldav.com (pilot OR jobs OR \"first officer\" OR captain) when:120d", false) },
-  { src: "FCi Aviation", cat: "Empleo", r: "INT", v: 1, wl: 1, keep: 1, gn: 1, url: GN("site:fci.aero (pilot OR captain OR \"first officer\" OR jobs) when:120d", false) },   // sin RSS público: respaldo por búsqueda
-  { src: "Aviatory", cat: "Empleo", r: "INT", v: 1, wl: 1, keep: 1, gn: 1, url: GN("site:aviatory.app (pilot OR \"first officer\" OR hiring OR jobs) when:120d", false) }              // sin RSS público: respaldo por búsqueda
 ];
 // Fuentes vigiladas: enlace directo a su zona de ofertas. Se sirven al Radar (panel «Fuentes vigiladas»).
 const WATCH = [
@@ -151,13 +132,6 @@ const WATCH = [
   { n: "FCi Aviation", u: "https://fci.aero/job-category/captains-and-first-officers/", d: "Reclutamiento internacional y contratos commuting (E190, A320, B737…).", ig: "fci_crews" },
   { n: "Brookfield Aviation", u: "https://www.brookfieldav.com/airline-pilot-jobs", d: "Contratos de Primer Oficial y Comandante (E190/E195, A320…). El detalle de cada oferta pide registro.", ig: "brookfieldaviation" },
   { n: "Aviatory", u: "https://aviatory.app", d: "Resúmenes semanales de aerolíneas que buscan Primer Oficial.", ig: "aviatoryapp" }
-];
-// Convocatorias verificadas a mano el 24/11/26 contra la página original. «ver» = fecha de comprobación; si cambia o cierra, se retira aquí.
-const JOBS = [
-  { u: "https://www.flightdeckfriend.com/job/brussels-airlines-non-rated-first-officers-5/", src: "Brussels Airlines (vía FlightDeckFriend)", t: "Brussels Airlines · Primer Oficial A320neo sin habilitación", pos: "Primer Oficial", ac: "A320neo (flota Airbus)", base: "Bruselas (Bélgica)", hrs: "Sin mínimo: admiten low-hour", tr: "No la exige (acepta con y sin TR)", req: "ATPL(A) o CPL(A)/IR con ATPL teórico, ME/IR, MCC, UPRT avanzado, inglés ICAO 4, holandés o francés (B2), CMA1, certificado de buena conducta", r: "EU", lh: 1, open: 0, ver: "24/11/26", note: "Proceso cerrado hoy; se repite en oleadas." },
-  { u: "https://fci.aero/jobs/royal-air-maroc-e190-captains-first-officers-436692/", src: "FCi Aviation", t: "Royal Air Maroc · Comandantes y Primeros Oficiales E190", pos: "Comandante y Primer Oficial", ac: "E190", base: "Marruecos (contrato commuting)", hrs: "PO: 300 h en E190/170 · Cte: 1.000 h PIC en E190/170", tr: "Sí, TR vigente", req: "CMA1; contrato de 5 años renovable, 7 días libres al mes y 24 de vacaciones; incorporaciones mensuales", r: "INT", lh: 0, open: 1, ver: "24/11/26", note: "Cerca de España, pero pide TR y horas en el tipo." },
-  { u: "https://fci.aero/jobs/a320-tr-ntr-captain-opportunities-with-european-carrier-i-non-eu-pilots-438517/", src: "FCi Aviation", t: "Wizz Air · Comandantes A320 con y sin habilitación", pos: "Comandante", ac: "A320", base: "Malta (pilotos no UE: Tirana, Iași, Chișinău)", hrs: "3.500 h factorizadas; 1.000 h PIC en jet multipiloto >50 t (sin TR)", tr: "Acepta con y sin TR", req: "ATPL EASA con IR, CMA1, inglés ICAO 4; permanente, completo o parcial, con rotación commuting", r: "EU", lh: 0, open: 1, ver: "24/11/26", note: "Referencia de mercado: aún no es para ti (comandante)." },
-  { u: "https://pilotsdb.brookfieldav.com/showjob/01292/E190-195-First-Officers---Air-Peace", src: "Brookfield Aviation", t: "Air Peace · Primeros Oficiales E190/E195", pos: "Primer Oficial", ac: "E190/E195", base: "Lagos (Nigeria)", hrs: "3.000 h totales, 500 h como SIC en E175/195", tr: "Sí, habilitación E175/195", req: "ATP con la habilitación, CMA1, inglés ICAO 4; 1 año renovable, 8 semanas dentro y 3 fuera, 7.000 USD al mes", r: "INT", lh: 0, open: 1, ver: "24/11/26", note: "Referencia: pide experiencia en el tipo." }
 ];
 // Si el titular lo dice, manda el tema del titular sobre el del feed (orden = prioridad)
 const KW = [
@@ -184,7 +158,7 @@ const regionOf = (t, s, fr) => REG_ES.test(t) ? "ES" : REG_EU.test(t + " " + s) 
 const txt = (x, t) => { const m = x.match(new RegExp("<" + t + "[^>]*>([\\s\\S]*?)</" + t + ">", "i")); return m ? m[1].replace(/<!\[CDATA\[|\]\]>/g, "").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").trim() : ""; };
 async function readFeed(f) {
   try {
-    const r = await fetch(f.url, { headers: { "user-agent": "Mozilla/5.0 (compatible; atpl-rss/1.1)" }, cf: { cacheTtl: 3600, cacheEverything: true } });
+    const r = await fetch(f.url, { headers: { "user-agent": "Mozilla/5.0 (compatible; atpl-rss/1.1)" }, cf: { cacheTtl: 3600, cacheEverything: true }, signal: AbortSignal.timeout(7000) });
     if (!r.ok) { f.st = "HTTP " + r.status; return []; }
     const x = await r.text(), out = []; f.st = "";
     for (const m of x.matchAll(/<(item|entry)[\s>][\s\S]*?<\/\1>/gi)) {
@@ -203,7 +177,74 @@ async function readFeed(f) {
       }
     }
     return out;
-  } catch (e) { f.st = "error"; return []; }
+  } catch (e) { f.st = e && e.name === "TimeoutError" ? "sin respuesta en 7 s" : "error"; return []; }
+}
+// ---------- OFERTAS DE PILOTO EN VIVO ----------
+// Cada oferta lleva su fecha de publicación (d, en ms). ap:1 = la web solo dice «hace N semanas/meses», así que el día es aproximado. cl = fecha de cierre si la publica.
+const strip = x => String(x || "").replace(/<!\[CDATA\[|\]\]>/g, "").replace(/<svg[\s\S]*?<\/svg>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;|&#160;/g, " ").replace(/&amp;|&#0?38;/g, "&").replace(/&#8211;|&ndash;/g, "–").replace(/&#8217;|&#0?39;|&rsquo;/g, "'").replace(/&quot;|&#8220;|&#8221;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\s+/g, " ").trim();
+const DAY = 86400000;
+function when(t, now) {   // «Posted 6 days ago», «today», «yesterday», «Posted on December 6, 2026»
+  t = String(t || ""); let m;
+  if ((m = t.match(/(\d+)\s*(minute|min|hour|day|week|month)s?\s+ago/i))) { const u = m[2].toLowerCase(), k = +m[1]; return { d: now - k * (u[0] === "h" ? 3600000 : u === "day" ? DAY : u === "week" ? 7 * DAY : u === "month" ? 30 * DAY : 60000), ap: u === "week" || u === "month" ? 1 : 0 }; }
+  if (/\btoday\b/i.test(t)) return { d: now, ap: 0 };
+  if (/\byesterday\b/i.test(t)) return { d: now - DAY, ap: 0 };
+  if ((m = t.match(/(?:([A-Z][a-z]+ \d{1,2}, 20\d\d)|(\d{1,2} [A-Z][a-z]{2,8} 20\d\d))/))) { const d = Date.parse((m[1] || m[2]) + " UTC"); if (!isNaN(d)) return { d, ap: 0 }; }
+  return { d: 0, ap: 0 };
+}
+const attr = (x, k) => { const m = x.match(new RegExp(k + '="([^"]*)"', "i")); return m ? strip(m[1]) : ""; };
+const cls = (x, k) => { const m = x.match(new RegExp('class="[^"]*\\b' + k + '\\b[^"]*"[^>]*>([\\s\\S]*?)</(?:div|span|p|h2|h3)>', "i")); return m ? strip(m[1]) : ""; };
+const parseBPJ = (x, now) => [...x.matchAll(/<a href="(\/jobs\/\d+\/[^"]+)"([^>]*)>([\s\S]*?)<\/a>/g)].map(m => {
+  const w = when(strip(m[3]), now), role = attr(m[2], "data-role");
+  return { t: cls(m[3], "jtitle") || attr(m[2], "data-title"), co: cls(m[3], "jairline") || attr(m[2], "data-airline"), loc: (strip((m[3].match(/class="jmeta-item">([\s\S]*?)<\/span>\s*<span class="jmeta-item"/) || [])[1]) || attr(m[2], "data-loc")).slice(0, 90), u: "https://bestpilotjobs.com" + m[1], ...w, lic: attr(m[2], "data-licence"), ntr: attr(m[2], "data-typed") === "0" ? 1 : 0, role, eu: /europe/i.test(attr(m[2], "data-region")) ? 1 : 0 };
+});
+const parseFG = (x, now) => x.split(/<article class="public-listing-card/).slice(1).map(b => {
+  const h = b.match(/<h2>\s*<a href="([^"]+)">([\s\S]*?)<\/a>/), all = strip(b), me = strip((b.match(/public-listing-card__meta">([\s\S]*?)<\/p>/) || [])[1]).split("·").map(z => z.trim());
+  const w = when((all.match(/Posted[^.]*?(?:ago|today|yesterday)/i) || [""])[0], now), c = when((all.match(/Closes?\s+(\d{1,2} [A-Z][a-z]+ 20\d\d)/) || [])[1], now);
+  return h ? { t: strip(h[2]), co: strip((b.match(/data-job-client[^>]*>([\s\S]*?)<\/span>/) || [])[1]) || me[0].replace(/^via /, ""), loc: me[1] || "", u: h[1].startsWith("http") ? h[1] : "https://jobs.flightglobal.com" + h[1], ...w, cl: c.d || 0 } : null;
+}).filter(Boolean);
+const parseRSS = (x, now, f) => [...x.matchAll(/<item[\s>][\s\S]*?<\/item>/gi)].map(m => {
+  const b = m[0], g = k => strip((b.match(new RegExp("<" + k + "[^>]*>([\\s\\S]*?)</" + k + ">", "i")) || [])[1]), d = Date.parse(g("pubDate"));
+  return { t: g("title"), co: g("job_listing:company") || f.co || "", loc: g("job_listing:location"), u: g("link"), d: isNaN(d) ? 0 : d, ap: 0, ty: g("job_listing:job_type") };
+});
+const OFFERS = [   // orden = prioridad si la misma oferta sale en dos sitios
+  { src: "FlightDeckFriend", url: "https://www.flightdeckfriend.com/?feed=job_feed&posts_per_page=60", p: parseRSS },
+  { src: "BestPilotJobs", url: "https://bestpilotjobs.com/jobs/spain", p: parseBPJ },
+  { src: "BestPilotJobs", url: "https://bestpilotjobs.com/jobs/first-officer/europe", p: parseBPJ },
+  { src: "BestPilotJobs", url: "https://bestpilotjobs.com/jobs/europe", p: parseBPJ },
+  { src: "FlightGlobal Jobs", url: "https://jobs.flightglobal.com/sectors/first-officer/europe", p: parseFG },
+  { src: "FlightGlobal Jobs", url: "https://jobs.flightglobal.com/sectors/first-officer", p: parseFG },
+  { src: "FlightGlobal Jobs", url: "https://jobs.flightglobal.com/sectors/flight-instructor", p: parseFG },
+  { src: "Wizz Air (web oficial)", co: "Wizz Air", url: "https://careers.wizzair.com/services/rss/job/?locale=en_GB&keywords=(pilot)", p: parseRSS }
+];
+const EUR = /\b(europe\w*|easa|spain|madrid|barcelona|mallorca|palma|m[aá]laga|sevilla|valencia|alicante|canar\w*|uk|united kingdom|england|scotland|wales|london|ireland|dublin|france|paris|germany|munich|m[uü]nchen|frankfurt|berlin|italy|milan|rome|turin|portugal|lisbon|netherlands|amsterdam|belgium|brussels|luxembourg|switzerland|zurich|geneva|bern|austria|vienna|poland|warsaw|czech\w*|prague|slovak\w*|hungary|budapest|romania|bulgaria|sofia|greece|athens|cyprus|malta|croatia|serbia|slovenia|albania|bosnia|macedonia|moldova|denmark|copenhagen|sweden|stockholm|norway|oslo|finland|helsinki|iceland|estonia|latvia|riga|lithuania|vilnius)\b/i;
+const NTR = /\b(non[- ]?type[- ]?rated|non[- ]?rated|not rated|NTR|low[- ]?hours?|newly qualified|frozen ATPL|fATPL|no experience|non[- ]?experienced|cadets?|ab[- ]?initio|MPL|second officers?|junior first officers?)\b/i;
+async function readOffers(f, now) {
+  try {
+    const r = await fetch(f.url, { headers: { "user-agent": "Mozilla/5.0 (compatible; studybeforeflight-radar/2.0; +https://studybeforeflight.app)", accept: "text/html,application/rss+xml,application/xml;q=0.9,*/*;q=0.8" }, cf: { cacheTtl: 3600, cacheEverything: true }, signal: AbortSignal.timeout(9000) });
+    if (!r.ok) { f.st = "HTTP " + r.status; return []; }
+    const x = await r.text(), l = f.p(x, now, f).filter(o => o.t && /^https:\/\//.test(o.u)); f.st = l.length ? "" : "0 leídas de " + x.length + " B: " + strip(x).slice(0, 160);
+    return l.map(o => ({ ...o, s: f.src }));
+  } catch (e) { f.st = e && e.name === "TimeoutError" ? "sin respuesta en 9 s" : "error " + String(e).slice(0, 80); return []; }
+}
+async function offers(now) {
+  const per = await Promise.all(OFFERS.map(f => readOffers(f, now))), seen = new Set(), res = [];
+  for (const o of per.flat()) {
+    const all = o.t + " " + o.co + " " + o.loc + " " + (o.lic || "") + " " + (o.ty || "");
+    if (EMP_OUT_C.test(o.t) || (EMP_OUT_I.test(o.t) && !CAD.test(o.t))) continue;
+    if (!/\b(pilots?|captains?|first officers?|second officers?|co-?pilots?|instructors?|examiners?|cadets?|commanders?|F\/?O|TRI|TRE|SFI|FI)\b/i.test(o.t + " " + (o.role || "") + " " + (o.ty || ""))) continue;   // solo puestos de vuelo
+    if (/helicopter|\bdrone|\bUAV\b|\bRPAS\b/i.test(all)) continue;
+    if (!o.d || now - o.d > 75 * DAY || (o.cl && o.cl + DAY < now)) continue;   // sin fecha, antigua o ya cerrada: fuera
+    const k = (o.co + "|" + o.t).toLowerCase().replace(/[^a-z0-9|]+/g, " ").trim(); if (seen.has(o.u) || seen.has(k)) continue; seen.add(o.u); seen.add(k);
+    const es = REG_ES.test(o.loc + " " + o.t) || /\bspain\b/i.test(o.loc), r = es ? "ES" : o.eu || EUR.test(o.loc + " " + o.t) ? "EU" : "INT";
+    res.push({ t: o.t.slice(0, 160), co: o.co.slice(0, 80), loc: o.loc, u: o.u, s: o.s, d: Math.round(o.d), ...(o.ap ? { ap: 1 } : {}), ...(o.cl ? { cl: o.cl } : {}), r, ...(o.ntr || NTR.test(all) ? { lh: 1 } : {}), ...(CAD.test(all) ? { cd: 1 } : {}), cap: /\b(captains?|commanders?)\b/i.test(o.t) && !/first officer|second officer/i.test(o.t) ? 1 : 0 });
+  }
+  // BestPilotJobs da el día exacto en la ficha: se comprueba en las europeas que más interesan (máx. 12 lecturas)
+  const chk = res.filter(o => o.s === "BestPilotJobs" && o.r !== "INT" && !o.cap).sort((a, b) => b.d - a.d).slice(0, 12);
+  await Promise.all(chk.map(async o => { try { const r = await fetch(o.u, { headers: { "user-agent": "Mozilla/5.0 (compatible; studybeforeflight-radar/2.0)" }, cf: { cacheTtl: 86400, cacheEverything: true }, signal: AbortSignal.timeout(5000) }); if (!r.ok) return; const m = (await r.text()).match(/article:published_time"\s+content="([^"]+)"|"datePosted":\s*"([^"]+)"/); const d = m && Date.parse(m[1] || m[2]); if (d && d <= now + DAY) { o.d = d; delete o.ap; } } catch (e) {} }));
+  res.sort((a, b) => b.d - a.d);
+  const eu = res.filter(o => o.r !== "INT").slice(0, 80), wd = res.filter(o => o.r === "INT").slice(0, 30), out = eu.concat(wd).sort((a, b) => b.d - a.d);
+  out.feeds = OFFERS.map((f, i) => f.src + " · " + f.url + " → " + per[i].length + (f.st ? " [" + f.st + "]" : ""));
+  return out;
 }
 async function news() {
   // Nota 24/11/26: Google News responde 429/503 a la IP del worker aunque se escalonen las consultas (probado a 600 ms: no mejora y añade 17 s). /api/news?debug=1 muestra el estado HTTP de cada feed.
@@ -236,10 +277,18 @@ export default {
       const o = await memo("nt:" + icao, 600000, async () => { const l = await notams(icao); return { ok: !!l, n: l || [], at: Date.now(), src: "FAA NOTAM Search", why: l ? undefined : NT_WHY }; });
       return J(o, o.ok, 300);
     }
-    if (u.pathname === "/api/news") {
-      const o = await memo("news9", 21600000, async () => { const n = await news(); return { ok: n.length > 0, n, at: Date.now(), feeds: n.feeds, j: JOBS, w: WATCH }; });
-      if (u.searchParams.get("debug")) return J({ build: "radar-2026-11-24e", feeds: o.feeds, ok: o.ok, count: (o.n || []).length, at: o.at }, true, 0);
-      return J(o, o.ok, 900);
+    if (u.pathname === "/api/news") {   // caché: 2 h en memoria y en la Cache API del centro de datos (antes, 6 h)
+      const TTL = 2 * 3600000, key = new Request("https://studybeforeflight.app/api/news?c=radar10"), dbg = u.searchParams.get("debug");
+      const o = await memo("radar10", TTL, async () => {
+        const hit = dbg ? null : await caches.default.match(key).catch(() => null);
+        if (hit) { const c = await hit.json(); if (Date.now() - c.at < TTL) return c; }
+        const now = Date.now(), [n, j] = await Promise.all([news(), offers(now)]);
+        const v = { ok: n.length > 0 || j.length > 0, n, j, w: WATCH, at: now, feeds: j.feeds.concat(n.feeds) };
+        if (v.ok) ctx.waitUntil(caches.default.put(key, new Response(JSON.stringify(v), { headers: { "content-type": "application/json", "cache-control": "public, max-age=7200" } })).catch(() => {}));
+        return v;
+      });
+      if (dbg) return J({ build: "radar-2026-12-24", feeds: o.feeds, ok: o.ok, ofertas: (o.j || []).length, titulares: (o.n || []).length, at: o.at, min: Math.round((Date.now() - o.at) / 60000), j: (o.j || []).slice(0, 12) }, true, 0);
+      return J({ ok: o.ok, n: o.n, j: o.j, w: o.w, at: o.at }, o.ok, 600);
     }
     if (u.pathname !== "/api/wx") return env.ASSETS.fetch(req);
     const wx = AERO[q] || CAND[q] ? q : "LECU";   // METAR/TAF: también los aeropuertos con parte propio (LEMD, LEBL…), sin desviarlos a otra estación
