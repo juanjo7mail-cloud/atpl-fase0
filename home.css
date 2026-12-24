@@ -114,3 +114,5 @@ html.p13 #grid.plates{gap:18px}
  .pgr .pt{font-size:12px;flex-wrap:wrap;gap:2px 6px}
 }
 @media (min-width:700px){html.p13 #grid .plate h3{min-height:2.3em}}
+/* ancho de la portada en ATPL: las tarjetas aprovechan el lateral en ordenador y iPad horizontal */
+@media (min-width:1200px){html.p13 .dash,html.p13 .hero-in,html.p13 .top .row1,html.p13 .tabbar{max-width:1360px}}

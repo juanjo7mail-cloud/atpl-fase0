@@ -1334,6 +1334,8 @@ init(el){
   window.addEventListener("f0-lang",()=>{ if(el.isConnected) render(); });
 }};
 
+/* escena WebGL (r3d7.js): solo en ATPL; en la Fase Inicial o sin WebGL se ve el SVG de siempre */
+const HD3=(svg,hd,st,ex)=>{ if(!svg||!document.documentElement.classList.contains("p13")||svg.closest('[data-ph="init"]')) return; if(svg._k3){ svg._k3.kick(); return; } svg._k3={kick(){}}; (window.F0HDQ=window.F0HDQ||[]).push({c:svg,o:{hd,st,ex},S:svg._k3}); };
 V.taclr={t:"2D · Altimetría: altitud verdadera y margen sobre el obstáculo",
 init(el){
   el.setAttribute("data-noi18n","");   // la lámina se pinta ella misma en ES o EN
@@ -1379,7 +1381,7 @@ init(el){
     const ym=(gP+yT)/2+4, yc=Math.abs(ym-yT)<22?yT+32:ym;
     h+=`<text x="${XP-12}" y="${yc}" text-anchor="end" font-size="11" font-weight="700" fill="${cc}">${k.clr<0?L("¡IMPACTO!","IMPACT!"):(L("Margen","Clearance")+" "+N(k.clr))}</text>`;
     h+=`<text x="${XP}" y="${Math.min(282,gP+22)}" font-size="10" text-anchor="middle" fill="#dfe8f1">${N(st.obs)} ft</text>`;
-    svg.innerHTML=h;
+    svg.innerHTML=h; HD3(svg,"taclr",()=>({sub:st.sub,qnh:st.qnh,elev:st.elev,ind:st.ind,dev:st.dev,obs:st.obs,trap:st.trap?1:0}),{calc});
     // paso a paso
     const dir=k.be>0?L("vas más bajo","you are lower"):k.be<0?L("vas más alto","you are higher"):L("sin error","no error");
     const tdir=k.te<0?L("con frío, hacia abajo","cold, downwards"):k.te>0?L("con calor, hacia arriba","warm, upwards"):L("sin error","no error");
@@ -1471,7 +1473,7 @@ init(el){
     h+=`<text x="${PX+PW/2}" y="${PY0+24}" font-size="8.5" text-anchor="middle" fill="#9fb3c8">${L("→ más caliente","→ warmer")}</text>`;
     // clasificación
     h+=`<rect x="8" y="${G+28}" width="${Math.min(292,18+c[1].length*7.6)}" height="24" rx="5" fill="${c[2]}"/><text x="16" y="${G+45}" font-size="12.5" font-weight="800" fill="#12202f">${c[1]}</text>`;
-    svg.innerHTML=h;
+    svg.innerHTML=h; HD3(svg,"stab",()=>({elr:st.elr,ts:st.ts,hk:st.hk,par:st.par,salr:st.salr}),{cls});
     const verb=(tp)=>{ const d=tp-te; return Math.abs(d)<.05?L("igual que el entorno: neutra","same as the environment: neutral"):d>0?`<span class="ok">${D(d)} °C ${L("más caliente","warmer")}</span> → ${L("menos densa, <b>sigue subiendo</b> y forma nube","less dense, <b>keeps rising</b> and forms cloud")}`:`<span class="bad">${D(-d)} °C ${L("más fría","colder")}</span> → ${L("más densa, <b>vuelve a bajar</b> y disipa la nube","denser, <b>sinks back</b> and dissipates cloud")}`; };
     let o=`${L("Entorno en la cima","Environment at the summit")}: ${D(st.ts)} − ${D(st.elr)} × ${hk} = <b>${T(te)}</b><br>`;
     if(st.par!=="sat") o+=`${L("Parcela seca (DALR 3)","Dry parcel (DALR 3)")}: ${D(st.ts)} − 3 × ${hk} = <b>${T(td)}</b> · ${verb(td)}<br>`;
@@ -1571,7 +1573,7 @@ init(el){
     h+=chip(L("TURBULENCIA: el trigger más local","TURBULENCE: the most local trigger"),"#9fb3c8");
     return [h,L("El viento fuerte sobre terreno rugoso o a sotavento de una montaña forma remolinos que levantan el aire de las capas bajas. Es el trigger más <b>local</b>. Si ese aire es <b>inestable</b>, sigue subiendo; si es <b>estable</b>, vuelve a bajar.","Strong wind over rough ground or in the lee of a mountain forms eddies that lift the low-level air. It is the most <b>local</b> trigger. If that air is <b>unstable</b>, it keeps rising; if it is <b>stable</b>, it sinks back.")]; }
   function draw(){ const svg=u.q("svg"); const r=({oro,ter,fro,con,tur})[st.k]();
-    svg.innerHTML=`<rect width="420" height="310" fill="#12202f"/>`+r[0]; u.out.innerHTML=r[1]; }
+    svg.innerHTML=`<rect width="420" height="310" fill="#12202f"/>`+r[0]; u.out.innerHTML=r[1]; HD3(svg,"trig",()=>({k:st.k,h:st.h,hum:st.hum,ter:st.ter,fro:st.fro,tur:st.tur}),{}); }
   function render(){
     const tabs=B("data-t","oro",L("1 · Orográfico","1 · Orographic"),st.k==="oro")+B("data-t","ter",L("2 · Térmico","2 · Thermal"),st.k==="ter")+B("data-t","fro",L("3 · Frontal","3 · Frontal"),st.k==="fro")+B("data-t","con",L("4 · Convergencia","4 · Convergence"),st.k==="con")+B("data-t","tur",L("5 · Turbulencia","5 · Turbulence"),st.k==="tur");
     let ex="";
@@ -1642,7 +1644,7 @@ init(el){
     if(st.k==="tur") h+=`<path d="M${X(15)} ${Y(0)}L${X(10.5)} ${Y(3000)}L${X(6)} ${Y(6000)}" stroke="#9fb3c8" stroke-dasharray="3 3" fill="none"/>`;
     h+=`<path d="${pt.map((p,i)=>(i?"L":"M")+X(p[0]).toFixed(1)+" "+Y(p[1]).toFixed(1)).join("")}" stroke="#ff8a80" stroke-width="2.6" fill="none" stroke-linejoin="round"/>`;
     if(inv){ h+=`<text x="410" y="${Y(inv[1])-4}" font-size="11" font-weight="700" text-anchor="end" fill="#ffc94d">${L("INVERSIÓN","INVERSION")}</text>`; }
-    svg.innerHTML=h;
+    svg.innerHTML=h; HD3(svg,"inver",()=>({k:st.k,mix:st.mix}),{prof});
     const TX={
       fro:L("<b>Frontal</b>: el aire cálido queda <b>encima</b> de la cuña fría. En el perfil, la temperatura salta hacia arriba al cruzar la superficie frontal. Las <b>nubes están por encima</b> de la inversión, en el aire cálido que sube por el frente.","<b>Frontal</b>: the warm air lies <b>above</b> the cold wedge. In the profile, the temperature jumps upwards when crossing the frontal surface. The <b>clouds are above</b> the inversion, in the warm air rising up the front."),
       sfc:L("<b>De superficie (radiación)</b>: noche despejada y viento flojo. El suelo pierde onda larga, enfría el aire pegado a él y la temperatura sube en los primeros cientos de pies. En invierno da <b>niebla de radiación</b>; se rompe cuando el sol calienta el suelo.","<b>Surface (radiation)</b>: clear night and light wind. The ground loses long-wave radiation, cools the air in contact with it and the temperature rises over the first few hundred feet. In winter it gives <b>radiation fog</b>; it breaks when the sun warms the ground."),
@@ -1708,7 +1710,7 @@ init(el){
       h+=lbl(210,292,(hs?L("HS: ","SH: "):L("HN: ","NH: "))+(ccw?L("gira en sentido ANTIHORARIO","turns ANTICLOCKWISE"):L("gira en sentido HORARIO","turns CLOCKWISE")),"#e9f0f7");
     }
     h+=`<rect x="300" y="8" width="112" height="${c.low?40:26}" rx="5" fill="${c.low?"#ffc94d":"#1d3247"}"/><text x="356" y="25" font-size="11.5" font-weight="800" text-anchor="middle" fill="${c.low?"#12202f":C.w}">${c.low?L("Coriolis ≈ 0","Coriolis ≈ 0"):"Vg ≈ "+Math.round(c.vg)+" kt"}</text>`+(c.low?`<text x="356" y="40" font-size="11" text-anchor="middle" fill="#12202f">${L("sin geostrófico","no geostrophic")}</text>`:"");
-    svg.innerHTML=h;
+    svg.innerHTML=h; HD3(svg,"geow",()=>({m:st.m,hs:st.hs?1:0,lat:st.lat,alt:st.alt}),{calc});
     let o=`${L("Latitud","Latitude")} ${st.lat}° (${L("sen","sin")} = ${D(c.s,2)}) · ${st.alt?("FL"+String(st.alt*10).padStart(3,"0")):L("nivel del mar","sea level")} (ρ/ρ₀ = ${D(c.sg,2)}). `;
     if(c.low) o+=L("<b>Por debajo de ≈ 15°</b> Coriolis es demasiado débil para equilibrar la PGF: no hay viento geostrófico. El aire no se ajusta a las isobaras (en la práctica, alisios del este); en remolinos pequeños el equilibrio es PGF = centrífuga: <b>ciclostrófico</b>.","<b>Below ≈ 15°</b> Coriolis is too weak to balance the PGF: there is no geostrophic wind. The air does not follow the isobars (in practice, easterly trade winds); in small vortices the balance is PGF = centrifugal: <b>cyclostrophic</b>.");
     else { o+=L(`Con el mismo gradiente que da 25 kt a 50° y nivel del mar: <b>Vg ≈ ${Math.round(c.vg)} kt</b> (Vg = PGF / 2Ωρ sen φ). `,`With the same gradient that gives 25 kt at 50° and sea level: <b>Vg ≈ ${Math.round(c.vg)} kt</b> (Vg = PGF / 2Ωρ sin φ). `);
@@ -1772,7 +1774,7 @@ init(el){
     const side=Math.abs(dr)<.5?L("sin deriva","no drift"):(dr>0?L("deriva DERECHA","RIGHT drift"):L("deriva IZQUIERDA","LEFT drift"));
     h+=`<rect x="8" y="8" width="160" height="40" rx="5" fill="#1d3247"/><text x="16" y="25" font-size="12" font-weight="800" fill="#ffc94d">${side}${Math.abs(dr)>=.5?" "+Math.round(Math.abs(dr))+"°":""}</text><text x="16" y="41" font-size="11" fill="#9fb3c8">${L("viento","wind")} ${d3(wFrom)}/${Math.round(ws)} kt</text>`;
     h+=`<text x="410" y="22" font-size="12" font-weight="700" text-anchor="end" fill="#e9f0f7">${hs?L("Hemisferio sur","Southern hemisphere"):L("Hemisferio norte","Northern hemisphere")}</text>`;
-    svg.innerHTML=h;
+    svg.innerHTML=h; HD3(svg,"bbd",()=>({c:st.c,hs:st.hs?1:0,lv:st.lv}),{});
     const comp=Math.abs(along)<1?"":along>0?L(` y <b>${Math.round(along)} kt de cola</b>`,` and <b>${Math.round(along)} kt tailwind</b>`):L(` y <b>${Math.round(-along)} kt de cara</b>`,` and <b>${Math.round(-along)} kt headwind</b>`);
     const rel=Math.abs(dr)<.5?L("de cola o de cara","from behind or ahead"):(dr>0?L("por la izquierda","from the left"):L("por la derecha","from the right"));
     const CASE={toL:L("Volando <b>hacia la baja</b>","Flying <b>towards the low</b>"),toH:L("Volando <b>de la baja hacia la alta</b>","Flying <b>from the low towards the high</b>"),lLeft:L("Volando <b>con la baja a la izquierda</b>","Flying <b>with the low on the left</b>"),lRight:L("Volando <b>con la baja a la derecha</b>","Flying <b>with the low on the right</b>")}[st.c];
@@ -1852,7 +1854,7 @@ init(el){
     h+=`<path d="M215 140V158" stroke="#ff8a80" stroke-width="2"/>`+tx(222,164,L("margen real","real clearance"),"#ff8a80",{s:11,a:"start"});
     h+=arr(8,G-24,46,G-24,"#9fb3c8")+tx(8,G-32,L("viento fuerte","strong wind"),"#9fb3c8",{s:11,a:"start"});
     return [h,L("Sobre la cresta el aire se estrecha y acelera (Venturi): su <b>presión estática baja</b>. El altímetro interpreta menos presión como más altura y <b>marca de más</b>: vas más bajo de lo que indica, justo sobre el terreno más alto. Añade margen y vigila la onda y el rotor a sotavento.","Over the crest the air is squeezed and accelerates (Venturi): its <b>static pressure falls</b>. The altimeter takes less pressure as more height and <b>over-reads</b>: you are lower than indicated, right over the highest terrain. Add margin and watch for the wave and rotor on the lee side.")]; }
-  function draw(){ const r=({jet,foehn,venturi})[st.k](); u.q("svg").innerHTML=`<rect width="420" height="300" fill="#12202f"/>`+r[0]; u.out.innerHTML=r[1]; }
+  function draw(){ const r=({jet,foehn,venturi})[st.k](); u.q("svg").innerHTML=`<rect width="420" height="300" fill="#12202f"/>`+r[0]; u.out.innerHTML=r[1]; HD3(u.q("svg"),"jetfx",()=>({k:st.k}),{}); }
   function render(){
     const ctl=B("data-t","jet",L("Corte del jet","Jet cross-section"),st.k==="jet")+B("data-t","foehn",L("Föhn / Chinook","Föhn / Chinook"),st.k==="foehn")+B("data-t","venturi",L("Venturi en la cresta","Venturi over the crest"),st.k==="venturi");
     u=shell(el,L("2D · Corte del jet stream, Föhn y efecto Venturi","2D · Jet stream cross-section, Föhn and Venturi effect"),

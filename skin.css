@@ -5,7 +5,7 @@ html.p13 body .wrap{border-radius:18px;background:#fff;box-shadow:0 1px 3px rgba
 html.p13 body .wrap::before{display:none}
 /* cabecera de asignatura: la pista del mirador, en franja */
 html.p13 body .wrap{--wp:24px;padding-left:var(--wp);padding-right:var(--wp)}@media (min-width:1401px){html.p13 body .wrap{--wp:54px}}@media (max-width:640px){html.p13 body .wrap{--wp:14px}}
-html.p13 body .wrap>header{margin:-22px calc(-1*var(--wp)) 0;padding:20px var(--wp) 22px;border-radius:18px 18px 0 0;color:#fff;background:linear-gradient(90deg,rgba(7,22,40,.96) 0%,rgba(7,22,40,.86) 42%,rgba(7,22,40,.30) 100%),url("s/img/hero-dawn-w.webp") 100% 52%/auto 330px no-repeat,#0B2239}
+html.p13 body .wrap>header{margin:-22px calc(-1*var(--wp)) 0;padding:20px var(--wp) 22px;border-radius:18px 18px 0 0;color:#fff;background:linear-gradient(90deg,rgba(7,22,40,.96) 0%,rgba(7,22,40,.86) 42%,rgba(7,22,40,.12) 100%),linear-gradient(90deg,#0B2239 0,#0B2239 calc(100% - 806px),rgba(11,34,57,0) calc(100% - 430px)),url("s/img/hero-dawn-w.webp?v=2") 100% 52%/auto 330px no-repeat,#0B2239}
 html.p13 body .wrap>header::before{color:#C4D5E4;border-bottom-color:rgba(255,255,255,.22);font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;font-size:12.5px;letter-spacing:.16em}
 html.p13 body .wrap>header h1{color:#fff;letter-spacing:0;text-transform:none;font-size:clamp(30px,4.8vw,46px);margin:12px 0 6px}
 html.p13 body .wrap>header .code{color:#fff!important;border:0;border-radius:8px;padding:7px 11px 6px;font-size:18px;background:linear-gradient(180deg,color-mix(in srgb,var(--magenta,#0E7C86) 86%,#fff),color-mix(in srgb,var(--magenta,#0E7C86) 88%,#000));box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 3px 8px -2px rgba(0,0,0,.5)}
@@ -182,3 +182,20 @@ html.p13 body .wrap .body .trk{--bx-c:#6B4FC0;--bx-l:#D9D1F0;--bx-b:#F7F5FD;--bx
 html.p13 [data-mg]{display:none!important}
 
 html:not([lang="en"]) .loRef .en,html[lang="en"] .loRef .es{display:none}
+/* == ancho inteligente (24-dic-2026). Solo ATPL, iPad horizontal y ordenador: se lee a 820 px y se mira a 1360 px == */
+@media (min-width:1000px){
+html.p13 body .wrap{--read:820px;--wide:1360px;--wp:clamp(20px,2.6vw,40px);max-width:min(1440px,calc(100vw - 28px))}
+html.p13 body .wrap details.lo>.body{padding-left:clamp(14px,1.4vw,24px);padding-right:clamp(14px,1.4vw,24px)}
+html.p13 body .wrap details.lo>.body>*:not(.atplx),html.p13 body .wrap details.lo .atplx>*:not(.atplx){width:100%;max-width:var(--read);margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}
+html.p13 body .wrap details.lo>.body>:is(ul,ol),html.p13 body .wrap details.lo .atplx>:is(ul,ol){padding-left:1.5em}
+html.p13 body .wrap details.lo>.body>:is(.scroll,.tablewrap),html.p13 body .wrap details.lo .atplx>:is(.scroll,.tablewrap){max-width:1040px}
+html.p13 body .wrap details.lo>.body>:is(.f0r3,.f0nv,.f0lam,.f0viz,.f0lab,.vis,.hdCards,.photos,.svgbox.sim),html.p13 body .wrap details.lo .atplx>:is(.f0r3,.f0nv,.f0lam,.f0viz,.f0lab,.vis,.hdCards,.photos,.svgbox.sim),html.p13 body .wrap details.lo>:is(.f0viz,.f0lab){max-width:var(--wide)}
+html.p13 body .wrap details.lo>:is(.f0viz,.f0lab){margin-left:auto;margin-right:auto;width:calc(100% - 32px)}
+html.p13 body .wrap .body p,html.p13 body .wrap .body li{max-width:none}
+html.p13 body .wrap .body :is(.f0r3,.f0nv,.f0lam,.f0viz,.f0lab) :is(.no,.out,.dx,.cap){padding-left:max(22px,calc(50% - 480px))!important;padding-right:max(22px,calc(50% - 480px))!important}
+html.p13 .f0nv svg.ns{max-height:min(74vh,700px)}
+html.p13 body #test{max-width:1000px;margin-left:auto;margin-right:auto}
+html.p13 body #notes>p,html.p13 body #notes>ul{max-width:var(--read)}
+}
+
+html:not([lang="en"]) .bl2>.en,html[lang="en"] .bl2>.es{display:none}

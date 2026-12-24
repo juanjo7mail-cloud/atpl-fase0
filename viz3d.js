@@ -42,7 +42,7 @@ function tag(x,px,py,t,o){ o=o||{}; const d=o.dp||1, fs=(o.fs||12)*d; x.font=`${
 function orbit(c,o){
   const S={yaw:o.yaw||0,pit:o.pit||0,tY:o.yaw||0,tP:o.pit||0,dp:1,W:0,H:0,vis:true,raf:0,anim:false,last:0,pmin:o.pmin==null?-15:o.pmin,pmax:o.pmax==null?89:o.pmax,x:c.getContext("2d")};
   const size=()=>{ S.dp=Math.min(2,window.devicePixelRatio||1); const cw=c.clientWidth||320, ar=typeof o.ar==='function'?o.ar(cw):(o.ar||.62), ch=Math.round(cl(cw*ar,o.hmin||260,o.hmax||460)); if(c.width!==Math.round(cw*S.dp)||c.height!==Math.round(ch*S.dp)){ c.width=Math.round(cw*S.dp); c.height=Math.round(ch*S.dp); c.style.height=ch+"px"; } S.W=c.width; S.H=c.height; };
-  const frame=now=>{ S.raf=0; if(!c.isConnected) return; size(); const dt=Math.min(.05,((now||0)-S.last)/1000||.016); S.last=now||0; let mv=false;
+  const frame=now=>{ S.raf=0; if(!c.isConnected||S.off) return; size(); const dt=Math.min(.05,((now||0)-S.last)/1000||.016); S.last=now||0; let mv=false;
     let dy=((S.tY-S.yaw+540)%360)-180; if(Math.abs(dy)>.05){ S.yaw+=dy*Math.min(1,dt*6); mv=true; } else S.yaw=S.tY;
     const dpi=S.tP-S.pit; if(Math.abs(dpi)>.05){ S.pit+=dpi*Math.min(1,dt*6); mv=true; } else S.pit=S.tP;
     try{ if(o.draw(S,dt,(now||0)/1000)) mv=true; }catch(e){ try{ console.error("F0Viz3D",e); }catch(_){} return; }
@@ -61,6 +61,7 @@ function orbit(c,o){
   document.addEventListener("visibilitychange",()=>{ if(!document.hidden) S.kick(); });
   window.addEventListener("resize",()=>S.kick());
   S.go=(y,p)=>{ S.tY=y; S.tP=cl(p,S.pmin,S.pmax); S.kick(); };
+  if(o.hd&&document.documentElement.classList.contains("p13")&&!c.closest('[data-ph="init"]')) (window.F0HDQ=window.F0HDQ||[]).push({c,o,S});   // escena WebGL (r3d5.js)
   return S;
 }
 /* modo «Ponme a prueba»: preguntas con 3–4 opciones, explicación y marcador */
@@ -433,20 +434,21 @@ const E={front:"<b>De frente</b> (ves roja y verde a la vez): <b>los dos</b> alt
  left:"<b>Convergente por tu izquierda</b>: ves su luz <b>verde</b>. Él te tiene a su derecha, así que cede él: tú <b>mantienes rumbo y velocidad</b>, pero sin dejar de vigilarlo por si no te ha visto.",
  over:"Ves solo su luz <b>blanca de cola</b> (dentro de sus 140° traseros): <b>lo estás alcanzando</b>. El que alcanza cede: se aparta virando a la <b>derecha</b>, también si asciende o desciende.",
  gl:"Aunque venga por tu izquierda, un <b>avión de motor cede el paso a planeadores</b>, globos y dirigibles (y a quien remolca). Manda la categoría antes que el lado.",
+ ai:"Un <b>dirigible</b> tiene preferencia sobre los aviones de motor: <b>cedes tú</b>, venga por el lado que venga. El dirigible, a su vez, cede a planeadores y globos.",
  ba:"Un <b>globo</b> casi no puede maniobrar: todos le ceden el paso. El avión de motor cede a dirigibles, planeadores y globos."};
 /* br = marcación relativa en la que lo ves (− izquierda); az = desde qué lado de su morro le miras (+ su derecha) */
-const SC=[{k:"front",br:2,az:0,m:"a",a:2,n:1},{k:"front",br:-3,az:2,m:"a",a:2,n:0},{k:"right",br:55,az:-75,m:"a",a:1,n:1},{k:"right",br:40,az:-60,m:"a",a:1,n:0},{k:"left",br:-55,az:75,m:"a",a:0,n:1},{k:"left",br:-45,az:62,m:"a",a:0,n:0},
+const SC0=[{k:"front",br:2,az:0,m:"a",a:2,n:1},{k:"front",br:-3,az:2,m:"a",a:2,n:0},{k:"right",br:55,az:-75,m:"a",a:1,n:1},{k:"right",br:40,az:-60,m:"a",a:1,n:0},{k:"left",br:-55,az:75,m:"a",a:0,n:1},{k:"left",br:-45,az:62,m:"a",a:0,n:0},
   {k:"over",br:6,az:178,m:"a",a:3,n:1},{k:"over",br:-5,az:182,m:"a",a:3,n:0},{k:"gl",br:-50,az:70,m:"g",a:1,n:0},{k:"gl",br:-35,az:55,m:"g",a:1,n:0},{k:"ba",br:-40,az:60,m:"b",a:1,n:0}];
 return {t:"3D · Derecho de paso (SERA.3210): lo que ves desde la cabina y qué haces",
 cap:"Tú vuelas un avión de motor y el otro va a tu misma altura y acercándose. De noche solo ves sus luces: roja a la izquierda y verde a la derecha (110° cada una desde el morro) y blanca de cola (140°). Quien tiene preferencia mantiene rumbo y velocidad; quien cede no pasa por encima, por debajo ni por delante salvo con buena separación.",
 init(el){
   const ctl=row("",`<button type="button" data-nx>Otro escenario →</button><label class="v3k"><input type="checkbox" data-nt> Solo de noche</label>`)+`<div class="v3r v3q" data-qz hidden></div>`;
-  const u=shell(el,this.t,"Vista desde la cabina con otra aeronave en conflicto",ctl,this.cap);
+  const u=shell(el,this.t,"Vista desde la cabina con otra aeronave en conflicto",ctl,this.cap), SC=SC0.concat(document.documentElement.classList.contains("p13")&&!el.closest('[data-ph="init"]')?[{k:"ai",br:-42,az:62,m:"d",a:1,n:0},{k:"ai",br:34,az:-58,m:"d",a:1,n:0}]:[]);
   u.c.style.cursor="default";
-  let sc=SC[0], night=0, ph=0, envD=null, envN=null, onlyN=false;
+  let cnt=0, sc=SC[0], night=0, ph=0, envD=null, envN=null, onlyN=false;
   const need=()=>window.F0Real&&window.F0Real.plane3D?Promise.resolve():new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src=(window.F0VIZ_BASE||"../")+"real.js"; s.onload=()=>window.F0Real&&window.F0Real.plane3D?ok():ko(new Error("real.js")); s.onerror=ko; document.head.appendChild(s); });
   const bank=SC.map(c=>({c,q:"",o:OP,a:c.a,e:E[c.k]}));
-  const S=orbit(u.c,{yaw:0,pit:0,ar:.5,hmin:260,hmax:400,ky:0,draw});
+  const S=orbit(u.c,{yaw:0,pit:0,ar:.5,hmin:260,hmax:400,ky:0,draw,hd:"row",st:()=>({br:sc.br,az:sc.az,m:sc.m,n:night?1:0,c:cnt})});
   S.anim=true;
   function draw(S,dt,t){ const x=S.x, W=S.W, H=S.H, d=S.dp; if(!envD) return false; const env=night?envN:envD;
     ph=(ph+dt/7)%1; const near=sst(0,1,ph);
@@ -468,7 +470,7 @@ init(el){
     for(const [cx,r] of [[W*.32,H*.07],[W*.44,H*.07],[W*.56,H*.07],[W*.68,H*.07]]){ x.fillStyle="#0a0e13"; x.beginPath(); x.arc(cx,H*.92,r,0,7); x.fill(); x.strokeStyle=night?"rgba(255,120,60,.35)":"#4a5563"; x.lineWidth=1.5*d; x.stroke(); }
     tag(x,W/2,H*.05,night?"DE NOCHE · misma altura · acercándose":"DE DÍA · misma altura · acercándose",{dp:d,fs:11,al:"c",c:"#ffd24d"});
     return true; }
-  const Q=quiz(u,bank,c=>{ sc=c.c; night=c.c.n?(onlyN?1:Math.random()<.5?1:0):0; if(onlyN&&!c.c.n) night=0; ph=0; c.q=`${night?"De noche":"De día"} ves esto ${Math.abs(sc.br)<10?"delante de ti":sc.br>0?"a tu derecha":"a tu izquierda"}. ¿Qué manda el reglamento?`; S.kick(); });
+  const Q=quiz(u,bank,c=>{ cnt++; sc=c.c; night=c.c.n?(onlyN?1:Math.random()<.5?1:0):0; if(onlyN&&!c.c.n) night=0; ph=0; c.q=`${night?"De noche":"De día"} ves esto ${Math.abs(sc.br)<10?"delante de ti":sc.br>0?"a tu derecha":"a tu izquierda"}. ¿Qué manda el reglamento?`; S.kick(); });
   u.q("[data-nx]").addEventListener("click",()=>Q.start());
   u.q("[data-nt]").addEventListener("change",e=>{ onlyN=e.target.checked; bank.length=0; SC.filter(c=>!onlyN||c.n).forEach(c=>bank.push({c,q:"",o:OP,a:c.a,e:E[c.k]})); Q.start(); });
   u.out.textContent="Cargando el modelo 3D…";
@@ -1301,7 +1303,7 @@ init(el){
   const u=shell(el,this.t,"Aeródromo en 3D con la torre, la pistola de señales, un avión en vuelo y otro en tierra, y el área de señales",ctl,this.cap);
   let tg="a", lk="gs", gk="x2", qm=false, fl=0;
   const EV=3, TW=[60,0,-210], SA=[-200,0,-210], AIR=[-860,70,0], GND=[-640,0,-70];
-  const S=orbit(u.c,{yaw:-38,pit:24,ar:.62,hmin:300,hmax:480,pmin:4,pmax:89,draw}); S.anim=true;
+  const S=orbit(u.c,{yaw:-38,pit:24,ar:.62,hmin:300,hmax:480,pmin:4,pmax:89,draw,hd:"sig",st:()=>{ const l=LS.find(q=>q.k===lk)||{}; return {tg,lk,gk,col:l.c||"",fl:l.fl||0}; }}); S.anim=true;
   function draw(S,dt,t){ const x=S.x, W=S.W, H=S.H, d=S.dp, span=1150, k=Math.min(W,H*1.6)/span*1.2;
     S.cam(k,W*.5,H*.56,[-380,30,-110],span*6); const P0=S.P, P=p=>P0([p[0],p[1]*EV,p[2]]);
     x.setTransform(1,0,0,1,0,0); const sk=x.createLinearGradient(0,0,0,H); sk.addColorStop(0,"#5f8fc2"); sk.addColorStop(1,"#cfdde8"); x.fillStyle=sk; x.fillRect(0,0,W,H);
@@ -1379,7 +1381,7 @@ init(el){
   const u=shell(el,this.t,"Escena 3D con una ciudad, campo abierto, un avión y el circuito del aeródromo",ctl,this.cap);
   let mode="alt", rule="v", ax=-1500, hh=900, rh=0, leg=-1, qm=false, ph=0;
   const EV=3, ALT=1000*FT, RWY=[1500,0,-200];   // umbral de la pista 09 del aeródromo del circuito
-  const S=orbit(u.c,{yaw:-30,pit:26,ar:.6,hmin:300,hmax:480,pmin:4,pmax:89,draw}); S.anim=true;
+  const S=orbit(u.c,{yaw:-30,pit:26,ar:.6,hmin:300,hmax:480,pmin:4,pmax:89,draw,hd:"minh",ex:{OBS,TOWN,RWY,ALT,LEG,req:()=>req()},st:()=>({mode:(mode==="circ"||(mode==="quiz"&&qs&&qs.m==="circ"))?"circ":"alt",rule,ax,hh,rh,leg})}); S.anim=true;
   const req=()=>{ if(rule==="i"){ const o=OBS.filter(b=>Math.hypot(b.x-ax,b.z)<=8000).reduce((m,b)=>Math.max(m,b.h),0); return {need:o/FT+1000,why:"1 000 ft sobre el obstáculo más alto en 8 km",r:8000,o}; }
     const town=ax>=TOWN[0]&&ax<=TOWN[1];
     if(town){ const o=OBS.filter(b=>Math.hypot(b.x-ax,b.z)<=600).reduce((m,b)=>Math.max(m,b.h),0); return {need:o/FT+1000,why:"zona poblada: 1 000 ft sobre el obstáculo más alto en 600 m",r:600,o,town}; }
@@ -1459,8 +1461,8 @@ cap:"SERA, apéndice 2 (= OACI Anexo 2, apéndice 2). Escena esquemática desde 
 init(el){
   const ctl=row("Señal del interceptor",[1,2,3].map(i=>bt("data-s",i,SR[i].n,i===1)).join(""))+row("Tus señales",[4,5,6].map(i=>bt("data-my",i,MINE[i].n)).join(""))+row("",bt("data-n","0","De día",1)+bt("data-n","1","De noche")+bt("data-m","quiz","Ponme a prueba"))+`<div class="v3r v3q" data-qz hidden></div>`;
   const u=shell(el,this.t,"Vista desde la cabina del avión interceptado con el caza interceptor maniobrando",ctl,this.cap);
-  let sr=1, my=0, night=0, T=0, qm=false;
-  const S=orbit(u.c,{yaw:-30,pit:4,ar:.58,hmin:280,hmax:460,pmin:-25,pmax:40,ky:.35,draw}); S.anim=true;
+  let cnt=0, sr=1, my=0, night=0, T=0, qm=false;
+  const S=orbit(u.c,{yaw:-30,pit:4,ar:.58,hmin:280,hmax:460,pmin:-25,pmax:40,ky:.35,draw,hd:"icpt",st:()=>({sr,my,n:night?1:0,c:cnt})}); S.anim=true;
   let cut=0, chase=false;   // chase: vista desde el caza (detrás y a la izquierda del civil) mientras el interceptado responde con las series 4, 5 y 6
   const NL=NAVJET.L, CL=CIVJET.L;
   const lights=(x,P,body,L,on,rad,d)=>{ if(!on) return; glowAt(x,P(body(L.g)),"rgba(60,255,120,1)",rad*d,1); glowAt(x,P(body(L.r)),"rgba(255,60,50,1)",rad*d,1); glowAt(x,P(body(L.w)),"rgba(255,255,255,1)",rad*.8*d,1); };
@@ -1527,10 +1529,10 @@ init(el){
   const setChase=on=>{ if(on!==chase){ chase=on; cut=1; S.go(on?0:-30,on?0:4); } };
   const say=()=>{ if(qm) return; if(my){ const m=MINE[my]; u.out.innerHTML=`<b>${m.n}</b> (lo haces tú): ${m.sig}<br><b>Respuesta del interceptor</b>: ${m.resp}`; return; }
     const s=SR[sr]; u.out.innerHTML=`<b>${s.n}</b> · significa «${s.me}» ${s.sig}<br><b>Tu respuesta</b> (de día y de noche): ${s.resp}<br>Además (SERA.11015): sigue sus instrucciones, avisa al ATS, llama en <b>121,5 MHz</b> (o 243,0) y pon <b>7700</b> salvo otra instrucción del ATS.`; };
-  u.qa("[data-s]").forEach(b=>b.addEventListener("click",()=>{ sr=+b.dataset.s; my=0; T=0; setChase(false); press(u,"data-s",sr); press(u,"data-my",""); say(); }));
-  u.qa("[data-my]").forEach(b=>b.addEventListener("click",()=>{ my=+b.dataset.my; sr=my===4?3:1; T=0; setChase(true); press(u,"data-my",my); press(u,"data-s",""); say(); }));
+  u.qa("[data-s]").forEach(b=>b.addEventListener("click",()=>{ cnt++; sr=+b.dataset.s; my=0; T=0; setChase(false); press(u,"data-s",sr); press(u,"data-my",""); say(); }));
+  u.qa("[data-my]").forEach(b=>b.addEventListener("click",()=>{ cnt++; my=+b.dataset.my; sr=my===4?3:1; T=0; setChase(true); press(u,"data-my",my); press(u,"data-s",""); say(); }));
   u.qa("[data-n]").forEach(b=>b.addEventListener("click",()=>{ night=+b.dataset.n; press(u,"data-n",night); }));
-  const Q=quiz(u,QZ,c=>{ sr=c.s.s; my=c.s.my||0; T=0; setChase(!!my); press(u,"data-s",""); press(u,"data-my",""); });
+  const Q=quiz(u,QZ,c=>{ cnt++; sr=c.s.s; my=c.s.my||0; T=0; setChase(!!my); press(u,"data-s",""); press(u,"data-my",""); });
   u.q('[data-m="quiz"]').addEventListener("click",e=>{ qm=!qm; e.currentTarget.setAttribute("aria-pressed",qm); if(qm) Q.start(); else { Q.stop(); press(u,"data-s",sr); say(); } });
   say(); S.kick();
 }};
@@ -2443,7 +2445,7 @@ init(el){
    +row("Tu avión",sl("la","Latitud",22,66,48,.5)+sl("fl","Nivel de vuelo",200,450,330,5))+`<div class="v3r v3q" data-qz hidden></div>`;
   const u=shell(el,this.t,"Corte atmosférico en 3D con la tropopausa, los chorros polar y subtropical y la zona de turbulencia en aire claro",ctl,this.cap);
   let win=true, stj=true, la=48, fl=330, qm=false, view="cut", T=0;
-  const S=orbit(u.c,{yaw:180,pit:6,ar:w=>w<620?1.05:.58,hmin:320,hmax:520,pmin:-5,pmax:89,draw}); S.anim=true;
+  const S=orbit(u.c,{yaw:180,pit:6,ar:w=>w<620?1.05:.58,hmin:320,hmax:520,pmin:-5,pmax:89,draw,hd:"jet",ex:{PJ:()=>PJ(),ST:()=>ST(),wind:(a,b)=>wind(a,b),CAT:()=>CAT(),inCat:()=>inCat()},st:()=>({win:win?1:0,stj:stj?1:0,la,fl,view})}); S.anim=true;
   const PJ=()=>win?{lat:42,fl:300,v:170}:{lat:54,fl:310,v:110}, ST=()=>({lat:28,fl:395,v:win?140:100});
   const wind=(lat,f)=>{ let v=20; const js=[PJ()]; if(stj) js.push(ST()); for(const j of js) v+=j.v*Math.exp(-Math.pow((lat-j.lat)/6,2)-Math.pow((f-j.fl)/45,2)); return v; };
   const CAT=()=>{ const p=PJ(), c=[{lat:p.lat+3.2,fl:p.fl-18,rl:3.6,rf:38}]; if(stj){ const s=ST(); c.push({lat:s.lat+2.5,fl:s.fl-20,rl:2.6,rf:28}); } return c; };
@@ -3462,9 +3464,9 @@ init(el){
    +row("",bt("data-hoar","1","Escarcha (aire claro)")+bt("data-pr","boot","Botas neumáticas")+bt("data-pr","heat","Antihielo térmico")+bt("data-a","clean","Quitar hielo")+bt("data-m","quiz","Ponme a prueba"))
    +`<div class="v3r v3q" data-qz hidden></div>`;
   const u=shell(el,this.t,"Perfil de ala en 3D con gotas que impactan y forman hielo claro, opaco o escarcha, con botas neumáticas y antihielo térmico",ctl,this.cap);
-  let T=-5, sz="large", hoar=false, prot="", ice=0, rb=0, boot=0, qm=false, frag=[];
+  let cl0=0, T=-5, sz="large", hoar=false, prot="", ice=0, rb=0, boot=0, qm=false, frag=[];
   const drops=[]; for(let i=0;i<70;i++) drops.push({x:-4+Math.random()*4,y:(Math.random()-.5)*1.4,z:(Math.random()-.5)*2.2,s:.8+Math.random()*.5});
-  const S=orbit(u.c,{yaw:-20,pit:9,ar:w=>w<620?1.05:.58,hmin:330,hmax:520,pmin:-30,pmax:70,draw}); S.anim=true;
+  const S=orbit(u.c,{yaw:-20,pit:9,ar:w=>w<620?1.05:.58,hmin:330,hmax:520,pmin:-30,pmax:70,draw,hd:"ice",ex:{AF,typ:()=>typ(),rate:()=>rate(),sev:()=>sev(),TYP},st:()=>({T,sz,hoar:hoar?1:0,prot,cl0})}); S.anim=true;
   const typ=()=>hoar?"hoar":T>0?"warm":T<=-40?"cold":sz==="sld"?(T>-15?"clear":"mixed"):sz==="large"?(T>-10?"clear":T>-15?"mixed":"rime"):(T>-5?"mixed":"rime");
   const rate=()=>{ const ty=typ(); if(ty==="warm"||ty==="cold") return 0; if(ty==="hoar") return .05; return {small:.035,large:.07,sld:.12}[sz]*(1-Math.abs(T+8)/60); };
   const sev=()=>{ const r=rate(); return r>.09?"severo":r>.05?"moderado":r>0?"ligero":"—"; };
@@ -3521,7 +3523,7 @@ init(el){
   u.qa("[data-sz]").forEach(b=>b.addEventListener("click",()=>{ sz=b.dataset.sz; hoar=false; u.q("[data-hoar]").setAttribute("aria-pressed","false"); press(u,"data-sz",sz); say(); }));
   u.q("[data-hoar]").addEventListener("click",e=>{ hoar=!hoar; e.currentTarget.setAttribute("aria-pressed",hoar); ice=0; say(); });
   u.qa("[data-pr]").forEach(b=>b.addEventListener("click",()=>{ prot=prot===b.dataset.pr?"":b.dataset.pr; press(u,"data-pr",prot||"none"); rb=0; boot=0; say(); }));
-  u.q('[data-a="clean"]').addEventListener("click",()=>{ ice=0; rb=0; frag=[]; });
+  u.q('[data-a="clean"]').addEventListener("click",()=>{ cl0++; ice=0; rb=0; frag=[]; });
   const Q=quiz(u,QZ,q=>{ const s=q.s; hoar=!!s.hoar; if(s.t!=null){ T=s.t; sv(T); } if(s.sz){ sz=s.sz; press(u,"data-sz",sz); } u.q("[data-hoar]").setAttribute("aria-pressed",hoar); prot=s.prot||""; press(u,"data-pr",prot||"none"); ice=s.prot==="heat"?0:.7; rb=s.prot==="heat"?.8:0; boot=0; });
   u.q('[data-m="quiz"]').addEventListener("click",e=>{ qm=!qm; e.currentTarget.setAttribute("aria-pressed",qm); if(qm) Q.start(); else { Q.stop(); say(); } });
   sv(T); say();
@@ -4415,7 +4417,7 @@ init(el){
    +`<div class="v3r v3q" data-qz hidden></div>`;
   const u=shell(el,this.t,"Laboratorio VFR: escena 3D con capa de nubes, distancias y visibilidad mínimas, rosa de derrotas con niveles de crucero y comparador de VFR especial y nocturno en un CTR",ctl,this.cap);
   let tab=t0, cls="D", alt=4500, agl=2500, ias=120, heli=false, sea=false, ceil=2000, gv=8, trk=90, lv=5500, elv=1000, ta=6000, qnh=1013, fv3=1800, gv3=1800, ceil3=800, night=false, clr=true, fp=true, rad=true, lts=true, h3=false, ias3=110, qm=false;
-  const S=orbit(u.c,{yaw:-26,pit:16,ar:w=>w<620?1.05:.54,hmin:330,hmax:520,pmin:-5,pmax:80,draw});
+  const S=orbit(u.c,{yaw:-26,pit:16,ar:w=>w<620?1.05:.54,hmin:330,hmax:520,pmin:-5,pmax:80,draw,hd:"vfr",ex:{vmc:()=>vmc(),lvls:()=>lvls(),TL:()=>TL(),sv:()=>svfr(),nv:()=>nvfr(),f0,f1,f2,FLs},st:()=>({tab,cls,alt,agl,ias,heli,sea,trk,lv,elv,ta,qnh,fv3,gv3,ceil3,night,clr,fp,rad,lts,h3,ias3})});
   // ---------- reglas ----------
   const vmc=()=>{ const terr=Math.max(0,alt-agl), low=Math.max(3000,terr+1000), band=alt>=10000?"alta":alt<=low?"baja":"media", fg=cls==="F"||cls==="G";
     const coc=band==="baja"&&fg, vis=band==="alta"?8000:5000, red=coc&&(heli?800:ias<=140?1500:null), m=machIAS(ias,alt), al=[];
@@ -4501,7 +4503,7 @@ init(el){
     else if(tab==="lvl"){ const L=lvls(), tl=TL(), ok=L.v.includes(lv), above=lv-elv>3000, nm=v=>v<=ta?f0(v)+" ft":"FL"+v/100;
       u.out.innerHTML=`Derrota ${String(trk).padStart(3,"0")}° M → ${L.e?"<b>000°–179°: impares + 500 ft</b> (3.500, 5.500, 7.500 ft… FL195)":"<b>180°–359°: pares + 500 ft</b> (4.500, 6.500 ft… FL185)"}. IFR usa los miles sin los 500 ft. Elegido ${nm(lv)}: ${ok?"<b>correcto para VFR</b>":"<b>no corresponde</b> a esta derrota"}${above?"":" (por debajo de 3.000 ft sobre el terreno la regla no obliga)"}. `
         +`Con TA ${f0(ta)} ft y QNH ${qnh} hPa, el TL sería <b>FL${tl/100}</b>: por debajo de la TA se dan altitudes (QNH), desde el TL niveles (1013,25); entre ambos está la capa de transición, que no se usa para volar nivelado.`; }
-    else { const a=svfr(), b=nvfr(); u.out.innerHTML=`<b>VFR especial</b>: ${a.every(r=>r[1])?"posible":"no posible"} (${a.filter(r=>!r[1]).map(r=>r[0]).join("; ")||"todo en orden"}). <b>VFR nocturno</b>: ${b.every(r=>r[1])?"posible":"no posible"} (${b.filter(r=>!r[1]).map(r=>r[0]).join("; ")||"todo en orden"}). Además, de noche: no bajar de 1.000 ft sobre el obstáculo más alto en 8 km (2.000 ft en montaña), salvo despegue y aterrizaje.`; } }
+    else { const a=svfr(), b=nvfr(), TR=[["Autorización ATC","ATC clearance"],["Libre de nubes y a la vista de la superficie","Clear of cloud and in sight of the surface"],["Visibilidad en vuelo","Flight visibility"],["(ATC) visibilidad en tierra","(ATC) ground visibility"],["(ATC) techo","(ATC) ceiling"],["De día (de noche solo si la autoridad lo permite)","By day (at night only if the authority allows it)"],["Es de noche (si no, rigen los mínimos diurnos)","It is night (otherwise the day minima apply)"],["Techo","Ceiling"],["sin reducción a","no reduction to"],["Plan de vuelo si sale de las inmediaciones del aeródromo","Flight plan if leaving the vicinity of the aerodrome"],["Comunicación bilateral en el canal ATS (si existe)","Two-way communication on the ATS channel (when available)"],["Luces de navegación y anticolisión, equipo nocturno","Navigation and anti-collision lights, night equipment"],["1.500","1,500"]], tr=t=>TR.reduce((q,[x,y])=>q.split(x).join(y),t), ls=(z,e)=>z.filter(r=>!r[1]).map(r=>e?tr(r[0]):r[0]).join("; ")||(e?"all in order":"todo en orden"), ok=z=>z.every(r=>r[1]); u.out.innerHTML=`<span class="bl2" data-noi18n><span class="es"><b>VFR especial</b>: ${ok(a)?"posible":"no posible"} (${ls(a)}). <b>VFR nocturno</b>: ${ok(b)?"posible":"no posible"} (${ls(b)}). Además, de noche: no bajar de 1.000 ft sobre el obstáculo más alto en 8 km (2.000 ft en montaña), salvo despegue y aterrizaje.</span><span class="en"><b>Special VFR</b>: ${ok(a)?"possible":"not possible"} (${ls(a,1)}). <b>Night VFR</b>: ${ok(b)?"possible":"not possible"} (${ls(b,1)}). Also, at night: not below 1,000 ft above the highest obstacle within 8 km (2,000 ft in mountains), except for take-off and landing.</span></span>`; } }
   const showTab=()=>{ press(u,"data-tab",tab); [["data-p1","vmc"],["data-p2","lvl"],["data-p3","sv"]].forEach(([a,t])=>u.qa(`[${a}]`).forEach(r=>r.hidden=tab!==t)); if(tab==="lvl") S.go(-10,48); else if(tab==="vmc") S.go(-26,16); say(); S.kick(); };
   const tg=(a,on)=>u.q(`[data-a="${a}"]`).setAttribute("aria-pressed",on?"true":"false");
   u.qa("[data-tab]").forEach(b=>b.addEventListener("click",()=>{ tab=b.dataset.tab; showTab(); }));
@@ -4565,7 +4567,7 @@ init(el){
    +`<div class="v3r v3q" data-qz hidden></div>`;
   const u=shell(el,this.t,"Corte 3D de una ruta IFR de montaña con MOCA, MEA, MORA y MSA, y escena de separaciones radar, por estela y vertical",ctl,this.cap);
   let tab=t0, pk=7400, alt=9000, trk=90, env="ruta", dx=6, ld="H", fw="M", fl=330, dv=1000, rvsm=true, qm=false, ph=0;
-  const S=orbit(u.c,{yaw:-24,pit:20,ar:w=>w<620?1.05:.54,hmin:330,hmax:520,pmin:-5,pmax:80,draw}); S.anim=true;
+  const S=orbit(u.c,{yaw:-24,pit:20,ar:w=>w<620?1.05:.54,hmin:330,hmax:520,pmin:-5,pmax:80,draw,hd:"ifr",ex:{terr:(a,b)=>terr(a,b),calc:()=>calc(),recv:(a,b)=>recv(a,b),ifrLv:()=>ifrLv(),WK,f0,f1},st:()=>({tab,pk,alt,trk,env,dx,ld,fw,fl,dv,rvsm:rvsm?1:0})}); S.anim=true;
   // terreno de la ruta (NM a lo largo, NM lateral) y cálculos
   const terr=(x,z)=>{ const p=pk*Math.exp(-Math.pow((x-34)/7,2)-Math.pow((z+2)/4,2)), r=2600*Math.exp(-Math.pow((x-14)/9,2)-Math.pow((z-6)/7,2)), s=4300*Math.exp(-Math.pow((x-48)/6,2)-Math.pow((z-14)/5,2)); return 900+p+r+s+300*Math.sin(x*.7+z*.4); };
   const maxIn=(zw,xs)=>{ let m=0; for(let x=xs?xs[0]:0;x<=(xs?xs[1]:60);x+=.5) for(let z=-zw;z<=zw;z+=.5) m=Math.max(m,terr(x,z)); return m; };
@@ -4777,7 +4779,7 @@ init(el){
    +`<div class="v3r v3q" data-qz hidden></div>`;
   const u=shell(el,this.t,"Corte de la atmósfera del ecuador al polo con la tropopausa, curvas de presión y densidad ISA y calculadora de altitud verdadera",ctl,this.cap);
   let tab=t0, lat=50, se="s", alt=18000, cm="pos", st="std", ia=10000, qnh=1003, dv=-20, elv=5000, ob=8327, qm=false;
-  const S=orbit(u.c,{yaw:-28,pit:14,ar:w=>w<620?1.15:.56,hmin:340,hmax:520,pmin:-5,pmax:60,draw});
+  const S=orbit(u.c,{yaw:-28,pit:14,ar:w=>w<620?1.15:.56,hmin:340,hmax:520,pmin:-5,pmax:60,draw,hd:"atmo",ex:{trop:()=>trop(),calc:()=>calc(),isaT,pr,rh,ftHpa},st:()=>({tab,lat,se,alt,cm,st,ia,qnh,dv,elv,ob})});
   const trop=()=>({h:itp(se==="s"?HS:HW,lat),t:itp(se==="s"?TS:TW,lat),s:itp(se==="s"?SS:SW,lat)});
   const calc=()=>{ const pct=dv/250; if(cm==="read"){ const rd=ia-pct*(ia-elv); return {read:rd,ta:ia,alt:ia,hgt:ia-elv,tc:ia-rd,clr:ia-ob,pa:ia+(1013-qnh)*27}; }
     const alt2=st==="std"?ia-(1013-qnh)*27:ia, hgt=alt2-elv, tc=pct*hgt, ta=alt2+tc, pa=st==="std"?ia:ia+(1013-qnh)*27; return {alt:alt2,hgt,tc,ta,clr:ta-ob,pa,be:alt2-ia}; };

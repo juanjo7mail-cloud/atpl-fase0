@@ -158,7 +158,7 @@ const regionOf = (t, s, fr) => REG_ES.test(t) ? "ES" : REG_EU.test(t + " " + s) 
 const txt = (x, t) => { const m = x.match(new RegExp("<" + t + "[^>]*>([\\s\\S]*?)</" + t + ">", "i")); return m ? m[1].replace(/<!\[CDATA\[|\]\]>/g, "").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").trim() : ""; };
 async function readFeed(f) {
   try {
-    const r = await fetch(f.url, { headers: { "user-agent": "Mozilla/5.0 (compatible; atpl-rss/1.1)" }, cf: { cacheTtl: 3600, cacheEverything: true }, signal: AbortSignal.timeout(7000) });
+    const r = await fetch(f.url, { headers: { "user-agent": "Mozilla/5.0 (compatible; atpl-rss/1.1)" }, cf: { cacheTtl: 3600, cacheEverything: true }, signal: AbortSignal.timeout(12000) });
     if (!r.ok) { f.st = "HTTP " + r.status; return []; }
     const x = await r.text(), out = []; f.st = "";
     for (const m of x.matchAll(/<(item|entry)[\s>][\s\S]*?<\/\1>/gi)) {
@@ -177,7 +177,7 @@ async function readFeed(f) {
       }
     }
     return out;
-  } catch (e) { f.st = e && e.name === "TimeoutError" ? "sin respuesta en 7 s" : "error"; return []; }
+  } catch (e) { f.st = e && e.name === "TimeoutError" ? "sin respuesta en 12 s" : "error"; return []; }
 }
 // ---------- OFERTAS DE PILOTO EN VIVO ----------
 // Cada oferta lleva su fecha de publicación (d, en ms). ap:1 = la web solo dice «hace N semanas/meses», así que el día es aproximado. cl = fecha de cierre si la publica.

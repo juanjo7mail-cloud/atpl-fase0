@@ -10,6 +10,8 @@ const RAF=(window.requestAnimationFrame||(f=>setTimeout(()=>f(Date.now()),33))).
 function pump(t){ if(t-lastPump<30){ RAF(pump); return; } lastPump=t; const a=queue; queue=[]; for(const cb of a){ const L=cb._L; if(L&&L.dead) continue; CUR=L; try{ cb(t); }catch(e){ fail(L,e); } } CUR=null; if(queue.length) RAF(pump); else pumping=false; }
 const requestAnimationFrame=cb=>{ cb._L=CUR; queue.push(cb); if(!pumping){ pumping=true; RAF(pump); } };
 const vis=new Map(), io=("IntersectionObserver" in window)?new IntersectionObserver(es=>es.forEach(e=>vis.set(e.target,e.isIntersecting)),{rootMargin:"120px"}):null;
+/* escena WebGL (r3d7.js): solo en ATPL. El lienzo antiguo queda oculto (1 px) y sigue calculando las lecturas */
+const HD3=(c,hd,st)=>{ if(c._k3) return; c._k3=1; if(document.documentElement.classList.contains("p13")&&!c.closest('[data-ph="init"]')) (window.F0HDQ=window.F0HDQ||[]).push({c,o:{hd,st,soft:1},S:{kick(){}}}); };
 const seen=c=>{ if(!c.offsetParent) return false; if(io&&!vis.has(c)){ vis.set(c,true); io.observe(c); } return vis.get(c)!==false; };
 const CSS=`
 .f0lab{margin:14px 0 18px;max-width:880px}
@@ -201,7 +203,7 @@ const LAB={
   let last=0; const loop=t=>{ const dt=Math.min(.05,(t-last)/1000||0); last=t; if(play) th=(th+dt*150*(+E.eSp.value))%720; if(seen(c)&&!document.hidden) draw(); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
 },
  altimeter(root,E){
-  const c=E.alt, x=c.getContext("2d"); let shown=null;
+  const c=E.alt, x=c.getContext("2d"); let shown=null; HD3(c,"alti",()=>({tr:+E.aTrue.value,qnh:+E.aQnh.value,set:+E.aSet.value}));
   function draw(){
     const d=fit(c), W=c.width, H=c.height, tr=+E.aTrue.value, qnh=+E.aQnh.value, set=+E.aSet.value, ind=tr+(set-qnh)*30; if(shown==null) shown=ind; shown+=(ind-shown)*.14; if(Math.abs(ind-shown)<.5) shown=ind;
     x.setTransform(1,0,0,1,0,0); let g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,"#0e2136"); g.addColorStop(1,"#0a1727"); x.fillStyle=g; x.fillRect(0,0,W,H);
@@ -443,6 +445,7 @@ Object.assign(LAB,{
   E.tk.addEventListener("input",()=>{ pos=[0,0]; });
   const hash=(i,j)=>{ let h=(i*374761393+j*668265263)^(i*i*31); h=(h^(h>>13))*1274126177; return ((h^(h>>16))>>>0)/4294967295; };
   const vec=(deg,len)=>[Math.sin(deg*R)*len,-Math.cos(deg*R)*len];
+  HD3(c,"wind",()=>({wd:+E.wd.value,ws:+E.ws.value,tk:+E.tk.value,fix:fix?1:0}));
   const loop=t=>{ requestAnimationFrame(loop); const dt=Math.min(.05,(t-last)/1000||0); last=t; T+=dt; if(!seen(c)||document.hidden) return;
     const d=fit(c), W=c.width, H=c.height; if(Math.abs(tgt-wd)>.3){ wd+=clamp(tgt-wd,-55*dt,55*dt); E.wd.value=Math.round(((wd%360)+360)%360); } else { wd=tgt=((tgt%360)+360)%360; }
     const ws=+E.ws.value, tk=+E.tk.value, rel=(((wd-tk)%360)+540)%360-180;   // viento respecto a la ruta: + por la derecha
@@ -786,7 +789,7 @@ Object.assign(LAB,{
   loop(0);
  },
  lcl(root,E){
-  const c=E.cv, x=c.getContext("2d"), TOP=5000; let oro=true, un=false, last=0, T=0;
+  const c=E.cv, x=c.getContext("2d"), TOP=5000; let oro=true, un=false, last=0, T=0; HD3(c,"lcl",()=>({oro:oro?1:0,un:un?1:0,t:+E.t.value,td:+E.td.value,hm:+E.hm.value}));
   const md=v=>{ oro=v; E.mO.setAttribute("aria-pressed",v); E.mC.setAttribute("aria-pressed",!v); E.hmL.style.opacity=v?1:.4; E.hm.disabled=!v; };
   E.mO.addEventListener("click",()=>md(true)); E.mC.addEventListener("click",()=>md(false)); E.un.addEventListener("click",()=>{ un=!un; E.un.setAttribute("aria-pressed",un); });
   E.t.addEventListener("input",()=>{ if(+E.td.value>+E.t.value) E.td.value=E.t.value; }); E.td.addEventListener("input",()=>{ if(+E.td.value>+E.t.value) E.td.value=E.t.value; });
