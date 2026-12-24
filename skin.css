@@ -199,3 +199,4 @@ html.p13 body #notes>p,html.p13 body #notes>ul{max-width:var(--read)}
 }
 
 html:not([lang="en"]) .bl2>.en,html[lang="en"] .bl2>.es{display:none}
+html:not([lang="en"]) :is([data-lo="062.02.05"],[data-lo="062.02.06"]) .en,html[lang="en"] :is([data-lo="062.02.05"],[data-lo="062.02.06"]) .es{display:none}
