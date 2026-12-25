@@ -5,7 +5,7 @@ html.p13 body .wrap{border-radius:18px;background:#fff;box-shadow:0 1px 3px rgba
 html.p13 body .wrap::before{display:none}
 /* cabecera de asignatura: la pista del mirador, en franja */
 html.p13 body .wrap{--wp:24px;padding-left:var(--wp);padding-right:var(--wp)}@media (min-width:1401px){html.p13 body .wrap{--wp:54px}}@media (max-width:640px){html.p13 body .wrap{--wp:14px}}
-html.p13 body .wrap>header{margin:-22px calc(-1*var(--wp)) 0;padding:20px var(--wp) 22px;border-radius:18px 18px 0 0;color:#fff;background:linear-gradient(90deg,rgba(7,22,40,.96) 0%,rgba(7,22,40,.86) 42%,rgba(7,22,40,.12) 100%),linear-gradient(90deg,#0B2239 0,#0B2239 calc(100% - 806px),rgba(11,34,57,0) calc(100% - 430px)),url("s/img/hero-dawn-w.webp?v=2") 100% 52%/auto 330px no-repeat,#0B2239}
+html.p13 body .wrap>header{margin:-22px calc(-1*var(--wp)) 0;padding:20px var(--wp) 22px;border-radius:18px 18px 0 0;color:#fff;background:linear-gradient(90deg,rgba(7,22,40,.96) 0%,rgba(7,22,40,.86) 42%,rgba(7,22,40,.12) 100%),linear-gradient(90deg,#0B2239 0,#0B2239 calc(100% - 806px),rgba(11,34,57,0) calc(100% - 430px)),url("s/img/hero-dawn-w.webp?v=3") 100% 52%/auto 330px no-repeat,#0B2239}
 html.p13 body .wrap>header::before{color:#C4D5E4;border-bottom-color:rgba(255,255,255,.22);font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;font-size:12.5px;letter-spacing:.16em}
 html.p13 body .wrap>header h1{color:#fff;letter-spacing:0;text-transform:none;font-size:clamp(30px,4.8vw,46px);margin:12px 0 6px}
 html.p13 body .wrap>header .code{color:#fff!important;border:0;border-radius:8px;padding:7px 11px 6px;font-size:18px;background:linear-gradient(180deg,color-mix(in srgb,var(--magenta,#0E7C86) 86%,#fff),color-mix(in srgb,var(--magenta,#0E7C86) 88%,#000));box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 3px 8px -2px rgba(0,0,0,.5)}
@@ -200,3 +200,26 @@ html.p13 body #notes>p,html.p13 body #notes>ul{max-width:var(--read)}
 
 html:not([lang="en"]) .bl2>.en,html[lang="en"] .bl2>.es{display:none}
 html:not([lang="en"]) :is([data-lo="062.02.05"],[data-lo="062.02.06"]) .en,html[lang="en"] :is([data-lo="062.02.05"],[data-lo="062.02.06"]) .es{display:none}
+
+/* 25-dic-2026 · simuladores de NDB/ADF y DME con el acabado de los visores nuevos (clase puesta por r3d9.js, solo ATPL) */
+html.p13 .vis.hdx{padding:14px 16px 16px;border:1px solid #D0DCE6;border-radius:14px;background:#fff;box-shadow:0 1px 2px rgba(12,28,44,.06),0 10px 28px -8px rgba(12,28,44,.14)}
+html.p13 .vis.hdx>.vtitle,html.p13 .vis.hdx .vtitle{display:block;font-size:22px;line-height:1.16;letter-spacing:-.01em;margin:0 0 10px;color:#0F2A44;text-wrap:balance}
+html.p13 .vis.hdx label.slider{display:grid;grid-template-columns:minmax(190px,auto) 1fr;gap:4px 14px;align-items:center;font-size:16px;margin:2px 0;min-height:44px}
+html.p13 .vis.hdx label.slider b{font-size:18px;font-variant-numeric:tabular-nums}
+html.p13 .vis.hdx input[type=range]{height:44px;margin:0;width:100%;accent-color:#17426b;touch-action:pan-y}
+html.p13 .vis.hdx input[type=range]::-webkit-slider-thumb{width:26px;height:26px}
+html.p13 .vis.hdx .btn,html.p13 .vis.hdx button.sec{min-height:44px;min-width:44px;padding:10px 16px;font-size:16px;border-radius:10px}
+html.p13 .vis.hdx label:has(>input[type=checkbox]){display:inline-flex!important;align-items:center;gap:10px;min-height:44px;font-size:16px;margin-right:14px!important}
+html.p13 .vis.hdx input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:#17426b}
+html.p13 .vis.hdx .visbtns{gap:10px;margin:8px 0}
+html.p13 .vis.hdx .f0r3.bare{margin:12px 0}
+html.p13 .vis.hdx .readout b{font-size:21px}
+@media (max-width:640px){html.p13 .vis.hdx{padding:12px 10px 14px}html.p13 .vis.hdx label.slider{grid-template-columns:1fr}html.p13 .vis.hdx input[type=range]{height:36px}}
+
+/* tema oscuro: la misma toma al anochecer */
+@media (prefers-color-scheme:dark){html.p13 body .wrap>header{background:linear-gradient(90deg,rgba(7,22,40,.96) 0%,rgba(7,22,40,.86) 42%,rgba(7,22,40,.12) 100%),linear-gradient(90deg,#0B2239 0,#0B2239 calc(100% - 806px),rgba(11,34,57,0) calc(100% - 430px)),url("s/img/hero-dusk-w.webp?v=3") 100% 52%/auto 330px no-repeat,#0B2239}}
+html.p13[lang="en"] body .wrap>header::before{content:"ATPL(A) · THEORY MANUAL"}
+html.p13 .vis.hdx label.slider{grid-template-columns:auto 1fr}html.p13 .vis.hdx label.slider>b{justify-self:start}html.p13 .vis.hdx label.slider>input[type=range]{grid-column:1/-1}
+html.p13 .vis.hdx label:has(>input[type=checkbox]){flex-wrap:nowrap}
+@media (max-width:640px){html.p13 .vis.hdx label.slider{grid-template-columns:auto 1fr}}
+html.p13 .vis.hdx label.slider b{white-space:nowrap}
