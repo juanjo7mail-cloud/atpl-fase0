@@ -22,6 +22,13 @@ body{background:linear-gradient(180deg,#E6EDF3,#F2F6F9 520px)}
 .hbtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
 /* en Inicio el mirador sustituye al cielo pequeño de la barra; en las demás pestañas la barra sigue igual */
 html:not([data-view]) .top .art,html[data-view="test"] .top .art,html:not([data-view]) .top .veil,html[data-view="test"] .top .veil{visibility:hidden}
+/* ATPL · despegue del A320neo en la barra (hdr320.js); la Fase Inicial conserva su dibujo */
+#hdr320{display:none}html.p13 #hdr320{display:block}html.p13 #hdrCv{display:none}
+html.p13[data-view]:not([data-view="test"]) .top .row1{height:80px}
+html.p13 .top .veil{background:linear-gradient(180deg,rgba(6,15,28,.20) 0,rgba(6,15,28,0) 34px,rgba(6,15,28,0) calc(var(--hb,80px) - 6px),rgba(9,26,44,.80) calc(var(--hb,80px) + 1px),rgba(9,26,44,.93) 100%),linear-gradient(90deg,rgba(6,15,28,.58) 0,rgba(6,15,28,.30) min(17%,240px),rgba(6,15,28,0) min(30%,430px),rgba(6,15,28,0) calc(100% - 330px),rgba(6,15,28,.42) 100%)}
+html.p13[data-view]:not([data-view="test"]) .top .brand small{color:#E3ECF3;text-shadow:0 1px 3px rgba(4,12,24,.9)}
+@media (max-width:640px){html.p13[data-view]:not([data-view="test"]) .top .row1{height:66px}}
+@media (max-height:480px){html.p13[data-view]:not([data-view="test"]) .top .row1{height:48px}}
 html:not([data-view]) .top,html[data-view="test"] .top{background:linear-gradient(180deg,#0A1D31,#0F2C49)}
 #v-test .dash{position:relative;padding-top:0}
 #v-test .dhead{position:relative;margin-top:-72px;margin-bottom:24px;z-index:2}
