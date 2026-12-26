@@ -26,7 +26,7 @@
 <meta name="color-scheme" content="only light">
 <style>:root{color-scheme:only light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});</script>
-<script>window.F0_BUILD="a33c3bf6ca9c";</script>
+<script>window.F0_BUILD="7e9b1ee26ddd";</script>
 <script src="autoupdate.js"></script>
 <script src="i18n.js?v=d4d5ee87"></script>
 <script src="vendor/supabase.js"></script>
@@ -37,7 +37,7 @@
 <script src="ops.js"></script>
 <script>window.F0Sim=(function(){var el=null,p=null,me;return me={render:function(e){el=e;e.innerHTML="<p style=\"padding:24px;color:var(--muted)\">Cargando el Sim…</p>";if(!p){p=new Promise(function(ok,ko){var s=document.createElement("script");s.src="sim.js";s.onload=ok;s.onerror=function(){p=null;s.remove();ko();};document.head.appendChild(s);});}p.then(function(){if(el&&window.F0Sim!==me)window.F0Sim.render(el);},function(){if(el)el.innerHTML="<p style=\"padding:24px\">No se pudo cargar el Sim. Revisa la conexión y vuelve a abrir la pestaña.</p>";});},leave:function(){el=null;}};})();</script>
 <script src="hangar.js"></script>
-<script src="hdr320.js?v=d06e9c59" defer></script>
+<script src="takeoff.js?v=51980c2d" defer></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "f1d0070793724820ae63bfa8c465ba85"}'></script>
 </head>
 <body>
@@ -445,35 +445,6 @@ iframe.subj{display:block;width:100%;height:100%;border:0;background:var(--bg)}
 .top .art{position:absolute;inset:0;width:100%;height:100%;z-index:-2;display:block}
 .top .veil{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(8,18,32,.10) 0,rgba(8,18,32,.10) var(--r1,48px),color-mix(in srgb,var(--head) 92%,transparent) calc(var(--r1,48px) + 2px))}
 
-.art .rw{position:absolute;left:0;right:0;top:5px;height:36px;background:linear-gradient(#3A556B,#27415A);border-top:1.6px solid rgba(255,255,255,.5);border-bottom:1.6px solid rgba(255,255,255,.5)}
-.art .edge{position:absolute;left:0;right:0;height:8px;background:radial-gradient(circle,#FFE08A 1.9px,transparent 2.5px) 10px 50%/38px 8px repeat-x;animation:twk 3.4s ease-in-out infinite}
-.art .e1{top:-11px}.art .e2{bottom:-11px;animation-delay:-1.7s}
-.art .thr{position:absolute;top:3px;bottom:3px;width:34px;background:repeating-linear-gradient(180deg,rgba(255,255,255,.6) 0 2.4px,transparent 2.4px 4.4px)}
-.art .tl{left:14px}.art .tr{right:14px}
-.art .cl{position:absolute;top:16.8px;height:2.4px;left:120px;right:120px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.65) 0 28px,transparent 28px 48px)}
-.art .tz{position:absolute;top:5px;bottom:5px;width:26px;background:repeating-linear-gradient(180deg,rgba(255,255,255,.55) 0 3px,transparent 3px 5px);-webkit-mask:linear-gradient(transparent 0 40%,#000 40% 60%,transparent 60%);mask:linear-gradient(#000 0 38%,transparent 38% 62%,#000 62%)}
-.art .z1{left:calc(50% - 20vw)}.art .z2{right:calc(50% - 20vw)}
-.art .num{position:absolute;top:50%;font:700 26px/1 "Barlow Condensed","Arial Narrow",sans-serif;color:rgba(255,255,255,.6)}
-.art .nl{left:62px;transform:translateY(-50%) rotate(90deg)}.art .nr{right:62px;transform:translateY(-50%) rotate(-90deg)}
-.art .twy{position:absolute;left:0;right:0;top:62px;height:2.4px;background:rgba(231,190,31,.6)}
-/* avión de la cabecera: rueda por la pista, gira, despega por la izquierda y desaparece */
-.art .fly{position:absolute;top:6px;left:0;width:72px;height:26px;transform:translate3d(calc(100vw - 108px),0,0);-webkit-animation:tkx 17s infinite;animation:tkx 17s infinite;will-change:transform;pointer-events:none}
-.art .sh{position:absolute;left:5px;top:21px;width:60px;height:5px;border-radius:50%;background:rgba(0,0,0,.42);filter:blur(1.2px);opacity:0;-webkit-animation:tks 17s linear infinite;animation:tks 17s linear infinite}
-.art .rpl{position:absolute;left:0;top:0;width:72px;height:24.5px;overflow:visible;opacity:0;transform-origin:50% 86%;filter:drop-shadow(0 1px 1.4px rgba(0,0,0,.45));-webkit-animation:tkp 17s linear infinite;animation:tkp 17s linear infinite}
-.art .rpl .gear{-webkit-animation:tkg 17s linear infinite;animation:tkg 17s linear infinite}
-.art .rpl .stb{-webkit-animation:tkb 1.3s linear infinite;animation:tkb 1.3s linear infinite}
-@-webkit-keyframes tkx{0%,16%{-webkit-transform:translate3d(calc(100vw - 108px),0,0);-webkit-animation-timing-function:cubic-bezier(.55,.085,.68,.53)}80%,100%{-webkit-transform:translate3d(-96px,0,0)}}
-@keyframes tkx{0%,16%{transform:translate3d(calc(100vw - 108px),0,0);animation-timing-function:cubic-bezier(.55,.085,.68,.53)}80%,100%{transform:translate3d(-96px,0,0)}}
-@-webkit-keyframes tkp{0%{opacity:0}4%{opacity:1;-webkit-transform:none}66%{-webkit-transform:none}71%{-webkit-transform:translateY(-1px) rotate(7deg)}76%{opacity:1;-webkit-transform:translateY(-12px) rotate(12deg) scale(.88)}80%,100%{opacity:0;-webkit-transform:translateY(-27px) rotate(14deg) scale(.65)}}
-@keyframes tkp{0%{opacity:0}4%{opacity:1;transform:none}66%{transform:none}71%{transform:translateY(-1px) rotate(7deg)}76%{opacity:1;transform:translateY(-12px) rotate(12deg) scale(.88)}80%,100%{opacity:0;transform:translateY(-27px) rotate(14deg) scale(.65)}}
-@-webkit-keyframes tks{0%,3%{opacity:0}7%,66%{opacity:.9;-webkit-transform:none}76%,100%{opacity:0;-webkit-transform:scale(.55,.5) translateY(3px)}}
-@keyframes tks{0%,3%{opacity:0}7%,66%{opacity:.9;transform:none}76%,100%{opacity:0;transform:scale(.55,.5) translateY(3px)}}
-@-webkit-keyframes tkg{0%,70%{opacity:1}74%,100%{opacity:0}}
-@keyframes tkg{0%,70%{opacity:1}74%,100%{opacity:0}}
-@-webkit-keyframes tkb{0%,12%{opacity:1}13%,100%{opacity:.08}}
-@keyframes tkb{0%,12%{opacity:1}13%,100%{opacity:.08}}
-@keyframes twk{0%,100%{opacity:.25}50%{opacity:.95}}
-@media (prefers-reduced-motion:reduce){.art .edge{animation:none;opacity:.6}.art .fly{-webkit-animation:none;animation:none;transform:translate3d(62vw,0,0)}.art .rpl,.art .rpl .gear,.art .rpl .stb{-webkit-animation:none;animation:none;opacity:1}.art .sh{-webkit-animation:none;animation:none;opacity:.9}}
 .tab.solo{justify-content:center}
 .savepill[hidden],.iconbtn[hidden]{display:none}
 /* ---- avión en cada asignatura ---- */
@@ -904,14 +875,14 @@ html.p13 #v-test .credit:not(:has(> :not([hidden]))){display:none}
 .sheet.auth .msg:empty{display:none}
 @media (max-width:420px){.sheet.auth .box{padding:18px 16px 18px}.sheet.auth .au-top{margin:-18px -16px 2px}.sheet.auth .au-btns{grid-template-columns:1fr}.sheet.auth h2{font-size:22px}}
 </style>
-<link rel="stylesheet" href="home.css?v=4ff69631">
+<link rel="stylesheet" href="home.css?v=c3691b43">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="pl" viewBox="0 0 48 20"><path fill="currentColor" d="M3 10.5c0-2.2 2-3.6 5-3.6h27c6 0 10 2.2 11.5 3.6-1.5 1.4-5.5 3.6-11.5 3.6H8c-3 0-5-1.4-5-3.6z"/><path fill="currentColor" d="M3.5 7.2 1 1h6l5.5 6.2z"/><path fill="currentColor" d="M19 13.6 27.5 19.5h5L29 13.6z"/><path fill="#fff" fill-opacity=".85" d="M34.5 8.2h6c1.6.4 3 1.3 3.8 2.2H34.5z"/></symbol></defs></svg>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="msg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBE08A"/><stop offset=".55" stop-color="#E8BF45"/><stop offset="1" stop-color="#B98A14"/></linearGradient><linearGradient id="msn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#25496B"/><stop offset="1" stop-color="#14304A"/></linearGradient><symbol id="msstar" viewBox="-10 -10 20 20"><path d="M0-10 2.6-2.6 10 0 2.6 2.6 0 10-2.6 2.6-10 0-2.6-2.6z" fill="#FFF3B8"/></symbol></defs></svg>
 <div id="gaPop" class="pop" hidden role="dialog" aria-label="Galones"></div>
 <div id="onPop" hidden role="dialog" aria-label="Compañeros en línea"></div>
 <header class="top">
-  <canvas class="art" id="hdrCv" aria-hidden="true"></canvas><canvas class="art" id="hdr320" aria-hidden="true"></canvas>
+  <canvas class="art" id="toBar" aria-hidden="true"></canvas>
   <div class="veil"></div>
   <div class="row1">
     <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-7 32 32)"><rect x="3" y="18" width="58" height="32" rx="7" fill="#8E0B20"/><rect x="3" y="14" width="58" height="32" rx="7" fill="#C8102E"/><rect x="8" y="19" width="48" height="22" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="3.2 2.4"/><circle cx="15" cy="30" r="5" fill="#fff"/><circle cx="15" cy="30" r="2.4" fill="#8E0B20"/><text x="39" y="37" font-family="Arial Black,Impact,Arial,sans-serif" font-weight="900" font-size="15.5" letter-spacing=".5" text-anchor="middle" fill="#fff">SBF</text></g></svg><span class="bt">ATPL<small>by Juanjo Ruano</small></span></div>
@@ -933,7 +904,7 @@ html.p13 #v-test .credit:not(:has(> :not([hidden]))){display:none}
 
 <main id="main">
   <section class="view" id="v-test" role="tabpanel">
-    <section class="hero" id="hero" data-noi18n aria-labelledby="heroT"><picture><source media="(max-width:760px) and (prefers-color-scheme:dark)" srcset="s/img/hero-dusk-t.webp?v=3"><source media="(max-width:760px)" srcset="s/img/hero-dawn-t.webp?v=3"><source media="(prefers-color-scheme:dark)" srcset="s/img/hero-dusk-w.webp?v=3"><img src="s/img/hero-dawn-w.webp?v=3" width="2200" height="900" alt="" fetchpriority="high" decoding="async"></picture><div class="hero-in" id="heroIn"></div></section>
+    <section class="hero" id="hero" data-noi18n aria-labelledby="heroT"><picture><source media="(max-width:760px) and (prefers-color-scheme:dark)" srcset="s/img/hero-dusk-t.webp?v=3"><source media="(max-width:760px)" srcset="s/img/hero-dawn-t.webp?v=3"><source media="(prefers-color-scheme:dark)" srcset="s/img/hero-dusk-w.webp?v=3"><img src="s/img/hero-dawn-w.webp?v=3" width="2200" height="900" alt="" fetchpriority="high" decoding="async"></picture><canvas class="hcv" id="toHero" aria-hidden="true"></canvas><button type="button" class="hpause" id="toPause" hidden></button><div class="hero-in" id="heroIn"></div></section>
     <div class="dash">
       <div class="dhead">
         <div class="kpis" id="kpis"></div>
@@ -1434,7 +1405,6 @@ function dueCount(k){
 
 /* Tarjeta compacta «BRIEFING» en INICIO (solo en modo prueba): resumen de LECU en una línea → abre la pestaña */
 let BR={t:0,d:null,busy:false};
-try{ if(window.F0Real) window.F0Real.header($("#hdrCv"),h=>{ const r=$(".top .row1"), y=r?r.offsetTop:0, v=$(".top .veil"); if(v&&v._y!==y){ v._y=y; v.style.setProperty("--r1",(y+48)+"px"); } const mob=window.innerWidth<=640; return {hz:(y+19)/h,y1:(y+30)/h,y2:(y+46)/h,sk:(y+(r?r.offsetHeight:48))/h,pm:7.2/h,x0:mob?.36:.28,x1:mob?.5:.44,lift:mob?1:.5,fl:plan13()?1:0}; }); }catch(e){}
 $("#brief").addEventListener("click",e=>{ if(e.target.closest("button[data-v]")) show("ops"); });
 function zulu(){ return new Date().toISOString().slice(11,16)+" Z"; }
 function skyApply(){
