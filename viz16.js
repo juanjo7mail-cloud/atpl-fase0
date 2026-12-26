@@ -971,7 +971,7 @@ init(el){
     kick(); }
   /* proyección y dibujo */
   let W=0,H=0,dp=1;
-  const size=()=>{ dp=Math.min(2,window.devicePixelRatio||1); const cw=c.clientWidth||320, ch=Math.round(cl(cw*.5,260,420)); if(c.width!==Math.round(cw*dp)||c.height!==Math.round(ch*dp)){ c.width=Math.round(cw*dp); c.height=Math.round(ch*dp); c.style.height=ch+"px"; } W=c.width; H=c.height; };
+  const size=()=>{ dp=Math.min(2,window.devicePixelRatio||1); const cw=c.clientWidth||320, fg=c.closest('.sd,.pt'), vh=fg?parseInt(fg.style.getPropertyValue('--vh')):0, ch=vh?vh:Math.round(cl(cw*.5,260,420)); if(c.width!==Math.round(cw*dp)||c.height!==Math.round(ch*dp)){ c.width=Math.round(cw*dp); c.height=Math.round(ch*dp); c.style.height=ch+"px"; } W=c.width; H=c.height; };
   const proj=(p,cy,sy,cp,sp,k,ox,oy)=>{ const x1=p[0]*cy+p[2]*sy, z1=-p[0]*sy+p[2]*cy, y2=(p[1]-.1)*cp-z1*sp, z2=(p[1]-.1)*sp+z1*cp, f=24/(24-z2); return [ox+x1*k*f,oy-y2*k*f,z2,x1,y2]; };
   const L=vn([-.35,.62,.7]);
   function draw(now){ raf=0; size(); const dt=Math.min(.05,((now||0)-lastT)/1000||.016); lastT=now||0; let moving=false;

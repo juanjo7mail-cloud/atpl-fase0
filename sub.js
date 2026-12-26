@@ -71,7 +71,7 @@ function apply(s){
   ["senEx","senSubj"].forEach(id=>{ const el=document.getElementById(id); if(!el) return; [...el.options].forEach(o=>{ o.hidden=!!seg&&o.value!==seg; o.disabled=!!seg&&o.value!==seg; }); if(seg&&[...el.options].some(o=>o.value===seg)){ el.value=seg; el.dispatchEvent(new Event("change",{bubbles:true})); } });
   const R=document.documentElement; R.dataset.f0seg=seg; R.classList.toggle("f0p13",P13);
   // SENASA 13: entra todo el temario → fuera las marcas de «ampliación ATPL» y el test incluye siempre esa parte
-  const it=document.getElementById("incTrial"); if(it&&P13){ if(!it.checked){ it.checked=true; it.dispatchEvent(new Event("change",{bubbles:true})); } const lb=it.closest("label"); if(lb) lb.classList.add("f0p13-hide"); }
+  const it=document.getElementById("incTrial")||document.getElementById("incAtpl")||document.getElementById("incX"); if(it&&P13){ if(!it.checked){ it.checked=true; it.dispatchEvent(new Event("change",{bubbles:true})); } const lb=it.closest("label"); if(lb) lb.classList.add("f0p13-hide"); }
   amp();
   notes();
   ["renderNotesMeta","renderSetup","renderMap","renderHist","renderSenOpts","fillLen"].forEach(f=>{ const fn=get(f); if(typeof fn==="function"){ try{ fn(); }catch(e){} } });

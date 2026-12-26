@@ -8,8 +8,8 @@ c.max_bounces=6; c.transparent_max_bounces=24
 CFG=dict(fl=.42,sl=.80,sp=0.,rv=0.); 
 if SC in('031','070','010','050'): CFG.update(fl=0.,sl=0.)
 if SC=='081': CFG.update(fl=1.,sl=1.,sp=0.)
-if SC=='061': CFG.update(fl=1.,sl=1.)
-SZ={'010':(-25,35,14),'031':(-40,-150,16),'061':(8,-60,12),'070':(-20,-60,20),'081':(30,-70,14),'090':(18,-80,12),'050':(30,-120,18),'021m':(-30,-150,18)}[SC]   # acimut del resplandor, del sol-foco y elevación
+if SC in('061','062a'): CFG.update(fl=1.,sl=1.)
+SZ={'010':(-25,35,14),'031':(-40,-150,16),'061':(8,-60,12),'070':(-20,-60,20),'081':(30,-70,14),'090':(18,-80,12),'050':(30,-120,18),'062p':(-10,-95,16),'msh':(-35,-140,48),'062a':(-10,-95,16),'021m':(-30,-150,18)}[SC]   # acimut del resplandor, del sol-foco y elevación
 exec(cut('# ---- cielo','HZ=').replace('SAZ=-30',f'SAZ={SZ[0]}').replace('az=rad(-72)',f'az=rad({SZ[1]})').replace('el=rad(9)',f'el=rad({SZ[2]})')); exec(cut('HZ=','# ---- terreno'))
 code=cut('# ---- A320neo','SGN=1').replace('fl,slt=.42,.80',"fl,slt=CFG['fl'],CFG['sl']").replace(".get(pr.text)",".get(pr.text, CFG['sp'] if '/spoiler-' in (pr.text or '') else None)"); exec(code); SGN=1
 BZ=1300
@@ -45,7 +45,7 @@ def suelo(kind='apron',wet=True):   # losa de hormigón / asfalto con charcos
     base=[(.3,(.075,.075,.078)),(.7,(.15,.148,.142))] if kind=='apron' else [(.3,(.030,.031,.034)),(.7,(.062,.062,.064))]
     col=n.mix(1.,n.ramp(big,base),n.ramp(fine,[(.25,.7),(.75,1.3)]),'MULTIPLY')
     if kind=='apron':
-        for ax in(0,1): col=n.mix(n.m('MULTIPLY',n.m('LESS_THAN',n.m('PINGPONG',sx.outputs[ax],3.),.035),.65),col,(.025,.025,.025))
+        for ax in(0,1): col=n.mix(n.m('MULTIPLY',n.m('LESS_THAN',n.m('PINGPONG',sx.outputs[ax],3.),.035 if SC!='msh' else .02),.65),col,(.025,.025,.025))
     t.links.new(col,p.inputs['Base Color']); t.links.new(n.ramp(big,[(.40,.05),(.52,.22),(.66,.45)] if wet else [(.3,.5),(.7,.7)]),p.inputs['Roughness']); b=n('ShaderNodeBump',{'Height':fine,'Strength':.22,'Distance':.010}); t.links.new(b.outputs[0],p.inputs['Normal']); haze(m,1700,.8,150); return m
 def linea(pts,w,m,z=.012):   # franja pintada siguiendo puntos
     v=[]; 
