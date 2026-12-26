@@ -1,0 +1,25 @@
+# Pantallas de la torre: radar, frecuencia, fajas y meteo (dibujadas; ES/EN no aplica: códigos aeronáuticos)
+import cairocffi as C, math, random
+O='/home/claude/hero3/esc/'
+def new(w,h,bg): s=C.ImageSurface(C.FORMAT_ARGB32,w,h); c=C.Context(s); c.set_source_rgb(*bg); c.paint(); c.select_font_face('DejaVu Sans Mono',0,1); return s,c
+def tx(c,x,y,t,z,col): c.set_font_size(z); c.set_source_rgba(*col); c.move_to(x,y); c.show_text(t)
+s,c=new(1600,1200,(.005,.03,.04)); cx,cy=800,620; G=(.15,.85,.55,.9)
+for i in range(1,7): c.set_line_width(2); c.set_source_rgba(.1,.55,.45,.55); c.arc(cx,cy,i*165,0,6.3); c.stroke()
+for a in range(0,360,30): c.set_source_rgba(.1,.5,.4,.30); c.move_to(cx,cy); c.line_to(cx+1000*math.sin(math.radians(a)),cy-1000*math.cos(math.radians(a))); c.stroke()
+g=C.LinearGradient(cx,cy,cx+600,cy-600); c.set_source_rgba(.1,.9,.6,.10); c.move_to(cx,cy); c.arc(cx,cy,1000,-1.25,-.70); c.fill()
+c.set_source_rgba(.5,.75,.9,.7); c.set_line_width(4); c.move_to(cx-380,cy+240); c.line_to(cx+380,cy-240); c.set_dash([22,14]); c.stroke(); c.set_dash([]); c.set_line_width(9); c.move_to(cx-34,cy+21); c.line_to(cx+34,cy-21); c.stroke()
+random.seed(4)
+for x,y,n,f,v in ((1140,405,'SBF320','030','14'),(470,310,'IBE31K','110','28'),(1230,820,'AEA94','070','24'),(330,800,'SBF101','060','22'),(690,980,'RYR7TM','190','36'),(960,190,'VLG82A','140','30')):
+    c.set_source_rgba(1,1,.85,1) if n=='SBF320' else c.set_source_rgba(.3,1,.7,1); c.rectangle(x-9,y-9,18,18); c.fill()
+    for i in range(1,6): c.set_source_rgba(.3,1,.7,.7-.12*i); c.arc(x+i*17,y-i*11,4,0,6.3); c.fill()
+    c.set_line_width(2.5); c.set_source_rgba(.4,1,.8,.8); c.move_to(x+8,y+8); c.line_to(x+44,y+46); c.stroke(); col=(1,1,.8,1) if n=='SBF320' else (.45,1,.8,1); tx(c,x+48,y+66,n,40,col); tx(c,x+48,y+106,f+' '+v,38,col)
+tx(c,40,60,'APP 118.700',44,(.6,.9,1,1)); tx(c,1220,60,'QNH 1018',44,(.6,.9,1,1)); s.write_to_png(O+'radar.png')
+s,c=new(920,720,(.03,.05,.08))
+for i,(a,b,o) in enumerate((('118.700','APP',1),('119.350','TWR',2),('121.700','GND',0),('121.500','GUARD',3))): y=40+i*165; c.set_source_rgb(*((.05,.35,.22) if o==2 else (.10,.14,.20))); c.rectangle(36,y,848,140); c.fill(); tx(c,60,y+98,a,88,(1,1,1,1) if o!=3 else (1,.45,.35,1)); tx(c,610,y+92,b,62,(.5,1,.7,1) if o==2 else (.7,.8,.9,1))
+s.write_to_png(O+'freq.png')
+s,c=new(1200,720,(.10,.11,.12))
+for i in range(6): y=24+i*114; c.set_source_rgb(*((.93,.90,.78) if i%2 else (.78,.88,.94))); c.rectangle(24,y,1152,98); c.fill(); tx(c,44,y+66,('SBF320','IBE31K','AEA94','SBF101','RYR7TM','VLG82A')[i],50,(.05,.08,.12,1)); tx(c,360,y+66,('A20N','A20N','E295','C172','B738','A321')[i],44,(.1,.15,.2,1)); tx(c,600,y+66,('27','27','09','27','27','27')[i],50,(.6,.05,.05,1)); tx(c,760,y+66,('030','110','070','VFR','190','140')[i],46,(.1,.15,.2,1)); tx(c,960,y+66,'%04d'%(1012+i*7),46,(.1,.15,.2,1))
+s.write_to_png(O+'fajas.png')
+s,c=new(1200,760,(.02,.04,.08)); tx(c,40,90,'RWY 27',70,(1,1,1,1)); c.set_line_width(5); c.set_source_rgba(.5,.7,.9,1); c.arc(330,430,240,0,6.3); c.stroke()
+for a in range(0,360,30): r=math.radians(a); c.move_to(330+240*math.cos(r),430+240*math.sin(r)); c.line_to(330+212*math.cos(r),430+212*math.sin(r)); c.stroke()
+c.set_source_rgb(1,.75,.2); c.set_line_width(12); c.move_to(330,430); c.line_to(130,350); c.stroke(); [tx(c,660,240+i*130,t_,84,(.5,1,.75,1)) for i,t_ in enumerate(('290/12KT','QNH1018','RVR 2000','T08 DP05'))]; s.write_to_png(O+'meteo.png')
