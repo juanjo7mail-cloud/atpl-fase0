@@ -163,7 +163,7 @@ function fit(){ if(!pick()) return false; var w=cv.clientWidth,h=cv.clientHeight
 function frame(now){ raf=requestAnimationFrame(frame); var dt=now-last; last=now; if(document.hidden||(frozen!=null)) { return; } if(!fit()) return;
   if(!need()){ t0=0; return; } if(cv.id==="toHero"&&!seen) return; if(!t0) t0=now; if(paused){ t0+=dt; if(bg) return; }
   if(G&&perf.n>3&&dt>55&&dt<900){ if(++heavy>7) G=null; } else if(heavy>0) heavy-=.25;   // WebGL emulado por procesador: suelo 2D
-  if(dt>24&&dt<400) slow+=dt/33; else if(slow>0) slow-=.5; if(slow>60){ slow=0; if(ql>1) ql=ql>1.5?1.5:ql>1.25?1.25:1; else if(G&&perf.n&&dt>45) G=null; }   // si el equipo no llega a 60 fps, baja la resolución, no la fluidez
+  if(dt>24&&dt<400) slow+=dt/33; else if(slow>0) slow-=.5; if(slow>60){ slow=0; if(dt<37&&ql<=1.5){} else if(ql>1) ql=ql>1.5?1.5:ql>1.25?1.25:1; else if(G&&perf.n&&dt>45) G=null; }   // si el equipo no llega a 60 fps, baja la resolución, no la fluidez
   var a=performance.now(); try{ draw(((now-t0)/1000)%T); if(!cv._on){ cv._on=1; cv.classList.add("on"); } }catch(e){ if(!perf.e){ perf.e=1; try{ console.error("takeoff",e); }catch(_){} } } perf.n++; perf.ms+=performance.now()-a; }
 function kick(){ cancelAnimationFrame(raf); last=performance.now(); raf=requestAnimationFrame(frame); }
 function start(){ if(window.matchMedia){ mq=matchMedia("(prefers-color-scheme: dark)"); still=matchMedia("(prefers-reduced-motion: reduce)"); } glInit();
