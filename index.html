@@ -26,7 +26,7 @@
 <meta name="color-scheme" content="only light">
 <style>:root{color-scheme:only light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});</script>
-<script>window.F0_BUILD="a5d56e90a2d3";</script>
+<script>window.F0_BUILD="afc982c2fe81";</script>
 <script src="autoupdate.js"></script>
 <script src="i18n.js?v=e244b677"></script>
 <script src="vendor/supabase.js"></script>
@@ -882,9 +882,17 @@ window.SBF_PAYPAL="https://www.paypal.me/mfr69vgo";
   function card(h){ var o=document.getElementById("apCard"); if(h) H=h; if(!url()||!H||(!h&&!o)) return; if(!o){ o=document.createElement("section"); o.id="apCard"; o.className="ap"; o.setAttribute("data-noi18n",""); o.setAttribute("aria-live","polite"); document.body.appendChild(o); o.addEventListener("click",function(e){ if(e.target.closest("a,button")) setTimeout(shut,0); }); o.addEventListener("keydown",function(e){ if(e.key==="Escape"){ e.stopPropagation(); shut(); } }); }
     o.setAttribute("aria-label",T("Apoya Study Before Flight","Support Study Before Flight")); o.innerHTML='<span class="ci">'+cup+'</span><div class="tx"><h2>'+T("¡"+H+" horas de estudio completadas!",H+" hours of study completed!")+"</h2><p>"+T("Gracias por preparar tus exámenes con Study Before Flight. Si te está ayudando a aprobar, un café ayuda a mantener los servidores.","Thank you for preparing your exams with Study Before Flight. If it is helping you pass, a coffee helps keep the servers running.")+'</p></div><div class="r">'+go()+'<button type="button" class="apk">'+T("Seguir estudiando","Keep studying")+"</button></div>"; }
   function shut(){ var o=document.getElementById("apCard"); if(o) o.remove(); H=0; }
-  window.F0Apoyo={menu:menu,url:url,foot:foot,card:card,shut:shut};
+  /* ventana de bienvenida: cuándo sale lo decide popTry() (más abajo); aquí solo se pinta, se cierra y se avisa con done(true si va a PayPal) */
+  var art='<svg class="art" viewBox="0 0 240 132" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="apg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE3A0"/><stop offset="1" stop-color="#E9A63A"/></linearGradient><radialGradient id="aph"><stop offset="0" stop-color="#FFC95C" stop-opacity=".34"/><stop offset="1" stop-color="#FFC95C" stop-opacity="0"/></radialGradient><g id="apw"><path d="M0 0C22-4 48-14 70-36 71-22 64-10 50-2 60-3 64-5 66-6 62 6 52 13 38 15 45 17 49 16 52 16 44 27 24 30 0 24Z" fill="url(#apg)"/><path d="M8 7C26 5 41 0 52-8M8 15c12 1 21 0 30-3" stroke="#9A6412" stroke-width="1.6" stroke-opacity=".6"/></g></defs><ellipse cx="120" cy="74" rx="112" ry="56" fill="url(#aph)"/><use href="#apw" x="158" y="66"/><use href="#apw" transform="translate(82 66) scale(-1 1)"/><path d="M150 66h7a12 12 0 0 1 0 24h-9" stroke="url(#apg)" stroke-width="6"/><path d="M86 56h66v23a27 27 0 0 1-27 27h-12a27 27 0 0 1-27-27z" fill="#F7FAFD"/><path d="M130 105c13-3 22-13 22-26V56h-12v23c0 12-3 20-10 26z" fill="#C9D8E6"/><ellipse cx="119" cy="56" rx="33" ry="6.5" fill="#6B3F1D" stroke="#fff" stroke-width="3"/><path d="M84 116h70" stroke="url(#apg)" stroke-width="5"/><g class="stm" stroke="#FFE9BE" stroke-width="3.6" stroke-opacity=".85"><path d="M106 40c-6-8 6-12 0-21"/><path d="M119 36c-6-8 6-13 0-24"/><path d="M132 40c-6-8 6-12 0-21"/></g></svg>';
+  var P=null; function popText(){ var o=document.getElementById("apPop"); if(!o) return; o.querySelector("h2").textContent=T("¿Te está ayudando Study Before Flight?","Is Study Before Flight helping you?"); o.querySelector("p").textContent=T("Mantener los servidores, las cartas AIRAC y los simuladores 3D tiene un coste. Si la web te sirve, cualquier café ayuda a seguir mejorándola.","Running the servers, the AIRAC charts and the 3D simulators has a cost. If the site is useful to you, any coffee helps keep improving it."); var a=o.querySelector("a"); a.setAttribute("aria-label",T("Invitar a un café con PayPal (se abre en otra pestaña)","Buy a coffee via PayPal (opens in a new tab)")); a.querySelector("span").textContent=T("Invitar a un café (PayPal)","Buy a coffee (PayPal)"); o.querySelector("button").textContent=T("Ahora no, seguir estudiando","Not now, keep studying"); }
+  function popShut(paid){ var o=document.getElementById("apPop"); if(!o||!P) return; var p=P; P=null; if(p.done) p.done(!!paid); o.classList.add("bye"); setTimeout(function(){ o.remove(); },230); try{ if(p.back&&p.back.isConnected) p.back.focus({preventScroll:true}); }catch(e){} }
+  function pop(done){ if(P||!url()) return false; var o=document.createElement("div"); o.id="apPop"; o.setAttribute("data-noi18n",""); o.innerHTML='<div class="ap" role="dialog" aria-modal="true" aria-labelledby="apPt" aria-describedby="apPd" tabindex="-1">'+art+'<h2 id="apPt"></h2><p id="apPd"></p><a class="apb" target="_blank" rel="noopener" href="'+url()+'">'+cup+'<span></span></a><button type="button" class="apn"></button></div>'; P={done:done,back:document.activeElement}; document.body.appendChild(o); popText();
+    o.addEventListener("click",function(e){ if(e.target.closest("a")) setTimeout(function(){ popShut(true); },0); else if(e.target===o||e.target.closest("button")) popShut(false); });
+    o.addEventListener("keydown",function(e){ if(e.key==="Escape"){ e.stopPropagation(); popShut(false); } if(e.key==="Tab"){ var a=o.querySelector("a"), b=o.querySelector("button"), n=document.activeElement; e.preventDefault(); (n===a?b:a).focus(); } });
+    o.firstChild.focus({preventScroll:true}); return true; }
+  window.F0Apoyo={menu:menu,url:url,foot:foot,card:card,shut:shut,pop:pop,popShut:popShut};
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",foot); else foot();
-  new MutationObserver(function(){ foot(); card(); }).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+  new MutationObserver(function(){ foot(); card(); popText(); }).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
 })();
 </script>
 <style id="apoyoCss">
@@ -901,10 +909,19 @@ window.SBF_PAYPAL="https://www.paypal.me/mfr69vgo";
 #apCard{position:fixed;z-index:58;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,calc(env(safe-area-inset-bottom,0px) + 12px));width:min(calc(100% - 32px),430px);padding:20px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;animation:apIn .3s ease-out}
 #apCard .r{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px}#apCard .r>*{flex:1 1 auto;padding:0 16px;font-size:15px}
 @keyframes apIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+#apPop{position:fixed;inset:0;z-index:62;display:grid;place-items:center;padding:20px max(20px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));background:rgba(8,22,38,.52);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);animation:apFd .28s ease-out;transition:opacity .22s ease}
+#apPop .ap{width:min(100%,460px);max-height:100%;overflow:auto;padding:28px 32px 20px;border-radius:22px;display:flex;flex-direction:column;align-items:center;text-align:center;outline:0;animation:apUp .34s cubic-bezier(.2,.8,.3,1);transition:transform .22s ease}
+#apPop .art{width:min(100%,240px);height:auto;flex:none;margin-bottom:12px}#apPop h2{font-size:25px}#apPop p{margin:10px 0 22px;font-size:16px}
+#apPop .apb{width:100%;gap:10px;min-height:52px;font-size:17px;flex:none}#apPop .apb .cup{width:25px;height:25px;flex:none}
+#apPop .apn{all:unset;box-sizing:border-box;min-height:46px;margin-top:8px;padding:12px 18px;border-radius:99px;font:600 15px/1.3 var(--body);color:#C9D9E7;cursor:pointer}#apPop .apn:hover{color:#fff;background:rgba(255,255,255,.08)}#apPop .apn:focus-visible{outline:3px solid #6BB6F2}
+#apPop.bye{opacity:0;pointer-events:none}#apPop.bye .ap{transform:translateY(10px) scale(.98)}
+#apPop .stm path{animation:apSt 3.4s ease-in-out infinite}#apPop .stm path:nth-child(2){animation-delay:.5s}#apPop .stm path:nth-child(3){animation-delay:1s}
+@keyframes apFd{from{opacity:0}to{opacity:1}}@keyframes apUp{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}@keyframes apSt{0%,100%{opacity:.45;transform:translateY(2px)}50%{opacity:1;transform:translateY(-2px)}}
+@media (max-width:480px){#apPop .ap{padding:22px 20px 14px}#apPop h2{font-size:22px}#apPop p{font-size:15.5px;margin:8px 0 18px}#apPop .art{width:200px}}@media (max-height:520px){#apPop .art{width:130px;margin-bottom:4px}}@media (max-height:440px){#apPop .art{display:none}#apPop .ap{padding-top:22px}#apPop p{margin-bottom:16px}}
 #menu .mspw{position:sticky;bottom:-6px;margin:6px -6px -6px;padding:10px 12px 12px;background:linear-gradient(180deg,rgba(255,255,255,.72),#fff 34%);border-top:1px solid var(--line)}
 #menu .msp{display:flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:0 18px;border-radius:99px;color:#0B2A55;background:linear-gradient(180deg,#FFF3D2,#FFE3A0);border:1px solid #E5B64B;font:700 15.5px/1.2 var(--body);text-decoration:none}#menu .msp .cup{width:24px;height:24px;color:#8A5600}#menu .msp:hover{background:#FFDF92}
 @media (max-width:700px){#apoyo{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;padding:20px}#apoyo .apb{grid-column:1/-1}}
-@media (prefers-reduced-motion:reduce){#apCard{animation:none}.ap .apb,.ap .apk{transition:none}}</style>
+@media (prefers-reduced-motion:reduce){#apCard,#apPop,#apPop .ap,#apPop .stm path{animation:none}#apPop,#apPop .ap{transition:none}.ap .apb,.ap .apk{transition:none}}</style>
 <div class="menu" id="menu" role="menu" aria-label="Todas las pestañas" hidden></div>
 
 <main id="main">
@@ -2083,7 +2100,7 @@ function sgnSave(){ try{ localStorage.setItem(sgnKey(),JSON.stringify(sgnS)); }c
 function sgnDone(){ sgnLoad().done=true; sgnSave(); sgnHide(); }
 function sgnHide(){ if(sgnEl){ sgnEl.remove(); sgnEl=null; } }
 function sgnBusy(){
-  if(["#news","#simGo","#icaoGo","#login","#nameAsk","#devNote","#sugBox","#pwReset","#sheet","#search","#rateBox","#apCard"].some(q=>{ const e=$(q); return e&&!e.hidden; })||$("#msOv")) return true;
+  if(["#news","#simGo","#icaoGo","#login","#nameAsk","#devNote","#sugBox","#pwReset","#sheet","#search","#rateBox","#apCard","#apPop"].some(q=>{ const e=$(q); return e&&!e.hidden; })||$("#msOv")) return true;
   try{ return [...document.querySelectorAll("iframe")].some(f=>{ const q=f.contentDocument&&f.contentDocument.getElementById("quiz"); return q&&!q.hidden; }); }catch(e){ return false; }
 }
 function sgnShow(force){
@@ -2593,9 +2610,21 @@ function msCheck(){
 function msPush(e){ if(plan13()&&e&&(e.id==="galon"||e.id==="rank")) return; if(plan13()&&e&&e.id==="horas"&&window.F0Apoyo&&F0Apoyo.url()){ MS.ap=e.h; msSave(); apTry(); return; }   // en ATPL, la tarjeta de las 10 h sustituye a la medalla (un solo aviso)
   msQueue.push(e); msNext(); }   // en ATPL no hay galones ni ranking
 /* tarjeta de apoyo: queda pendiente (MS.ap) y sale en cuanto no hay un test abierto, un juego, otra ventana ni alguien escribiendo */
-function apTry(){ if(!MS||!MS.ap||!plan13()||document.visibilityState!=="visible"||sgnEl||sgnBusy()||/^(sim|radio|icao)$/.test(current)||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")) return; const h=MS.ap; delete MS.ap; msSave(); F0Apoyo.card(h); }
+const apFree=()=>document.visibilityState==="visible"&&!sgnEl&&!sgnBusy()&&!/^(sim|radio|icao)$/.test(current)&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")&&$("#menu").hidden&&$("#radar").hidden&&!document.querySelector(".f0c.open");
+function apTry(){ if(!MS||!MS.ap||!plan13()||!apFree()||Date.now()<(apv.x||0)+864e5) return; const h=MS.ap; delete MS.ap; msSave(); apv.x=Date.now(); apvSave(); F0Apoyo.card(h); }   // nunca el mismo día que la ventana de bienvenida
 setInterval(apTry,5000);
-function msBlocked(){ return ["#devNote","#login","#nameAsk","#pwReset","#news","#simGo","#icaoGo"].some(q=>{ const el=document.querySelector(q); return el&&!el.hidden; }) || !!document.getElementById("msOv"); }
+/* ventana de bienvenida (f0:apv): desde la 2.ª visita y tras 28 s de uso en ella. Una visita nueva = más de 30 min sin usar la web.
+   x = última vez que se mostró una petición de apoyo; w = días de espera: 7 si se cierra, 30 si se va a PayPal. */
+const APV="f0:apv", AP_SECS=28; let apv={}, apSecs=0;
+try{ apv=JSON.parse(localStorage.getItem(APV)||"{}")||{}; }catch(e){ apv={}; }
+const apvSave=()=>{ try{ localStorage.setItem(APV,JSON.stringify(apv)); }catch(e){} };
+if(!apv.n) apv.n=MS&&MS.secs>600?1:0;   // quien ya usaba la web no es un visitante nuevo
+if(Date.now()-(apv.t||0)>18e5) apv.n++; apv.t=Date.now(); apvSave();
+function popTry(){ if(document.visibilityState!=="visible"||Date.now()-uLast>=90000) return; apSecs++; if(apSecs%20===0){ if(Date.now()-apv.t>18e5) apv.n++; apv.t=Date.now(); apvSave(); }
+  if(apSecs<AP_SECS||apv.n<2||Date.now()<(apv.x||0)+(apv.w||7)*864e5||!window.F0Apoyo||!F0Apoyo.url()||!apFree()) return;
+  if(F0Apoyo.pop(paid=>{ apv.x=Date.now(); apv.w=paid?30:7; apvSave(); })){ apv.x=Date.now(); apv.w=7; apvSave(); } }
+setInterval(popTry,1000);
+function msBlocked(){ return ["#devNote","#login","#nameAsk","#pwReset","#news","#simGo","#icaoGo","#apPop"].some(q=>{ const el=document.querySelector(q); return el&&!el.hidden; }) || !!document.getElementById("msOv"); }
 function msNext(){
   if(msBusy||!msQueue.length) return;
   if(msBlocked()){ setTimeout(msNext,2500); return; }
