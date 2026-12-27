@@ -247,3 +247,6 @@ html:not([lang="en"]) .b2 .en,html[lang="en"] .b2 .es{display:none}
 /* cabecera de asignatura en pantalla ancha: más alta, para que quepa la escena entera */
 @media (min-width:900px){html.p13 body .wrap>header{padding:26px var(--wp) 48px;min-height:248px;box-sizing:border-box;background:linear-gradient(90deg,#071424 0,#071424 calc(100% - 860px),rgba(7,20,36,.80) calc(100% - 690px),rgba(7,20,36,.40) calc(100% - 450px),rgba(7,20,36,0) calc(100% - 180px)),linear-gradient(0deg,rgba(7,20,36,.30),rgba(7,20,36,0) 40%),var(--cab,none) 100% 50%/auto 103% no-repeat,#071424}}
 html.p13 body .wrap>header h1,html.p13 body .wrap>header p,html.p13 body .wrap>header .examline{text-shadow:0 1px 3px rgba(4,14,26,.75),0 0 18px rgba(4,14,26,.55)}
+
+/* explicaciones paso a paso: un paso por línea */
+html.p13 .expl .es{white-space:pre-line}

@@ -134,9 +134,19 @@ def liner():
     C={}
     def paint(kind):
         m=mat('A_'+kind,(.8,)*3,.22,0,coat=1.); p,n,t=P(m); T=n('ShaderNodeTexImage',{},image=img('/home/claude/hero3/fus.png')); c=T.outputs[0]; ob=n('ShaderNodeTexCoord').outputs['Object']; p.inputs['Coat Roughness'].default_value=.04
-        if kind in('fus','fin'):   # cola azul marino con filete ámbar, en coordenadas del avión
-            q=n('ShaderNodeSeparateXYZ',{0:ob}); f=n.m('ADD',n.m('MULTIPLY',q.outputs[1],-1.),n.m('MULTIPLY',q.outputs[2],.62)); 
-            c=n.mix(n.m('GREATER_THAN',f,12.55),c,n.mix(1.,c,(.95,.40,.03),'MULTIPLY')); c=n.mix(n.m('GREATER_THAN',f,12.95),c,n.mix(1.,T.outputs[0],(.012,.045,.17),'MULTIPLY'))
+        q=n('ShaderNodeSeparateXYZ',{0:ob}); X_,Y_,Z_=q.outputs; NV,AM=(.010,.036,.145),(.95,.40,.03); LV=globals().get('LIV'); NV=LV or NV
+        if kind=='dor': T=n('ShaderNodeRGB'); T.outputs[0].default_value=(.82,.84,.86,1); c=T.outputs[0]
+        if kind in('fus','fin','dor'):   # cola y panza azul marino con filete ámbar, en coordenadas del avión
+            f=n.m('ADD',n.m('MULTIPLY',Y_,-1.),n.m('MULTIPLY',Z_,.62)); up_=n.m('MULTIPLY',n.m('POWER',n.m('MAXIMUM',n.m('MULTIPLY',n.m('ADD',n.m('MULTIPLY',Y_,-1.),-3.),.1),0.),2.),1.75)
+            g=n.m('SUBTRACT',n.m('ADD',up_,-1.12),Z_)      # >0: por debajo de la línea de panza
+            if kind=='fin': g=n.m('MULTIPLY',g,0.)
+            s1=n.m('MAXIMUM',n.m('GREATER_THAN',f,12.45),n.m('GREATER_THAN',g,.0)); s2=n.m('MAXIMUM',n.m('GREATER_THAN',f,12.80),n.m('GREATER_THAN',g,.11))
+            c=n.mix(s1,c,n.mix(1.,c,AM,'MULTIPLY')); c=n.mix(s2,c,n.mix(1.,T.outputs[0],NV,'MULTIPLY'))
+            if not LV:   # etiqueta SBF en la deriva, legible por los dos lados
+                sg=n.m('SUBTRACT',n.m('MULTIPLY',n.m('GREATER_THAN',X_,0.),2.),1.); dy=n.m('ADD',Y_,15.75); dz=n.m('ADD',Z_,-5.15); ca,sa=math.cos(rad(9)),math.sin(rad(9)); uu=n.m('MULTIPLY',sg,dy); u=n.m('ADD',n.m('DIVIDE',n.m('ADD',n.m('MULTIPLY',uu,ca),n.m('MULTIPLY',dz,sa)),3.1),.5); v=n.m('ADD',n.m('DIVIDE',n.m('SUBTRACT',n.m('MULTIPLY',dz,ca),n.m('MULTIPLY',uu,sa)),1.65),.5)
+                tg=n('ShaderNodeTexImage',{'Vector':n('ShaderNodeCombineXYZ',{0:u,1:v,2:0.}).outputs[0]},image=img('/home/claude/hero3/tag.png'),extension='CLIP'); c=n.mix(n.m('MULTIPLY',tg.outputs[1],n.m('GREATER_THAN',Z_,3.0)),c,tg.outputs[0])
+        if kind=='wing':   # sharklets
+            ax_=n.m('ABSOLUTE',X_); w1=n.m('MULTIPLY',n.m('GREATER_THAN',ax_,16.15),n.m('GREATER_THAN',Z_,.02)); w2=n.m('MULTIPLY',n.m('GREATER_THAN',ax_,16.15),n.m('GREATER_THAN',Z_,.20)); c=n.mix(w1,c,AM); c=n.mix(w2,c,NV)
         dn=n('ShaderNodeTexNoise',{'Vector':ob,'Scale':.9,'Detail':8.,'Roughness':.7}); c=n.mix(.55,c,n.mix(1.,c,n.ramp(dn.outputs[0],[(.32,.86),(.62,1.)]),'MULTIPLY')); t.links.new(c,p.inputs['Base Color'])
         t.links.new(n.ramp(dn.outputs[0],[(.3,.30),(.7,.17)]),p.inputs['Roughness']); bw=n('ShaderNodeRGBToBW',{0:T.outputs[0]}); wv_=n('ShaderNodeTexNoise',{'Vector':ob,'Scale':1.7,'Detail':2.}); b1=n('ShaderNodeBump',{'Height':wv_.outputs[0],'Strength':.10,'Distance':.012}); b=n('ShaderNodeBump',{'Height':bw.outputs[0],'Strength':.35,'Distance':.006,'Normal':b1.outputs[0]}); t.links.new(b.outputs[0],p.inputs['Normal'])
         if kind=='fus': wt=n('ShaderNodeTexImage',{},image=img('/home/claude/hero3/win.png','Non-Color')); p.inputs['Emission Color'].default_value=(1,.74,.42,1); t.links.new(n.m('MULTIPLY',wt.outputs[0],0. if D else 5.),p.inputs['Emission Strength'])
@@ -152,10 +162,12 @@ def liner():
             return C['ws']
         if 'LEAP' in name:
             k='lip' if 'Intake' in name else 'fan' if 'Fan' in name else 'exh' if 'Exhaust' in name else 'eng'
-            if k not in C: C[k]=texm(k,FG+'Liveries/CFM-NEO/2k/CFM-LEAP-white.png',*{'lip':(.16,.9),'fan':(.32,.75),'exh':(.38,.8),'eng':(.20,0.,1.)}[k])
+            if k not in C:
+                C[k]=texm(k,FG+'Liveries/CFM-NEO/2k/CFM-LEAP-white.png',*{'lip':(.16,.9),'fan':(.32,.75),'exh':(.38,.8),'eng':(.20,0.,1.)}[k])
+                if k=='eng': p_,n_,t_=P(C[k]); T_=[x for x in t_.nodes if x.type=='TEX_IMAGE'][0]; t_.links.new(n_.mix(1.,T_.outputs[0],globals().get('LIV') or (.010,.036,.145),'MULTIPLY'),p_.inputs['Base Color'])
             return C[k]
         if t=='Fuse-Main.png':
-            k='fus' if name=='Fuselage' else 'fin' if name in('Rudder',) else 'wing'
+            k='fus' if name=='Fuselage' or 'Door' in name and 'gear' not in name.lower() or name[:5]=='Cargo' and name[-1] in '123' else 'fin' if name in('Rudder',) else 'wing'
             if k not in C: C[k]=paint(k)
             return C[k]
         if t=='LandingGears.png': 
@@ -168,6 +180,9 @@ def liner():
             if 'pl' not in C:
                 m=texm('pl',FG+'Fuselage/res/placards.png',.4,0.); p,n,tt=P(m); T=[x for x in tt.nodes if x.type=='TEX_IMAGE'][0]; tt.links.new(T.outputs[1],p.inputs['Alpha']); C['pl']=m
             return C['pl']
+        if 'DefaultWhite' in ml and 'Door' in name:
+            if 'dor' not in C: C['dor']=paint('dor')
+            return C['dor']
         k='m'+ml[-60:]
         if k not in C:
             print(name,ml[:170]); q=ml.split(); g=float(q[q.index('trans')+1]) if 'trans' in q else 0; rgb=tuple(float(x)**2.2 for x in q[q.index('rgb')+1:q.index('rgb')+4]) if 'rgb' in q else (.3,)*3

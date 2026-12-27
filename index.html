@@ -26,9 +26,9 @@
 <meta name="color-scheme" content="only light">
 <style>:root{color-scheme:only light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});</script>
-<script>window.F0_BUILD="40eb1fb21350";</script>
+<script>window.F0_BUILD="0091e656709f";</script>
 <script src="autoupdate.js"></script>
-<script src="i18n.js?v=05cdf7ba"></script>
+<script src="i18n.js?v=418679b5"></script>
 <script src="vendor/supabase.js"></script>
 <script src="config.js"></script>
 <script src="radio.js"></script>
@@ -37,7 +37,7 @@
 <script src="ops.js"></script>
 <script>window.F0Sim=(function(){var el=null,p=null,me;return me={render:function(e){el=e;e.innerHTML="<p style=\"padding:24px;color:var(--muted)\">Cargando el Sim…</p>";if(!p){p=new Promise(function(ok,ko){var s=document.createElement("script");s.src="sim.js";s.onload=ok;s.onerror=function(){p=null;s.remove();ko();};document.head.appendChild(s);});}p.then(function(){if(el&&window.F0Sim!==me)window.F0Sim.render(el);},function(){if(el)el.innerHTML="<p style=\"padding:24px\">No se pudo cargar el Sim. Revisa la conexión y vuelve a abrir la pestaña.</p>";});},leave:function(){el=null;}};})();</script>
 <script src="hangar.js"></script>
-<script src="takeoff.js?v=a7377887" defer></script>
+<script src="takeoff.js?v=11e70223" defer></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "f1d0070793724820ae63bfa8c465ba85"}'></script>
 </head>
 <body>
@@ -900,11 +900,35 @@ html.p13 #v-test .credit:not(:has(> :not([hidden]))){display:none}
     <button class="arr r" id="tabNext" type="button" tabindex="-1" aria-label="Pestañas siguientes" hidden><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M7.5 4l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
   </div>
 </header>
+<script id="apoyoCfg">
+/* ============================================================
+   APOYO A LA WEB · PAYPAL
+   Pon tu enlace entre las comillas de SBF_PAYPAL y sube el cambio.
+     Recomendado:  https://paypal.me/TU_USUARIO   (no enseña tu correo)
+     También vale: un enlace https://www.paypal.com/donate/... o tu correo de PayPal
+   Mientras esté vacío, el botón no se muestra en ningún sitio.
+   ============================================================ */
+window.SBF_PAYPAL="";
+(function(){ "use strict";
+  var ES="Colabora con la web", EN="Support this project";
+  function url(){ var v=String(window.SBF_PAYPAL||"").trim(); if(/^https:\/\/((www\.)?paypal\.(com|me))\//i.test(v)) return v; if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return "https://www.paypal.com/donate/?business="+encodeURIComponent(v)+"&currency_code=EUR"; return ""; }
+  var ico='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 13.2l18-8.4-6.2 15.4-3.6-5.6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M11.2 14.6L21 4.8" stroke="currentColor" stroke-width="1.8"/></svg>';
+  function txt(){ return document.documentElement.lang==="es"?ES:EN; }
+  function lab(){ return txt()+(document.documentElement.lang==="es"?" con PayPal (se abre en otra pestaña)":" via PayPal (opens in a new tab)"); }
+  function foot(){ var a=document.getElementById("apoyo"), u=url(); if(!a) return; a.hidden=!u; if(u){ a.href=u; a.innerHTML=ico+"<span>"+txt()+"</span>"; a.setAttribute("aria-label",lab()); } }
+  function menu(m){ var u=url(); if(!m||!u) return; var a=document.createElement("a"); a.className="msp"; a.href=u; a.target="_blank"; a.rel="noopener"; a.setAttribute("role","menuitem"); a.setAttribute("data-noi18n",""); a.setAttribute("aria-label",lab()); a.innerHTML=ico+"<span>"+txt()+"</span>"; m.appendChild(document.createElement("hr")); m.appendChild(a); }
+  window.F0Apoyo={menu:menu,url:url,foot:foot};
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",foot); else foot();
+  new MutationObserver(foot).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+})();
+</script>
+<style id="apoyoCss">.spt{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:7px 14px;border-radius:99px;border:1px solid var(--line);color:var(--muted);font-weight:600;font-size:14px;text-decoration:none;transition:color .15s ease,border-color .15s ease}.spt[hidden]{display:none}.spt svg{color:#C98A1B;flex:none}.spt:hover{color:var(--ink);border-color:#C98A1B}.spt:focus-visible,#menu .msp:focus-visible{outline:3px solid #2F8FD8;outline-offset:2px}
+#menu .msp{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 14px;color:var(--muted);font-weight:600;font-size:14px;text-decoration:none}#menu .msp svg{color:#C98A1B;flex:none}#menu .msp:hover{color:var(--ink)}@media (pointer:coarse){.spt{min-height:44px}}</style>
 <div class="menu" id="menu" role="menu" aria-label="Todas las pestañas" hidden></div>
 
 <main id="main">
   <section class="view" id="v-test" role="tabpanel">
-    <section class="hero" id="hero" data-noi18n aria-labelledby="heroT"><picture><source media="(max-width:760px) and (prefers-color-scheme:dark)" srcset="s/img/hero-dusk-t.webp?v=3"><source media="(max-width:760px)" srcset="s/img/hero-dawn-t.webp?v=3"><source media="(prefers-color-scheme:dark)" srcset="s/img/hero-dusk-w.webp?v=3"><img src="s/img/hero-dawn-w.webp?v=3" width="2200" height="900" alt="" fetchpriority="high" decoding="async"></picture><canvas class="hcv" id="toHero" aria-hidden="true"></canvas><button type="button" class="hpause" id="toPause" hidden></button><div class="hero-in" id="heroIn"></div></section>
+    <section class="hero" id="hero" data-noi18n aria-labelledby="heroT"><picture><source media="(max-width:760px) and (prefers-color-scheme:dark)" srcset="s/img/hero-dusk-t.webp?v=4"><source media="(max-width:760px)" srcset="s/img/hero-dawn-t.webp?v=4"><source media="(prefers-color-scheme:dark)" srcset="s/img/hero-dusk-w.webp?v=4"><img src="s/img/hero-dawn-w.webp?v=4" width="2200" height="900" alt="" fetchpriority="high" decoding="async"></picture><canvas class="hcv" id="toHero" aria-hidden="true"></canvas><button type="button" class="hpause" id="toPause" hidden></button><div class="hero-in" id="heroIn"></div></section>
     <div class="dash">
       <div class="dhead">
         <div class="kpis" id="kpis"></div>
@@ -913,7 +937,7 @@ html.p13 #v-test .credit:not(:has(> :not([hidden]))){display:none}
       <div class="grid" id="grid"></div>
       <div id="panel"></div>
       <p class="foot" id="dashFoot">Pass mark 75 %. «Ready» = average of your last 5 tests ≥ 85 % · «Almost ready» ≥ 75 % · «Needs work» below that.</p>
-      <div class="credit"><button class="btn ghost" id="acct" type="button" hidden aria-label="Cuenta" style="padding:6px 12px"><span id="acctTxt">Cuenta</span></button></div>
+      <div class="credit"><a class="spt" id="apoyo" data-noi18n target="_blank" rel="noopener" hidden></a><button class="btn ghost" id="acct" type="button" hidden aria-label="Cuenta" style="padding:6px 12px"><span id="acctTxt">Cuenta</span></button></div>
     </div>
   </section>
   <section class="view" id="v-stats" role="tabpanel" hidden>
@@ -1281,6 +1305,7 @@ function drawMenu(){
   const lv = k => summary(k).lvl, it=(v,c,n,d)=>`<button role="menuitem" data-v="${v}" aria-current="${current===v}"><span class="mc">${c}</span><span class="mn">${esc(n)}</span><i class="md ${d||""}"></i></button>`;
   $("#menu").innerHTML = (isAdmin?it("stats","STATS","Estadísticas"):"")+it("test","INICIO","Panel y progreso")+(window.F0Ops?it("ops","BRIEFING","Tiempo, pista y cartas · 23 aeródromos"):"")+it("icao","ICAO","ICAO English")+(sbUser&&!plan13()?it("rank","RANKING","Clasificación por asignatura"):"")+(sbUser&&window.F0Radio?it("radio","RADIO","Radio PTT por frecuencia"):"")+(window.F0Sim?it("sim","SIM","Siete juegos de vuelo"):"")+"<hr>"+
     SUBJ.map(s=>it(s.k,s.code,sShort(s),lv(s.k))+(plan13()&&OFFICIAL[s.k]?OFFICIAL[s.k].map(x=>`<button role="menuitem" class="msub" data-v="${s.k}" data-sub="${x[0]}"><span class="mc">${x[0]}</span><span class="mn">${esc(x[2])}</span></button>`).join(""):"")).join("");
+  if(window.F0Apoyo) F0Apoyo.menu($("#menu"));
 }
 function tabArrows(){
   const t=$("#tabs"), p=$("#tabPrev"), n=$("#tabNext"); if(!t||!p||!n) return;
