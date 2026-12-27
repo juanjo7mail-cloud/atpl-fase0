@@ -35,17 +35,24 @@ const sl=(k,lab,min,max,val,step)=>`<label class="v3s">${lab}<output data-o="${k
 const press=(u,attr,v)=>u.qa(`[${attr}]`).forEach(b=>b.setAttribute("aria-pressed",b.getAttribute(attr)===String(v)?"true":"false"));
 const vadd=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]], vsub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], vmul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k], vdot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const vcross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], vnorm=a=>{ const n=Math.hypot(a[0],a[1],a[2])||1; return [a[0]/n,a[1]/n,a[2]/n]; };
-/* etiqueta con fondo: x,y en píxeles del canvas */
-function tag(x,px,py,t,o){ o=o||{}; const d=o.dp||1, fs=(o.fs||12)*d; x.font=`${o.w||600} ${fs}px system-ui,-apple-system,"Segoe UI",sans-serif`; const tw=x.measureText(t).width, pad=3*d;
-  let lx=o.al==="r"?px-tw-pad*2:o.al==="c"?px-tw/2-pad:px, ly=py-fs*.5-pad; lx=cl(lx,2,Math.max(2,x.canvas.width-tw-pad*2-2)); x.globalAlpha=o.a==null?1:o.a; x.fillStyle=o.bg||"rgba(10,18,28,.78)"; x.fillRect(lx,ly,tw+pad*2,fs+pad*2); x.fillStyle=o.c||"#e9f0f7"; x.textBaseline="middle"; x.fillText(t,lx+pad,py); x.globalAlpha=1; }
+/* letra legible y dentro del lienzo: mínimo 11,5 px (12-13 en lienzos grandes) y ningún rótulo cortado por el borde. Se aplica solo a los lienzos de orbit() */
+const light=c=>{ const m=/^#(..)(..)(..)$/.exec(c); return !!m&&.3*parseInt(m[1],16)+.59*parseInt(m[2],16)+.11*parseInt(m[3],16)>125; };   // contorno oscuro solo si la letra es clara
+const LO=(S,g)=>S.W/S.dp>=560?(g?13:12):11.5;
+/* los rótulos con fondo se pintan al final: ninguna línea los tacha */
+const x_=S=>{ const x=S.x; x.setTransform(1,0,0,1,0,0); x.globalAlpha=1; x.setLineDash([]); x.shadowBlur=0; x.textAlign="left"; };
+function crisp(S){ const x=S.x, P=Object.getPrototypeOf(x), F=Object.getOwnPropertyDescriptor(P,"font"), rx=/(\d+(?:\.\d+)?)px/; Object.defineProperty(x,"font",{configurable:true,get(){ return F.get.call(x); },set(v){ F.set.call(x,String(v).replace(rx,(m,n)=>{ const q=x.getTransform(), k=Math.hypot(q.a,q.b)||1, lo=LO(S)*S.dp/k; return n<lo&&n>5*S.dp/k?lo.toFixed(1)+"px":m; })); }});
+  x.fillText=function(s,a,b,...z){ if(!x._tg){ const q=x.getTransform(); if(q.b===0&&q.a===1&&q.e===0&&q.f===0){ const w=x.measureText(s).width, W=x.canvas.width, m=4*S.dp, al=x.textAlign, l=al==="center"?a-w/2:al==="right"||al==="end"?a-w:a; if(w<W-2*m&&l<W&&l+w>0){ if(l<m) a+=m-l; else if(l+w>W-m) a-=l+w-W+m; } if(light(x.fillStyle)&&x.globalAlpha>.5){ const o=[x.strokeStyle,x.lineWidth,x.lineJoin,x.getLineDash()]; x.setLineDash([]); x.strokeStyle="rgba(8,16,26,.8)"; x.lineWidth=3*S.dp; x.lineJoin="round"; P.strokeText.call(x,s,a,b,...z); [x.strokeStyle,x.lineWidth,x.lineJoin]=o; x.setLineDash(o[3]); } } } return P.fillText.call(x,s,a,b,...z); }; x._S=S; }
+/* etiqueta con fondo: x,y en píxeles del canvas. Si pisa a otra ya pintada en el mismo fotograma, se aparta en vertical */
+function tag(x,px,py,t,o){ o=o||{}; const Q=x._S; if(Q&&Q.q){ Q.q.push([x,px,py,t,Object.assign({},o)]); return; } const d=o.dp||1, fs=Math.max(o.fs||12,Q?LO(Q,1):0)*d; x.font=`${o.w||600} ${fs}px system-ui,-apple-system,"Segoe UI",sans-serif`; const tw=x.measureText(t).width, pad=3*d;
+  let lx=o.al==="r"?px-tw-pad*2:o.al==="c"?px-tw/2-pad:px, ly=py-fs*.5-pad; lx=cl(lx,2,Math.max(2,x.canvas.width-tw-pad*2-2)); if(ly>-fs*2&&ly<x.canvas.height+fs*2){ const q=cl(ly,2,Math.max(2,x.canvas.height-fs-pad*2-2)); py+=q-ly; ly=q; } { const S=x._S, w=tw+pad*2, h=fs+pad*2; if(S&&o.a!==0){ const U=S.tg||(S.tg=[]), free=q=>q>=2&&q+h<=x.canvas.height-2&&!U.some(r=>lx<r[0]+r[2]&&lx+w>r[0]&&q<r[1]+r[3]&&q+h>r[1]); if(!free(ly)) for(const k of [1,-1,2,-2,3,-3]){ const q=ly+k*(h*.55); if(free(q)){ py+=q-ly; ly=q; break; } } U.push([lx,ly,w,h]); } } x.globalAlpha=o.a==null?1:o.a; x.fillStyle=o.bg||"rgba(10,18,28,.78)"; x.fillRect(lx,ly,tw+pad*2,fs+pad*2); x.fillStyle=o.c||"#e9f0f7"; x.textBaseline="middle"; x._tg=1; x.fillText(t,lx+pad,py); x._tg=0; x.globalAlpha=1; }
 /* vista orbital: arrastrar gira (en el móvil solo en horizontal, para no bloquear el scroll); dibuja solo si está visible */
 function orbit(c,o){
   const S={yaw:o.yaw||0,pit:o.pit||0,tY:o.yaw||0,tP:o.pit||0,dp:1,W:0,H:0,vis:true,raf:0,anim:false,last:0,pmin:o.pmin==null?-15:o.pmin,pmax:o.pmax==null?89:o.pmax,x:c.getContext("2d")};
   const size=()=>{ S.dp=Math.min(2,window.devicePixelRatio||1); const cw=c.clientWidth||320, ar=typeof o.ar==='function'?o.ar(cw):(o.ar||.62), fg=c.closest('.sd,.pt'), vh=fg?parseInt(fg.style.getPropertyValue('--vh')):0, ch=vh?vh:Math.round(cl(cw*ar,o.hmin||260,o.hmax||460)); if(c.width!==Math.round(cw*S.dp)||c.height!==Math.round(ch*S.dp)){ c.width=Math.round(cw*S.dp); c.height=Math.round(ch*S.dp); c.style.height=ch+"px"; } S.W=c.width; S.H=c.height; };
-  const frame=now=>{ S.raf=0; if(!c.isConnected||S.off) return; size(); const dt=Math.min(.05,((now||0)-S.last)/1000||.016); S.last=now||0; let mv=false;
+  crisp(S); const frame=now=>{ S.raf=0; if(!c.isConnected||S.off) return; size(); S.tg=[]; S.q=[]; const dt=Math.min(.05,((now||0)-S.last)/1000||.016); S.last=now||0; let mv=false;
     let dy=((S.tY-S.yaw+540)%360)-180; if(Math.abs(dy)>.05){ S.yaw+=dy*Math.min(1,dt*6); mv=true; } else S.yaw=S.tY;
     const dpi=S.tP-S.pit; if(Math.abs(dpi)>.05){ S.pit+=dpi*Math.min(1,dt*6); mv=true; } else S.pit=S.tP;
-    try{ if(o.draw(S,dt,(now||0)/1000)) mv=true; }catch(e){ try{ console.error("F0Viz3D",e); }catch(_){} return; }
+    try{ if(o.draw(S,dt,(now||0)/1000)) mv=true; const q=S.q; S.q=null; x_(S); q.forEach(a=>tag(...a)); }catch(e){ S.q=null; try{ console.error("F0Viz3D",e); }catch(_){} return; }
     if((mv||S.anim)&&S.vis&&!document.hidden) S.raf=RAF(frame); };
   S.kick=()=>{ if(!S.raf&&c.isConnected) S.raf=RAF(frame); };
   S.cam=(k,ox,oy,T,D)=>{ const cy=Math.cos(S.yaw*R), sy=Math.sin(S.yaw*R), cp=Math.cos(S.pit*R), sp=Math.sin(S.pit*R); D=D||1e6;
@@ -792,7 +799,7 @@ init(el){
    <path d="M64 60 L200 62" fill="none" stroke="#9fe0ff" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#v3ar)"/>
    <path d="M200 62 H322 Q340 62 340 80 V210 Q340 228 322 228 H300" fill="none" stroke="#ffd24d" stroke-width="2.5" marker-end="url(#v3ar2)"/>
    <defs><marker id="v3ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#9fe0ff"/></marker><marker id="v3ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#ffd24d"/></marker></defs>
-   <text x="18" y="40" font-size="10.5" fill="#9fe0ff">Punto VFR N</text><text x="188" y="50" font-size="10" fill="#ffd24d">viento en cola · downwind</text><text x="352" y="150" font-size="10" fill="#ffd24d" transform="rotate(90 352 150)">base</text><text x="250" y="222" font-size="10" fill="#ffd24d">final</text>
+   <text x="18" y="40" font-size="10.5" fill="#9fe0ff">Punto VFR N</text><text x="188" y="43" font-size="10" fill="#ffd24d">viento en cola · downwind</text><text x="352" y="150" font-size="10" fill="#ffd24d" transform="rotate(90 352 150)">base</text><text x="250" y="222" font-size="10" fill="#ffd24d">final</text>
    <g transform="translate(372 24)"><circle r="14" fill="rgba(0,0,0,.3)"/><path d="M0 -11 L4 4 L0 1 L-4 4z" fill="#fff"/><text y="-16" text-anchor="middle" font-size="9" fill="#fff">N</text></g>
    ${PT.map((p,i)=>`<g class="v3pt" data-p="${i}" tabindex="0" role="button" aria-label="${p.n}" transform="translate(${p.xy[0]} ${p.xy[1]})"><circle r="11" fill="#12202f" stroke="#ffd24d" stroke-width="2"/><text y="4" text-anchor="middle" font-weight="800" font-size="11" fill="#ffd24d">${i+1}</text></g>`).join("")}
    </g></svg>`;
@@ -1847,8 +1854,8 @@ init(el){
     const Wp=(a,b,cc)=>vmul(vadd(vadd(vmul(f,a),vmul(rt,b)),vmul(up,cc)),.72), poly=(pts,col)=>{ const q=pts.map(P); x.fillStyle=col; x.beginPath(); q.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.closePath(); x.fill(); };
     poly([Wp(.15,-1,0),Wp(.25,0,.02),Wp(.15,1,0),Wp(-.05,1,0),Wp(-.05,-1,0)],"#c9d6e3"); poly([Wp(-.75,-.35,0),Wp(-.65,0,.02),Wp(-.75,.35,0),Wp(-.85,.35,0),Wp(-.85,-.35,0)],"#aebdcc");
     poly([Wp(1,0,.03),Wp(-.9,.06,.03),Wp(-.9,-.06,.03)],"#e9f0f7"); poly([Wp(-.6,0,.03),Wp(-.88,0,.32),Wp(-.9,0,.03)],"#8fa3b8"); }
-  function draw(S,dt){ const x=S.x, W=S.W, H=S.H, d=S.dp, nar=W/d<620; step(Math.min(dt,.05)); const a=amp(), k=Math.min(W*(nar?.42:.34),H*.36);
-    S.cam(k,nar?W*.5:W*.42,nar?H*.56:H*.56,[0,.3,0],9); const P=S.P;
+  function draw(S,dt){ const x=S.x, W=S.W, H=S.H, d=S.dp, nar=W/d<620; step(Math.min(dt,.05)); const a=amp(), k=Math.min(W*(nar?.25:.21),H*.30);
+    S.cam(k,W*.52,H*.56,[0,.3,0],9); const P=S.P;
     x.setTransform(1,0,0,1,0,0); const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,"#0c1828"); g.addColorStop(1,"#162a3e"); x.fillStyle=g; x.fillRect(0,0,W,H);
     x.strokeStyle="rgba(143,179,214,.22)"; x.lineWidth=1*d; for(let i=-4;i<=4;i++){ let p=P([i*.5,-.6,-2]), q=P([i*.5,-.6,2]); x.beginPath(); x.moveTo(p[0],p[1]); x.lineTo(q[0],q[1]); x.stroke(); p=P([-2,-.6,i*.5]); q=P([2,-.6,i*.5]); x.beginPath(); x.moveTo(p[0],p[1]); x.lineTo(q[0],q[1]); x.stroke(); }
     for(const [t,v] of [["N",[0,-.6,-2.25]],["S",[0,-.6,2.25]],["E",[2.25,-.6,0]],["W",[-2.25,-.6,0]]]){ const q=P(v); tag(x,q[0],q[1],t,{dp:d,fs:12,al:"c",c:t==="N"?"#ffd24d":"#cfd8e3"}); }
@@ -2227,7 +2234,7 @@ init(el){
     const curve=(f,col,dash)=>{ x.strokeStyle=col; x.lineWidth=2*d; x.setLineDash(dash?[4*d,3*d]:[]); x.beginPath(); for(let h=25000;h<=45000;h+=500){ const m=f(h); h===25000?x.moveTo(X(m),Y(h)):x.lineTo(X(m),Y(h)); } x.stroke(); x.setLineDash([]); };
     curve(h=>lsb(h,n13?1.3:1),"#ff8a80"); curve(hsb,"#ff8a80"); curve(()=>MMO,"#ffd24d",1);
     const ok=M>s0.ls&&M<Math.min(s0.hs,MMO); x.fillStyle=ok?"#6ee7a0":"#ff6b6b"; x.beginPath(); x.arc(X(cl(M,.4,1)),Y(fl*100),4.5*d,0,7); x.fill();
-    x.font=`600 ${9*d}px system-ui,sans-serif`; x.fillStyle="#ffb3ad"; x.fillText("buffet baja",px+24*d,py+ph-18*d); x.fillText("buffet alta",X(.83),py+26*d); x.fillStyle="#ffd24d"; x.fillText("MMO",X(.82)-24*d,py+ph-18*d); x.fillStyle="#8fa3b8"; x.fillText("FL450",px+2*d,Y(45000)+3*d); x.fillText("FL250",px+2*d,Y(25000));
+    x.font=`600 ${9*d}px system-ui,sans-serif`; x.fillStyle="#ffb3ad"; x.fillText("buffet baja",px+46*d,py+ph-18*d); x.fillText("buffet alta",X(.83),py+26*d); x.fillStyle="#ffd24d"; x.fillText("MMO",X(.82)-30*d,py+ph*.62); x.fillStyle="#8fa3b8"; x.fillText("FL450",px+2*d,Y(45000)+3*d); x.fillText("FL250",px+2*d,Y(25000));
     return true; }
   const f2=v=>(Math.round(v*100)/100).toFixed(2).replace(".",",");
   const say=()=>{ if(qm) return; const s0=st(); let t=`Mcrit de esta ala ≈ <b>${f2(s0.mc)}</b> (${sc?"supercrítico":"convencional"}, flecha ${sw}°). `;
@@ -2543,7 +2550,7 @@ init(el){
     // FMA
     const fh=Math.min(46*d,bh*.17), cw=bw/4, col=[M.at,M.rl,M.pt,M.ap], arm=[...M.arm,""], cc=["#6ee7a0","#6ee7a0","#6ee7a0",M.apc||"#6ee7a0"];
     for(let i=0;i<4;i++){ x.strokeStyle="#3a4b5e"; x.lineWidth=d; x.strokeRect(bx+i*cw,by,cw,fh); x.textAlign="center"; x.font=`700 ${Math.min(13*d,cw/7.2)}px ui-monospace,Menlo,monospace`; x.fillStyle=cc[i]; x.textBaseline="middle"; if(col[i]) x.fillText(col[i],bx+i*cw+cw/2,by+fh*.36); if(arm[i]){ x.font=`600 ${Math.min(11*d,cw/8)}px ui-monospace,Menlo,monospace`; x.fillStyle="#e9f0f7"; x.fillText(arm[i],bx+i*cw+cw/2,by+fh*.76); } }
-    x.font=`600 ${9*d}px system-ui,sans-serif`; x.fillStyle="#8fa3b8"; ["EMPUJE · A/THR","LATERAL","CABECEO","AP / AUTOLAND"].forEach((t,i)=>x.fillText(t,bx+i*cw+cw/2,by+fh+9*d));
+    x.font=`600 ${9*d}px system-ui,sans-serif`; x.fillStyle="#8fa3b8"; ["EMPUJE","LATERAL","CABECEO","AP"].forEach((t,i)=>x.fillText(t,bx+i*cw+cw/2,by+fh+9*d));
     // ADI
     const ay=by+fh+18*d, ah=bh*.5, acx=bx+bw/2, acy=ay+ah/2, r=Math.min(ah*.46,bw*.26);
     x.save(); x.beginPath(); x.arc(acx,acy,r,0,7); x.clip(); const off=M.pitch*r/20; x.fillStyle="#3f78b8"; x.fillRect(acx-r,acy-r,2*r,r+off); x.fillStyle="#7a5a3a"; x.fillRect(acx-r,acy+off,2*r,r*2); x.strokeStyle="#fff"; x.lineWidth=1.4*d; x.beginPath(); x.moveTo(acx-r,acy+off); x.lineTo(acx+r,acy+off); x.stroke(); x.restore();
@@ -3163,14 +3170,14 @@ init(el){
     if(fog>0){ x.fillStyle=`rgba(240,244,248,${fog*.55})`; x.fillRect(0,0,W,H); }
     // panel de indicadores
     const L=[["AVIÓN",FLt(h)+(Math.abs(ht-h)>1?(ht>h?" ↑":" ↓"):"")],["CABINA",f0(Math.round(c1/10)*10)+" ft"],["V/S CABINA",(cvs>=0?"+":"")+f0(Math.round(cvs/10)*10)+" ft/min"],["ΔP",f1(dp)+" psi"]];
-    const fs=(nar?10:11)*d; x.font=`700 ${fs}px ui-monospace,Menlo,Consolas,monospace`; x.textBaseline="middle"; const bw=fs*13.2, bh=fs*1.5*L.length+fs*.8;
+    const fs=(nar?11.5:12)*d; x.font=`700 ${fs}px ui-monospace,Menlo,Consolas,monospace`; x.textBaseline="middle"; const bw=fs*14.6, bh=fs*1.5*L.length+fs*.8;
     x.fillStyle="rgba(8,16,28,.84)"; x.fillRect(8*d,8*d,bw,bh); L.forEach(([a,b],i)=>{ const yy=8*d+fs*.9+i*fs*1.5; x.fillStyle="#8fa3b8"; x.fillText(a,14*d,yy); x.fillStyle=i===1?`rgb(${cc})`:"#e9f0f7"; x.textAlign="right"; x.fillText(b,8*d+bw-6*d,yy); x.textAlign="left"; });
     let wy=8*d+bh+6*d; const warn=(t,c)=>{ x.font=`800 ${fs}px system-ui,sans-serif`; const w=x.measureText(t).width+14*d; x.fillStyle=c; x.fillRect(8*d,wy,w,fs*1.6); x.fillStyle="#fff"; x.fillText(t,15*d,wy+fs*.8); wy+=fs*1.9; };
     if(c1>10000) warn("CABIN ALTITUDE","#c0251c"); if(masks) warn("MÁSCARAS FUERA","#b36b00"); if(sv) warn("SEGURIDAD ABIERTA","#c0251c"); if(nr) warn("ALIVIO NEGATIVO","#146c2e");
     // gráfica altitud del avión / cabina
     const gw=Math.min(250*d,W*.42), gh=66*d, gx=W-gw-8*d, gy=H-gh-8*d; x.fillStyle="rgba(8,16,28,.78)"; x.fillRect(gx,gy,gw,gh);
     const pl=(idx,col)=>{ x.strokeStyle=col; x.lineWidth=1.6*d; x.beginPath(); hist.forEach((v,i)=>{ const px=gx+4*d+(gw-8*d)*i/219, py=gy+gh-5*d-(gh-12*d)*v[idx]/42000; i?x.lineTo(px,py):x.moveTo(px,py); }); x.stroke(); };
-    pl(0,"#e9f0f7"); pl(1,`rgb(${cc})`); x.font=`600 ${9*d}px system-ui,sans-serif`; x.fillStyle="#e9f0f7"; x.fillText("avión",gx+6*d,gy+8*d); x.fillStyle=`rgb(${cc})`; x.fillText("cabina",gx+44*d,gy+8*d);
+    pl(0,"#e9f0f7"); pl(1,`rgb(${cc})`); x.font=`600 ${9*d}px system-ui,sans-serif`; x.fillStyle="#e9f0f7"; x.fillText("avión",gx+6*d,gy+8*d); x.fillStyle=`rgb(${cc})`; x.fillText("cabina",gx+14*d+x.measureText("avión").width,gy+8*d);
     return true; }
   const say=()=>{ if(qm) return; const c1=ca(), tu=TUC.filter(t=>c1>=t[0]).pop();
     u.out.innerHTML=fl==="dec"?`<b class="bad">Descompresión rápida</b>: la cabina sube hasta la altitud del avión; niebla y frío. Máscaras de oxígeno, ${h>10000?"<b>descenso de emergencia</b> a 10 000 ft o la altitud mínima de seguridad":"ya por debajo de 10 000 ft"}. TUC ${tu?"≈ <b>"+tu[1]+"</b> a esta altitud de cabina (con descompresión rápida, puede reducirse a la mitad)":"sin riesgo inmediato"}.`
@@ -3865,9 +3872,9 @@ init(el){
     tag(x,ac[0],ac[1]+14*d,"si falla aquí → "+(mode==="ab"?(s<e?"vuelve a A":"sigue a B"):(s<e?"desvía a E1":"desvía a E2")),{dp:d,fs:nar?8.5:9.5,al:"c",bg:"rgba(10,18,28,.8)"});
     if(s>pn&&pn<D) tag(x,ac[0],ac[1]+28*d,"pasado el PNR: ya no puede volver",{dp:d,fs:nar?8.5:9.5,al:"c",bg:"#b3261e"});
     // barra resumen
-    const bw=W-24*d, bx=12*d, by=H-26*d; x.fillStyle="rgba(8,16,28,.85)"; x.fillRect(bx-4*d,by-14*d,bw+8*d,24*d); x.fillStyle="#e9f0f7"; x.fillRect(bx,by,bw,2*d);
-    const bp=v=>bx+bw*cl(v/D,0,1), mk=(v,c,t)=>{ x.fillStyle=c; x.fillRect(bp(v)-1*d,by-6*d,2*d,14*d); x.font=`700 ${9*d}px system-ui`; x.fillText(t,cl(bp(v)-12*d,bx,bx+bw-40*d),by-6*d); };
-    mk(D/2,"#9fb0c2","D/2"); mk(e,"#ffc94d","ETP"); if(pn<D) mk(pn,"#ff6b6b","PNR");
+    const bw=W-24*d, bx=12*d, by=H-32*d; x.fillStyle="rgba(8,16,28,.85)"; x.fillRect(bx-4*d,by-20*d,bw+8*d,44*d); x.fillStyle="#e9f0f7"; x.fillRect(bx,by,bw,2*d);
+    const bp=v=>bx+bw*cl(v/D,0,1), mk=(v,c,t,al,dn)=>{ x.fillStyle=c; x.fillRect(bp(v)-1*d,by-6*d,2*d,14*d); x.font=`700 ${11*d}px system-ui`; x.textAlign=al; x.fillText(t,bp(v)+(al==="right"?-4:al==="left"?4:0)*d,by+(dn?16:-6)*d); x.textAlign="left"; };
+    mk(D/2,"#9fb0c2","D/2","center",1); mk(e,"#ffc94d","ETP",pn<D&&pn<e?"left":"right"); if(pn<D) mk(pn,"#ff6b6b","PNR",pn<e?"right":"left");
     return true; }
   const sv=(k,v)=>{ const i=u.q(`[data-k="${k}"]`); if(!i) return; i.value=v; u.q(`[data-o="${k}"]`).textContent=k==="w"?(v>0?"+":"")+v+" kt "+(v<0?"cara":v>0?"cola":"calma"):k==="fuel"||k==="burn"?f0(v):v+" kt"; };
   function say(){ if(qm) return; const T=cs==="oei"?oei:tas, O=T+w, Hh=T-w, e=etp(), Ot=tas+w, Ht=tas-w, E=fuel/burn, pn=pnr();
@@ -3948,7 +3955,7 @@ init(el){
     nd=nd==null?mi:nd+(mi-nd)*Math.min(1,dt*5); const an=ang(nd); g7ln(x,P,[DC,[DC[0]+.9*DR*Math.cos(an),DC[1]-.9*DR*Math.sin(an),DC[2]]],"#ffffff",3,d);
     const dq=P(DC); tag(x,dq[0],dq[1]+DR*k*.5,"M "+f3(mi),{dp:d,fs:nar?11:12,al:"c",bg:"#0b0f14",c:fl?"#ffc94d":"#fff",w:800});
     const lb=(p,t,c)=>{ const q=P(p); tag(x,q[0],q[1],t,{dp:d,fs:nar?9:10,al:"c",bg:"rgba(10,18,28,.85)",c:c||"#e9f0f7"}); };
-    lb([-2,.15+ea+.55,0],(nar?"":"Aneroide · ")+"Ps "+f0(Ps)+(nar?"":" hPa"),"#ffd27a"); lb([1.6,.15+es+(nar?1.1:.55),0],(nar?"":"Velocidad · ")+"qc "+f0(qc)+(nar?"":" hPa")); lb([4.6,.95,1.4],"Pt (pitot)","#6ee7a0"); lb([-5,3.05,-1.2],"Ps (estática)","#7fd3ff");
+    lb([-2,.15+ea+.55,0],(nar?"":"Aneroide · ")+"Ps "+f0(Ps)+(nar?"":" hPa"),"#ffd27a"); lb([1.6,.15+es+(nar?1.1:.55),0],(nar?"":"Velocidad · ")+"qc "+f0(qc)+(nar?"":" hPa")); lb([3.5,.95,1.4],"Pt (pitot)","#6ee7a0"); lb([-5,3.05,-1.2],"Ps (estática)","#7fd3ff");
     if(fl){ const q=P(fl==="st"?[-5.6,2.6,-1.2]:[5.8,.4,1.2]); x.strokeStyle="#ff4d4d"; x.lineWidth=3*d; x.beginPath(); x.moveTo(q[0]-6*d,q[1]-6*d); x.lineTo(q[0]+6*d,q[1]+6*d); x.moveTo(q[0]+6*d,q[1]-6*d); x.lineTo(q[0]-6*d,q[1]+6*d); x.stroke(); }
     // gráfica Mach–altitud
     const gx=nar?12*d:W*.58, gy=nar?H*.56:12*d, gw=nar?W-24*d:W*.42-14*d, gh=nar?H*.42:H-24*d; x.fillStyle="rgba(8,16,28,.88)"; x.fillRect(gx,gy,gw,gh);

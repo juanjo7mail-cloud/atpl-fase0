@@ -504,14 +504,14 @@ init(el){
     // esquema lateral del avión de ala alta
     const fus=`<path d="M${XS(-1.05)} 64q4 -14 16 -16H${XS(0)}l6 -18H${XS(2.1)}l22 14H${XS(6.2)}l16 -26h10l-4 30v10l-34 4H${XS(1.6)}l-20 4H${XS(0)}l-26 -2q-10 -2 -12 -14z" fill="#2a3f57" stroke="#9fb3c8" stroke-width="1.2"/>
       <path d="M${XS(0)} 30H${XS(2.1)}" stroke="#9fb3c8" stroke-width="1"/><path d="M${XS(.15)} 34l14 -2V44h-14z M${XS(.62)} 32h22v12h-22z M${XS(1.38)} 32h18l8 12h-26z" fill="#58c4f0" opacity=".35"/>
-      <rect x="${XS(LE)}" y="22" width="${MAC*45}" height="6" rx="3" fill="#dfe8f1"/><text x="${XS(LE+MAC/2)}" y="16" font-size="9.5" text-anchor="middle" fill="#9fb3c8">ala · MAC</text>
+      <rect x="${XS(LE)}" y="22" width="${MAC*45}" height="6" rx="3" fill="#dfe8f1"/><text x="${XS(LE+MAC)+6}" y="25" font-size="10" fill="#9fb3c8">ala · MAC</text>
       <path d="M${XS(-1.05)+2} 52v18" stroke="#dfe8f1" stroke-width="2"/><path d="M${XS(0)} 44v56" stroke="#ffc94d" stroke-dasharray="3 3"/><text x="${XS(0)+4}" y="100" font-size="9.5" fill="#ffc94d">datum</text>
       <circle cx="${XS(-.5)}" cy="91" r="5" fill="#1a2b3f" stroke="#9fb3c8"/><circle cx="${XS(1.65)}" cy="91" r="6" fill="#1a2b3f" stroke="#9fb3c8"/>`;
     const st=ST.slice().sort((a,b)=>a.a-b.a).map((s,i)=>{ const m=s.k==="l"?o.l*KG:o[s.k], r=m>0?3+Math.sqrt(m)*.5:2.5, y=60, lx=58+i*95;
-      return `<path d="M${XS(s.a)} ${y}L${XS(s.a)} 96L${lx} 112" stroke="${s.c}" stroke-width=".9" fill="none" opacity=".7"/><circle cx="${XS(s.a)}" cy="${y}" r="${r.toFixed(1)}" fill="${s.c}" fill-opacity="${m>0?.85:.25}" stroke="#12202f"/><text x="${lx}" y="124" font-size="9.5" text-anchor="middle" fill="${s.c}">${s.n} ${f0(m)} kg</text><text x="${lx}" y="135" font-size="8.5" text-anchor="middle" fill="#9fb3c8">brazo ${s.a.toFixed(2).replace(".",",")} m</text>`; }).join("");
+      return `<path d="M${XS(s.a)} ${y}L${XS(s.a)} 96L${lx} 107" stroke="${s.c}" stroke-width=".9" fill="none" opacity=".7"/><circle cx="${XS(s.a)}" cy="${y}" r="${r.toFixed(1)}" fill="${s.c}" fill-opacity="${m>0?.85:.25}" stroke="#12202f"/><text x="${lx}" y="118" font-size="9.5" text-anchor="middle" fill="${s.c}">${s.n} ${f0(m)} kg</text><text x="${lx}" y="129" font-size="9.5" text-anchor="middle" fill="#9fb3c8">brazo ${s.a.toFixed(2).replace(".",",")} m</text>`; }).join("");
     const cgS=`<path d="M${XS(TO.cg)} 40l-6 -10h12z" fill="${col(oT)}"/><text x="${XS(TO.cg)}" y="12" font-size="10" font-weight="700" text-anchor="middle" fill="${col(oT)}">CG</text>`;
     // regla de la MAC
-    const fl=fwd(TO.m), rule=`<text x="40" y="150" font-size="10" fill="#9fb3c8">Regla de la MAC (0 % = LEMAC · 100 % = TEMAC)</text>
+    const fl=fwd(TO.m), rule=`<text x="40" y="145" font-size="10" fill="#9fb3c8">Regla de la MAC (0 % = LEMAC · 100 % = TEMAC)</text>
       <rect x="${XR(0)}" y="156" width="${XR(40)-XR(0)}" height="12" fill="#1a2b3f"/><rect x="${XR(fl)}" y="156" width="${XR(AFT)-XR(fl)}" height="12" fill="#6ee7a0" opacity=".28"/>
       ${[0,10,20,30,40].map(p=>`<path d="M${XR(p)} 168v5" stroke="#9fb3c8"/><text x="${XR(p)}" y="184" font-size="9.5" text-anchor="middle" fill="#9fb3c8">${p} %</text>`).join("")}
       <path d="M${XR(fl)} 152v20M${XR(AFT)} 152v20" stroke="#6ee7a0" stroke-width="1.5"/>

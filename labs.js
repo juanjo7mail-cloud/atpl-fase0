@@ -684,7 +684,7 @@ Object.assign(LAB,{
     const ac=S.cl<=0||S.a>14?"#ff8a7a":Math.abs(S.a-AOPT)<=2.5?"#8df0b4":"#ffc94d", ra=Math.min(n*.55,58*d); x.strokeStyle=ac; x.lineWidth=3*d; x.beginPath(); x.arc(lx,ly,ra,Math.PI+Math.min(f,b),Math.PI+Math.max(f,b)); x.stroke();
     
     // tracción
-    const th=clamp(S.cl*(S.vr*S.vr+S.vf*S.vf)/42000,-1,1.25)*ph*.2; if(Math.abs(th)>6*d) arrow(x,d,ox+(sm?-Lc*.12:Lc*.12),oy-(th>0?Lc*.1:-Lc*.06),0,-th,th>0?"#ffc94d":"#ff8a7a",th>0?"tracción":"frena");
+    const th=clamp(S.cl*(S.vr*S.vr+S.vf*S.vf)/42000,-1,1.25)*ph*.2; if(Math.abs(th)>6*d) arrow(x,d,ox+(sm?-Lc*.12:Lc*.62),oy-(th>0?Lc*.1:-Lc*.06),0,-th,th>0?"#ffc94d":"#ff8a7a",th>0?"tracción":"frena");
   };
   const loop=t=>{ requestAnimationFrame(loop); const dt=Math.min(.05,(t-last)/1000||0); last=t; if(!seen(c)||document.hidden) return;
     if(tgt){ const a=+E.tas.value, b=+E.rpm.value, na=a+clamp(tgt[0]-a,-90*dt,90*dt), nb=b+clamp(tgt[1]-b,-700*dt,700*dt); E.tas.value=Math.abs(tgt[0]-na)<1?tgt[0]:na; E.rpm.value=Math.abs(tgt[1]-nb)<50?tgt[1]:nb; if(+E.tas.value===tgt[0]&&+E.rpm.value===tgt[1]) tgt=null; }
