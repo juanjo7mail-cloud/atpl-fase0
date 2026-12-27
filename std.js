@@ -100,4 +100,15 @@ function init(){
 }
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",()=>setTimeout(init,30)); else setTimeout(init,30);
 addEventListener("load",()=>setTimeout(all,200));
+
+/* 8) pantallas de test, solo plan ATPL: sin emojis; en inglés, un resumen «Review» que aún no tenga traducción se oculta y queda su enlace a los apuntes */
+(function(){
+  let on=false; try{ on=localStorage.getItem("f0:plan")==="13"; }catch(e){} if(!on) return;
+  const EMO=/[\u23F1\u{1F4D6}\u{1F4CC}\u{1F3B2}\u{1F3AF}\u{1F3A7}]\uFE0F?\s*/gu, ES=/\b(de|la|el|los|las|que|con|para|por|una|del|según|más|sin|se)\b/gi;
+  let t=0, w=null;
+  function tidy(){ t=0; const Q=$("#quiz"), S=$("#setup"); [Q,S].forEach(R=>{ if(!R) return; const it=document.createTreeWalker(R,4), L=[]; while(it.nextNode()){ if(EMO.test(it.currentNode.nodeValue)) L.push(it.currentNode); EMO.lastIndex=0; } L.forEach(n=>{ n.nodeValue=n.nodeValue.replace(EMO,""); }); });
+    if(!Q) return; const en=document.documentElement.lang==="en"; clearTimeout(w); w=setTimeout(()=>{ $$(".expl .ref",Q).forEach(r=>{ const x=[...r.childNodes].filter(n=>!(n.nodeType===1&&n.matches("button"))).map(n=>n.textContent).join(" "); r.classList.toggle("efb-only",document.documentElement.lang==="en"&&((x.match(ES)||[]).length>=3||/^\s*(Review|Repasa):\s*$/.test(x))); }); },en?1200:0); }
+  function go(){ const Q=$("#quiz"); if(!Q) return; const q=()=>{ if(!t) t=requestAnimationFrame(tidy); }; new MutationObserver(q).observe(Q,{childList:true,subtree:true,characterData:true}); const S=$("#setup"); if(S) new MutationObserver(q).observe(S,{childList:true,subtree:true}); new MutationObserver(q).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]}); tidy(); }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",()=>setTimeout(go,60)); else setTimeout(go,60);
+})();
 })();

@@ -250,3 +250,43 @@ html.p13 body .wrap>header h1,html.p13 body .wrap>header p,html.p13 body .wrap>h
 
 /* explicaciones paso a paso: un paso por línea */
 html.p13 .expl .es{white-space:pre-line}
+
+/* ===== pantallas de test y simulacro · estética EFB · solo plan ATPL (la Fase Inicial no cambia) ===== */
+html.p13 #quiz{--efb:#142233;--efb2:#0E1926;--efl:rgba(148,163,184,.26)}
+html.p13 #quiz .f0-testbar:not([hidden]){flex-flow:row wrap;align-items:center;justify-content:space-between;gap:6px 18px;padding:10px 16px;margin:0 0 14px;color:#C9D5E1;background:linear-gradient(180deg,var(--efb),var(--efb2))!important;border:1px solid var(--efl);border-radius:10px;box-shadow:0 14px 26px -20px rgba(4,14,28,.8)}
+html.p13 #quiz .f0-testbar .progress{color:#C9D5E1!important;font:500 14.5px/1.35 Barlow,system-ui,sans-serif}
+html.p13 #quiz .f0-testbar .timer{padding:0!important;border:0!important;background:none!important;color:#AEBCCB;font:500 14.5px/1.3 Barlow,system-ui,sans-serif}
+html.p13 #quiz .f0-testbar :is(.timer b,.clock){color:#F8FAFC;font:600 26px/1 "Barlow Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+html.p13 #quiz .f0-testbar .timer.warn b{color:#E7BD55}html.p13 #quiz .f0-testbar .timer.late b,html.p13 #quiz .f0-testbar .clock.low{color:#F2918E}
+html.p13 #quiz .f0-testbar .pacebar{background:rgba(148,163,184,.24)!important}html.p13 #quiz .f0-testbar .pace{color:#AEBCCB;flex:1 1 320px}
+html.p13 #quiz .f0-testbar :is(.muted,.small){color:#AEBCCB}
+html.p13 #quiz #exNav{background:none;padding:0 0 4px;position:static}
+html.p13 #quiz .exgrid{gap:6px}html.p13 #quiz .exn{width:44px;height:44px;border:1px solid #C5D3DE;border-radius:8px;color:#14304A;background:#fff;font:600 15px/1 Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+html.p13 #quiz .exn.done{color:#fff;background:#1D6AAE;border-color:#1D6AAE}html.p13 #quiz .exn.cur{outline:2px solid #14304A;outline-offset:2px}
+html.p13 #quiz .exctl{align-items:center;margin:12px 0 4px}
+html.p13 :is(#quiz,#setup) .btn{min-height:46px;padding:0 18px;border-radius:8px;font:600 15.5px/1.2 Barlow,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:#fff;background:#1D6AAE;border:1px solid #1A5F9C;box-shadow:none;text-shadow:none}html.p13 :is(#quiz,#setup) .btn:hover{background:#195D99}
+html.p13 :is(#quiz,#setup) .btn.sec{color:#14304A;background:#fff;border:1px solid #AFC0CE}html.p13 :is(#quiz,#setup) .btn.sec:hover{background:#EEF3F7}html.p13 :is(#quiz,#setup) .btn:disabled{opacity:.5}
+html.p13 :is(#quiz,#setup) :is(.btn,.exn,.f0go,select):focus-visible{outline:2px solid #1D6AAE;outline-offset:2px}
+html.p13 #quiz .q{padding:20px 22px;border:1px solid #CBD8E0;border-left-width:1px;border-radius:10px;background:#fff;box-shadow:0 1px 2px rgba(20,48,74,.06)}
+html.p13 #quiz .q .qhead{align-items:center;gap:8px 12px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #E1E9EE;font:500 13.5px/1.4 Barlow,system-ui,sans-serif;color:#5A6F82}
+html.p13 #quiz .loChip{padding:2px 7px;border-radius:5px;border:1px solid #C5D3DE;background:#F4F7FA;color:#2B4D6B;font:600 12px/1.4 Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+html.p13 #quiz .q .tag{border-radius:5px;padding:2px 7px}
+html.p13 #quiz .q .qtext{margin-bottom:14px;font:600 18px/1.5 Barlow,system-ui,sans-serif;color:#0F2A44;text-wrap:pretty}
+html.p13 #quiz .q .choice{align-items:center;gap:12px;min-height:50px;margin:8px 0;padding:11px 14px;border:1px solid #CBD8E0;border-radius:8px;background:#fff;color:#14304A;font-size:16.5px;line-height:1.45}
+html.p13 #quiz .q .choice input[type=radio]{flex:none;width:20px;height:20px;margin:0;accent-color:#1D6AAE}
+html.p13 #quiz .q .choice:hover:not(:has(:disabled)){border-color:#7FA6C6;background:#F6F9FB}html.p13 #quiz .q .choice:has(input:checked):not(.right,.wrong){border-color:#1D6AAE;background:#EDF4FA;box-shadow:inset 0 0 0 1px #1D6AAE}
+html.p13 #quiz .q .choice.right{border-color:#1F7A4D;background:#E9F5EF;box-shadow:inset 0 0 0 1px #1F7A4D}html.p13 #quiz .q .choice.wrong{border-color:#B3302C;background:#FBEDEC;box-shadow:inset 0 0 0 1px #B3302C}
+html.p13 #quiz .expl{margin-top:16px;padding:16px 0 0;border-top:1px solid #E1E9EE;font-size:16px;line-height:1.6}html.p13 #quiz .expl .es{color:#2C4A63}
+html.p13 #quiz .expl .ref{margin-top:14px;padding:12px 14px;border:1px solid #DCE5EC;border-radius:8px;background:#F4F7FA;font-size:14.5px;line-height:1.55;color:#3D566C}html.p13 #quiz .expl .ref.efb-only{font-size:0;padding:0;border:0;background:none}
+html.p13 #quiz .f0go{display:flex;width:fit-content;align-items:center;gap:8px;min-height:44px;margin-top:10px;padding:0 14px;border:1px solid #AFC0CE;border-radius:8px;background:#fff;color:#14304A;font:600 14.5px/1.2 Barlow,system-ui,sans-serif}html.p13 #quiz .efb-only .f0go{margin-top:0}
+html.p13 #quiz .loRefQ{margin-top:12px;font:500 13.5px/1.4 Barlow,system-ui,sans-serif;color:#5A6F82}html.p13 #quiz .loRefQ b{font-family:inherit;color:#2B4D6B}
+html.p13 #result>.card:first-child{padding:22px;border:1px solid #CBD8E0;border-radius:10px;overflow:hidden}
+html.p13 #result .score{margin:-22px -22px 0;padding:20px 22px 2px;border:0;border-radius:0;background:var(--efb);color:#F8FAFC!important;font:600 46px/1 "Barlow Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums;box-shadow:none}
+html.p13 #result .score+div{margin:0 -22px 16px;padding:6px 22px 18px;background:var(--efb);color:#F2918E;font:600 17px/1.4 Barlow,system-ui,sans-serif}html.p13 #result .score.pass+div{color:#7FD9A8}html.p13 #result .score+div .muted{color:#AEBCCB;font-weight:500}
+html.p13 #result .ref{padding:12px 14px;border:1px solid #DCE5EC;border-radius:8px;background:#F4F7FA;font-size:15px;line-height:1.6}
+html.p13 #result .lorow{margin:12px 0}html.p13 #result .bar{height:6px;border-radius:3px;background:#E1E9EE}
+html.p13 #result table th{font:600 13.5px/1.3 Barlow,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:#5A6F82}html.p13 #result table td{padding:10px 8px;font-variant-numeric:tabular-nums}
+html.p13 #setup{border-radius:10px;padding:22px}html.p13 #setup .choice{min-height:50px;border-radius:8px;align-items:center;gap:12px;padding:11px 14px}html.p13 #setup :is(select){min-height:44px;border-radius:8px}html.p13 #setup input[type=radio],html.p13 #setup input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:#1D6AAE;flex:none}
+@media (max-width:560px){html.p13 #quiz .q{padding:16px}html.p13 #quiz .f0-testbar:not([hidden]){padding:10px 12px}html.p13 #quiz .exgrid{flex-wrap:nowrap;overflow-x:auto;padding:4px}html.p13 #quiz .exn{flex:none}}
+html.p13 #quiz .timer{flex-wrap:wrap}html.p13 #quiz .timer .pace{flex:1 1 160px}html.p13 #quiz .timer>#paceTxt{flex:1 1 100%}
+html.p13 #quiz .timer>#paceTxt{color:#AEBCCB;font-size:13px;opacity:1}html.p13 #quiz #result td:last-child{white-space:nowrap}

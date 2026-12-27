@@ -445,7 +445,7 @@ function build(){
   if(C.root) return; css();
   C.title=String(document.title||"").replace(/^\(\d+\)\s*/,"");
   const r=document.createElement("aside"); r.className="f0c"; r.setAttribute("aria-label","Chat con compañeros");
-  r.innerHTML='<button class="f0c-fab" type="button" aria-expanded="false" aria-haspopup="dialog"></button><section class="f0c-pan" role="dialog" aria-label="Online pilots"></section><input type="file" id="f0cPh" accept="image/*" hidden tabindex="-1"><input type="file" id="f0cFl" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.rtf,.png,.jpg,.jpeg" hidden tabindex="-1">';
+  r.innerHTML='<button class="f0c-fab" type="button" aria-expanded="false" aria-haspopup="dialog"></button><section class="f0c-pan" role="dialog" aria-label="Pilotos en línea"></section><input type="file" id="f0cPh" accept="image/*" hidden tabindex="-1"><input type="file" id="f0cFl" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.rtf,.png,.jpg,.jpeg" hidden tabindex="-1">';
   document.body.appendChild(r); C.root=r;
   r.addEventListener("change",e=>{ if(e.target&&e.target.id==="f0cNt"){ try{ localStorage.setItem(NT_KEY,e.target.checked?"1":"0"); }catch(x){} if(!e.target.checked){ C.nt.q=[]; ntHide(true); } } });
   r.addEventListener("click",e=>{
@@ -485,8 +485,8 @@ function update(){
   const un=total(), n=online.length, on=C.status==="on";
   const fab=$(".f0c-fab",r); fab.setAttribute("data-noi18n","");
   fab.className="f0c-fab"+(on?"":" off"); fab.setAttribute("aria-expanded",String(C.open));
-  fab.setAttribute("aria-label","Online pilots: "+(on?n+TL(" en línea"," online"):TL("sin conexión","offline"))+(un?", "+(un===1?TL("1 persona te ha escrito","1 person has written to you"):un+TL(" personas te han escrito"," people have written to you")):""));
-  fab.innerHTML=ICON+`<span>Online pilots<small><i></i>${on?n+TL(" en línea"," online"):(C.status==="conn"?TL("conectando…","connecting…"):TL("sin conexión","offline"))}</small></span>${un?`<b class="n" data-k="${un}">${un>9?"9+":un}</b>`:""}`;
+  fab.setAttribute("aria-label",TL("Pilotos en línea","Online pilots")+": "+(on?n+TL(" en línea"," online"):TL("sin conexión","offline"))+(un?", "+(un===1?TL("1 persona te ha escrito","1 person has written to you"):un+TL(" personas te han escrito"," people have written to you")):""));
+  fab.innerHTML=ICON+`<span>${TL("Pilotos en línea","Online pilots")}<small><i></i>${on?n+TL(" en línea"," online"):(C.status==="conn"?TL("conectando…","connecting…"):TL("sin conexión","offline"))}</small></span>${un?`<b class="n" data-k="${un}">${un>9?"9+":un}</b>`:""}`;
   if(un>C.shown&&!matchMedia("(prefers-reduced-motion: reduce)").matches){ const b=$(".f0c-fab .n",r); if(b) b.animate([{transform:"scale(.3)"},{transform:"scale(1.3)"},{transform:"scale(1)"}],{duration:320,easing:"ease-out"}); }
   C.shown=un;
   r.classList.toggle("open",C.open);
@@ -521,7 +521,7 @@ function update(){
     const onl=online.filter(k=>!(C.unread[k]>0)), ofl=offIds.filter(k=>!(C.unread[k]>0));
     const list=(online.length||offIds.length)?`<div class="f0c-list">${nw.length?'<h3 class="nw">Mensajes nuevos</h3>'+nw.map(k=>row(k,stK(k))).join(""):""}${onl.length?"<h3>En frecuencia</h3>"+onl.map(k=>row(k,stK(k))).join(""):""}${ofl.length?"<h3>Fuera de frecuencia</h3>"+ofl.map(k=>row(k,"off")).join(""):""}</div>`
       :`<div class="f0c-empty">${ICON}${on?"Ahora mismo no hay nadie más conectado.<br>Cuando entre un compañero aparecerá aquí.":"No se ha podido conectar el chat."}</div>`;
-    pan.innerHTML=`<header class="f0c-hd ${C.status}"><div class="t"><h2>Online pilots</h2><small><i></i>FREC 122.800 · ${esc(stTxt)}</small></div><button id="f0cX" type="button" aria-label="Cerrar chat">✕</button></header><div class="f0c-body">${list}${dm}<p class="f0c-note">Mensajes privados en tiempo real. Se conservan 60 minutos${C.att?" · Fotos: se ven una vez · Archivos: 24 h":""}</p><label class="f0c-opt"><input type="checkbox" id="f0cNt"${ntOn()?" checked":""}> Avisar cuando se conecte un compañero</label></div>`;
+    pan.innerHTML=`<header class="f0c-hd ${C.status}"><div class="t"><h2>${TL("Pilotos en línea","Online pilots")}</h2><small><i></i>${TL("FREC","FREQ")} 122.800 · ${esc(stTxt)}</small></div><button id="f0cX" type="button" aria-label="Cerrar chat">✕</button></header><div class="f0c-body">${list}${dm}<p class="f0c-note">Mensajes privados en tiempo real. Se conservan 60 minutos${C.att?" · Fotos: se ven una vez · Archivos: 24 h":""}</p><label class="f0c-opt"><input type="checkbox" id="f0cNt"${ntOn()?" checked":""}> Avisar cuando se conecte un compañero</label></div>`;
     C.dmAnim=false; const ti=$("#f0cDmIn",r); if(ti) ti.value=C.dmText;
     if(ddF&&C.dmOpen){ const o=[...r.querySelectorAll(".dd-o")].find(x=>x.dataset.dm===ddF); if(o) o.focus(); }
     if(dmKeep&&ti){ ti.focus(); try{ ti.setSelectionRange(dmKeep.a,dmKeep.b); }catch(e){} }

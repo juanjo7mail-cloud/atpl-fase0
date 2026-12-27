@@ -169,7 +169,7 @@ function boxes(){ const N=document.getElementById("notes"); if(!N||N.dataset.f0b
   const p13=plan13(), lo=el=>p13?(el.dataset.o||"")+"|"+(el.dataset.mg||""):"";   // en ATPL solo se funden las del mismo LO: antes una clave podía acabar bajo otro
   N.querySelectorAll(".f0gen").forEach(el=>{ if(!el.isConnected) return; let n=el.nextElementSibling; while(n&&n.classList.contains("f0gen")&&ph(n)===ph(el)&&lo(n)===lo(el)){ const nx=n.nextElementSibling; absorb(el,n); n=nx; } });
   const TRX=/^(⚠️\s*)?Trampa/i;
-  N.querySelectorAll(".flag,.trap").forEach(el=>{ const b=ttl(el); if(b&&TRX.test((b.textContent||"").trim())){ b.textContent="⚠️ Trampas de examen"; el.classList.add("f0tr"); } });
+  N.querySelectorAll(".flag,.trap").forEach(el=>{ const b=ttl(el); if(b&&TRX.test((b.textContent||"").trim())){ if(!(p13&&b.querySelector(".en"))) b.textContent="⚠️ Trampas de examen"; el.classList.add("f0tr"); } });
   const seen=new Map();
   if(!p13) N.querySelectorAll(".f0tr").forEach(el=>{ const k=el.parentElement; let m=seen.get(k); if(!m){ m={}; seen.set(k,m); } const key=ph(el); if(m[key]&&m[key].isConnected) absorb(m[key],el); else m[key]=el; }); }
 // ATPL: el temario se lee como un manual continuo. Fuera las etiquetas «ATPL», «ATPL:» y el prefijo «ATPL ·» de los títulos de caja
