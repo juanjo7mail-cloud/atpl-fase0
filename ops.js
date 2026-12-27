@@ -1288,7 +1288,14 @@ const AIPCHK={fecha:"23/11/26",   // 2612 contrastado con la lista oficial de en
    LEVD:[["VAC","VAC 1: límites verticales de la CTA Vitoria","LE_Amdt_2026_413_AD_2_LEVD_VAC_1_es.pdf"]]}},
   "2613":{wef:"24-DEC-26",src:"AIRAC AMDT 12/26",it:{
    LECU:[["AD2","Datos del aeródromo (AD 2): horario de información MET (I 0600-1900, V 0500-2000 UTC)","LE_Amdt_A_2026_12_AD_2_LECU_LEVS_es.pdf","23/11/26"]],
-   LELO:[["AD2","Datos del aeródromo (AD 2): solo texto nuevo en 20.7 (plataformas de viraje y back-track) y 20.8 (un solo movimiento en plataforma); pistas, horarios, distancias, frecuencias y ayudas, iguales","LE_Amdt_A_2026_12_AD_2_LERJ_es.pdf","30/11/26"]]}}},
+   LELO:[["AD2","Datos del aeródromo (AD 2): solo texto nuevo en 20.7 (plataformas de viraje y back-track) y 20.8 (un solo movimiento en plataforma); pistas, horarios, distancias, frecuencias y ayudas, iguales","LE_Amdt_A_2026_12_AD_2_LERJ_es.pdf","30/11/26"]]}},
+  "2701":{wef:"21-JAN-27",src:"AIRAC AMDT 13/26",chk:"27/12/26",it:{   // lista oficial leída el 27/12/26; contenido de cada documento, por revisar
+   LEAB:[["PDC","","LE_Amdt_A_2026_13_AD_2_LEAB_PDC_1_en.pdf"],["AD2","Datos del aeródromo (AD 2)","LE_Amdt_A_2026_13_AD_2_LEAB_en.pdf"]],
+   LEGR:[["AD2","Datos del aeródromo (AD 2)","LE_Amdt_A_2026_13_AD_2_LEGR_en.pdf"]],
+   LELC:[["VAC","","LE_Amdt_A_2026_13_AD_2_LELC_VAC_1_en.pdf"],["AD2","Datos del aeródromo (AD 2)","LE_Amdt_A_2026_13_AD_2_LELC_en.pdf"]],
+   LELN:[["ADC","","LE_Amdt_A_2026_13_AD_2_LELN_ADC_1_en.pdf"],["PDC","","LE_Amdt_A_2026_13_AD_2_LELN_PDC_1_en.pdf"],["VAC","","LE_Amdt_A_2026_13_AD_2_LELN_VAC_1_en.pdf"],["AD2","Datos del aeródromo (AD 2)","LE_Amdt_A_2026_13_AD_2_LELN_en.pdf"],["IFR","SID, STAR, IAC y AOC (no afectan al VFR)",""]],
+   LEVD:[["AD2","Datos del aeródromo (AD 2)","LE_Amdt_A_2026_13_AD_2_LEVD_en.pdf"]],
+   LEXJ:[["ADC","","LE_Amdt_A_2026_13_AD_2_LEXJ_ADC_1_en.pdf"],["PDC","","LE_Amdt_A_2026_13_AD_2_LEXJ_PDC_1_en.pdf"],["VAC","","LE_Amdt_A_2026_13_AD_2_LEXJ_VAC_1_en.pdf"],["AD2","Datos del aeródromo (AD 2)","LE_Amdt_A_2026_13_AD_2_LEXJ_en.pdf"],["IFR","SID, STAR, IAC y AOC (no afectan al VFR)",""]]}}},
  sup:{LEAB:[["176/25","","Riesgo de FOD en APN E-1"]],LEAM:[["204/26","26-NOV-26","Baja temporal del VOR/DME AMR"],["161/26","","RNP APCH con mínimos LPV no utilizables","i"]],
   LEAS:[["209/26","","Luces de obstáculo WDI inutilizables"],["207/26","","Luces de identificación de umbral RWY 11 inutilizables"],["162/26","","RNP APCH con mínimos LPV no utilizables","i"],["095/26","","Área para vuelos de aeronaves no tripuladas"]],
   LEBA:[["163/26","","RNP APCH con mínimos LPV no utilizables","i"],["126/26","","Luces de identificación de umbral RWY 03 y 21 inutilizables"]],
@@ -1331,7 +1338,7 @@ function maint(){
   rows.sort((x,y)=>x.icao<y.icao?-1:x.icao>y.icao?1:0);
   const late=rows.filter(r=>r.sup.some(x=>x.st==="late")), act=a.dN<=3||late.length>0;
   return {a:{idC:a.idC,idN:a.idN,nxt:dmy(a.nxt),dN:a.dN},rows,late:late.map(r=>r.icao),nd:rows.filter(r=>r.nd).map(r=>r.icao),act,link:AIPU,
-    chk:{fecha:AIPCHK.fecha,nx:NX?{id:a.idN,wef:NX.wef,src:NX.src}:null,nx2:NX2?{id:String(+a.idN+1),wef:NX2.wef,src:NX2.src}:null},
+    chk:{fecha:AIPCHK.fecha,nx:NX?{id:a.idN,wef:NX.wef,src:NX.src,chk:NX.chk||""}:null,nx2:NX2?{id:String(+a.idN+1),wef:NX2.wef,src:NX2.src}:null},
     links:{amdt:AIPU+"ENMIENDAS-es.html",sup:AIPU+"Suplementos-es.html",vfr:"https://guiavfr.enaire.es/"}};
 }
 const TABS=[["res","Resumen"],["pist","Pistas"],["wx","METAR · TAF"],["ntm","NOTAM"],["map","Mapa"]];
