@@ -26,7 +26,7 @@
 <meta name="color-scheme" content="only light">
 <style>:root{color-scheme:only light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});</script>
-<script>window.F0_BUILD="60e70cdad042";</script>
+<script>window.F0_BUILD="a5d56e90a2d3";</script>
 <script src="autoupdate.js"></script>
 <script src="i18n.js?v=e244b677"></script>
 <script src="vendor/supabase.js"></script>
@@ -865,37 +865,46 @@ html.p13 #v-test .credit:not(:has(> :not([hidden]))){display:none}
 /* ============================================================
    APOYO A LA WEB · PAYPAL
    El enlace va entre las comillas de SBF_PAYPAL (para cambiarlo, edítalo y sube el cambio).
-     Recomendado:  https://paypal.me/TU_USUARIO   (no enseña tu correo)
-     También vale: un enlace https://www.paypal.com/donate/... o tu correo de PayPal
-   Mientras esté vacío, el botón no se muestra en ningún sitio.
+     Vale un enlace https://paypal.me/USUARIO, uno https://www.paypal.com/donate/... o un correo de PayPal.
+     Si se deja vacío, no se muestra nada en ningún sitio.
+   Tres piezas con el mismo diseño: bloque al pie de Inicio (#apoyo), píldora del menú (.msp) y tarjeta de las 10 h (#apCard).
    ============================================================ */
 window.SBF_PAYPAL="https://www.paypal.me/mfr69vgo";
 (function(){ "use strict";
-  var ES="Colabora con la web", EN="Support the project";
-  function url(){ var v=String(window.SBF_PAYPAL||"").trim(); if(/^https:\/\/((www\.)?paypal\.(com|me))\//i.test(v)) return v; if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return "https://www.paypal.com/donate/?business="+encodeURIComponent(v)+"&currency_code=EUR"; return ""; }
-  var ico='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 13.2l18-8.4-6.2 15.4-3.6-5.6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M11.2 14.6L21 4.8" stroke="currentColor" stroke-width="1.8"/></svg>';
-  function txt(){ return document.documentElement.lang==="es"?ES:EN; }
-  function lab(){ return txt()+(document.documentElement.lang==="es"?" con PayPal (se abre en otra pestaña)":" via PayPal (opens in a new tab)"); }
-  function foot(){ var a=document.getElementById("apoyo"), u=url(); if(!a) return; a.hidden=!u; if(u){ a.href=u; a.innerHTML=ico+"<span>"+txt()+"</span>"; a.setAttribute("aria-label",lab()); } }
-  function menu(m){ var u=url(); if(!m||!u) return; var a=document.createElement("a"); a.className="msp"; a.href=u; a.target="_blank"; a.rel="noopener"; a.setAttribute("role","menuitem"); a.setAttribute("data-noi18n",""); a.setAttribute("aria-label",lab()); a.innerHTML=ico+"<span>"+txt()+"</span>"; m.appendChild(document.createElement("hr")); m.appendChild(a); }
+  var H=0, es=function(){ return document.documentElement.lang==="es"; }, T=function(a,b){ return es()?a:b; };
+  function url(){ var v=String(window.SBF_PAYPAL||"").trim(); if(/^https:\/\/((www\.)?paypal\.(com|me))\//i.test(v)) return v.replace(/["<>\s]/g,""); if(/^[^\s@"<>]+@[^\s@"<>]+\.[^\s@"<>]+$/.test(v)) return "https://www.paypal.com/donate/?business="+encodeURIComponent(v)+"&currency_code=EUR"; return ""; }
+  var cup='<svg class="cup" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14h17v6.5a6 6 0 0 1-6 6h-5a6 6 0 0 1-6-6z" fill="currentColor" fill-opacity=".18"/><path d="M23 15.5h1.6a3.7 3.7 0 0 1 0 7.4H22.6"/><path d="M11 9.6c-1.4-1.6 1.4-2.8 0-4.6M17.4 9.6c-1.4-1.6 1.4-2.8 0-4.6"/></svg>';
+  function lab(){ return T("Colaborar vía PayPal (se abre en otra pestaña)","Support via PayPal (opens in a new tab)"); }
+  function go(){ return '<a class="apb" target="_blank" rel="noopener" href="'+url()+'" aria-label="'+lab()+'">'+T("Colaborar vía PayPal","Support via PayPal")+"</a>"; }
+  function foot(){ var o=document.getElementById("apoyo"), u=url(); if(!o) return; o.hidden=!u; if(u) o.innerHTML='<span class="ci">'+cup+'</span><div class="tx"><h2>'+T("Apoya Study Before Flight","Support Study Before Flight")+"</h2><p>"+T("Si la web te ayuda en tu formación, puedes invitar a un café para mantener los servidores.","If this platform helps your training, consider buying a coffee to keep the servers running.")+"</p></div>"+go(); }
+  function menu(m){ var u=url(); if(!m||!u) return; var w=document.createElement("div"); w.className="mspw"; w.setAttribute("data-noi18n",""); w.setAttribute("role","none"); w.innerHTML='<a class="msp" role="menuitem" target="_blank" rel="noopener" href="'+u+'" aria-label="'+lab()+'">'+cup+"<span>"+T("Colabora","Support")+"</span></a>"; m.appendChild(w); }
   /* tarjeta de las 10 h: no bloquea la página ni roba el foco; la pide el contador de estudio (MS.secs) */
-  var H=0; function card(h){ var u=url(), o=document.getElementById("apCard"), es=document.documentElement.lang==="es"; if(h) H=h; if(!u||!H||(!h&&!o)) return; if(!o){ o=document.createElement("section"); o.id="apCard"; o.setAttribute("data-noi18n",""); o.setAttribute("aria-live","polite"); document.body.appendChild(o); o.addEventListener("click",function(e){ if(e.target.closest("a,button")) setTimeout(shut,0); }); o.addEventListener("keydown",function(e){ if(e.key==="Escape"){ e.stopPropagation(); shut(); } }); }
-    o.setAttribute("aria-label",es?ES:EN); o.innerHTML='<div class="h">'+ico+"<h2>"+(es?"Llevas "+H+" horas de estudio":H+" hours of study done")+"</h2></div><p>"+(es?"Gracias por estudiar con Study Before Flight. Si te está ayudando a aprobar, puedes invitarme a un café: ayuda a pagar el servidor y a mantener la web al día.":"Thank you for studying with Study Before Flight. If it is helping you pass, you can buy me a coffee: it helps pay for the server and keep the site up to date.")+'</p><div class="r"><a target="_blank" rel="noopener" href="'+u.replace(/"/g,"%22")+'">'+(es?"Colaborar vía PayPal":"Support via PayPal")+'</a><button type="button">'+(es?"Seguir estudiando":"Keep studying")+"</button></div>"; }
+  function card(h){ var o=document.getElementById("apCard"); if(h) H=h; if(!url()||!H||(!h&&!o)) return; if(!o){ o=document.createElement("section"); o.id="apCard"; o.className="ap"; o.setAttribute("data-noi18n",""); o.setAttribute("aria-live","polite"); document.body.appendChild(o); o.addEventListener("click",function(e){ if(e.target.closest("a,button")) setTimeout(shut,0); }); o.addEventListener("keydown",function(e){ if(e.key==="Escape"){ e.stopPropagation(); shut(); } }); }
+    o.setAttribute("aria-label",T("Apoya Study Before Flight","Support Study Before Flight")); o.innerHTML='<span class="ci">'+cup+'</span><div class="tx"><h2>'+T("¡"+H+" horas de estudio completadas!",H+" hours of study completed!")+"</h2><p>"+T("Gracias por preparar tus exámenes con Study Before Flight. Si te está ayudando a aprobar, un café ayuda a mantener los servidores.","Thank you for preparing your exams with Study Before Flight. If it is helping you pass, a coffee helps keep the servers running.")+'</p></div><div class="r">'+go()+'<button type="button" class="apk">'+T("Seguir estudiando","Keep studying")+"</button></div>"; }
   function shut(){ var o=document.getElementById("apCard"); if(o) o.remove(); H=0; }
   window.F0Apoyo={menu:menu,url:url,foot:foot,card:card,shut:shut};
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",foot); else foot();
   new MutationObserver(function(){ foot(); card(); }).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
 })();
 </script>
-<style id="apoyoCss">.spt{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:8px 18px;border-radius:10px;border:1px solid #D9A441;background:linear-gradient(180deg,#fff,#FFF8E8);box-shadow:0 1px 3px rgba(11,34,57,.12);color:#0F2A44;font-weight:600;font-size:15px;text-decoration:none;transition:color .15s ease,border-color .15s ease}.spt[hidden]{display:none}.spt svg{color:#C98A1B;flex:none}.spt:hover{color:var(--ink);border-color:#C98A1B}.spt:focus-visible,#menu .msp:focus-visible{outline:3px solid #2F8FD8;outline-offset:2px}
-#menu .msp{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 14px;color:var(--ink);font-weight:600;font-size:14px;text-decoration:none}#menu .msp svg{color:#C98A1B;flex:none}#menu .msp:hover{color:var(--ink)}
-#apCard{position:fixed;z-index:58;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,calc(env(safe-area-inset-bottom,0px) + 12px));width:min(calc(100% - 32px),400px);box-sizing:border-box;padding:20px;border-radius:16px;background:#fff;color:#0F2A44;border:1px solid #CBD7E1;box-shadow:0 24px 50px -18px rgba(4,14,28,.55);font:500 15.5px/1.5 var(--body);animation:apIn .3s ease-out}
+<style id="apoyoCss">
+.ap{box-sizing:border-box;color:#fff;border:1px solid rgba(255,214,138,.42);border-radius:16px;background:radial-gradient(420px 220px at 0 0,rgba(245,176,65,.20),transparent 70%),linear-gradient(135deg,rgba(27,62,97,.96),rgba(10,28,48,.97));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 18px 36px -20px rgba(4,14,28,.75);font:500 15.5px/1.5 var(--body)}
+.ap[hidden]{display:none}.ap *{box-sizing:border-box}
+.ap .ci{display:grid;place-items:center;flex:none;width:56px;height:56px;border-radius:15px;color:#FFC95C;background:rgba(255,201,92,.13);border:1px solid rgba(255,214,138,.34)}.ap .cup{width:32px;height:32px}
+.ap h2{margin:0;font:700 21px/1.2 var(--display);color:#fff;text-wrap:balance}.ap p{margin:4px 0 0;color:#D5E1EC;text-wrap:pretty}
+.ap .apb,.ap .apk{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:99px;font:700 16px/1.2 var(--body);text-align:center;text-decoration:none;cursor:pointer;white-space:nowrap;transition:background-color .15s ease,transform .12s ease}
+.ap .apb{color:#0B2A55;background:#FFC439;border:1px solid #FFD773;box-shadow:0 6px 16px -8px rgba(0,0,0,.7)}.ap .apb:hover{background:#FFD061}.ap .apb:active{transform:translateY(1px)}
+.ap .apk{color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.38);font-weight:600}.ap .apk:hover{background:rgba(255,255,255,.16)}
+.ap :is(a,button):focus-visible,#menu .msp:focus-visible{outline:3px solid #6BB6F2;outline-offset:3px}
+#apoyo{flex:1 1 100%;display:flex;align-items:center;gap:20px;padding:22px 24px}#apoyo[hidden]{display:none}#apoyo .tx{flex:1 1 auto;min-width:0}#apoyo .apb{flex:none}
+.credit:has(#apoyo:not([hidden])){border-top:0;padding-top:0}
+#apCard{position:fixed;z-index:58;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,calc(env(safe-area-inset-bottom,0px) + 12px));width:min(calc(100% - 32px),430px);padding:20px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;animation:apIn .3s ease-out}
+#apCard .r{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px}#apCard .r>*{flex:1 1 auto;padding:0 16px;font-size:15px}
 @keyframes apIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-#apCard .h{display:flex;align-items:center;gap:12px;margin:0 0 8px}#apCard .h svg{flex:none;width:40px;height:40px;padding:9px;box-sizing:border-box;border-radius:11px;background:#0F2A44;color:#F5B041}
-#apCard h2{margin:0;font:700 20px/1.2 var(--display);text-wrap:balance}#apCard p{margin:0 0 16px}
-#apCard .r{display:flex;flex-wrap:wrap;gap:10px}#apCard .r>*{flex:1 1 150px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 14px;border-radius:10px;font:600 15px/1.2 var(--body);text-decoration:none;cursor:pointer;text-align:center}
-#apCard a{color:#1C1300;background:linear-gradient(180deg,#FFC869,#F0A22B);border:1px solid #C97F12}#apCard button{color:#0F2F4D;background:linear-gradient(180deg,#fff,#EDF2F6);border:1px solid #AFC0CE}
-#apCard :is(a,button):focus-visible{outline:3px solid #2F8FD8;outline-offset:2px}@media (prefers-reduced-motion:reduce){#apCard{animation:none}}</style>
+#menu .mspw{position:sticky;bottom:-6px;margin:6px -6px -6px;padding:10px 12px 12px;background:linear-gradient(180deg,rgba(255,255,255,.72),#fff 34%);border-top:1px solid var(--line)}
+#menu .msp{display:flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:0 18px;border-radius:99px;color:#0B2A55;background:linear-gradient(180deg,#FFF3D2,#FFE3A0);border:1px solid #E5B64B;font:700 15.5px/1.2 var(--body);text-decoration:none}#menu .msp .cup{width:24px;height:24px;color:#8A5600}#menu .msp:hover{background:#FFDF92}
+@media (max-width:700px){#apoyo{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;padding:20px}#apoyo .apb{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){#apCard{animation:none}.ap .apb,.ap .apk{transition:none}}</style>
 <div class="menu" id="menu" role="menu" aria-label="Todas las pestañas" hidden></div>
 
 <main id="main">
@@ -909,7 +918,7 @@ window.SBF_PAYPAL="https://www.paypal.me/mfr69vgo";
       <div class="grid" id="grid"></div>
       <div id="panel"></div>
       <p class="foot" id="dashFoot">Pass mark 75 %. «Ready» = average of your last 5 tests ≥ 85 % · «Almost ready» ≥ 75 % · «Needs work» below that.</p>
-      <div class="credit"><a class="spt" id="apoyo" data-noi18n target="_blank" rel="noopener" hidden></a><button class="btn ghost" id="acct" type="button" hidden aria-label="Cuenta" style="padding:6px 12px"><span id="acctTxt">Cuenta</span></button></div>
+      <div class="credit"><section class="ap" id="apoyo" data-noi18n hidden></section><button class="btn ghost" id="acct" type="button" data-noi18n hidden aria-label="Cuenta" style="padding:6px 12px"><span id="acctTxt">Cuenta</span></button></div>
     </div>
   </section>
   <section class="view" id="v-stats" role="tabpanel" hidden>
@@ -1284,7 +1293,7 @@ function tabArrows(){
   const max=t.scrollWidth-t.clientWidth-2; p.hidden = t.scrollLeft<=2; n.hidden = t.scrollLeft>=max || max<=0;
 }
 function menuOpen(on){
-  const m=$("#menu"), b=$("#menuBtn"); if(on){ drawMenu(); m.style.top=($(".top").getBoundingClientRect().bottom+4)+"px"; }
+  const m=$("#menu"), b=$("#menuBtn"); if(on){ drawMenu(); const y=Math.round($(".top").getBoundingClientRect().bottom)+4; m.style.top=y+"px"; m.style.maxHeight=`calc(100dvh - ${y+12}px - env(safe-area-inset-bottom,0px))`; }
   m.hidden=!on; b.setAttribute("aria-expanded",on?"true":"false");
   if(on){ const c=m.querySelector('[aria-current="true"]')||m.querySelector("button"); if(c){ c.focus({preventScroll:true}); c.scrollIntoView({block:"nearest"}); } }
 }
@@ -1895,7 +1904,7 @@ async function saveName(name){
 $("#naForm").addEventListener("submit",async e=>{ e.preventDefault();
   const f=$("#naFirst").value.trim(), l=$("#naLast").value.trim(); if(f.length<2||l.length<2){ $("#naMsg").textContent="Escribe tu nombre y tus apellidos."; return; }
   try{ await saveName(f+" "+l); $("#nameAsk").hidden=true; setTimeout(showNews,300); if(current==="rank") renderRank(); }catch(err){ $("#naMsg").textContent="No se ha podido guardar. Inténtalo en un rato."; } });
-function renderAcct(){ $("#acctTxt").textContent = sbUser ? "Mi cuenta · "+(MY.name||sbUser.email.split("@")[0]) : "Cuenta"; }
+function renderAcct(){ $("#acctTxt").textContent = sbUser ? HT("Mi cuenta","My account")+" · "+(MY.name||sbUser.email.split("@")[0]) : HT("Cuenta","Account"); }
 function openLogin(){ $("#login").hidden=false; $("#lgMsg").textContent=""; setTimeout(()=>$("#lgEmail").focus(),30); }
 async function doAuth(mode){
   const email=$("#lgEmail").value.trim().toLowerCase(), pass=$("#lgPass").value, msg=$("#lgMsg");
@@ -2675,7 +2684,7 @@ document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==
 setInterval(()=>{ if(!document.hidden) autoPlan(); },15*6e4);
 boot.then(()=>{ setTimeout(deviceNote, 400); simGoStart(); icaoGoStart(); setTimeout(showNews, 1000); setTimeout(()=>{ msReady=true; msCheck(); msRank(); },2500); });
 /* cambio de idioma: repinta lo que genera el JS con fechas y textos propios (el resto lo traduce i18n.js) */
-addEventListener("f0-lang",()=>{ setTimeout(()=>{ try{ if($("#radar")&&!$("#radar").hidden) rdDraw(); }catch(e){} try{ renderDash(); }catch(e){} try{ renderTabs(); }catch(e){} try{ if(current==="stats") drawStats(); }catch(e){} try{ if(current==="icao") renderIcao(); }catch(e){} },30); });
+addEventListener("f0-lang",()=>{ setTimeout(()=>{ try{ if($("#radar")&&!$("#radar").hidden) rdDraw(); }catch(e){} try{ renderAcct(); }catch(e){} try{ renderDash(); }catch(e){} try{ renderTabs(); }catch(e){} try{ if(current==="stats") drawStats(); }catch(e){} try{ if(current==="icao") renderIcao(); }catch(e){} },30); });
 </script>
 
 </body>

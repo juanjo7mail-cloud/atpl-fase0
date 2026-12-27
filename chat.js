@@ -477,20 +477,22 @@ function build(){
   document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&C.open&&C.root&&C.root.contains(document.activeElement)) setOpen(false); });
   update();
 }
+const TL=(es,en)=>window.F0i18n&&window.F0i18n.get&&window.F0i18n.get()==="en"?en:es;
+addEventListener("f0-lang",()=>setTimeout(()=>{ if(C.root) update(); },40));
 function update(){
   const r=C.root; if(!r) return;
   const online=Object.keys(C.peers).sort((a,b)=>C.peers[a].n.localeCompare(C.peers[b].n,"es"));
   const un=total(), n=online.length, on=C.status==="on";
-  const fab=$(".f0c-fab",r);
+  const fab=$(".f0c-fab",r); fab.setAttribute("data-noi18n","");
   fab.className="f0c-fab"+(on?"":" off"); fab.setAttribute("aria-expanded",String(C.open));
-  fab.setAttribute("aria-label","Online pilots: "+(on?n+" en línea":"sin conexión")+(un?", "+(un===1?"1 persona te ha escrito":un+" personas te han escrito"):""));
-  fab.innerHTML=ICON+`<span>Online pilots<small><i></i>${on?(n===1?"1 en línea":n+" en línea"):(C.status==="conn"?"conectando…":"sin conexión")}</small></span>${un?`<b class="n" data-k="${un}">${un>9?"9+":un}</b>`:""}`;
+  fab.setAttribute("aria-label","Online pilots: "+(on?n+TL(" en línea"," online"):TL("sin conexión","offline"))+(un?", "+(un===1?TL("1 persona te ha escrito","1 person has written to you"):un+TL(" personas te han escrito"," people have written to you")):""));
+  fab.innerHTML=ICON+`<span>Online pilots<small><i></i>${on?n+TL(" en línea"," online"):(C.status==="conn"?TL("conectando…","connecting…"):TL("sin conexión","offline"))}</small></span>${un?`<b class="n" data-k="${un}">${un>9?"9+":un}</b>`:""}`;
   if(un>C.shown&&!matchMedia("(prefers-reduced-motion: reduce)").matches){ const b=$(".f0c-fab .n",r); if(b) b.animate([{transform:"scale(.3)"},{transform:"scale(1.3)"},{transform:"scale(1)"}],{duration:320,easing:"ease-out"}); }
   C.shown=un;
   r.classList.toggle("open",C.open);
   try{ document.title=(un?"("+un+") ":"")+C.title; }catch(e){}
   const pan=$(".f0c-pan",r); if(!C.open){ pan.innerHTML=""; return; }
-  const stTxt={on:n===1?"1 compañero en línea":n+" compañeros en línea",conn:"Conectando…",err:"Sin conexión. Reintentando…",off:"Desconectado"}[C.status];
+  const stTxt={on:n===1?TL("1 compañero en línea","1 classmate online"):n+TL(" compañeros en línea"," classmates online"),conn:TL("Conectando…","Connecting…"),err:TL("Sin conexión. Reintentando…","Offline. Retrying…"),off:TL("Desconectado","Disconnected")}[C.status];
   const room=C.active;
   const keep=$("#f0cIn",r)?{v:$("#f0cIn",r).value,f:document.activeElement===$("#f0cIn",r)}:null;
   const ddF=document.activeElement&&document.activeElement.classList&&document.activeElement.classList.contains("dd-o")?document.activeElement.dataset.dm:null;
