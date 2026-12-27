@@ -1,18 +1,25 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" class="sk">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ATPL by Juanjo Ruano</title>
-<meta name="robots" content="noindex">
+<title>Study Before Flight · EASA ATPL Theory: Notes, Mock Exams &amp; 3D Simulators</title>
+<meta name="description" content="Free EASA ATPL theory by learning objective: notes, SENASA-style mock exams and interactive 3D viewers. Teoría ATPL por asignaturas, en español e inglés.">
+<meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://studybeforeflight.app/">
 <meta property="og:url" content="https://studybeforeflight.app/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Study Before Flight">
-<meta property="og:title" content="ATPL by Juanjo Ruano">
-<meta property="og:description" content="Notes, tests and tools to study for the EASA ATPL.">
-<meta property="og:image" content="https://studybeforeflight.app/icon-512.png">
-<meta name="twitter:card" content="summary">
+<meta property="og:title" content="Study Before Flight · EASA ATPL Theory">
+<meta property="og:description" content="Notes by learning objective, mock exams and interactive 3D viewers for the 13 EASA ATPL subjects. English and Spanish.">
+<meta property="og:image" content="https://studybeforeflight.app/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Study Before Flight: an airliner on the runway at dawn">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"EducationalOrganization","@id":"https://studybeforeflight.app/#org","name":"Study Before Flight","url":"https://studybeforeflight.app/","logo":"https://studybeforeflight.app/icon-512.png","description":"Independent platform to study EASA ATPL theory: notes by learning objective, mock exams and 3D viewers.","founder":{"@type":"Person","name":"Juanjo Ruano"}},{"@type":"WebSite","@id":"https://studybeforeflight.app/#site","name":"Study Before Flight","alternateName":"ATPL by Juanjo Ruano","url":"https://studybeforeflight.app/","inLanguage":["en","es"],"publisher":{"@id":"https://studybeforeflight.app/#org"}},{"@type":"WebApplication","@id":"https://studybeforeflight.app/#app","name":"Study Before Flight","url":"https://studybeforeflight.app/","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["en","es"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"publisher":{"@id":"https://studybeforeflight.app/#org"}}]}</script>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="alternate icon" href="favicon.ico">
@@ -26,9 +33,9 @@
 <meta name="color-scheme" content="only light">
 <style>:root{color-scheme:only light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});</script>
-<script>window.F0_BUILD="e0ffcba6b6b1";</script>
+<script>window.F0_BUILD="42d407c1947e";</script>
 <script src="autoupdate.js"></script>
-<script src="i18n.js?v=e3b5ba9a"></script>
+<script src="i18n.js?v=9cb7118c"></script>
 <script src="vendor/supabase.js"></script>
 <script src="config.js"></script>
 <script src="radio.js"></script>
@@ -491,11 +498,6 @@ input:not([type]),input[type=text],input[type=email],input[type=password],input[
 .st-tbl td.n{text-align:right;font-variant-numeric:tabular-nums}
 .st-scroll{overflow-x:auto}
 /* ---- autor y aviso ---- */
-.sfoot{width:100%;margin:34px auto 0;max-width:1000px;padding:14px max(16px,env(safe-area-inset-left,0px)) calc(88px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px));border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;font:500 13px/1.2 var(--body);color:var(--muted);box-sizing:border-box}
-.sfoot b{color:var(--ink);font-weight:600}.sfoot .sfn{display:flex;align-items:center;gap:4px 16px;flex-wrap:wrap}.sfoot a,.sfoot button{display:inline-flex;align-items:center;gap:6px;color:var(--ink);text-decoration:none;font:600 13px/1 var(--body);background:none;border:0;padding:6px 2px;cursor:pointer;border-bottom:1px solid transparent}
-.sfoot a:hover,.sfoot button:hover{border-bottom-color:var(--ink)}.sfoot .need{display:none}body.logged .sfoot .need{display:inline-flex}.sfoot i{font-style:normal}
-html body .sfoot .slang{display:inline-flex;align-items:center;gap:8px;margin:0 0 0 4px;padding:0}html body .sfoot .slang button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:36px;height:30px;border-radius:7px;border:1px solid #cdd7e1;background:#fff;cursor:pointer;opacity:.6;transition:opacity .15s,border-color .15s,box-shadow .15s}html body .sfoot .slang button svg{display:block;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.12)}html body .sfoot .slang button:hover{opacity:1}html body .sfoot .slang button[aria-pressed=true]{opacity:1;border-color:#12202f;box-shadow:0 0 0 2px rgba(18,32,47,.14)}html body .sfoot .slang button:focus-visible{outline:2px solid #2F6FA3;outline-offset:2px}@media (pointer:coarse){html body .sfoot .slang button{width:44px;height:36px}}@media (max-width:520px){html body .sfoot .slang{margin:4px 0 0}}
-@media (max-width:520px){.sfoot{flex-direction:column;justify-content:center;text-align:center;gap:6px;font-size:12.5px}.sfoot .sfn{justify-content:center;gap:2px 18px;width:100%}.sfoot a,.sfoot button{font-size:13px;padding:8px 2px}.sfoot i{display:none}}
 .credit{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
 .credit b{color:var(--ink)}
 .sheet.acctonly #shWhere,.sheet.acctonly #codeHint,.sheet.acctonly #code,.sheet.acctonly .row:has(#copyBtn),.sheet.acctonly #impBtn,.sheet.acctonly label[for=fileIn]{display:none}
@@ -638,13 +640,13 @@ html body .sfoot .slang{display:inline-flex;align-items:center;gap:8px;margin:0 
 @media (max-width:360px){#grid.plates{grid-template-columns:1fr}}
 #dashFoot[hidden]{display:none!important}
 /* ATPL · cabecera y home sin ruido: insignia discreta de la flota, tarjetas que caben en cualquier móvil, selectores vacíos fantasma, sin remaches en móvil y sin doble separador al pie */
-html.p13 #grid.plates{grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr))}
-html.p13 .plate .pv{min-width:0}
-html.p13 .plate .pv select:not(.set){background-color:transparent;background-image:linear-gradient(45deg,transparent 50%,#8392a1 50%),linear-gradient(135deg,#8392a1 50%,transparent 50%);border-color:transparent;box-shadow:none;color:#7b8a99}
-html.p13 .plate .pv select:not(.set):hover,html.p13 .plate .pv select:not(.set):focus-visible{border-color:#b9c3cd;background-color:rgba(255,255,255,.5)}
+html.sk #grid.plates{grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr))}
+html.sk .plate .pv{min-width:0}
+html.sk .plate .pv select:not(.set){background-color:transparent;background-image:linear-gradient(45deg,transparent 50%,#8392a1 50%),linear-gradient(135deg,#8392a1 50%,transparent 50%);border-color:transparent;box-shadow:none;color:#7b8a99}
+html.sk .plate .pv select:not(.set):hover,html.sk .plate .pv select:not(.set):focus-visible{border-color:#b9c3cd;background-color:rgba(255,255,255,.5)}
 html.p13 #v-test .credit:not(:has(> :not([hidden]))){display:none}
-@media (max-width:560px){html.p13 #grid.plates{grid-template-columns:repeat(2,minmax(0,1fr))}html.p13 .plate{min-width:0}html.p13 .plate .rv{display:none}html.p13 .plate header{gap:6px;padding:0 4px}html.p13 .plate h3{margin:2px 4px 0;overflow-wrap:anywhere}html.p13 .plate dl,html.p13 .plate .pa{margin-left:4px;margin-right:4px}html.p13 .plate .pv select{max-width:100%;padding:4px 16px 4px 4px;font-size:9.5px;letter-spacing:.05em}html.p13 .plate .pa .btn{white-space:normal;font-size:11.5px;letter-spacing:0;padding:7px 4px;line-height:1.2}}
-@media (max-width:360px){html.p13 #grid.plates{grid-template-columns:1fr}}
+@media (max-width:560px){html.sk #grid.plates{grid-template-columns:repeat(2,minmax(0,1fr))}html.sk .plate{min-width:0}html.sk .plate .rv{display:none}html.sk .plate header{gap:6px;padding:0 4px}html.sk .plate h3{margin:2px 4px 0;overflow-wrap:anywhere}html.sk .plate dl,html.sk .plate .pa{margin-left:4px;margin-right:4px}html.sk .plate .pv select{max-width:100%;padding:4px 16px 4px 4px;font-size:9.5px;letter-spacing:.05em}html.sk .plate .pa .btn{white-space:normal;font-size:11.5px;letter-spacing:0;padding:7px 4px;line-height:1.2}}
+@media (max-width:360px){html.sk #grid.plates{grid-template-columns:1fr}}
 
 /* «Mi plan»: selector de modo tipo aviónica (EFB), compacto */
 #planBox{display:flex;align-items:center;gap:10px;margin:0 0 14px}
@@ -814,7 +816,7 @@ html.p13 #v-test .credit:not(:has(> :not([hidden]))){display:none}
 .sheet.auth .msg:empty{display:none}
 @media (max-width:420px){.sheet.auth .box{padding:18px 16px 18px}.sheet.auth .au-top{margin:-18px -16px 2px}.sheet.auth .au-btns{grid-template-columns:1fr}.sheet.auth h2{font-size:22px}}
 </style>
-<link rel="stylesheet" href="home.css?v=c3691b43">
+<link rel="stylesheet" href="home.css?v=82bc4636">
 <link rel="stylesheet" href="efb.css?v=82c56fd9">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="pl" viewBox="0 0 48 20"><path fill="currentColor" d="M3 10.5c0-2.2 2-3.6 5-3.6h27c6 0 10 2.2 11.5 3.6-1.5 1.4-5.5 3.6-11.5 3.6H8c-3 0-5-1.4-5-3.6z"/><path fill="currentColor" d="M3.5 7.2 1 1h6l5.5 6.2z"/><path fill="currentColor" d="M19 13.6 27.5 19.5h5L29 13.6z"/><path fill="#fff" fill-opacity=".85" d="M34.5 8.2h6c1.6.4 3 1.3 3.8 2.2H34.5z"/></symbol></defs></svg>
@@ -846,7 +848,7 @@ html.p13 #v-test .credit:not(:has(> :not([hidden]))){display:none}
    El enlace va entre las comillas de SBF_PAYPAL (para cambiarlo, edítalo y sube el cambio).
      Vale un enlace https://paypal.me/USUARIO, uno https://www.paypal.com/donate/... o un correo de PayPal.
      Si se deja vacío, no se muestra nada en ningún sitio.
-   Tres piezas con el mismo diseño: bloque al pie de Inicio (#apoyo), píldora del menú (.msp) y tarjeta de las 10 h (#apCard).
+   Tres piezas con el mismo diseño: franja del pie de página (footEl), píldora del menú (.msp) y tarjeta de las 10 h (#apCard).
    ============================================================ */
 window.SBF_PAYPAL="https://www.paypal.me/mfr69vgo";
 (function(){ "use strict";
@@ -859,7 +861,6 @@ window.SBF_PAYPAL="https://www.paypal.me/mfr69vgo";
   function pay(){ return T("Contribuir vía PayPal","Contribute via PayPal"); }
   function cont(){ return T("Continuar al estudio","Continue studying"); }
   function go(){ return '<a class="apb" target="_blank" rel="noopener" href="'+url()+'" aria-label="'+lab()+'">'+pay()+"</a>"; }
-  function foot(){ var o=document.getElementById("apoyo"), u=url(); if(!o) return; o.hidden=!u; if(u) o.innerHTML='<span class="ci">'+ico+'</span><div class="tx"><h2>'+tit()+"</h2><p>"+sub()+"</p></div>"+go(); }
   function menu(m){ var u=url(); if(!m||!u) return; var w=document.createElement("div"); w.className="mspw"; w.setAttribute("data-noi18n",""); w.setAttribute("role","none"); w.innerHTML='<a class="msp" role="menuitem" target="_blank" rel="noopener" href="'+u+'" aria-label="'+T("Apoyar proyecto vía PayPal (se abre en otra pestaña)","Support project via PayPal (opens in a new tab)")+'">'+ico+"<span>"+T("Apoyar proyecto","Support project")+"</span></a>"; m.appendChild(w); }
   /* tarjeta de las 10 h: no bloquea la página ni roba el foco; la pide el contador de estudio (MS.secs) */
   function card(h){ var o=document.getElementById("apCard"); if(h) H=h; if(!url()||!H||(!h&&!o)) return; if(!o){ o=document.createElement("section"); o.id="apCard"; o.className="ap"; o.setAttribute("data-noi18n",""); o.setAttribute("aria-live","polite"); document.body.appendChild(o); o.addEventListener("click",function(e){ if(e.target.closest("a,button")) setTimeout(shut,0); }); o.addEventListener("keydown",function(e){ if(e.key==="Escape"){ e.stopPropagation(); shut(); } }); }
@@ -872,11 +873,18 @@ window.SBF_PAYPAL="https://www.paypal.me/mfr69vgo";
     o.addEventListener("click",function(e){ if(e.target.closest("a")) setTimeout(function(){ popShut(true); },0); else if(e.target===o||e.target.closest("button")) popShut(false); });
     o.addEventListener("keydown",function(e){ if(e.key==="Escape"){ e.stopPropagation(); popShut(false); } if(e.key==="Tab"){ var a=o.querySelector("a"), b=o.querySelector("button"), n=document.activeElement; e.preventDefault(); (n===a?b:a).focus(); } });
     o.firstChild.focus({preventScroll:true}); return true; }
-  window.F0Apoyo={menu:menu,url:url,foot:foot,card:card,shut:shut,pop:pop,popShut:popShut};
-  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",foot); else foot();
-  new MutationObserver(function(){ foot(); card(); popText(); }).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+  window.F0Apoyo={menu:menu,url:url,ico:ico,card:card,shut:shut,pop:pop,popShut:popShut};
+  new MutationObserver(function(){ card(); popText(); }).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
 })();
 </script>
+<style id="aboutCss">
+html body .view>.dash{padding-bottom:4px!important}
+.about{margin-top:26px;padding:22px 24px;border:1px solid #CBD7E1;border-radius:14px;background:#fff;color:#22384C}body.logged:not(.gst) .about{display:none}html[lang="en"] .about .es,html:not([lang="en"]) .about .en{display:none}
+.about h2{margin:0 0 12px;font:600 24px/1.2 var(--display);color:#0F2A44;text-wrap:balance}.about h3{margin:0 0 4px;font:600 17px/1.25 var(--display);color:#0F2A44}.about p{margin:0;font-size:15.5px;line-height:1.5;text-wrap:pretty}
+.abg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:16px 28px}.about ul{list-style:none;margin:16px 0 0;padding:12px 0 0;border-top:1px solid #DCE5ED;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:0 28px}
+.about li a{display:flex;align-items:center;gap:10px;min-height:44px;color:#17426B;font-size:15px;text-decoration:none}.about li a:hover{text-decoration:underline;text-underline-offset:4px}.about li b{flex:none;font:600 14px/1 var(--display);color:#50667A;font-variant-numeric:tabular-nums}
+html body .top .row1 .savepill.gin{min-height:34px;padding:0 16px!important;border-radius:8px;border:1px solid #3A84C4!important;background:#1D6AAE!important;color:#fff!important;font-weight:600;text-shadow:none}.savepill.gin i,body.gst #rankBtn{display:none}@media (pointer:coarse){html body .top .row1 .savepill.gin{position:relative}.savepill.gin::after{content:"";position:absolute;inset:-6px 0}}
+</style>
 <style id="apoyoCss">
 .ap{box-sizing:border-box;color:#F1F5F9;border:1px solid rgba(148,163,184,.22);border-radius:12px;background:linear-gradient(180deg,#142233,#0E1926);box-shadow:0 18px 36px -22px rgba(4,14,28,.8);font:500 15.5px/1.5 var(--body)}
 .ap[hidden]{display:none}.ap *{box-sizing:border-box}
@@ -887,8 +895,6 @@ window.SBF_PAYPAL="https://www.paypal.me/mfr69vgo";
 .ap .apk{color:#D5DEE8;background:transparent;border:1px solid rgba(148,163,184,.38)}.ap .apk:hover{color:#fff;background:rgba(148,163,184,.12)}
 .ap :is(a,button):focus-visible,#menu .msp:focus-visible{outline:2px solid #6BB6F2;outline-offset:2px}
 .ap .r{display:flex;flex-wrap:wrap;gap:10px}.ap .r>*{flex:1 1 auto}
-#apoyo{flex:1 1 100%;display:flex;align-items:center;gap:20px;padding:20px 22px}#apoyo[hidden]{display:none}#apoyo .tx{flex:1 1 auto;min-width:0}#apoyo .apb{flex:none}
-.credit:has(#apoyo:not([hidden])){border-top:0;padding-top:0}
 #apCard{position:fixed;z-index:58;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,calc(env(safe-area-inset-bottom,0px) + 12px));width:min(calc(100% - 32px),430px);padding:20px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:16px;animation:apIn .3s ease-out}
 #apCard .r{grid-column:1/-1}
 @keyframes apIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
@@ -900,13 +906,12 @@ window.SBF_PAYPAL="https://www.paypal.me/mfr69vgo";
 @media (max-width:480px){#apPop .ap{padding:20px}#apPop h2{font-size:23px}#apPop p{margin:16px 0 18px;font-size:15.5px}}@media (max-height:440px){#apPop .ap{padding:16px 20px}#apPop .hd{padding-bottom:12px}#apPop p{margin:12px 0 14px}}
 #menu .mspw{position:sticky;bottom:-6px;margin:6px -6px -6px;padding:8px 12px 10px;background:var(--paper);border-top:1px solid var(--line)}
 #menu .msp{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:8px;color:var(--ink);border:1px solid var(--line);font:600 14.5px/1.25 var(--body);text-decoration:none}#menu .msp .ico{width:22px;height:22px;flex:none;color:var(--accent)}#menu .msp:hover{background:var(--accentbg)}
-@media (max-width:700px){#apoyo{display:grid;grid-template-columns:52px minmax(0,1fr);gap:16px;padding:20px}#apoyo .apb{grid-column:1/-1}}
 @media (prefers-reduced-motion:reduce){#apCard,#apPop,#apPop .ap{animation:none}#apPop,#apPop .ap{transition:none}.ap .apb,.ap .apk{transition:none}}</style>
 <div class="menu" id="menu" role="menu" aria-label="Todas las pestañas" hidden></div>
 
 <main id="main">
   <section class="view" id="v-test" role="tabpanel">
-    <section class="hero" id="hero" data-noi18n aria-labelledby="heroT"><picture><source media="(max-width:760px) and (prefers-color-scheme:dark)" srcset="s/img/hero-dusk-t.webp?v=4"><source media="(max-width:760px)" srcset="s/img/hero-dawn-t.webp?v=4"><source media="(prefers-color-scheme:dark)" srcset="s/img/hero-dusk-w.webp?v=4"><img src="s/img/hero-dawn-w.webp?v=4" width="2200" height="900" alt="" fetchpriority="high" decoding="async"></picture><canvas class="hcv" id="toHero" aria-hidden="true"></canvas><button type="button" class="hpause" id="toPause" hidden></button><div class="hero-in" id="heroIn"></div></section>
+    <section class="hero" id="hero" data-noi18n aria-labelledby="heroT"><picture><source media="(max-width:760px) and (prefers-color-scheme:dark)" srcset="s/img/hero-dusk-t.webp?v=4"><source media="(max-width:760px)" srcset="s/img/hero-dawn-t.webp?v=4"><source media="(prefers-color-scheme:dark)" srcset="s/img/hero-dusk-w.webp?v=4"><img src="s/img/hero-dawn-w.webp?v=4" width="2200" height="900" alt="" fetchpriority="high" decoding="async"></picture><canvas class="hcv" id="toHero" aria-hidden="true"></canvas><button type="button" class="hpause" id="toPause" hidden></button><div class="hero-in" id="heroIn"><p class="hk">Initial Phase · ATPL(A)</p><h1 id="heroT">Study before flight</h1><p class="hp">LO-based notes, tests and mock exams, so you reach the SENASA exam with the work done.</p></div></section>
     <div class="dash">
       <div class="dhead">
         <div class="kpis" id="kpis"></div>
@@ -914,8 +919,11 @@ window.SBF_PAYPAL="https://www.paypal.me/mfr69vgo";
       </div>
       <div class="grid" id="grid"></div>
       <div id="panel"></div>
+      <section class="about" id="about" data-noi18n aria-labelledby="abT"><h2 id="abT"><span class="es">Teoría ATPL de EASA, objetivo a objetivo</span><span class="en">EASA ATPL theory, objective by objective</span></h2>
+        <div class="abg"><div><h3><span class="es">Fase Inicial</span><span class="en">Initial Phase</span></h3><p><span class="es">Nueve bloques para empezar: la base de cada asignatura, sin materia que aún no toca.</span><span class="en">Nine blocks to get started: the basics of each subject, with nothing you do not need yet.</span></p></div><div><h3>ATPL(A)</h3><p><span class="es">Las 13 asignaturas EASA completas, con apuntes por LO, simulacros con las preguntas y el tiempo de SENASA y visores 3D.</span><span class="en">All 13 EASA subjects, with notes by LO, mock exams with SENASA question counts and times, and 3D viewers.</span></p></div><div><h3><span class="es">Prueba sin cuenta</span><span class="en">Try it without an account</span></h3><p><span class="es">Lee, abre los visores y haz un test. La cuenta es gratis y guarda tu progreso.</span><span class="en">Read, open the viewers and take a test. The account is free and saves your progress.</span></p></div></div>
+        <ul><li><a href="/s/010" data-abk="010"><b>010</b> <span class="es">Derecho Aéreo</span><span class="en">Air Law</span></a></li><li><a href="/s/021" data-abk="021"><b>021 · 022</b> <span class="es">Conocimiento General de la Aeronave</span><span class="en">Aircraft General Knowledge</span></a></li><li><a href="/s/031" data-abk="031"><b>031 · 032 · 033</b> <span class="es">Masa y Centrado, Performance, Planificación de Vuelo</span><span class="en">Mass and Balance, Performance, Flight Planning</span></a></li><li><a href="/s/040" data-abk="040"><b>040</b> <span class="es">Factores Humanos</span><span class="en">Human Performance and Limitations</span></a></li><li><a href="/s/050" data-abk="050"><b>050</b> <span class="es">Meteorología</span><span class="en">Meteorology</span></a></li><li><a href="/s/061" data-abk="061"><b>061 · 062</b> <span class="es">Navegación General y Radionavegación</span><span class="en">General and Radio Navigation</span></a></li><li><a href="/s/070" data-abk="070"><b>070</b> <span class="es">Procedimientos Operacionales</span><span class="en">Operational Procedures</span></a></li><li><a href="/s/081" data-abk="081"><b>081</b> <span class="es">Principios de Vuelo</span><span class="en">Principles of Flight</span></a></li><li><a href="/s/090" data-abk="090"><b>090</b> <span class="es">Comunicaciones</span><span class="en">Communications</span></a></li></ul></section>
       <p class="foot" id="dashFoot">Pass mark 75 %. «Ready» = average of your last 5 tests ≥ 85 % · «Almost ready» ≥ 75 % · «Needs work» below that.</p>
-      <div class="credit"><section class="ap" id="apoyo" data-noi18n hidden></section><button class="btn ghost" id="acct" type="button" data-noi18n hidden aria-label="Cuenta" style="padding:6px 12px"><span id="acctTxt">Cuenta</span></button></div>
+      <button class="lk" id="acct" type="button" data-noi18n hidden><span id="acctTxt">Cuenta</span></button>
     </div>
   </section>
   <section class="view" id="v-stats" role="tabpanel" hidden>
@@ -1021,7 +1029,7 @@ window.SBF_PAYPAL="https://www.paypal.me/mfr69vgo";
   <form class="box" id="lgForm" autocomplete="on">
     <div class="au-top" data-noi18n><span class="au-brand"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-7 32 32)"><rect x="3" y="18" width="58" height="32" rx="7" fill="#8E0B20"/><rect x="3" y="14" width="58" height="32" rx="7" fill="#C8102E"/><rect x="8" y="19" width="48" height="22" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="3.2 2.4"/><circle cx="15" cy="30" r="5" fill="#fff"/><circle cx="15" cy="30" r="2.4" fill="#8E0B20"/><text x="39" y="37" font-family="Arial Black,Impact,Arial,sans-serif" font-weight="900" font-size="15.5" text-anchor="middle" fill="#fff">SBF</text></g></svg><span>ATPL<small>by Juanjo Ruano</small></span></span><span class="au-lang" role="group" aria-label="Language / Idioma"><button type="button" data-aulang="en" aria-pressed="false">EN</button><button type="button" data-aulang="es" aria-pressed="false">ES</button></span></div>
     <h2 id="lgT">Último check antes de despegar</h2>
-    <p class="muted">Entra o crea tu cuenta. Tu progreso te acompaña en cualquier dispositivo.</p>
+    <p class="muted" id="lgWhy" data-noi18n></p>
     <label class="fld" for="lgEmail">Email<input id="lgEmail" type="email" autocomplete="email" required></label>
     <label class="fld" for="lgPass">Contraseña<input id="lgPass" type="password" autocomplete="current-password" minlength="6" required></label>
     <div id="lgNames" hidden style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px">
@@ -1039,6 +1047,7 @@ window.SBF_PAYPAL="https://www.paypal.me/mfr69vgo";
       <div class="row"><button class="btn sec" type="button" id="lgCodeGo">Usar el código</button></div>
     </div>
     <p class="msg" id="lgMsg" aria-live="polite"></p>
+    <button class="btn sec" type="button" id="lgOut" data-noi18n style="width:100%"></button>
   </form>
 </div>
 
@@ -1094,7 +1103,6 @@ const SUBJ = [
 function HT(es,en){ const l=window.F0i18n&&F0i18n.get?F0i18n.get():document.documentElement.lang; return l==="es"?es:en; }
 const SES={"010":["Derecho Aéreo","Derecho Aéreo"],"021":["Conocimiento de Aeronave","Conocimientos Generales de la Aeronave"],"031":["Performance y Planificación","Performance y Planificación del Vuelo"],"040":["Factores Humanos","Factores y Limitaciones Humanas"],"050":["Meteorología","Meteorología"],"061":["Navegación","Navegación"],"070":["Procedimientos Operacionales","Procedimientos Operacionales"],"081":["Principios de Vuelo","Principios de Vuelo"],"090":["Comunicaciones","Comunicaciones"],poh:["POH","Manual de operación del avión"],sop:["SOP","Procedimientos operativos estándar"]};
 const sShort=s=>HT((SES[s.k]||[s.short])[0],s.short), sName=s=>HT((SES[s.k]||[0,s.name])[1],s.name);
-const DONATE_URL = "";   // enlace de donaciones (PayPal.me, Ko-fi…); vacío = sin botón
 const $ = s => document.querySelector(s);
 const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
@@ -1292,13 +1300,14 @@ function menuOpen(on){
   if(on){ const c=m.querySelector('[aria-current="true"]')||m.querySelector("button"); if(c){ c.focus({preventScroll:true}); c.scrollIntoView({block:"nearest"}); } }
 }
 function show(v, cmd){
+  if(guest()&&v!=="test"&&(GS_ACCT.test(v)||guestOver())){ openLogin(guestOver()?(gsKnown()?"":"trial"):"acct"); return; }
   if(sbUser&&MY&&MY.ok&&!MY.name){ openNameAsk(); return; }   // sin nombre y apellidos no se entra
   if(current==="ops"&&v!=="ops"){ try{ window.F0Ops&&window.F0Ops.leave(); }catch(e){} }
   if(current==="icao"&&v!=="icao"){ try{ window.F0Icao&&window.F0Icao.stop(); }catch(e){} }
   if(current==="sim"&&v!=="sim"){ try{ window.F0Sim&&window.F0Sim.leave(); }catch(e){} }
   if(v==="sim"){ try{ localStorage.setItem("f0:simseen3","1"); }catch(e){} }
   if(v==="rank"&&plan13()) v="test";
-  current=v; document.documentElement.dataset.view=v; try{ if(SUBJ.some(x=>x.k===v)) localStorage.setItem("f0:lastsubj",v); }catch(e){} if(v==="test") try{ heroBox(); }catch(e){} renderTabs(); try{vswSync();}catch(e){}
+  document.documentElement.classList.remove("atfoot"); current=v; document.documentElement.dataset.view=v; try{ if(SUBJ.some(x=>x.k===v)) localStorage.setItem("f0:lastsubj",v); }catch(e){} if(v==="test") try{ heroBox(); }catch(e){} renderTabs(); try{vswSync();}catch(e){}
   document.querySelectorAll(".view").forEach(el=>el.hidden = el.id!=="v-"+v);
   if(v==="stats"){ renderStats(); }
   else if(v==="rank"){ renderRank(); }
@@ -1473,6 +1482,18 @@ function plateHTML(s,x){
     <div class="pa"><button class="btn" type="button" ${go("notes")}>${HT("Apuntes","Study notes")}</button><button class="btn sec" type="button" ${go("test")}>${HT("Simulacro SENASA","SENASA mock exam")}</button></div>
   </article>`;
 }
+/* Fase Inicial: la misma ficha que ATPL. Conserva el estado, el test adaptativo, el repaso del día y el resto de tests */
+const T9={"010":["44","1h00"],"021":["80 + 60","2h00 + 1h30"],"031":["25 + 45 + 42","1h15 + 2h00 + 2h00"],"040":["48","1h30"],"050":["84","2h00"],"061":["55 + 66","2h15 + 1h30"],"070":["42","1h15"],"081":["46","1h30"],"090":["34","1h00"]};
+function plate9HTML(s,m){
+  const x=T9[s.k], due=dueCount(s.k), nm=s.k==="poh"||s.k==="sop"?s.name:sShort(s);
+  return `<article class="plate p9" data-open="go|${s.k}" title="${HT("Abrir","Open")} ${esc(nm)}" style="--scl:${s.c[0]};--scd:${s.c[1]}">
+    <header><b class="pc">${s.code}</b><span class="lv ${m.lvl}">${HT(m.label,({"Preparado":"Ready","Casi listo":"Almost ready","Reforzar":"Needs work","Sin empezar":"Not started"})[m.label]||m.label)}</span></header>
+    <h3>${esc(nm)}</h3>
+    <dl>${x?`<div><dt>${HT("Preguntas","Questions")}</dt><dd>${x[0]}</dd></div><div><dt>${HT("Tiempo","Time")}</dt><dd>${x[1]}</dd></div>`:`<div><dt>PS-28 · C172 · PA-28</dt></div>`}</dl>
+    <div class="pgr ${m.lvl}" title="${HT("Media de tus 5 últimos tests. La marca de la barra es el 75 % para aprobar.","Average of your last 5 tests. The mark on the bar is the 75 % pass mark.")}"><div class="pt">${m.n?`<span>${HT("Últimos 5 tests","Last 5 tests")}</span><b>${m.avg5} %</b>`:`<span>${HT("Sin tests todavía","No tests yet")}</span>`}</div><div class="pb" style="--v:${m.n?m.avg5:0}"><i></i></div></div>
+    <div class="pa"><button class="btn" type="button" data-go="${s.k}" data-tab="notes">${HT("Apuntes","Study notes")}</button><button class="btn sec" type="button" data-go="${s.k}" data-mode="adaptive">${HT("Test adaptativo","Adaptive test")} · ${s.k==="010"?20:25}</button>${due?`<button class="btn sec" type="button" data-review="${s.k}" title="${due} ${HT("para hoy · se completa hasta 20 con tus fallos y preguntas nuevas","due today · topped up to 20 with your wrong answers and new questions")}">${HT("Repaso de hoy","Review today")} · 20</button>`:""}<button class="btn lnk" type="button" data-go="${s.k}" data-tab="test">${HT("Más tipos de test","More test types")}</button></div>
+  </article>`;
+}
 const OFFICIAL={"021":[["021","Airframe, Systems & Power Plant","Sistemas y motor",80],["022","Instrumentation","Instrumentación",60]],
   "031":[["031","Mass & Balance","Masa y centrado",25],["032","Performance","Performance",45],["033","Flight Planning","Planificación de vuelo",42]],
   "061":[["061","General Navigation","Navegación general",55],["062","Radio Navigation","Radionavegación",66]]};
@@ -1519,43 +1540,18 @@ function planBox(){
   const p13=plan13();
   b.innerHTML=`<div class="pl-bz"><i class="sc a"></i><i class="sc b"></i><i class="sc c"></i><i class="sc d"></i><span class="pl-t" id="plT">${HT("Mi plan","My plan")}</span><div class="pl-seg" role="radiogroup" aria-labelledby="plT"><button type="button" role="radio" data-plan="9" aria-checked="${!p13}" title="${HT("Fase Inicial · 9 asignaturas","Initial Phase · 9 subjects")}"><i class="led" aria-hidden="true"></i>${HT("Fase Inicial","Initial Phase")}<b>9</b></button><button type="button" role="radio" data-plan="13" aria-checked="${p13}" title="${HT("ATPL completo · 13 asignaturas EASA","Full ATPL · 13 EASA subjects")}"><i class="led" aria-hidden="true"></i>ATPL<b>13</b></button></div></div>`;
 }
-function cardHTML(s,m,o){
-  o=o||{}; const code=o.code||s.code, short=o.short||sShort(s), name=o.name||sName(s);
-  if(o.p13&&!o.sub) return cardHTML(s,m,Object.assign({},o,{p13:0,one:1}));
-  const acts=o.one?`
-        <button class="btn wide" type="button" data-go="${s.k}" data-tab="test">${HT("Simulacro SENASA","SENASA mock exam")} · ${SENN[s.k]||""} ${HT("preguntas","questions")}</button>
-        <button class="btn sec" type="button" data-go="${s.k}" data-tab="notes">${HT("Ir a la asignatura","Go to the subject")}</button>
-        <button class="btn sec" type="button" data-go="${s.k}" data-tab="test">${HT("Más tipos de test","More test types")}</button>`:o.sub?`
-        <button class="btn wide" type="button" data-gosub="${s.k}|${o.sub}|test">${HT("Simulacro SENASA","SENASA mock exam")} · ${o.n} ${HT("preguntas","questions")}</button>
-        <button class="btn sec" type="button" data-gosub="${s.k}|${o.sub}|notes">${HT("Ir a la asignatura","Go to the subject")}</button>
-        <button class="btn sec" type="button" data-gosub="${s.k}|${o.sub}|test">${HT("Más tipos de test","More test types")}</button>`:`
-        <button class="btn wide" type="button" data-go="${s.k}" data-mode="adaptive">${HT("Test adaptativo","Adaptive test")} · ${s.k==="010"?20:25}</button>
-        <button class="btn sec" type="button" data-go="${s.k}" data-tab="notes">${HT("Ir a la asignatura","Go to the subject")}</button>
-        <button class="btn sec" type="button" data-go="${s.k}" data-tab="test">${HT("Más tipos de test","More test types")}</button>
-        ${dueCount(s.k)?`<button class="btn ghost wide" type="button" data-review="${s.k}" title="${dueCount(s.k)} ${HT("para hoy · se completa hasta 20 con tus fallos y preguntas nuevas","due today · topped up to 20 with your wrong answers and new questions")}">🔁 ${HT("Repaso de hoy","Review today")} · 20</button>`:""}`;
-  return `
-    <article class="card fold ${m.n?'':'empty'}${o.sub?' off':''}" data-open="${o.sub?`sub|${s.k}|${o.sub}`:`go|${s.k}`}" title="${HT("Abrir","Open")} ${esc(short)}" style="--scl:${s.c[0]};--scd:${s.c[1]}">
-      <div class="fd"><div class="back"></div><div class="ftab">${code}</div><i class="clip"></i>
-        <div class="fsh"><div class="hd">ATPL(A) · ${HT("Ficha de estudio","Study sheet")}</div><div class="ttl">${esc(short)}</div><div class="sub">${name!==short?esc(name):""}</div>
-          ${fspark(m)}
-          <div class="st3">${m.n?`<span>${HT("Último","Last")}<b>${m.last} %</b></span><span>${HT("Media 5","Avg 5")}<b>${m.avg5} %</b></span><span title="${HT("Media de todos los tests hechos","Average of all tests taken")} (${m.n})">${HT("Media total","Avg all")}<b>${m.avgAll} %</b></span><span>Tests<b>${m.n}</b></span>`:`<span style="grid-column:1/-1">${HT("Aún no has hecho ningún test","You haven’t taken any test yet")}</span>`}</div></div>
-        <span class="ink ${m.lvl}">${HT(m.label,({"Preparado":"Ready","Casi listo":"Almost ready","Reforzar":"Needs work","Sin empezar":"Not started"})[m.label]||m.label)}</span><div class="front"><span>${esc(short)}</span></div></div>
-      <div class="acts">${acts}
-      </div>
-    </article>`;
-}
 function renderDash(){
   const sums=SUBJ.map(s=>({s, m:summary(s.k)}));
   const tests=sums.reduce((a,x)=>a+x.m.n,0), readyN=sums.filter(x=>x.m.lvl==="ok").length;
   const started=sums.filter(x=>x.m.n), avg = started.length ? Math.round(started.reduce((a,x)=>a+x.m.avg5,0)/started.length) : null;
   const _sk=streakInfo(); $("#kpis").innerHTML = `<div class="kpi"><b>${tests}</b><span>tests hechos</span><em>en total</em></div><div class="kpi"><b>${readyN}/${SUBJ.length}</b><span>preparadas</span><em>media ≥ 85 %</em></div>`;
   if(plan13()) needQmap(); planBox(); heroBox();
-  const p13=plan13(); $("#kpis").hidden=true; document.documentElement.classList.toggle("p13",p13); $("#grid").classList.toggle("plates",p13); const ft=$("#dashFoot"); if(ft){ ft.hidden=p13; ft.textContent=HT("Aprobado: 75 %. «Preparado» = media de tus 5 últimos tests ≥ 85 % · «Casi listo» ≥ 75 % · «Reforzar», por debajo.","Pass mark 75 %. «Ready» = average of your last 5 tests ≥ 85 % · «Almost ready» ≥ 75 % · «Needs work» below that."); }
+  const p13=plan13(); $("#kpis").hidden=true; document.documentElement.classList.toggle("p13",p13); $("#grid").classList.add("plates"); const ft=$("#dashFoot"); if(ft){ ft.hidden=p13; ft.textContent=HT("Aprobado: 75 %. «Preparado» = media de tus 5 últimos tests ≥ 85 % · «Casi listo» ≥ 75 % · «Reforzar», por debajo.","Pass mark 75 %. «Ready» = average of your last 5 tests ≥ 85 % · «Almost ready» ≥ 75 % · «Needs work» below that."); }
   if(p13){
     const byK=Object.fromEntries(SUBJ.map(x=>[x.k,x]));
     $("#grid").innerHTML = ATPL13.map(x=>plateHTML(byK[x[0]],x)).join("");
   }
-  else $("#grid").innerHTML = sums.map(({s,m})=>cardHTML(s,m)).join("");
+  else $("#grid").innerHTML = sums.map(({s,m})=>plate9HTML(s,m)).join("");
   drawStripes(); drawBrief();
 }
 $("#grid").addEventListener("change",e=>{ const sel=e.target.closest("select[data-conv]"); if(!sel) return; F0Weak.setConv(sel.dataset.conv,sel.value); sel.classList.toggle("set",!!sel.value); });
@@ -1654,6 +1650,7 @@ async function importText(txt){
 }
 let downloads=null;
 $("#saveBtn").addEventListener("click", async ()=>{
+  if(guest()){ openLogin(); return; }
   $("#acctMenu").hidden = !sbUser; if(sbUser) $("#acctMail").textContent = (MY.name?MY.name+" · ":"")+sbUser.email;
   $("#sheet").classList.toggle("acctonly",!!sbUser);
   if(sbUser){ $("#shT").textContent="Tu cuenta"; $("#copyBtn").hidden=true; $("#codeHint").textContent="¿Tenías progreso en la versión de Claude? Pega aquí su código y pulsa Importar."; }
@@ -1810,11 +1807,11 @@ async function webBoot(cfg){
   const rtOpt = (typeof Worker!=="undefined" && typeof Blob!=="undefined") ? {worker:true, heartbeatIntervalMs:15000} : {heartbeatIntervalMs:15000};
   sb = window.supabase.createClient(cfg.url, cfg.key, {auth:{persistSession:true, autoRefreshToken:true}, realtime:rtOpt});
   if(sb.auth.onAuthStateChange) sb.auth.onAuthStateChange(ev=>{ if(ev==="PASSWORD_RECOVERY"){ recovering=true; $("#login").hidden=true; $("#pwReset").hidden=false; setTimeout(()=>$("#pwNew").focus(),40); } });
-  $("#acct").hidden=false; document.body.classList.add("logged"); $("#saveBtn").hidden=true;
+  document.body.classList.add("logged");
   const { data } = await sb.auth.getSession();
   if(authHold){ authHold=false; try{ history.replaceState(null,"","#"+(current==="test"?"test":"s"+current)); }catch(e){} }
   if(data && data.session) await signedIn(data.session.user, false);
-  else if(!recovering){ openLogin();
+  else if(!recovering){ guestStart(); if(linkErr) openLogin();
     if(linkErr){ const m=$("#lgMsg"); m.style.color="var(--bad)"; m.textContent="Ese enlace ya no vale: solo funciona una vez y caduca en una hora (algunos correos lo abren antes que tú). Pulsa «¿Olvidaste la contraseña?» para recibir otro y ábrelo enseguida, o usa el código del correo."; } }
 }
 function webRemote(){
@@ -1829,7 +1826,7 @@ let visStart=null, beatT=0, pendingName="", MY={name:"",show:true};
 function beatFlush(){ if(!sbUser||!visStart) return; const s=Math.round((Date.now()-visStart)/1000); visStart = document.visibilityState==="visible"?Date.now():null; if(s>0) touch(false,s,false); }
 document.addEventListener("visibilitychange",()=>{ if(!sbUser) return; if(document.visibilityState==="hidden") beatFlush(); else visStart=Date.now(); });
 async function signedIn(user, consent){
-  sbUser=user; remote=webRemote();
+  sbUser=user; remote=webRemote(); GS={s:0,n:0}; gsRes=false; try{ localStorage.removeItem(GS_KEY); }catch(e){} guestBar(); $("#saveBtn").hidden=true; $("#acct").hidden=false;
   isAdmin = String(user.email||"").toLowerCase()===ADMIN_EMAIL; radarSync();
   if(!$("#login").hidden){ $("#lgForm").classList.add("pulled"); $("#lgNames").hidden=true; await new Promise(r=>setTimeout(r, matchMedia("(prefers-reduced-motion: reduce)").matches?0:480)); }
   $("#login").hidden=true; $("#lgForm").classList.remove("pulled");
@@ -1845,7 +1842,7 @@ async function signedIn(user, consent){
   try{ if(window.F0Hangar) window.F0Hangar.init({sb:sb,user:sbUser,admin:isAdmin}); }catch(e){}   /* broma del hangar: solo la web con cuenta */
   Object.entries(frames).forEach(([k,f])=>{ ready[k]=false; f.src=f.src; });
   if(consent) newsMark();
-  setTimeout(showNews, 900);
+  welcome(); setTimeout(showNews, 900);
 }
 async function loadMine(){
   if(!sb||!sbUser) return;
@@ -1858,18 +1855,29 @@ let SG=null;
 /* ---- pie de página: va al final del contenido de cada vista (no es fijo) ---- */
 const FLAG_ES=`<svg viewBox="0 0 30 20" width="26" height="18" aria-hidden="true" focusable="false"><rect width="30" height="20" fill="#AA151B"/><rect y="5" width="30" height="10" fill="#F1BF00"/></svg>`;
 const FLAG_EN=`<svg viewBox="0 0 60 40" width="26" height="18" aria-hidden="true" focusable="false"><rect width="60" height="40" fill="#012169"/><path d="M0 0 60 40M60 0 0 40" stroke="#fff" stroke-width="8"/><path d="M0 0 60 40M60 0 0 40" stroke="#C8102E" stroke-width="3.4"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="13"/><path d="M30 0v40M0 20h60" stroke="#C8102E" stroke-width="7.5"/></svg>`;
-const LANG_CSS="html body .sfoot .slang{display:inline-flex;align-items:center;gap:8px;margin:0 0 0 4px;padding:0}html body .sfoot .slang button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:36px;height:30px;border-radius:7px;border:1px solid #cdd7e1;background:#fff;cursor:pointer;opacity:.6;transition:opacity .15s,border-color .15s,box-shadow .15s}html body .sfoot .slang button svg{display:block;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.12)}html body .sfoot .slang button:hover{opacity:1}html body .sfoot .slang button[aria-pressed=true]{opacity:1;border-color:#12202f;box-shadow:0 0 0 2px rgba(18,32,47,.14)}html body .sfoot .slang button:focus-visible{outline:2px solid #2F6FA3;outline-offset:2px}@media (pointer:coarse){html body .sfoot .slang button{width:44px;height:36px}}@media (max-width:520px){html body .sfoot .slang{margin:4px 0 0}}";
-const FOOT_CSS=`.sfoot{width:100%;margin:34px auto 0;max-width:1000px;padding:14px 16px calc(88px + env(safe-area-inset-bottom,0px));border-top:1px solid #d5dde5;display:flex;align-items:center;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;font:500 13px/1.2 Inter,system-ui,sans-serif;color:#5a6b7b;box-sizing:border-box}.sfoot b{color:#12202f}.sfoot .sfn{display:flex;gap:4px 16px;flex-wrap:wrap}.sfoot a,.sfoot button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;color:#12202f;font:600 13px/1 Inter,system-ui,sans-serif;padding:8px 2px;cursor:pointer;border-bottom:1px solid transparent;-webkit-tap-highlight-color:transparent}.sfoot a:hover,.sfoot button:hover{border-bottom-color:#12202f}.sfoot,.sfoot *{background:none}.sfoot i{font-style:normal}@media (max-width:520px){.sfoot{flex-direction:column;justify-content:center;text-align:center;gap:6px;font-size:12.5px}.sfoot .sfn{justify-content:center;gap:2px 18px;width:100%}.sfoot i{display:none}.sfoot a,.sfoot button{padding:8px 2px}}`;
 /* idioma activo de ese documento (página o iframe): el pie nace ya con la bandera correcta marcada */
 function LNG(doc){ try{ const w=doc.defaultView||window; if(w.F0i18n) return w.F0i18n.get(); }catch(e){} try{ return localStorage.getItem("f0:lang")==="es"?"es":"en"; }catch(e){ return "en"; } }
+/* Un solo pie para toda la web: franja de apoyo + enlaces. Lleva los dos idiomas y enseña el de la página (html[lang]). Las vistas con iframe NO llevan pie propio: lo lleva la asignatura. */
+const FOOT_CSS=`.sfoot{box-sizing:border-box;border:0;letter-spacing:0;width:calc(100% - 28px);max-width:1360px;margin:20px auto 0;padding:0 0 calc(10px + env(safe-area-inset-bottom,0px));font:500 13.5px/1.3 Barlow,system-ui,sans-serif;color:#50667A}.sfoot *{box-sizing:border-box}html[lang="en"] .sfoot .es,html:not([lang="en"]) .sfoot .en{display:none}
+.sfoot .sfa{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 14px;border:1px solid rgba(148,163,184,.22);border-radius:10px;background:linear-gradient(180deg,#142233,#0E1926);color:#B8C5D3}.sfoot .sfa svg{width:26px;height:26px;flex:none;color:#7CC4DC}.sfoot .sfa p{flex:1 1 auto;min-width:0;max-width:none;margin:0;letter-spacing:0;font:500 14px/1.35 Barlow,system-ui,sans-serif;color:#B8C5D3;text-wrap:pretty}.sfoot .sfa b{color:#F8FAFC;font-weight:600;margin-right:6px}
+.sfoot .sfa a{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid #3A84C4;background:#1D6AAE;color:#fff;font:600 14.5px/1.2 Barlow,system-ui,sans-serif;text-decoration:none;white-space:nowrap}.sfoot .sfa a:hover{background:#2274BC}
+.sfoot .sfl{display:flex;align-items:center;justify-content:space-between;gap:0 20px;min-height:48px;padding:2px 4px 0}.sfoot .by b{color:#14304A;font-weight:600}.sfoot .sfn{display:flex;align-items:center;gap:0 18px;margin:0;padding:0;width:auto}
+html body .sfoot .sfn :is(a,button){all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;color:#14304A;font:600 13.5px/1.2 Barlow,system-ui,sans-serif;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}html body .sfoot .sfn [hidden]{display:none!important}html body .sfoot .sfn :is(a,button.lk):hover{text-decoration:underline;text-underline-offset:4px}
+html body .sfoot .slang{display:inline-flex;gap:0;margin:0 -8px 0 0}html body .sfoot .slang button{width:44px;opacity:.5}html body .sfoot .slang svg{display:block;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.14)}html body .sfoot .slang button:hover,html body .sfoot .slang button[aria-pressed=true]{opacity:1}html body .sfoot .slang button[aria-pressed=true] svg{box-shadow:0 0 0 2px #fff,0 0 0 3.5px #14304A}html body .sfoot :is(a,button):focus-visible{outline:2px solid #1D6AAE;outline-offset:2px;border-radius:6px}
+@media (max-width:700px){.sfoot .sfa{flex-wrap:wrap;padding:12px}.sfoot .sfa p{flex:1 1 0}.sfoot .sfa a{flex:1 1 100%}.sfoot .sfl{flex-direction:column;padding-top:8px}.sfoot .sfn{flex-wrap:wrap;justify-content:center}}
+.f0c,.nvp,.f0hl-ui{transition:opacity .18s ease}html.atfoot :is(.f0c:not(.open),.f0hl-ui:not(.open)),html.atfoot .nvp.nvp.nvp{opacity:0!important;pointer-events:none!important;visibility:hidden}`;
 function footEl(doc,pre){
-  const f=doc.createElement("footer"); f.className="sfoot"; f.setAttribute("role","contentinfo");
-  f.innerHTML=`<span class="by">ATPL · <b>Juanjo Ruano</b></span><div class="sfn" role="navigation" aria-label="Pie de página"><button type="button" class="need" data-f="sug" aria-haspopup="dialog"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M3 5.5A1.5 1.5 0 0 1 4.5 4h11A1.5 1.5 0 0 1 17 5.5v9a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 14.5zm1.6.3 5.4 4.3 5.4-4.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Buzón<i> de sugerencias</i></span></button><a class="need" href="${pre}privacidad.html" target="_blank" rel="noopener">Privacidad<i> (RGPD)</i></a>${DONATE_URL?`<a href="${DONATE_URL}" target="_blank" rel="noopener">Invítame a un café</a>`:""}<span class="slang" role="group" aria-label="Idioma / Language" data-noi18n><button type="button" data-lang="es" aria-pressed="${LNG(doc)!=="en"}" aria-label="Español" title="Español">${FLAG_ES}</button><button type="button" data-lang="en" aria-pressed="${LNG(doc)==="en"}" aria-label="English" title="English">${FLAG_EN}</button></span></div>`;
-  f.querySelector("[data-f=sug]").addEventListener("click",openSug); try{ const w=doc.defaultView; if(w&&w.F0i18n){ w.F0i18n.paint(); w.F0i18n.scan(); } }catch(e){} return f; }
-function footIframe(d){ try{ if(!d||!d.body||d.querySelector(".sfoot")) return; const st=d.createElement("style"); st.textContent=FOOT_CSS+LANG_CSS+".sfoot .need{display:inline-flex}.sfoot .sfn{margin:0;padding:0;width:auto}"; d.head.appendChild(st); d.body.appendChild(footEl(d,"../")); try{ const w=d.defaultView; if(w&&w.F0i18n) w.F0i18n.paint(); }catch(e){} }catch(e){} }
-function footInit(){ document.querySelectorAll("main > .view").forEach(v=>{ if(!v.querySelector(".sfoot")) v.appendChild(footEl(document,"")); }); try{ if(window.F0i18n) F0i18n.paint(); }catch(e){} }
+  const f=doc.createElement("footer"), u=window.F0Apoyo&&F0Apoyo.url(), b2=(es,en)=>`<span class="es">${es}</span><span class="en">${en}</span>`; f.className="sfoot"; f.setAttribute("data-noi18n","");
+  f.innerHTML=`${u?`<div class="sfa">${F0Apoyo.ico}<p>${b2("<b>Apoya Study Before Flight</b>Ayuda a mantener los servidores, los ciclos AIRAC y los simuladores 3D.","<b>Support Study Before Flight</b>Helps fund the servers, AIRAC updates and 3D simulators.")}</p><a href="${u}" target="_blank" rel="noopener">${b2("Contribuir vía PayPal","Contribute via PayPal")}</a></div>`:""}
+  <div class="sfl"><span class="by">ATPL · <b>Juanjo Ruano</b></span><div class="sfn"><button type="button" class="lk" data-f="sug" aria-haspopup="dialog"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M3 5.5A1.5 1.5 0 0 1 4.5 4h11A1.5 1.5 0 0 1 17 5.5v9a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 14.5zm1.6.3 5.4 4.3 5.4-4.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>${b2("Sugerencias","Suggestions")}</button><a href="${pre}privacidad.html" target="_blank" rel="noopener">${b2("Privacidad","Privacy")}</a><span class="slang" role="group" aria-label="Idioma / Language"><button type="button" data-lang="es" aria-pressed="${LNG(doc)!=="en"}" aria-label="Español" title="Español">${FLAG_ES}</button><button type="button" data-lang="en" aria-pressed="${LNG(doc)==="en"}" aria-label="English" title="English">${FLAG_EN}</button></span></div></div>`;
+  f.querySelector("[data-f=sug]").addEventListener("click",openSug); footIO(f,doc); return f; }
+/* al llegar al pie, los botones flotantes se apartan (solo si la página tiene recorrido: en las cortas no se esconden nunca) */
+function footIO(f,doc){ const w=doc.defaultView; if(!w||!w.IntersectionObserver) return; new w.IntersectionObserver(es=>{ const e=es[es.length-1], R=doc.documentElement, V=f.closest(".view")||R, on=e.isIntersecting&&V.scrollHeight>w.innerHeight+200; R.classList.toggle("atfoot",on); document.documentElement.classList.toggle("atfoot",on); },{threshold:.35}).observe(f); }
+function footCss(d){ const st=d.createElement("style"); st.id="footCss"; st.textContent=FOOT_CSS; d.head.appendChild(st); }
+function footIframe(d){ try{ if(!d||!d.body||d.querySelector(".sfoot")) return; footCss(d); d.body.appendChild(footEl(d,"../")); try{ const w=d.defaultView; if(w&&w.F0i18n) w.F0i18n.paint(); }catch(e){} }catch(e){} }
+function footInit(){ footCss(document); document.querySelectorAll("main > .view").forEach(v=>{ if(!v.querySelector(".sfoot")&&!v.querySelector("iframe.subj")) v.appendChild(footEl(document,"")); }); const q=$("#v-test .sfoot .sfn"); if(q) q.prepend($("#acct")); try{ if(window.F0i18n) F0i18n.paint(); }catch(e){} }
 function openSug(){
-  if(!sb||!sbUser) return;
+  if(!sb) return; if(!sbUser){ openLogin("sug"); return; }
   $("#sgSubj").innerHTML=`<option value="">General</option>`+SUBJ.map(s=>`<option value="${s.k}" ${s.k===current?"selected":""}>${esc(s.code)} · ${esc(s.short)}</option>`).join("");
   $("#sgMsg").textContent=""; $("#sgBody").value=""; $("#sgCnt").textContent="0 / 1500"; $("#sgSend").disabled=false;
   $("#sugBox").hidden=false; setTimeout(()=>$("#sgBody").focus(),30);
@@ -1899,7 +1907,37 @@ $("#naForm").addEventListener("submit",async e=>{ e.preventDefault();
   const f=$("#naFirst").value.trim(), l=$("#naLast").value.trim(); if(f.length<2||l.length<2){ $("#naMsg").textContent="Escribe tu nombre y tus apellidos."; return; }
   try{ await saveName(f+" "+l); $("#nameAsk").hidden=true; setTimeout(showNews,300); if(current==="rank") renderRank(); }catch(err){ $("#naMsg").textContent="No se ha podido guardar. Inténtalo en un rato."; } });
 function renderAcct(){ $("#acctTxt").textContent = sbUser ? HT("Mi cuenta","My account")+" · "+(MY.name||sbUser.email.split("@")[0]) : HT("Cuenta","Account"); }
-function openLogin(){ $("#login").hidden=false; $("#lgMsg").textContent=""; setTimeout(()=>$("#lgEmail").focus(),30); }
+let lgWhy="";
+function openLogin(why){ lgWhy=why||""; lgText(); $("#login").hidden=false; $("#lgMsg").textContent=""; setTimeout(()=>$("#lgEmail").focus(),30); }
+function lgText(){ const o=guestOver(); $("#lgWhy").textContent=lgWhy==="acct"||lgWhy==="sug"?HT("Esta sección necesita una cuenta. Es gratis y guarda tu progreso.","This section needs an account. It is free and saves your progress."):lgWhy==="trial"?HT("Has terminado la prueba libre. Crea tu cuenta gratis para seguir: se conserva lo que ya has hecho.","Your free trial is over. Create your free account to carry on: what you have done so far is kept."):HT("Entra o crea tu cuenta. Tu progreso te acompaña en cualquier dispositivo.","Sign in or create your account. Your progress follows you on any device."); $("#lgOut").textContent=o?HT("Volver a la portada","Back to the home page"):HT("Seguir explorando","Keep exploring"); }
+function lgClose(){ if($("#login").hidden||sbUser) return; $("#login").hidden=true; if(guestOver()&&current!=="test") show("test"); }
+$("#lgOut").addEventListener("click",lgClose);
+$("#login").addEventListener("keydown",e=>{ if(e.key==="Escape"){ e.stopPropagation(); lgClose(); } });
+addEventListener("f0-lang",()=>setTimeout(()=>{ lgText(); guestBar(); },40));
+document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("[data-abk]"); if(!a||e.metaKey||e.ctrlKey||e.shiftKey) return; e.preventDefault(); show(a.dataset.abk,{tab:"notes"}); window.scrollTo(0,0); });
+/* ===================== prueba libre sin cuenta =====================
+   Portada siempre abierta. Apuntes, visores, Briefing, Sim e ICAO: 3 min de uso real o un test completo, lo que llegue antes.
+   Nunca corta un test ni su corrección. POH, SOP, Radio, ranking y chat piden cuenta desde el principio.
+   Quien ya tuvo cuenta en este navegador (f0:uid) no tiene prueba: se le pide entrar. Se guarda en f0:guest {s segundos, n tests}. */
+const GS_SECS=180, GS_GAME=360, GS_KEY="f0:guest", GS_ACCT=/^(poh|sop|radio|rank|stats)$/;
+var gsOn;   /* var: show() ya se llama al arrancar, antes de llegar aquí */
+let GS={s:0,n:0}, gsRes=false; try{ GS=Object.assign(GS,JSON.parse(localStorage.getItem(GS_KEY)||"{}")); }catch(e){}
+const gsSave=()=>{ try{ localStorage.setItem(GS_KEY,JSON.stringify(GS)); }catch(e){} };
+function guest(){ return gsOn&&!sbUser; }
+function gsKnown(){ try{ return !!localStorage.getItem("f0:uid"); }catch(e){ return false; } }
+function guestOver(){ return guest()&&(gsKnown()||GS.n>=1||GS.s>=GS_SECS); }
+/* estado del test de la asignatura abierta: "" sin test · "run" en marcha · "res" corrigiendo */
+function gsQuiz(){ try{ const f=frames[current], d=f&&f.contentDocument, q=d&&d.getElementById("quiz"); if(!q||q.hidden) return ""; const x=d.getElementById("result"); return x&&!x.hidden?"res":"run"; }catch(e){ return ""; } }
+function guestStart(){ gsOn=true; guestBar(); if(gsKnown()) openLogin(); else if(GS_ACCT.test(current)) show("test"); }
+function guestBar(){ const g=guest(); document.body.classList.toggle("gst",g); const b=$("#saveBtn"), x=$("#saveTxt"); if(!g){ b.classList.remove("gin"); return; } b.hidden=false; b.classList.add("gin"); x.setAttribute("data-noi18n",""); x.textContent=HT("Entrar","Sign in"); $("#acct").hidden=true; }
+setInterval(()=>{ if(!guest()||document.visibilityState!=="visible") return;
+  if(!$("#login").hidden||!$("#pwReset").hidden) return;
+  const q=gsQuiz(); if(Date.now()-uLast<90000&&current!=="test"){ GS.s++; if(GS.s%5===0) gsSave(); }
+  if(q==="res"&&!gsRes){ gsRes=true; GS.n++; gsSave(); return; }
+  if(q==="run"&&gsRes){ openLogin("trial"); return; }                                     // segundo test
+  if(q||current==="test"||!guestOver()) return;                                          // ni en mitad de un test, ni leyendo la corrección, ni en la portada
+  if(/^(sim|icao)$/.test(current)&&!gsKnown()&&GS.n<1&&GS.s<GS_GAME) return;             // no corta una partida o un ejercicio: tiene el doble de margen
+  openLogin(gsKnown()?"":"trial"); },1000);
 async function doAuth(mode){
   const email=$("#lgEmail").value.trim().toLowerCase(), pass=$("#lgPass").value, msg=$("#lgMsg");
   if(!/^\S+@\S+\.\S+$/.test(email)){ msg.textContent="Escribe un email válido."; return; }
@@ -2208,7 +2246,7 @@ async function signOut(){
   try{ await sb.auth.signOut(); }catch(e){}
   sbUser=null; remote=null; isAdmin=false; try{ radarSync(); }catch(e){} MY={name:"",show:true};
   try{ SUBJ.forEach(s=>localStorage.removeItem("f0:"+s.k)); }catch(e){}
-  loadAllLocal(); try{ if(window.F0Radio) window.F0Radio.leave(); }catch(e){} try{ if(window.F0Ops) window.F0Ops.leave(); }catch(e){} try{ if(window.F0Sim) window.F0Sim.leave(); }catch(e){} try{ if(window.F0Chat) window.F0Chat.leave(); }catch(e){} if(current==="stats"||current==="rank"||current==="radio"||current==="ops") show("test"); renderAcct(); renderDash(); renderTabs(); openLogin();
+  loadAllLocal(); try{ if(window.F0Radio) window.F0Radio.leave(); }catch(e){} try{ if(window.F0Ops) window.F0Ops.leave(); }catch(e){} try{ if(window.F0Sim) window.F0Sim.leave(); }catch(e){} try{ if(window.F0Chat) window.F0Chat.leave(); }catch(e){} if(current==="stats"||current==="rank"||current==="radio"||current==="ops") show("test"); renderAcct(); renderDash(); renderTabs(); gsOn=true; guestBar(); openLogin();
 }
 
 /* ===================== estadísticas (solo admin) ===================== */
@@ -2594,7 +2632,7 @@ function msCheck(){
 function msPush(e){ if(plan13()&&e&&(e.id==="galon"||e.id==="rank")) return; if(plan13()&&e&&e.id==="horas"&&window.F0Apoyo&&F0Apoyo.url()){ MS.ap=e.h; msSave(); apTry(); return; }   // en ATPL, la tarjeta de las 10 h sustituye a la medalla (un solo aviso)
   msQueue.push(e); msNext(); }   // en ATPL no hay galones ni ranking
 /* tarjeta de apoyo: queda pendiente (MS.ap) y sale en cuanto no hay un test abierto, un juego, otra ventana ni alguien escribiendo */
-const apFree=()=>document.visibilityState==="visible"&&!sgnEl&&!sgnBusy()&&!/^(sim|radio|icao)$/.test(current)&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")&&$("#menu").hidden&&$("#radar").hidden&&!document.querySelector(".f0c.open");
+const apFree=()=>!guest()&&document.visibilityState==="visible"&&!sgnEl&&!sgnBusy()&&!/^(sim|radio|icao)$/.test(current)&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")&&$("#menu").hidden&&$("#radar").hidden&&!document.querySelector(".f0c.open");
 function apTry(){ if(!MS||!MS.ap||!plan13()||!apFree()||Date.now()<(apv.x||0)+864e5) return; const h=MS.ap; delete MS.ap; msSave(); apv.x=Date.now(); apvSave(); F0Apoyo.card(h); }   // nunca el mismo día que la ventana de bienvenida
 setInterval(apTry,5000);
 /* ventana de bienvenida (f0:apv): desde la 2.ª visita y tras 28 s de uso en ella. Una visita nueva = más de 30 min sin usar la web.
@@ -2669,7 +2707,7 @@ try{ const m=/^#logro-(\w+)$/.exec(location.hash); if(m) setTimeout(()=>window.F
 const boot = (async ()=>{
   const C = window.claude;
   const cfg = window.F0_CONFIG;
-  if((!C || !C.use) && cfg && cfg.url && window.supabase){ try{ await webBoot(cfg); }catch(e){ console.warn(e); authHold=false; openLogin(); } return; }
+  if((!C || !C.use) && cfg && cfg.url && window.supabase){ try{ await webBoot(cfg); }catch(e){ console.warn(e); authHold=false; gsOn=true; guestBar(); openLogin(); } return; }
   if(!C || !C.use) return;
   try{
     const [u, d, dl] = await Promise.all([C.use("user"), C.use("db"), C.use("downloads")]);
@@ -2682,7 +2720,9 @@ const boot = (async ()=>{
 try{ autoPlan(false); }catch(e){}   // al abrir: muestra ya el plan que toca (se guarda al cargar la cuenta)
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") autoPlan(); });
 setInterval(()=>{ if(!document.hidden) autoPlan(); },15*6e4);
-boot.then(()=>{ setTimeout(deviceNote, 400); simGoStart(); icaoGoStart(); setTimeout(showNews, 1000); setTimeout(()=>{ msReady=true; msCheck(); msRank(); },2500); });
+/* avisos de bienvenida: solo con cuenta. A quien prueba la web no se le tapa con ventanas */
+let welcomed=false; function welcome(){ if(welcomed||guest()) return; welcomed=true; setTimeout(deviceNote, 400); simGoStart(); icaoGoStart(); setTimeout(showNews, 1000); setTimeout(()=>{ msReady=true; msCheck(); msRank(); },2500); }
+boot.then(welcome);
 /* cambio de idioma: repinta lo que genera el JS con fechas y textos propios (el resto lo traduce i18n.js) */
 addEventListener("f0-lang",()=>{ setTimeout(()=>{ try{ if($("#radar")&&!$("#radar").hidden) rdDraw(); }catch(e){} try{ renderAcct(); }catch(e){} try{ renderDash(); }catch(e){} try{ renderTabs(); }catch(e){} try{ if(current==="stats") drawStats(); }catch(e){} try{ if(current==="icao") renderIcao(); }catch(e){} },30); });
 </script>

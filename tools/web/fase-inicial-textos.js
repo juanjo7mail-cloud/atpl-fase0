@@ -1,0 +1,5 @@
+const l=require('/home/claude/pw/lib'),C=require('crypto');(async()=>{const b=await l.launch();
+for(const plan of ['9','13'])for(const k of ['010','021','031','040','050','061','070','081','090','poh','sop']){const R=[];for(const port of [8081,8080]){const c=await l.ctx(b,{w:1180,h:820,lang:'es',plan});await c.route(/solo\.js/,r=>r.abort());const p=await c.newPage();let er=0;p.on('pageerror',()=>er++);await p.goto(`http://localhost:${port}/s/${k}.html`);await p.waitForTimeout(3500);
+R.push(await p.evaluate(()=>{const N=document.getElementById('notes');const t=[...N.querySelectorAll('details.lo')].map(d=>{d.open=false;return d.id+d.textContent.replace(/\s+/g,' ')}).join('\n');let q='';try{q=JSON.stringify(window.eval('typeof BANK!=="undefined"?BANK:typeof Q!=="undefined"?Q:0'))}catch(e){}return{t,q:q.length,n:N.querySelectorAll('details.lo').length,cv:N.querySelectorAll('canvas,svg').length,ex:document.querySelectorAll('.wrap>header').length}}));R[R.length-1].er=er;await c.close()}
+const [a,z]=R;console.log(plan,k,'texto igual:',a.t===z.t,'preg:',a.q===z.q,a.q,'LOs',a.n,z.n,'dibujos',a.cv,z.cv,'err',a.er,z.er)}
+await b.close()})()

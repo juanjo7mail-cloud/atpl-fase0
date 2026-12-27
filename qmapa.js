@@ -1,9 +1,9 @@
-/* Mapa de preguntas SENASA · SOLO plan ATPL. Lee la barra original (#examBar, que la Fase Inicial conserva) y la dibuja como lista:
+/* Mapa de preguntas SENASA · las dos fases. Lee la barra original (#examBar, que queda oculta) y la dibuja como lista:
    capítulo → subtemas, con peso en preguntas, estado y salto directo al LO. Estilos .qm* en skin.css. */
 (()=>{
 "use strict";
 const X=document.getElementById("examBar"); if(!X) return;
-const R=document.documentElement, L=(a,b)=>/^en/i.test(R.lang)?b:a, p13=()=>R.classList.contains("p13"), esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const R=document.documentElement, L=(a,b)=>/^en/i.test(R.lang)?b:a, p13=()=>R.classList.contains("sk"), esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const GR={"021":["Célula, sistemas, electricidad y motor","Airframe, systems, electrics, power plant"],"022":["Instrumentación","Instrumentation"],"031":["Masa y centrado","Mass and balance"],"032":["Performance","Performance"],"033":["Planificación de vuelo","Flight planning"],"061":["Navegación general","General navigation"],"062":["Radionavegación","Radio navigation"]};
 const Q=document.createElement("div"); Q.id="qmap"; Q.dataset.noi18n=""; X.after(Q); const card=X.closest(".card"); if(card) card.classList.add("qmc");
 const open=new Set(); let sig="";

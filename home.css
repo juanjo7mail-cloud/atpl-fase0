@@ -72,7 +72,7 @@ html:not([data-view]) .top,html[data-view="test"] .top{background:linear-gradien
 .plate dd{margin:0;font-size:17px;color:#0F2A44}
 .plate .pw{margin:0 16px}
 .plate .pa{margin:auto 16px 0;gap:8px;padding-top:4px}
-.plate .pa .btn{min-height:42px;font-size:15px;letter-spacing:.02em;border-radius:9px}
+.plate .pa .btn{min-height:44px;font-size:15px;letter-spacing:.02em;border-radius:9px}
 .pgr{margin:2px 16px 0}
 .pgr .pt{display:flex;justify-content:space-between;gap:8px;font:600 12.5px/1.2 var(--body);color:#5A6F82;margin-bottom:6px}
 .pgr .pt b{color:#0F2A44;font-weight:700;font-variant-numeric:tabular-nums}
@@ -81,7 +81,7 @@ html:not([data-view]) .top,html[data-view="test"] .top{background:linear-gradien
 .pgr.mid .pb i{background:linear-gradient(90deg,#24649B,#3E93D6)}.pgr.ok .pb i{background:linear-gradient(90deg,#157A4A,#2DB574)}
 .pgr .pb::after{content:"";position:absolute;left:75%;top:-3px;bottom:-3px;width:2px;border-radius:2px;background:#0F2A44;opacity:.55}
 @media (hover:hover){article.plate[data-open]:hover{outline:0;transform:translateY(-3px);box-shadow:var(--od-sh2);border-color:color-mix(in srgb,var(--scl) 55%,#CBD7E1)}}
-html.p13 #grid.plates{gap:18px}
+html.sk #grid.plates{gap:18px}
 /* ---- tarjetas de asignatura (Fase Inicial): mismos textos, mismo acabado ---- */
 .card.fold{background:#fff;border:1px solid #CBD7E1;border-radius:var(--od-r);box-shadow:var(--od-sh);padding:0 0 16px;overflow:hidden;transition:transform .16s ease,box-shadow .2s ease}
 .card.fold .fd{padding:14px 16px 0;display:block;position:relative}
@@ -117,12 +117,17 @@ html.p13 #grid.plates{gap:18px}
  #v-test .dhead{margin-top:-60px;gap:12px}
 }
 @media (max-width:560px){
- html.p13 #grid.plates{gap:12px}
- html.p13 .plate{padding:0 0 12px;gap:7px}html.p13 .plate header{padding:11px 12px 0;flex-wrap:nowrap}.plate .pc{font-size:19px;padding:5px 8px 4px}
- html.p13 .plate h3{margin:2px 12px 0;font-size:16px}html.p13 .plate dl{margin:0 12px;gap:4px 12px;flex-wrap:wrap}.pgr{margin:0 12px}.plate .pw{margin:0 12px}html.p13 .plate .pa{margin:auto 12px 0}
+ html.sk #grid.plates{gap:12px}
+ html.sk .plate{padding:0 0 12px;gap:7px}html.sk .plate header{padding:11px 12px 0;flex-wrap:nowrap}.plate .pc{font-size:19px;padding:5px 8px 4px}
+ html.sk .plate h3{margin:2px 12px 0;font-size:16px}html.sk .plate dl{margin:0 12px;gap:4px 12px;flex-wrap:wrap}.pgr{margin:0 12px}.plate .pw{margin:0 12px}html.sk .plate .pa{margin:auto 12px 0}
  .plate .pa .btn{font-size:14px;white-space:normal;padding:8px 6px}
  .pgr .pt{font-size:12px;flex-wrap:wrap;gap:2px 6px}
 }
-@media (min-width:700px){html.p13 #grid .plate h3{min-height:2.3em}}
+@media (min-width:700px){html.sk #grid .plate h3{min-height:2.3em}}
 /* ancho de la portada en ATPL: las tarjetas aprovechan el lateral en ordenador y iPad horizontal */
-@media (min-width:1200px){html.p13 .dash,html.p13 .hero-in,html.p13 .top .row1,html.p13 .tabbar{max-width:1360px}}
+@media (min-width:1200px){html.sk .dash,html.sk .hero-in,html.sk .top .row1,html.sk .tabbar{max-width:1360px}}
+
+/* Fase Inicial: misma ficha que ATPL, con su estado y el acceso a más tests */
+.plate.p9 .pc{font-size:20px}.plate.p9 .lv{white-space:nowrap;font:600 12.5px/1.2 var(--body);color:#50667A}.plate.p9 .lv.ok{color:#157A4A}.plate.p9 .lv.mid{color:#24649B}.plate.p9 .lv.low{color:#8A5B00}
+.plate.p9 header{display:flex;align-items:center;justify-content:space-between;gap:8px}.plate.p9 dl{flex-wrap:wrap}.plate.p9 .pa{flex-wrap:wrap}
+.plate.p9 .pa .btn.lnk{min-height:44px;margin-bottom:-8px;border:0;background:none;box-shadow:none;color:#24517A;font:600 14.5px/1.2 var(--body)}.plate.p9 .pa .btn.lnk:hover{text-decoration:underline;text-underline-offset:4px}

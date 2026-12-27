@@ -91,7 +91,9 @@ function evo(){ $$("#evoMap svg text, #histEvo svg text, #evoHist svg text").for
 // 7) historial: sin el párrafo gris de temas bajo cada intento
 function hist(){ $$("table.hist td.los").forEach(td=>{ const tr=td.parentElement; if(tr&&tr.children.length===1) tr.classList.add("f0hide"); else td.classList.add("f0hide"); }); }
 
-function all(){ try{ order(); dups(); codes(); mapDup(); formulas(); evo(); hist(); }catch(e){} }
+// 8) «De otras asignaturas» sin ninguna lección visible en este plan: fuera el título suelto
+function vacio(){ $$("#notes h2").forEach(h=>{ if(!/^\s*(De otras asignaturas|From other subjects)/.test(h.textContent||"")) return; h.classList.remove("f0hide"); const N=$("#notes"); if(!N||!N.offsetHeight) return; let n=h.nextElementSibling, on=false; while(n&&n.tagName!=="H2"){ if(getComputedStyle(n).display!=="none"){ on=true; break; } n=n.nextElementSibling; } h.classList.toggle("f0hide",!on); }); }
+function all(){ try{ order(); dups(); vacio(); codes(); mapDup(); formulas(); evo(); hist(); }catch(e){} }
 function init(){
   css(); all();
   let t=0; const mo=new MutationObserver(()=>{ if(t) return; t=requestAnimationFrame(()=>{ t=0; mo.disconnect(); all(); watch(); }); });
@@ -101,9 +103,8 @@ function init(){
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",()=>setTimeout(init,30)); else setTimeout(init,30);
 addEventListener("load",()=>setTimeout(all,200));
 
-/* 8) pantallas de test, solo plan ATPL: sin emojis; en inglés, un resumen «Review» que aún no tenga traducción se oculta y queda su enlace a los apuntes */
+/* 9) pantallas de test: sin emojis; en inglés, un resumen «Review» que aún no tenga traducción se oculta y queda su enlace a los apuntes */
 (function(){
-  let on=false; try{ on=localStorage.getItem("f0:plan")==="13"; }catch(e){} if(!on) return;
   const EMO=/[\u23F1\u{1F4D6}\u{1F4CC}\u{1F3B2}\u{1F3AF}\u{1F3A7}]\uFE0F?\s*/gu, ES=/\b(de|la|el|los|las|que|con|para|por|una|del|según|más|sin|se)\b/gi;
   let t=0, w=null;
   function tidy(){ t=0; const Q=$("#quiz"), S=$("#setup"); [Q,S].forEach(R=>{ if(!R) return; const it=document.createTreeWalker(R,4), L=[]; while(it.nextNode()){ if(EMO.test(it.currentNode.nodeValue)) L.push(it.currentNode); EMO.lastIndex=0; } L.forEach(n=>{ n.nodeValue=n.nodeValue.replace(EMO,""); }); });
