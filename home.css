@@ -11,6 +11,7 @@ body{background:linear-gradient(180deg,#E6EDF3,#F2F6F9 520px)}
 .hero .hk{font:700 13px/1 var(--display);letter-spacing:.2em;text-transform:uppercase;color:#FFD08A;margin:0 0 12px}
 .hero h1{font:700 clamp(36px,5vw,60px)/1 var(--display);letter-spacing:-.005em;margin:0;text-wrap:balance;text-shadow:0 2px 18px rgba(4,14,28,.45);max-width:13ch}
 .hero .hp{font:500 clamp(15.5px,1.4vw,18px)/1.45 var(--body);color:#E4EDF5;margin:12px 0 22px;max-width:40ch;text-shadow:0 1px 8px rgba(4,14,28,.5)}
+@media (min-width:641px) and (max-width:1000px){.hero .hp{max-width:min(40ch,38vw)}}
 .hero .ha{display:flex;flex-wrap:wrap;gap:10px}
 .hbtn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:0 20px;border-radius:10px;font:700 16.5px/1 var(--display);letter-spacing:.03em;cursor:pointer;transition:transform .12s ease,box-shadow .16s ease,background .16s ease;border:1px solid transparent}
 .hbtn svg{width:18px;height:18px;flex:none}
@@ -30,7 +31,7 @@ html[data-view]:not([data-view="test"]) .top .brand small{color:#E3ECF3;text-sha
 @media (max-height:480px){html[data-view]:not([data-view="test"]) .top .row1{height:48px}}
 .hero .hcv{position:absolute;inset:0;width:100%;height:100%;z-index:-2;display:block;pointer-events:none;opacity:0;transition:opacity .5s ease}.hero .hcv.on{opacity:1}
 /* vídeo real de la cabecera: tapa la animación solo cuando ya se está reproduciendo */
-.tov{position:absolute;inset:0;width:100%;height:100%;z-index:-2;display:block;object-fit:cover;object-position:62% 50%;pointer-events:none;opacity:0;transition:opacity .6s ease}.tov.on{opacity:1}.top .tov{object-position:62% 47%}@media (max-width:640px){.top .tov{object-position:62% 100%}}
+.tov{position:absolute;inset:0;width:100%;height:100%;z-index:-2;display:block;object-fit:cover;object-position:62% 50%;pointer-events:none;opacity:0;transition:opacity .6s ease}.tov.on{opacity:1}.top .tov{object-position:62% 47%}.top:has(.tov.on) #toBar{visibility:hidden}@media (min-width:1001px){.top .tov{left:auto;right:0;width:min(62%,780px);-webkit-mask-image:linear-gradient(90deg,transparent,#000 34%);mask-image:linear-gradient(90deg,transparent,#000 34%)}}@media (min-width:1500px){.top .tov{right:calc(50% - 720px);-webkit-mask-image:linear-gradient(90deg,transparent,#000 34%,#000 80%,transparent);mask-image:linear-gradient(90deg,transparent,#000 34%,#000 80%,transparent)}}@media (max-width:640px){.top .tov{object-position:62% 100%}}
 /* la foto fija del A320neo es solo la espera del ATPL */
 html:not(.p13) .hero picture{visibility:hidden}
 .hpause{position:absolute;right:max(14px,env(safe-area-inset-right,0px));top:14px;z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.42);background:rgba(10,30,52,.6);color:#fff;font:700 13px/1 var(--display);cursor:pointer}

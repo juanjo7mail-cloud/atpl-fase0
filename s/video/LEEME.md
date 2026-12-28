@@ -36,3 +36,7 @@ Compresión con ffmpeg:
 **hero-init-night** — Same aeroplane, shot and framing as above at dusk: violet and blue sky, last orange light on the horizon, scattered town lights below, soft glow from the instrument panel in the cockpit, green navigation light on the right wingtip, white strobe flashing once per second. No text. Seamless loop.
 
 **Negativo (si la herramienta lo admite)** — text, letters, logos, watermark, registration, extra engines, deformed wings, propeller blades frozen, camera shake, cuts, zoom, people, cartoon, CGI look, oversaturated.
+
+## Hecho
+
+- `hero-atpl-day.mp4` (28 dic 2026): clip de Kling limpiado con `tools/web/video-dia/` (avión recortado sin tren, cielo reconstruido, bucle de 10 s). Orden: `track.py`, `plate.py`, `pano2.py`, `render.py` y compresión con ffmpeg.
