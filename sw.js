@@ -13,6 +13,11 @@ self.addEventListener("fetch", e => {
   const u = new URL(r.url);
   if (u.origin !== location.origin) return;
   if (u.pathname.startsWith("/api/")) return;   // el tiempo (METAR/TAF) nunca se sirve de caché
+  // portadas de la cabecera: llevan su versión en la dirección y no cambian; de la caché al instante para que no haya parpadeo
+  if (/^\/s\/video\/[\w-]+\.webp$/.test(u.pathname) && u.search) {
+    e.respondWith((async () => { const m = await caches.match(r); if (m) return m; const res = await fetch(r); if (res.status === 200) { try { await (await caches.open(V)).put(r, res.clone()); } catch (_) {} } return res; })());
+    return;
+  }
   if (u.pathname.startsWith("/s/video/") || r.headers.has("range")) return;   // los vídeos los gestiona el navegador por trozos; no llenan la caché
   e.respondWith((async () => {
     // Chrome bloquea con ERR_FAILED una navegación servida con una respuesta redirigida (response.redirected === true):

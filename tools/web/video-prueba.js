@@ -1,11 +1,13 @@
-const l=require('/home/claude/pw/lib');(async()=>{const b=await l.launch();const er=[];
-const st=p=>p.evaluate(()=>{const v=document.querySelector('video.tov');const c=[...document.querySelectorAll('#toHero,#toBar')].map(c=>c.id+' '+c.width+'x'+c.height);return JSON.stringify({i:F0Takeoff.info().video,n:F0Takeoff.perf.n,v:document.querySelectorAll('video').length,src:v&&v.currentSrc.split('/').pop(),host:v&&v.parentNode.className,t:v&&+v.currentTime.toFixed(1),p:v&&v.paused,op:v&&getComputedStyle(v).opacity,c})});
-const close=p=>p.evaluate(()=>{const s=document.createElement("style");s.textContent="dialog,.wm,[role=dialog]{display:none!important}";document.head.append(s);document.querySelectorAll("dialog[open]").forEach(d=>d.close())});
-for(const [port,plan,scheme,w,h] of [[8090,'13','light',1180,820],[8090,'9','dark',390,750],[8091,'13','light',1180,820]]){const c=await l.ctx(b,{w,h,lang:'en',plan,port});const p=await c.newPage();p.on('pageerror',e=>er.push(e.message));const con=[];p.on('response',r=>r.status()==404&&con.push(r.url()));await p.emulateMedia({colorScheme:scheme});
-await p.goto('http://localhost:'+port+'/');await p.waitForTimeout(5000);await close(p);console.log('\n',port,plan,scheme,w,await st(p));await p.screenshot({path:`/tmp/hv_${port}_${plan}.png`});
-await p.evaluate(()=>show('ops'));await p.waitForTimeout(2500);console.log('briefing',await st(p));await p.screenshot({path:`/tmp/hv_${port}_${plan}b.png`});
-await p.evaluate(()=>show('010'));await p.waitForTimeout(4000);console.log('010',await st(p));
-await p.evaluate(()=>show('test'));await p.waitForTimeout(1500);if(port==8090&&plan=='13'){await p.emulateMedia({colorScheme:'dark'});await p.waitForTimeout(2500);console.log('noche',await st(p));
- await p.evaluate(()=>{document.querySelector('video.tov').src='s/video/nada.mp4'});await p.waitForTimeout(3500);console.log('falla',await st(p))}
-if(con.length)console.log('404',con);await c.close()}
-await b.close();console.log('ERR',er)})()
+// Comprueba portada, vídeo y respaldo de la cabecera. node video-prueba.js [puerto]
+const l=require(process.env.PWLIB||'/home/claude/pw/lib');const U='http://localhost:'+(process.argv[2]||8091)+'/';
+(async()=>{const b=await l.launch();const st=p=>p.evaluate(()=>{const v=document.querySelector('video.tov'),i=F0Takeoff.info(),c=document.querySelector('#'+i.cv);return `vídeo ${v?(v.currentSrc.split('/').pop().split('?')[0]+' '+(v.classList.contains('on')?'visible':'oculto')+(v.paused?' parado':'')):'no'} · motor ${c&&c._on?'EN MARCHA '+i.kind:'apagado'} · lienzo ${c&&c.width} · gl ${i.gl} · vídeos ${document.querySelectorAll('video').length} · portada ${/hero-([\w-]+)\.webp/.exec(getComputedStyle(document.querySelector('#tvHero .tovp')).backgroundImage)[1]}`});
+const caso=async(n,o)=>{const c=await l.ctx(b,{w:o.w||1180,h:820,lang:'es',plan:o.plan||'13'});const p=await c.newPage();const mal=[],pesado=[];p.on('pageerror',e=>mal.push(e.message));p.on('request',r=>{if(/s\/(img|hero|avion|to)\b.*(a320|pa28|hero-)/.test(r.url()))pesado.push(r.url().split('/').pop())});if(o.init)await c.addInitScript(o.init);if(o.ruta)await p.route(o.ruta,r=>r.abort());await p.emulateMedia({colorScheme:o.m||'light',reducedMotion:o.rm||'no-preference'});await p.goto(U);await p.waitForTimeout(o.t||3500);console.log(n.padEnd(34),await st(p),'· imágenes del motor',pesado.length,mal.length?'ERR '+mal.slice(0,2):'');if(o.mas)await o.mas(p);await c.close()};
+await caso('normal ATPL',{mas:async p=>{await p.emulateMedia({colorScheme:'dark'});await p.waitForTimeout(1500);console.log('   pasa a oscuro'.padEnd(34),await st(p));await p.evaluate(()=>setPlan('9',true));await p.waitForTimeout(1500);console.log('   pasa a Fase Inicial'.padEnd(34),await st(p));for(let i=0;i<8;i++)await p.evaluate(i=>show(['010','test','ops','test','icao','test','021','test'][i]),i),await p.waitForTimeout(120);await p.waitForTimeout(1200);console.log('   8 cambios de pestaña seguidos'.padEnd(34),await st(p))}});
+await caso('normal Fase Inicial, noche',{plan:'9',m:'dark'});
+await caso('reproducción bloqueada',{init:()=>{HTMLMediaElement.prototype.play=()=>Promise.reject(new DOMException('no','NotAllowedError'))}});
+await caso('vídeo no descargable',{ruta:/\.mp4/,plan:'9'});
+await caso('portada no descargable',{ruta:/s\/video\/.*webp/});
+await caso('sin requestVideoFrameCallback',{init:()=>{delete HTMLVideoElement.prototype.requestVideoFrameCallback}});
+await caso('reducir movimiento',{rm:'reduce'});
+await caso('ahorro de datos',{init:()=>{Object.defineProperty(navigator,'connection',{value:{saveData:true,effectiveType:'4g'}})}});
+await b.close()})()

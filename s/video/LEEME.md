@@ -1,6 +1,6 @@
 # Vídeos de la cabecera
 
-Sube aquí estos archivos (nombre exacto, en minúsculas). La web los detecta sola al desplegarse; si falta uno, en su lugar sigue la animación.
+Sube aquí estos archivos (nombre exacto, en minúsculas). Si uno falla, en su lugar entra la animación.
 
 | Archivo | Cuándo se ve |
 |---|---|
@@ -43,3 +43,7 @@ Compresión con ffmpeg:
 - `hero-atpl-day.mp4`: rótulo «Study Before Flight» en el fuselaje (`marca.py`).
 - `hero-atpl-night.mp4` (28 dic 2026): sale del mismo clip de día, reiluminado (`noche.py`). `python3 render.py noche`.
 - `hero-init-day.mp4` y `hero-init-night.mp4` (28 dic 2026): Cessna EC-SBF, con `tools/web/video-init/` (`pano.py`, `render.py`, `render.py noche`). Ya están los cuatro.
+
+## Importante al cambiar un vídeo
+
+Cada vídeo lleva su portada (`.webp`, primer fotograma exacto) y una versión escrita en la web. Después de sustituir un `.mp4` hay que ejecutar `python3 tools/web/portadas.py`; si no, los navegadores pueden seguir mostrando el anterior. Pruebas: `tools/web/parpadeo.js` (graba cada fotograma) y `tools/web/video-prueba.js` (respaldo).

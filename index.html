@@ -2,6 +2,9 @@
 <html lang="es" class="sk">
 <head>
 <meta charset="utf-8">
+<script>/* antes de pintar nada: plan elegido y portada de la cabecera que toca */(function(d,e,s){try{s=localStorage.getItem("f0:plan")==="13"}catch(x){}e.classList.add("js","boot");if(s)e.classList.add("p13","hv13");var v=/*PORTADAS*/{"atpl-day":"7c00a2a1","atpl-night":"f331d176","init-day":"f2eacf11","init-night":"30f5e77c"}/*FIN*/,o=matchMedia("(prefers-color-scheme:dark)").matches,k=(s?"atpl":"init")+"-"+(o?"night":"day"),l=d.createElement("link");l.rel="preload";l.as="image";l.fetchPriority="high";l.href="s/video/hero-"+k+".webp?v="+v[k];if(o)e.classList.add("hvn");d.head.appendChild(l)})(document,document.documentElement)</script>
+<style>html.boot body{background:#0F2C49!important}</style>
+<link rel="expect" href="#heroFin" blocking="render">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Study Before Flight · EASA ATPL Theory: Notes, Mock Exams &amp; 3D Simulators</title>
 <meta name="description" content="Free EASA ATPL theory by learning objective: notes, SENASA-style mock exams and interactive 3D viewers. Teoría ATPL por asignaturas, en español e inglés.">
@@ -33,7 +36,7 @@
 <meta name="color-scheme" content="only light">
 <style>:root{color-scheme:only light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});</script>
-<script>window.F0_BUILD="7c21f84053ca";</script>
+<script>window.F0_BUILD="a0834b3c7887";</script>
 <script src="autoupdate.js"></script>
 <script src="i18n.js?v=fa0c7046"></script>
 <script src="vendor/supabase.js"></script>
@@ -44,7 +47,7 @@
 <script src="ops.js"></script>
 <script>window.F0Sim=(function(){var el=null,p=null,me;return me={render:function(e){el=e;e.innerHTML="<p style=\"padding:24px;color:var(--muted)\">Cargando el Sim…</p>";if(!p){p=new Promise(function(ok,ko){var s=document.createElement("script");s.src="sim.js";s.onload=ok;s.onerror=function(){p=null;s.remove();ko();};document.head.appendChild(s);});}p.then(function(){if(el&&window.F0Sim!==me)window.F0Sim.render(el);},function(){if(el)el.innerHTML="<p style=\"padding:24px\">No se pudo cargar el Sim. Revisa la conexión y vuelve a abrir la pestaña.</p>";});},leave:function(){el=null;}};})();</script>
 <script src="hangar.js"></script>
-<script src="takeoff.js?v=fd5665d3" defer></script>
+<script src="takeoff.js?v=8dff5b93" defer></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "f1d0070793724820ae63bfa8c465ba85"}'></script>
 </head>
 <body>
@@ -817,7 +820,7 @@ html.p13 #v-test .credit:not(:has(> :not([hidden]))){display:none}
 .sheet.auth .msg:empty{display:none}
 @media (max-width:420px){.sheet.auth .box{padding:18px 16px 18px}.sheet.auth .au-top{margin:-18px -16px 2px}.sheet.auth .au-btns{grid-template-columns:1fr}.sheet.auth h2{font-size:22px}}
 </style>
-<link rel="stylesheet" href="home.css?v=bc4afb92">
+<link rel="stylesheet" href="home.css?v=a2992b29">
 <link rel="stylesheet" href="efb.css?v=82c56fd9">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="pl" viewBox="0 0 48 20"><path fill="currentColor" d="M3 10.5c0-2.2 2-3.6 5-3.6h27c6 0 10 2.2 11.5 3.6-1.5 1.4-5.5 3.6-11.5 3.6H8c-3 0-5-1.4-5-3.6z"/><path fill="currentColor" d="M3.5 7.2 1 1h6l5.5 6.2z"/><path fill="currentColor" d="M19 13.6 27.5 19.5h5L29 13.6z"/><path fill="#fff" fill-opacity=".85" d="M34.5 8.2h6c1.6.4 3 1.3 3.8 2.2H34.5z"/></symbol></defs></svg>
@@ -825,6 +828,7 @@ html.p13 #v-test .credit:not(:has(> :not([hidden]))){display:none}
 <div id="gaPop" class="pop" hidden role="dialog" aria-label="Galones"></div>
 <div id="onPop" hidden role="dialog" aria-label="Compañeros en línea"></div>
 <header class="top">
+  <div class="tovb" id="tvBar" aria-hidden="true"><i class="tovp"></i></div>
   <canvas class="art" id="toBar" aria-hidden="true"></canvas>
   <div class="veil"></div>
   <div class="row1">
@@ -912,7 +916,10 @@ html body .top .row1 .savepill.gin{min-height:34px;padding:0 16px!important;bord
 
 <main id="main">
   <section class="view" id="v-test" role="tabpanel">
-    <section class="hero" id="hero" data-noi18n aria-labelledby="heroT"><picture><source media="(max-width:760px) and (prefers-color-scheme:dark)" srcset="s/img/hero-dusk-t.webp?v=4"><source media="(max-width:760px)" srcset="s/img/hero-dawn-t.webp?v=4"><source media="(prefers-color-scheme:dark)" srcset="s/img/hero-dusk-w.webp?v=4"><img src="s/img/hero-dawn-w.webp?v=4" width="2200" height="900" alt="" fetchpriority="high" decoding="async"></picture><canvas class="hcv" id="toHero" aria-hidden="true"></canvas><button type="button" class="hpause" id="toPause" hidden></button><div class="hero-in" id="heroIn"><p class="hk">Initial Phase · ATPL(A)</p><h1 id="heroT">Study before flight</h1><p class="hp">LO-based notes, tests and mock exams, so you reach the SENASA exam with the work done.</p></div></section>
+    <section class="hero" id="hero" data-noi18n aria-labelledby="heroT"><div class="tovb" id="tvHero" aria-hidden="true"><i class="tovp"></i></div><canvas class="hcv" id="toHero" aria-hidden="true"></canvas><button type="button" class="hpause" id="toPause" hidden></button><div class="hero-in" id="heroIn"><p class="hk">Initial Phase · ATPL(A)</p><h1 id="heroT">Study before flight</h1><p class="hp">LO-based notes, tests and mock exams, so you reach the SENASA exam with the work done.</p></div></section>
+<script>/* el mirador sale ya con el plan, el idioma y los botones definitivos: nada se mueve al terminar de cargar */
+function heroHTML(p13,es,k,code,had){ const T=(a,b)=>es?a:b; return `<p class="hk">${p13?"ATPL(A) · "+T("13 asignaturas EASA","13 EASA subjects"):T("Fase Inicial · 9 asignaturas","Initial Phase · 9 subjects")}</p><h1 id="heroT">Study before flight</h1><p class="hp">${T("Apuntes por LO, tests y simulacros para llegar al examen de SENASA con la lección hecha.","LO-based notes, tests and mock exams, so you reach the SENASA exam with the work done.")}</p><div class="ha"><button type="button" class="hbtn p" data-hgo="${k}">${had?T("Seguir con","Continue with"):T("Empezar por","Start with")} ${code}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10.5 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="hbtn g" data-hgo="search">${T("Buscar en los apuntes","Search the notes")}</button></div>`; }
+(function(){ try{ const L=localStorage, C={"010":"010","021":"021·022","031":"031·032·033","040":"040","050":"050","061":"061·062","070":"070","081":"081","090":"090",poh:"POH",sop:"SOP"}, q=L.getItem("f0:lastsubj"), k=C[q]?q:"010"; document.getElementById("heroIn").innerHTML=heroHTML(document.documentElement.classList.contains("p13"),L.getItem("f0:lang")==="es",k,C[k],!!q); }catch(e){} document.documentElement.classList.remove("boot"); })();</script><i id="heroFin" hidden></i>
     <div class="dash">
       <div class="dhead">
         <div class="kpis" id="kpis"></div>
@@ -1534,7 +1541,7 @@ function goSub(k,code,tab){ try{ localStorage.setItem("f0:sub:"+k,code); }catch(
 function heroBox(){
   const h=$("#heroIn"); if(!h) return; const p13=plan13();
   let k="010"; try{ k=localStorage.getItem("f0:lastsubj")||"010"; }catch(e){} let s=SUBJ.find(x=>x.k===k)||SUBJ[0], had=false; try{ had=!!localStorage.getItem("f0:lastsubj"); }catch(e){}
-  h.innerHTML=`<p class="hk">${p13?"ATPL(A) · "+HT("13 asignaturas EASA","13 EASA subjects"):HT("Fase Inicial · 9 asignaturas","Initial Phase · 9 subjects")}</p><h1 id="heroT">Study before flight</h1><p class="hp">${HT("Apuntes por LO, tests y simulacros para llegar al examen de SENASA con la lección hecha.","LO-based notes, tests and mock exams, so you reach the SENASA exam with the work done.")}</p><div class="ha"><button type="button" class="hbtn p" data-hgo="${s.k}">${had?HT("Seguir con","Continue with"):HT("Empezar por","Start with")} ${esc(s.code)}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M10.5 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="hbtn g" data-hgo="search">${HT("Buscar en los apuntes","Search the notes")}</button></div>`;
+  h.innerHTML=heroHTML(p13,HT("es","en")==="es",s.k,s.code,had);
 }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-hgo]"); if(!b) return; if(b.dataset.hgo==="search"){ const q=$("#searchBtn"); if(q) q.click(); } else show(b.dataset.hgo,{tab:"notes"}); });
 function planBox(){

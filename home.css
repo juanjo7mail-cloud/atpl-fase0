@@ -4,8 +4,6 @@
 body{background:linear-gradient(180deg,#E6EDF3,#F2F6F9 520px)}
 /* ---- mirador ---- */
 .hero{position:relative;isolation:isolate;overflow:hidden;background:#33466A;color:#fff}
-.hero picture,.hero img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
-.hero img{object-fit:cover;object-position:62% 58%;z-index:-2}
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(6,20,37,.86) 0%,rgba(6,20,37,.70) 30%,rgba(6,20,37,.22) 56%,rgba(6,20,37,0) 74%),linear-gradient(0deg,rgba(6,20,37,.55) 0%,rgba(6,20,37,0) 34%)}
 .hero-in{position:relative;z-index:1;max-width:1180px;margin:0 auto;min-height:clamp(330px,42vw,430px);box-sizing:border-box;padding-block:40px 112px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
 .hero .hk{font:700 13px/1 var(--display);letter-spacing:.2em;text-transform:uppercase;color:#FFD08A;margin:0 0 12px}
@@ -27,14 +25,19 @@ html:not([data-view]) .top .art,html[data-view="test"] .top .art,html:not([data-
 html[data-view]:not([data-view="test"]) .top .row1{height:80px}
 .top .veil{background:linear-gradient(180deg,rgba(6,15,28,.20) 0,rgba(6,15,28,0) 34px,rgba(6,15,28,0) calc(var(--hb,80px) - 6px),rgba(9,26,44,.80) calc(var(--hb,80px) + 1px),rgba(9,26,44,.93) 100%),linear-gradient(90deg,rgba(6,15,28,.58) 0,rgba(6,15,28,.30) min(17%,240px),rgba(6,15,28,0) min(30%,430px),rgba(6,15,28,0) calc(100% - 330px),rgba(6,15,28,.42) 100%)}
 html[data-view]:not([data-view="test"]) .top .brand small{color:#E3ECF3;text-shadow:0 1px 3px rgba(4,12,24,.9)}
-@media (max-width:640px){html[data-view]:not([data-view="test"]) .top .row1{height:66px}}
-@media (max-height:480px){html[data-view]:not([data-view="test"]) .top .row1{height:48px}}
+@media (max-width:640px){html[data-view]:not([data-view="test"]) .top .row1{height:66px}.top{--hb:66px}}
+@media (max-height:480px){html[data-view]:not([data-view="test"]) .top .row1{height:48px}.top{--hb:48px}}
 .hero .hcv{position:absolute;inset:0;width:100%;height:100%;z-index:-2;display:block;pointer-events:none;opacity:0;transition:opacity .5s ease}.hero .hcv.on{opacity:1}
-/* vídeo real de la cabecera: tapa la animación solo cuando ya se está reproduciendo */
-.tov{position:absolute;inset:0;width:100%;height:100%;z-index:-2;display:block;object-fit:cover;object-position:62% 50%;pointer-events:none;opacity:0;transition:opacity .6s ease}.tov.on{opacity:1}.top .tov{object-position:62% 47%}.top:has(.tov.on) #toBar{visibility:hidden}@media (min-width:1001px){.top .tov{left:auto;right:0;width:min(62%,780px);-webkit-mask-image:linear-gradient(90deg,transparent,#000 34%);mask-image:linear-gradient(90deg,transparent,#000 34%)}}@media (min-width:1500px){.top .tov{right:calc(50% - 720px);-webkit-mask-image:linear-gradient(90deg,transparent,#000 34%,#000 80%,transparent);mask-image:linear-gradient(90deg,transparent,#000 34%,#000 80%,transparent)}}
-/* Fase Inicial: la avioneta mira a la izquierda; se aparta de «Mi progreso» */@media (min-width:1001px){html:not(.p13) .top .tov{right:150px;width:min(56%,700px);-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 30%,#000 84%,transparent)}}@media (min-width:1500px){html:not(.p13) .top .tov{right:calc(50% - 570px)}}@media (max-width:640px){.top .tov.on{opacity:.5}}@media (min-width:641px) and (max-width:1000px){html:not(.p13) .top .tov{left:-11%;-webkit-mask-image:linear-gradient(90deg,#000 80%,transparent);mask-image:linear-gradient(90deg,#000 80%,transparent)}}@media (max-width:640px){.top .tov{object-position:62% 100%}}
-/* la foto fija del A320neo es solo la espera del ATPL */
-html:not(.p13) .hero picture{visibility:hidden}
+/* Cabecera: caja única (encuadre, máscara y atenuado) con la portada exacta debajo y el vídeo encima. La portada es el primer fotograma del vídeo: el cambio no se ve.
+   El lienzo del motor antiguo queda por encima y solo aparece (.on) si el vídeo falla. */
+.tovb{position:absolute;inset:0;width:100%;height:100%;z-index:-2;overflow:hidden;pointer-events:none;--ovp:62% 50%}
+.tovp,.tov{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.tovp{background-repeat:no-repeat;background-size:cover;background-position:var(--ovp)}
+.tov{object-fit:cover;object-position:var(--ovp);opacity:0}.tov.on{opacity:1;transition:opacity .15s linear}
+/*PORTADAS*/.tovp{background-image:url(s/video/hero-init-day.webp?v=f2eacf11),url(data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAADQAwCdASogABIAPuVgpE2pJaMiMAwBIByJZQAAJx7/VKf7eW9A3gAA96UCjg6KOZ7/i5M88T/nDAJTcogu+JkTzev5BeWJU88KTMALuUOTYefjDS6TX7utBzs2WZQA)}html.hv13 .tovp{background-image:url(s/video/hero-atpl-day.webp?v=7c00a2a1),url(data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAAAQBQCdASogABIAPt1cpE2opSOiN/qoARAbiWMAvzgh0zU3wF1kZDbjDjYLCUaOm2TYAP5Sttk0X1fb0lTTq6dOxbhytfMmYudO/Fg/hC/8DV8IVaooE5xEYW2UGQAA)}html.hvn .tovp{background-image:url(s/video/hero-init-night.webp?v=30f5e77c),url(data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAAAwBACdASogABIAPu1kqk+ppSOiMBgIATAdiWMAuwAQ624VGhLjQ0x/9gAA/uk150sLU3yrv4HjgPmsln9QabA1eXbsXwL/+GubMi/id8lS6AAAAAA=)}html.hvn.hv13 .tovp{background-image:url(s/video/hero-atpl-night.webp?v=f331d176),url(data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAACwBACdASogABIAPu1mqk2ppaQiMAgBMB2JYwCo9CHYmd93ZTmTPU/DatTo6h4AAP7sN1TcLxEb8OwUhPNtkVwqVji9PnCxsSYne3CQitgdVv7XP9faRBbc6vRnCqgA)}/*FIN PORTADAS*/
+.top .art:not(.on){visibility:hidden}html:not([data-view]) .top .tovb,html[data-view="test"] .top .tovb{display:none}
+.top .tovb{--ovp:62% 47%}@media (min-width:1001px){.top .tovb{left:auto;right:0;width:min(62%,780px);-webkit-mask-image:linear-gradient(90deg,transparent,#000 34%);mask-image:linear-gradient(90deg,transparent,#000 34%)}}@media (min-width:1500px){.top .tovb{right:calc(50% - 720px);-webkit-mask-image:linear-gradient(90deg,transparent,#000 34%,#000 80%,transparent);mask-image:linear-gradient(90deg,transparent,#000 34%,#000 80%,transparent)}}
+/* Fase Inicial: la avioneta mira a la izquierda; se aparta de «Mi progreso» */@media (min-width:1001px){html:not(.hv13) .top .tovb{right:150px;width:min(56%,700px);-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 30%,#000 84%,transparent)}}@media (min-width:1500px){html:not(.hv13) .top .tovb{right:calc(50% - 570px)}}@media (max-width:640px){.top .tovb{opacity:.5}}@media (min-width:641px) and (max-width:1000px){html:not(.hv13) .top .tovb{left:-11%;-webkit-mask-image:linear-gradient(90deg,#000 80%,transparent);mask-image:linear-gradient(90deg,#000 80%,transparent)}}@media (max-width:640px){.top .tovb{--ovp:62% 100%}}
 .hpause{position:absolute;right:max(14px,env(safe-area-inset-right,0px));top:14px;z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.42);background:rgba(10,30,52,.6);color:#fff;font:700 13px/1 var(--display);cursor:pointer}
 html:not([data-view]) .top,html[data-view="test"] .top{background:linear-gradient(180deg,#0A1D31,#0F2C49)}
 #v-test .dash{position:relative;padding-top:0}
@@ -108,12 +111,13 @@ html.sk #grid.plates{gap:18px}
 .card.fold .acts .btn.ghost{transform:none;border-radius:9px;color:#4A3300;background:linear-gradient(180deg,#FFF3D6,#FBE3AC);border:1px solid #E3BE6B;box-shadow:none}
 @media (hover:hover){article.card.fold[data-open]:hover{transform:translateY(-3px);box-shadow:var(--od-sh2)}}
 /* ---- barra y ventanas ---- */
+/* alto reservado y contenido de abajo a la espera: al abrir, la cabecera no se mueve */.tabbar{min-height:39px}@media (max-width:760px){.tabbar{min-height:102px}}html.js #grid:empty~.about,html.js #grid:empty~.foot{visibility:hidden}
 @media (min-width:761px){.tabbar .tab.tool{border-radius:9px;height:32px}}
 .sheet .box{border-radius:16px;box-shadow:0 30px 70px -20px rgba(4,14,28,.6)}
 .menu{border-radius:14px}
 @media (prefers-reduced-motion:reduce){.plate,.card.fold,.btn,.hbtn,#v-test .dhead>#brief button{transition:none}.plate:hover,.card.fold:hover,.hbtn:hover{transform:none!important}}
 @media (max-width:760px){
- .hero{background:#081828}.hero picture,.hero img,.hero .hcv,.hero .tov{bottom:auto;height:318px}.hero img{object-position:42% 22%}
+ .hero{background:#081828}.hero .hcv,.hero .tovb{bottom:auto;height:318px}
  .hero::before{background:linear-gradient(180deg,rgba(8,24,40,.04) 0,rgba(8,24,40,.10) 140px,rgba(8,24,40,.82) 236px,#081828 318px)}
  .hero-in{min-height:0;justify-content:flex-end;padding-block:176px 84px}
  .hero h1{font-size:38px}.hero .hp{margin:8px 0 16px;font-size:15.5px}
