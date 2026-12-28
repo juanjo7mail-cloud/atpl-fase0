@@ -62,6 +62,6 @@ def capas(xg,yg):
         _c['b']=gl(xg,yg,1093.6,244.3,((2.1,1.5),(8,.5),(26,.13)))*np.float32([36,34,255])+al*gl(xg,yg,1096,262,((34,.20),))*np.float32([26,26,255])
     return _c
 def pul(n,o,T): return {k+o:v for k,v in T.items()}.get(n%24,0.)
-def luces(n,M,xg,yg):
+def luces(n,u,v,xg,yg):
     c=capas(xg,yg); e=pul(n,6,{0:1.,1:.35,3:.85,4:.25}); b=pul(n,16,{0:.4,1:1.,2:.8,3:.45,4:.15})
-    return cv2.warpAffine((c['n']*(1-.8*min(e,1))+c['s']*e+c['b']*b).astype(np.float32),M,(W,H),flags=cv2.INTER_LINEAR)
+    return cv2.remap((c['n']*(1-.8*min(e,1))+c['s']*e+c['b']*b).astype(np.float32),u,v,cv2.INTER_LINEAR)

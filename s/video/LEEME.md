@@ -49,3 +49,7 @@ Compresión con ffmpeg:
 Cada vídeo lleva su portada (`.webp`, primer fotograma exacto) y una versión escrita en la web. Después de sustituir un `.mp4` hay que ejecutar `python3 tools/web/portadas.py`; si no, los navegadores pueden seguir mostrando el anterior. Pruebas: `tools/web/parpadeo.js` (graba cada fotograma) y `tools/web/video-prueba.js` (respaldo).
 
 **Qué se ve si algo falla:** la portada, nunca otra escena. Si el navegador exige un toque (iPhone con bajo consumo), el vídeo arranca al tocar la pantalla. El motor antiguo solo entra si no se puede cargar ni el vídeo ni la portada. Diagnóstico en el propio móvil: `studybeforeflight.app/?video` escribe en pantalla qué ha pasado.
+
+**Cessna, acabado aire-aire** (`tools/web/video-init/cine.py` y `render.py`): negros igualados a la bruma, luz de contorno, turbulencia de varias frecuencias con alabeo en relieve, cámara viva, hélice en disco, terreno desenfocado y grano. Codificación que mantiene el grano constante y sin latidos en el bucle:
+
+    -c:v libx264 -profile:v main -level 4.0 -pix_fmt yuv420p -preset slower -crf 23.2 -refs 3 -bf 2 -g 240 -maxrate 5500k -bufsize 11000k -x264-params "b-pyramid=none:open-gop=0:deblock=-2,-2:pbratio=1.1:qcomp=.8:deadzone-inter=6:deadzone-intra=6:no-dct-decimate=1:aq-mode=3:aq-strength=.6:psy-rd=.8,.2:ipratio=1.5:zones=0,0,b=2.2/1,10,b=1.35" -movflags +faststart -an
