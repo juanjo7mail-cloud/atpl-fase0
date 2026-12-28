@@ -40,3 +40,5 @@ Compresión con ffmpeg:
 ## Hecho
 
 - `hero-atpl-day.mp4` (28 dic 2026): clip de Kling limpiado con `tools/web/video-dia/` (avión recortado sin tren, cielo reconstruido, bucle de 10 s). Orden: `track.py`, `plate.py`, `pano2.py`, `render.py` y compresión con ffmpeg.
+- `hero-atpl-day.mp4`: rótulo «Study Before Flight» en el fuselaje (`marca.py`).
+- `hero-atpl-night.mp4` (28 dic 2026): sale del mismo clip de día, reiluminado (`noche.py`). `python3 render.py noche`.
