@@ -1,9 +1,10 @@
 # Hora azul sobre la toma real: cielo, tierra, embalse, luces en las casas de verdad, cabina y luces de navegación
 import cv2,numpy as np
 import mate3 as mt
-p=np.load('pan.npz'); PAN=p['o']; X0,Y0=int(p['X0']),int(p['Y0']); PH,PW=PAN.shape[:2]; ss=lambda x:(lambda q:q*q*(3-2*q))(np.clip(x,0,1)); lu=lambda q:q@np.float32([.114,.587,.299])
+p=np.load('pan3g.npz'); PAN=cv2.resize(np.load('pan3.npy'),(2700,1700),interpolation=cv2.INTER_AREA).astype(np.float32); X0,Y0=int(p['X0']),int(p['Y0']); PH,PW=PAN.shape[:2]; ss=lambda x:(lambda q:q*q*(3-2*q))(np.clip(x,0,1)); lu=lambda q:q@np.float32([.114,.587,.299])
 CR=np.array([(0,768),(160,768),(230,790),(330,798),(470,796),(560,812),(700,797),(850,785),(940,803),(1030,815),(1080,790),(1140,772),(1240,776),(1330,763),(1470,752),(1560,742),(1640,752),(1730,755),(1800,745),(1900,739),(2000,736),(2080,764),(2150,770),(2240,757),(2330,765),(2450,788),(2576,790)],np.float32)*1.048
 RID=cv2.GaussianBlur(np.interp(np.arange(PW),CR[:,0],CR[:,1]).astype(np.float32)[None],(0,0),9)[0]
+_x=np.arange(PW,dtype=np.float32); _d=np.clip(_x-(1036-X0-14-150),0,None); _u=(1036-X0-14-245)-(_d+np.where(_d<260,_d*_d*.4/520,.4*(_d-130))+6*np.sin(_d/88.)*np.clip(_d/60,0,1)); _e=np.interp(_u,_x,RID)-30*np.sin(_d/300.)*np.clip(_d/90,0,1)-.02*_d+2; _w=np.clip(_d/120,0,1); RID=(RID*(1-_w)+_e*_w).astype(np.float32)      # la línea de cumbres sigue al panorama nuevo
 def lentes():
     r=np.random.default_rng(12); L=lu(PAN).astype(np.float32); th=L-cv2.GaussianBlur(L,(0,0),5); mx=(th==cv2.dilate(th,np.ones((5,5))))&(th>20); yy,xx=np.nonzero(mx); k=(yy>1005)&(yy<1440)&(xx>250); yy,xx=yy[k],xx[k]
     den=cv2.GaussianBlur(mx.astype(np.float32),(0,0),28); den/=np.percentile(den[1080:1300],95); ba=cv2.resize(r.normal(0,1,(PH//42,PW//70)).astype(np.float32),(PW,PH),interpolation=cv2.INTER_CUBIC); ba=np.clip(.55+.62*ba,.05,1.6); pr=np.clip(den[yy,xx],.03,1)**1.9*.60*ba[yy,xx]; k=r.random(len(yy))<pr; yy,xx=yy[k],xx[k]; print('luces',len(yy))

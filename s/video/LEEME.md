@@ -50,6 +50,10 @@ Cada vídeo lleva su portada (`.webp`, primer fotograma exacto) y una versión e
 
 **Qué se ve si algo falla:** la portada, nunca otra escena. Si el navegador exige un toque (iPhone con bajo consumo), el vídeo arranca al tocar la pantalla. El motor antiguo solo entra si no se puede cargar ni el vídeo ni la portada. Diagnóstico en el propio móvil: `studybeforeflight.app/?video` escribe en pantalla qué ha pasado.
 
-**Fase Inicial: avioneta real** (`tools/web/video-real/`). Parte de una grabación vertical 1036×1842 que aportó Juanjo (no se guarda en el repositorio). Cada fotograma se usa tal cual en el centro; los márgenes salen de un panorama del mismo paisaje hecho con los demás fotogramas (el extremo izquierdo es una continuación por espejo y el cielo alto está generado). Cámara estabilizada siguiendo el pie de las montañas, espejo horizontal, bucle de 8 s con 1,25 s de fundido y el avión alineado. Los rótulos originales se borran porque quedarían al revés y se pone `EC-SBF`. Orden: `trk` → `trk3` → `mos2` → `cola` → `mate3` → `real.py todo` y `real.py noche todo` → `enc.sh`.
-De noche vuela hacia la derecha: verde en la punta cercana (ala derecha) y roja en la lejana (ala izquierda).
-La Cessna anterior sigue en `tools/web/video-init/` y en el historial de git.
+**Fase Inicial: avioneta real** (`tools/web/video-real/`). Parte de una grabación vertical 1036×1842 que aportó Juanjo (no se guarda en el repositorio). Espejo horizontal, matrícula `EC-SBF` (los rótulos originales quedarían al revés), 1920×1080 a 60 fps, bucle de 8 s.
+- Nitidez: cada imagen es la fusión de 7 fotogramas alineados (`sr.py`), no un simple escalado. Los márgenes salen de un panorama del mismo paisaje (`mos3.py`); el extremo izquierdo es una continuación por espejo y el cielo alto está generado.
+- 60 fps: se interpola con el movimiento medido del avión y del paisaje por separado.
+- Bucle: fundido de 2,5 s en el que las dos tomas se llevan al mismo encuadre, la misma silueta y el mismo color; el reinicio cae donde el paisaje casi no se mueve.
+- Un solo fotograma clave (`-g 480`): con más, se nota un salto de imagen. 1080p a 60 fps exige nivel 4.2.
+- Noche: solo la verde del ala derecha (la visible) y su destello.
+Orden: `trk` → `trk3` → `sr` → `mos2` → `cola` → `mate3` → `mos3` → `helimate` → `ruedas` → `mate4 0|1` (unir en `mate60s.npy`) → `cine60.py parte 0|1 2` → `enc60.sh`. La Cessna anterior sigue en `tools/web/video-init/`.
