@@ -5,7 +5,7 @@ rng=np.random.default_rng(7); H,W=1080,1920
 def ss(x): x=np.clip(x,0,1); return x*x*(3-2*x)
 # perfil vertical (fila de pantalla -> BGR). Horizonte en ~443
 Y=[0,150,300,370,410,432,443,452,475,540,650,800,950,1080]
-CB=[(66,30,14),(86,44,23),(120,74,46),(128,92,72),(112,98,108),(96,108,158),(84,100,158),(98,90,112),(98,77,74),(82,61,50),(62,45,35),(42,30,23),(28,18,13),(24,15,11)]
+CB=[(88,44,22),(112,62,34),(148,98,64),(156,120,96),(138,126,138),(116,134,192),(102,124,192),(126,118,144),(130,106,102),(112,87,74),(88,66,53),(62,46,36),(44,30,23),(38,25,19)]
 NP=np.stack([np.interp(np.arange(H),Y,[c[k] for c in CB]) for k in range(3)],1).astype(np.float32)[:,None]
 NP=cv2.GaussianBlur(NP,(1,41),9).reshape(H,1,3)
 wx=(1+.10*np.linspace(-1,1,W)).astype(np.float32)[None,:,None]   # algo más claro hacia donde se puso el sol
@@ -45,7 +45,7 @@ def cielo(z,s,MX,my0):
     hz_=np.interp(np.arange(H),[446,560,700,850,1080],[178,172,150,128,112]).astype(np.float32)[:,None]
     c=ss((L-hz_)/62.); gr=np.interp(np.arange(H),[446,600,760,1080],[.45,.7,.9,1.]).astype(np.float32)[:,None]
     sh=np.clip(L/200.,.35,1.25)[...,None]
-    nub=np.float32([112,80,62])*sh**1.7+np.float32([6,16,34])*(ss((L-185)/50.)*warm)[...,None]
+    nub=np.float32([186,150,124])*sh**1.55+np.float32([10,30,58])*(ss((L-185)/50.)*warm)[...,None]
     hazeN=NP*wx*np.clip(L/hz_,.6,1.25)[...,None]**1.3
     # nubes oscuras (sombra) también tapan la ciudad
     bank=ss((yy-905)/70.)*ss((L-95)/40.); tap=np.maximum(c,bank)
@@ -68,11 +68,15 @@ ck=np.zeros((H,W),np.uint8); cv2.fillPoly(ck,[np.int32([(1624,460),(1642,456),(1
 WIN+=ck[...,None]*np.float32([62,104,122])*np.clip((yy-448)/30,.3,1)[...,None]
 WG=cv2.GaussianBlur(WIN,(0,0),7)*.34
 al=cv2.GaussianBlur(poly().astype(np.float32)/255,(0,0),.6)[...,None]
+COLA=cv2.GaussianBlur((xx<640).astype(np.float32),(0,0),12)[...,None]
 def avion(C):
     C=C.astype(np.float32); L=C.mean(2,keepdims=True); D=C*.35+L*.65
     t=ss((yy-425)/190.)[...,None]     # arriba recibe cielo azul; la panza, algo de calor de la ciudad
-    luz=np.float32([.92,.66,.50])*(1-t)+np.float32([.50,.40,.36])*t
-    o=(D/150.)**1.12*150*luz*1.36
+    # luna alta y detrás de la cámara: el blanco se lee blanco frío; la panza recibe el rebote de las nubes
+    luz=np.float32([1.80,1.61,1.45])*(1-t)+np.float32([1.30,1.15,1.06])*t
+    o=(D/150.)**1.16*150*luz; o=np.where(o>190,190+58*(1-np.exp(-(o-190)/58)),o)
+    # cola azul marino (solo la cola, no el rótulo): el color sale del clip de día y se levanta la sombra para que no se pierda en el cielo
+    az=ss((C[...,:1]-C[...,2:]-3)/30.)*ss((92-L)/40.)*COLA; o=o*(1-.45*az)+az*(np.float32([46,21,9])+L*np.float32([.95,.50,.28]))
     w=np.clip(WIN.max(2,keepdims=True)/200,0,1); return o*(1-w*.9)+WIN+WG
 NAV=(1021.,516.); EST=(1012.,511.)
 def glow(x,y,rs): return sum(k*np.exp(-((xx-x)**2+(yy-y)**2)/(2*s*s)) for s,k in rs)[...,None]

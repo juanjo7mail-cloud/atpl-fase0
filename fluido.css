@@ -9,7 +9,7 @@ button,summary,[role=tab],label.choice,label.mode,a.btn{touch-action:manipulatio
 @keyframes fxDot{0%{scale:.6}60%{scale:1.18}}
 @keyframes fxGrow{from{scale:0 1}}
 /* ---- portada: pestañas, menús y paneles ---- */
-#main>.view:not([hidden],#v-test,#v-sim){animation:fxFade .2s ease-out}
+#main>.view:not([hidden],#v-test,#v-sim,#v-icao){animation:fxFade .2s ease-out}
 #v-test:not([hidden])>.dash{animation:fxFade .2s ease-out}
 #menu:not([hidden]),#gaPop:not([hidden]),#onPop:not([hidden]){animation:fxUp .2s var(--fx-out)}
 #ops.fx-go .op :is(.pn,.op-hero,.catlg){animation:fxUp .26s var(--fx-out)}

@@ -58,3 +58,8 @@ Cada vídeo lleva su portada (`.webp`, primer fotograma exacto) y una versión e
 - Noche: solo la verde del ala derecha (la visible) y su destello.
 - Noche, 28 dic (tarde): chapa y alas más claras, panza con luz cálida y cabina más viva (`avion` en `noche_r.py`). Solo la noche: `cine60.py parte 0|1 2 noche`.
 Orden: `trk` → `trk3` → `sr` → `mos2` → `cola` → `mate3` → `mos3` → `helimate` → `ruedas` → `mate4 0|1` (unir en `mate60s.npy`) → `cine60.py parte 0|1 2` → `enc60.sh`. La Cessna anterior sigue en `tools/web/video-init/`.
+
+## 28-12-2026 (tarde): A320 de noche más luminoso y encuadre de la barra
+- `hero-atpl-night.mp4`: mismo clip de día y mismos intermedios; solo cambia `tools/web/video-dia/noche.py` (luz del fuselaje, cola azul marino levantada, cielo y nubes con más luna). x264 crf 19.4, 24 fps, 240 fotogramas, un solo fotograma clave.
+- Barra de asignatura (`home.css`): el avión se centra por fórmula en la franja `--hb`. `--px/--py` es el centro del avión dentro del clip: si se cambia un clip, hay que volver a medirlo (Inicial .62/.395; ATPL .62/.443).
+- `tools/web/webkit.py`: cliente mínimo para probar con WebKitGTK (motor de Safari): `apt-get install webkit2gtk-driver xvfb`.

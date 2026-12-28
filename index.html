@@ -2,8 +2,9 @@
 <html lang="es" class="sk">
 <head>
 <meta charset="utf-8">
-<script>/* antes de pintar nada: plan elegido y portada de la cabecera que toca */(function(d,e,s){try{s=localStorage.getItem("f0:plan")==="13"}catch(x){}e.classList.add("js","boot");if(s)e.classList.add("p13","hv13");var v=/*PORTADAS*/{"atpl-day":"18c5a3d5","atpl-night":"e0f49372","init-day":"112f13cb","init-night":"3e15eb95"}/*FIN*/,o=matchMedia("(prefers-color-scheme:dark)").matches,k=(s?"atpl":"init")+"-"+(o?"night":"day"),l=d.createElement("link");l.rel="preload";l.as="image";l.fetchPriority="high";l.href="s/video/hero-"+k+".webp?v="+v[k];if(o)e.classList.add("hvn");d.head.appendChild(l)})(document,document.documentElement)</script>
+<script>/* antes de pintar nada: plan elegido y portada de la cabecera que toca */(function(d,e,s){try{s=localStorage.getItem("f0:plan")==="13"}catch(x){}e.classList.add("js","boot");if(s)e.classList.add("p13","hv13");var v=/*PORTADAS*/{"atpl-day":"18c5a3d5","atpl-night":"a5a0550d","init-day":"112f13cb","init-night":"3e15eb95"}/*FIN*/,o=matchMedia("(prefers-color-scheme:dark)").matches,k=(s?"atpl":"init")+"-"+(o?"night":"day"),l=d.createElement("link");l.rel="preload";l.as="image";l.fetchPriority="high";l.href="s/video/hero-"+k+".webp?v="+v[k];if(o)e.classList.add("hvn");d.head.appendChild(l)})(document,document.documentElement)</script>
 <style>html.boot body{background:#0F2C49!important}</style>
+<script>/* insignia de la cabecera: INITIAL/INICIAL o ATPL según el plan, en el idioma elegido; ya sale bien en el primer pintado */function brandPlan(){var p,es,b=document.getElementById("bPlan");try{p=localStorage.getItem("f0:plan")==="13";es=localStorage.getItem("f0:lang")==="es"}catch(e){}if(window.F0i18n)es=F0i18n.get()!=="en";if(b){var t=p?"ATPL":es?"INICIAL":"INITIAL",s=es?"por Juanjo Ruano":"by Juanjo Ruano",m=b.nextElementSibling;if(b.textContent!==t)b.textContent=t;if(m&&m.textContent!==s)m.textContent=s}}</script>
 <link rel="expect" href="#heroFin" blocking="render">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Study Before Flight · EASA ATPL Theory: Notes, Mock Exams &amp; 3D Simulators</title>
@@ -36,7 +37,7 @@
 <meta name="color-scheme" content="only light">
 <style>:root{color-scheme:only light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});</script>
-<script>window.F0_BUILD="6a8d455bd3e1";</script>
+<script>window.F0_BUILD="b27ec0ec3a8e";</script>
 <script src="autoupdate.js"></script>
 <script src="i18n.js?v=cbfa28c2"></script>
 <script src="vendor/supabase.js"></script>
@@ -47,7 +48,7 @@
 <script src="ops.js"></script>
 <script>window.F0Sim=(function(){var el=null,p=null,me;return me={render:function(e){el=e;e.innerHTML="<p style=\"padding:24px;color:var(--muted)\">Cargando el Sim…</p>";if(!p){p=new Promise(function(ok,ko){var s=document.createElement("script");s.src="sim.js";s.onload=ok;s.onerror=function(){p=null;s.remove();ko();};document.head.appendChild(s);});}p.then(function(){if(el&&window.F0Sim!==me)window.F0Sim.render(el);},function(){if(el)el.innerHTML="<p style=\"padding:24px\">No se pudo cargar el Sim. Revisa la conexión y vuelve a abrir la pestaña.</p>";});},leave:function(){el=null;}};})();</script>
 <script src="hangar.js"></script>
-<script src="takeoff.js?v=d782870d" defer></script>
+<script src="takeoff.js?v=4a4ef8f7" defer></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "f1d0070793724820ae63bfa8c465ba85"}'></script>
 </head>
 <body>
@@ -820,9 +821,9 @@ html.p13 #v-test .credit:not(:has(> :not([hidden]))){display:none}
 .sheet.auth .msg:empty{display:none}
 @media (max-width:420px){.sheet.auth .box{padding:18px 16px 18px}.sheet.auth .au-top{margin:-18px -16px 2px}.sheet.auth .au-btns{grid-template-columns:1fr}.sheet.auth h2{font-size:22px}}
 </style>
-<link rel="stylesheet" href="home.css?v=3d8e4bc2">
+<link rel="stylesheet" href="home.css?v=c6805778">
 <link rel="stylesheet" href="efb.css?v=82c56fd9">
-<link rel="stylesheet" href="fluido.css?v=1df545d1"><script src="fluido.js?v=cdff5163" defer></script>
+<link rel="stylesheet" href="fluido.css?v=919b0c73"><script src="fluido.js?v=cdff5163" defer></script>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="pl" viewBox="0 0 48 20"><path fill="currentColor" d="M3 10.5c0-2.2 2-3.6 5-3.6h27c6 0 10 2.2 11.5 3.6-1.5 1.4-5.5 3.6-11.5 3.6H8c-3 0-5-1.4-5-3.6z"/><path fill="currentColor" d="M3.5 7.2 1 1h6l5.5 6.2z"/><path fill="currentColor" d="M19 13.6 27.5 19.5h5L29 13.6z"/><path fill="#fff" fill-opacity=".85" d="M34.5 8.2h6c1.6.4 3 1.3 3.8 2.2H34.5z"/></symbol></defs></svg>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="msg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBE08A"/><stop offset=".55" stop-color="#E8BF45"/><stop offset="1" stop-color="#B98A14"/></linearGradient><linearGradient id="msn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#25496B"/><stop offset="1" stop-color="#14304A"/></linearGradient><symbol id="msstar" viewBox="-10 -10 20 20"><path d="M0-10 2.6-2.6 10 0 2.6 2.6 0 10-2.6 2.6-10 0-2.6-2.6z" fill="#FFF3B8"/></symbol></defs></svg>
@@ -833,11 +834,11 @@ html.p13 #v-test .credit:not(:has(> :not([hidden]))){display:none}
   <canvas class="art" id="toBar" aria-hidden="true"></canvas>
   <div class="veil"></div>
   <div class="row1">
-    <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-7 32 32)"><rect x="3" y="18" width="58" height="32" rx="7" fill="#8E0B20"/><rect x="3" y="14" width="58" height="32" rx="7" fill="#C8102E"/><rect x="8" y="19" width="48" height="22" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="3.2 2.4"/><circle cx="15" cy="30" r="5" fill="#fff"/><circle cx="15" cy="30" r="2.4" fill="#8E0B20"/><text x="39" y="37" font-family="Arial Black,Impact,Arial,sans-serif" font-weight="900" font-size="15.5" letter-spacing=".5" text-anchor="middle" fill="#fff">SBF</text></g></svg><span class="bt">ATPL<small>by Juanjo Ruano</small></span></div>
+    <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-7 32 32)"><rect x="3" y="18" width="58" height="32" rx="7" fill="#8E0B20"/><rect x="3" y="14" width="58" height="32" rx="7" fill="#C8102E"/><rect x="8" y="19" width="48" height="22" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1.6" stroke-dasharray="3.2 2.4"/><circle cx="15" cy="30" r="5" fill="#fff"/><circle cx="15" cy="30" r="2.4" fill="#8E0B20"/><text x="39" y="37" font-family="Arial Black,Impact,Arial,sans-serif" font-weight="900" font-size="15.5" letter-spacing=".5" text-anchor="middle" fill="#fff">SBF</text></g></svg><span class="bt" data-noi18n><span id="bPlan">ATPL</span><small>by Juanjo Ruano</small></span><script>brandPlan()</script></div>
     <button class="vsw" id="vsw" hidden type="button" role="switch" aria-checked="false" aria-label="Vista de Inicio: tarjetas o instrumentos" title="Cambiar la vista de Inicio"><span class="tgl"><i class="nut"></i><i class="lev"></i></span><span class="lbs"><span class="lb on">Instrumentos</span><span class="lb off">Tarjetas</span></span></button>
     <button class="iconbtn iconly" id="searchBtn" type="button" aria-haspopup="dialog" aria-label="Buscar en los apuntes" title="Buscar ( / )"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <button class="iconbtn" id="radarBtn" type="button" hidden aria-haspopup="dialog" aria-expanded="false" aria-controls="radar" aria-label="Radar de Industria" title="Radar de Industria"><svg viewBox="0 0 20 20" aria-hidden="true" width="18" height="18"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10 10 15.2 4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="13.4" cy="13.6" r="1.2" fill="currentColor"/></svg><b id="radarDot" hidden></b></button>
-    <button class="savepill" id="saveBtn" type="button" aria-haspopup="dialog"><i></i><span id="saveTxt">Mi progreso</span></button>
+    <button class="savepill" id="saveBtn" type="button" aria-haspopup="dialog"><i></i><svg class="sic" viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8c.6-3.4 3.4-5.2 7-5.2s6.4 1.8 7 5.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="saveTxt">Mi progreso</span></button>
     <button class="savepill" id="onBtn" type="button" hidden aria-haspopup="true" aria-expanded="false" aria-controls="onPop" title="Compañeros conectados ahora"><i class="ond"></i><span id="onN">1</span><span class="onw"> en línea</span></button>
     <button class="savepill" id="rankBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="gaPop" style="padding:3px 8px"></button>
   </div>
@@ -1270,7 +1271,7 @@ function renderTabs(){
   const sub=SUBJ.find(x=>x.k===current);
   $("#tabs").innerHTML = `<div class="tgrp" role="presentation">${tabIds().map(tool).join("")}</div>` +
     `<div class="subrow" id="subRow" role="presentation" data-noi18n>`+SUBJ.map(s=>`<button class="tab subj" role="tab" data-v="${s.k}" aria-selected="${current===s.k}" title="${esc(sShort(s))}"><b>${s.code}<i class="dot ${lv(s.k)}"></i></b><span>${esc(sShort(s))}</span></button>`).join("")+`</div>`;
-  const by=document.querySelector("header.top .brand small"); if(by) by.textContent=HT("por Juanjo Ruano","by Juanjo Ruano");
+  brandPlan();
   subRowCenter();
   const mb=$("#menuBtn"); if(mb){ mb.classList.toggle("on",!!sub); let l=mb.querySelector(".ml"); if(!l){ l=document.createElement("span"); l.className="ml"; l.setAttribute("data-noi18n",""); mb.appendChild(l); } l.textContent=sub?sub.code:(en?"MENU":"MENÚ"); }
   const rb=$("#rankBtn"); if(rb){ rb.classList.toggle("p13off",p13); if(p13){ const gp=$("#gaPop"); if(gp) gp.hidden=true; } }
@@ -1280,14 +1281,21 @@ function subRowCenter(){   // iPhone: deja la asignatura activa a la vista dentr
   requestAnimationFrame(()=>{ const r=document.getElementById("subRow"); if(!r||r.scrollWidth<=r.clientWidth+2) return; const a=r.querySelector('.tab.subj[aria-selected="true"]'); if(!a) return;
     const x=a.offsetLeft-(r.clientWidth-a.offsetWidth)/2; try{ r.scrollTo({left:Math.max(0,x),behavior:"auto"}); }catch(e){ r.scrollLeft=Math.max(0,x); } });
 }
-const ICAO_V="f20287bc";
-function renderIcao(){   // ICAO English: módulo icao.js (se descarga al abrir la pestaña)
+const ICAO_V="fbb69e5a";
+/* ICAO English: módulo icao.js. Se adelanta en cuanto la página está libre (o al tocar el botón), así la pestaña abre al instante.
+   Si la descarga se atasca (red móvil, Safari al volver de segundo plano) se reintenta sola; al tercer fallo, aviso con botón. */
+function icaoLoad(){ if(window.F0Icao) return Promise.resolve(true);
+  return window._icaoP||(window._icaoP=new Promise(ok=>{ let n=0; const go=()=>{ let end=false; const fin=v=>{ if(end) return; end=true; clearTimeout(w); if(window.F0Icao) ok(true); else if(++n<3) go(); else { window._icaoP=null; ok(false); } };
+    const s=document.createElement("script"), w=setTimeout(fin,n?9000:4500); s.src="icao.js?v="+ICAO_V+(n?"&r="+n:""); s.onload=s.onerror=fin; document.head.appendChild(s); }; go(); })); }
+function renderIcao(){
   const el=$("#icao"); if(!el) return;
-  if(window.F0Icao){ window.F0Icao.render(el); return; }
-  if(!el.firstChild) el.innerHTML=`<p style="padding:24px;text-align:center;color:var(--muted)">${window.F0i18n&&window.F0i18n.get()==="en"?"Loading ICAO English…":"Cargando ICAO English…"}</p>`;
-  if(window._icaoL) return; window._icaoL=1;
-  const s=document.createElement("script"); s.src="icao.js?v="+ICAO_V; s.onload=()=>{ if(current==="icao") renderIcao(); }; s.onerror=()=>{ window._icaoL=0; el.innerHTML=`<p style="padding:24px;text-align:center">${window.F0i18n&&window.F0i18n.get()==="en"?"Could not load ICAO English. Check your connection and reload.":"No se ha podido cargar ICAO English. Revisa la conexión y recarga."}</p>`; }; document.head.appendChild(s);
+  if(window.F0Icao){ try{ window.F0Icao.render(el); }catch(e){ try{ console.error("[icao]",e); localStorage.removeItem("f0:icao:v"); window.F0Icao.home(el); }catch(x){} } return; }
+  const caja=(t,b)=>{ el.innerHTML=`<div class="icx"><div class="icx-h"><span class="icx-k">ICAO · EASA FCL.055</span><h1>ICAO English</h1><p role="status">${t}</p></div>${b?`<button type="button" class="btn" id="icaoRe">${b}</button>`:""}</div>`; };
+  caja(HT("Cargando los ejercicios…","Loading the exercises…"));
+  icaoLoad().then(ok=>{ if(current!=="icao") return; if(ok) return renderIcao(); caja(HT("No se ha podido cargar. Revisa la conexión.","It could not be loaded. Check your connection."),HT("Reintentar","Try again")); $("#icaoRe").onclick=renderIcao; });
 }
+addEventListener("load",()=>setTimeout(()=>(window.requestIdleCallback||setTimeout)(icaoLoad),1200));
+document.addEventListener("pointerdown",e=>{ if(e.target.closest&&e.target.closest('[data-v="icao"]')) icaoLoad(); },{passive:true,capture:true});
 function opsLoad(){   // Leaflet solo se descarga al abrir BRIEFING
   if(window.L) return Promise.resolve();
   return window._opsL||(window._opsL=new Promise(ok=>{ const l=document.createElement("link"); l.rel="stylesheet"; l.href="vendor/leaflet/leaflet.css"; document.head.appendChild(l);

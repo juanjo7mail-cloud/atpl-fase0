@@ -18,6 +18,11 @@ self.addEventListener("fetch", e => {
     e.respondWith((async () => { const m = await caches.match(r); if (m) return m; const res = await fetch(r); if (res.status === 200) { try { await (await caches.open(V)).put(r, res.clone()); } catch (_) {} } return res; })());
     return;
   }
+  // ICAO: su versión va en la dirección; si ya está guardada se sirve al momento, sin esperar a la red
+  if (u.pathname === "/icao.js" && u.searchParams.has("v")) {
+    e.respondWith((async () => { const m = await caches.match(r); if (m) return m; const res = await fetch(r); if (res.status === 200) { try { await (await caches.open(V)).put(r, res.clone()); } catch (_) {} } return res; })());
+    return;
+  }
   if (u.pathname.startsWith("/s/video/") || r.headers.has("range")) return;   // los vídeos los gestiona el navegador por trozos; no llenan la caché
   e.respondWith((async () => {
     // Chrome bloquea con ERR_FAILED una navegación servida con una respuesta redirigida (response.redirected === true):

@@ -17,7 +17,7 @@ for n in N:
 def pon(f,ini,fin,txt):
     t=open(f,encoding='utf8').read(); i=t.index(ini)+len(ini); j=t.index(fin,i); open(f,'w',encoding='utf8').write(t[:i]+txt+t[j:])
 u=lambda n:f'background-image:url(s/video/hero-{n}.webp?v={pv[n]}),url({lq[n]})'
-pon('home.css','/*PORTADAS*/','/*FIN PORTADAS*/','.tovp{%s}html.hv13 .tovp{%s}html.hvn .tovp{%s}html.hvn.hv13 .tovp{%s}'%(u('init-day'),u('atpl-day'),u('init-night'),u('atpl-night')))
+pon('home.css','/*PORTADAS*/','/*FIN PORTADAS*/','.tovp,.top::before{%s}html.hv13 .tovp,html.hv13 .top::before{%s}html.hvn .tovp,html.hvn .top::before{%s}html.hvn.hv13 .tovp,html.hvn.hv13 .top::before{%s}'%(u('init-day'),u('atpl-day'),u('init-night'),u('atpl-night')))
 j='{'+','.join(f'"hero-{n}":["{mv[n]}","{pv[n]}"]' for n in N)+'}'
 pon('takeoff.js','/*VERSIONES*/','/*FIN*/',j)
 pon('index.html','/*PORTADAS*/','/*FIN*/','{'+','.join(f'"{n}":"{pv[n]}"' for n in N)+'}')

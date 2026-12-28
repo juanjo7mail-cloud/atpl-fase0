@@ -39,7 +39,7 @@ function same(v,a,k){ const x=norm(v,k), y=norm(a,k); if(!x) return false; if(k=
 /* ================= motor de audio ================= */
 const AU={rate:lsG("f0:icao:rate","1")==="0.78"?0.78:1, fx:lsG("f0:icao:fx","1")!=="0", tr:lsG("f0:icao:tr","0")==="1", busy:false, gen:0, ctx:null, nz:null, voices:[], ok:("speechSynthesis" in window)&&("SpeechSynthesisUtterance" in window)};
 function loadVoices(){ if(!AU.ok) return; try{ AU.voices=speechSynthesis.getVoices().filter(v=>/^en([-_]|$)/i.test(v.lang)); }catch(e){ AU.voices=[]; } }
-if(AU.ok){ loadVoices(); try{ speechSynthesis.addEventListener("voiceschanged",loadVoices); }catch(e){ speechSynthesis.onvoiceschanged=loadVoices; } }
+if(AU.ok) setTimeout(()=>{ loadVoices(); try{ speechSynthesis.addEventListener("voiceschanged",loadVoices); }catch(e){ try{ speechSynthesis.onvoiceschanged=loadVoices; }catch(x){} } },600);   // después de pintar: en iOS la primera llamada a la voz puede dejar la página parada
 const PREF={atc:[/en-GB/i,/en-IE/i,/en-AU/i,/en/i], pilot:[/en-US/i,/en-CA/i,/en/i], exam:[/en-GB/i,/en-US/i,/en/i], nar:[/en-GB/i,/en-US/i,/en/i]};
 const MALE=/(daniel|arthur|george|oliver|male|guy|david|james|aaron|fred|alex|tom|mark|rishi|ryan)/i, FEM=/(serena|kate|samantha|karen|female|susan|martha|hazel|libby|sonia|moira|tessa|zira|aria|jenny)/i;
 function voiceFor(role){ const V=AU.voices; if(!V.length) return null; const pr=PREF[role]||PREF.atc;
@@ -506,7 +506,7 @@ function render(el){ ST.root=el; if(!el._icao){ el._icao=1; el.addEventListener(
 function css(){ if(document.getElementById("icaoCss")) return; const s=document.createElement("style"); s.id="icaoCss"; s.textContent=CSS; document.head.appendChild(s); }
 window.addEventListener("f0-lang",()=>{ if(ST.root&&ST.root.isConnected) draw(); });
 document.addEventListener("visibilitychange",()=>{ if(document.hidden) stop(); });
-window.F0Icao={render,stop,count:IFRN,_ex:makeEx,_norm:norm,_same:same,_spoken:spoken};
+window.F0Icao={render,stop,home(el){ ST.v="home"; render(el); },count:IFRN,_ex:makeEx,_norm:norm,_same:same,_spoken:spoken};
 
 const CSS=`
 #icao .icx2{--ia:#1A6CA6;--ib:#0B2238;--ic:#F2B23A;--ok:#1E8A42;--no:#C0392B;--mid:#B7791F;max-width:1040px;margin:18px auto 40px;display:grid;gap:16px;font-family:var(--body);color:var(--ink)}
