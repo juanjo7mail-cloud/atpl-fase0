@@ -15,14 +15,14 @@ Opcional: el mismo nombre en `.webm` (VP9). Chrome, Edge y Firefox lo prefieren;
 
 - 1920 × 1080 (16:9), 24 o 30 fps constantes.
 - 8 a 12 segundos, con el último fotograma igual al primero.
-- MP4: H.264 High, 4:2:0 de 8 bits, sin pista de audio, «fast start» / «web optimized».
+- MP4: H.264 Main, nivel 4.0, 4:2:0 de 8 bits, sin pista de audio, «fast start» / «web optimized».
 - Peso ideal 2–4 MB. Máximo recomendado 5 MB. Por encima de 12 MB la web lo ignora.
 - Encuadre: avión centrado al 62 % del ancho y al 45 % del alto; no más de un tercio del ancho ni del 17 % del alto. La mitad izquierda, tranquila (va el título). En las asignaturas solo se ve una franja central.
 - Sin rótulos, matrículas, logotipos de aerolíneas ni personas reconocibles.
 
 Compresión con ffmpeg:
 
-    ffmpeg -i original.mp4 -an -vf "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps=30" -c:v libx264 -profile:v high -preset slow -crf 25 -maxrate 3500k -bufsize 7000k -pix_fmt yuv420p -movflags +faststart hero-atpl-day.mp4
+    ffmpeg -i original.mp4 -an -vf "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps=30" -c:v libx264 -profile:v main -level 4.0 -preset slow -crf 25 -maxrate 3500k -bufsize 7000k -pix_fmt yuv420p -movflags +faststart hero-atpl-day.mp4
     ffmpeg -i original.mp4 -an -vf "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps=30" -c:v libvpx-vp9 -b:v 0 -crf 36 -row-mt 1 hero-atpl-day.webm
 
 ## Prompts
@@ -47,3 +47,5 @@ Compresión con ffmpeg:
 ## Importante al cambiar un vídeo
 
 Cada vídeo lleva su portada (`.webp`, primer fotograma exacto) y una versión escrita en la web. Después de sustituir un `.mp4` hay que ejecutar `python3 tools/web/portadas.py`; si no, los navegadores pueden seguir mostrando el anterior. Pruebas: `tools/web/parpadeo.js` (graba cada fotograma) y `tools/web/video-prueba.js` (respaldo).
+
+**Qué se ve si algo falla:** la portada, nunca otra escena. Si el navegador exige un toque (iPhone con bajo consumo), el vídeo arranca al tocar la pantalla. El motor antiguo solo entra si no se puede cargar ni el vídeo ni la portada. Diagnóstico en el propio móvil: `studybeforeflight.app/?video` escribe en pantalla qué ha pasado.

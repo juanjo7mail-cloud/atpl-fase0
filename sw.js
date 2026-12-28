@@ -1,6 +1,6 @@
 /* Service worker: SIEMPRE intenta la red primero (así nadie ve versiones viejas); sin conexión usa lo último guardado.
    No toca peticiones a otros dominios (Supabase, etc.). */
-const V = "f0-v5";
+const V = "f0-v6";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil((async () => {
   const old = (await caches.keys()).filter(k => k !== V);
