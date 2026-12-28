@@ -1,5 +1,5 @@
 """Exporta F-16 y A320neo (FlightGear, GPLv2) al binario del motor r3d: posiciones u16, normales i8, uv u16, índices u16/u32 por pieza."""
-import bpy, sys, json, numpy as np; sys.path.insert(0,'/home/claude/hero3'); import acimp
+import bpy, sys, json, numpy as np; sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__))); import acimp
 from mathutils import Vector, Matrix
 OUT='/home/claude/atpl-fase0/r3d/'; F='/home/claude/ext/f16/Models/'; A='/home/claude/ext/A320-family/Models/Fuselage/res/'
 def go(name,srcs,group,dec={}):

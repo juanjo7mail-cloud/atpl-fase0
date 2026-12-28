@@ -776,7 +776,7 @@ html.p13 svg:has(#tcPlane) #tcBall{fill:#111;stroke:#000}
 </details>
 
 <h2 id="ch-021.05">021.05 · Flight controls <span class="wtag">8 preg. · 10 %</span></h2>
-<div class="f0lab" data-lab="axes"></div>
+<div class="f0r3" data-r3="mandos" data-noi18n></div><div class="f0lab" data-lab="axes" data-rs></div>
 <details class="lo" id="lo-021.05.01" data-lo="021.05.01">
 <summary><span class="lonum">021.05.01</span><span class="lotitle">Aeroplane: primary flight controls</span></summary>
 <div class="body">
@@ -1039,7 +1039,7 @@ html.p13 svg:has(#tcPlane) #tcBall{fill:#111;stroke:#000}
 <div class="body">
 <div class="profe"><b>★ IMPORTANTE</b><ul><li><b>Alternador</b>: dispositivo que convierte energía mecánica en energía eléctrica; da <b>corriente alterna</b>.</li><li><b>Generador</b> y <b>batería</b>: las otras dos fuentes.</li></ul></div><div class="key"><b>Clave</b>Alternador: AC rectificada por diodos, necesita la batería para excitarse. TRU: AC → DC. Inverter: DC → AC.</div><ul><li><b>Alternator</b>: AC → <b>diodos</b> → DC; necesita la batería para excitar el campo; los diodos impiden la corriente inversa.</li><li><b>Generator</b> DC: <b>commutator</b> y <b>reverse-current relay</b>; a bajas rpm da poco.</li></ul><div class="comp"><b>ATPL</b><ul><li><b>Voltage regulator</b>: ajusta la corriente de campo. Starter generator.</li><li>AC de grandes: <b>115 V / 400 Hz</b> trifásico, sin escobillas. Frecuencia ∝ rpm → <b>CSD/IDG</b> la mantiene constante (o frequency wild).</li><li>CSD/IDG con aceite propio; se desconecta en vuelo y no se reconecta hasta tierra.</li><li>Fuentes: motores, APU, <b>RAT</b>. <b>TRU</b>: AC → DC. <b>Static inverter</b>: DC → AC. Transformer: cambia la tensión AC.</li></ul></div>
 <div class="flag f16t"><b>Trampas de examen</b><ul><li>Un <b>alternador</b> da corriente alterna que se rectifica; necesita corriente de <b>excitación</b> para generar.</li><li>La frecuencia de la alterna depende de las <b>rpm</b> y del número de polos: por eso se usa un CSD o IDG para mantener <b>400 Hz</b>.</li><li>Generadores en paralelo: hay que igualar <b>tensión, frecuencia y fase</b>.</li></ul></div>
-<div class="f0viz" data-viz="elec"></div>
+<div class="f0nv lt3" data-nv="elec" data-noi18n></div><div class="f0q3" data-q3="elec" data-noi18n></div><div class="f0viz" data-viz="elec" data-rs="2d"></div>
 </div>
 </details>
 
@@ -1060,7 +1060,7 @@ html.p13 svg:has(#tcPlane) #tcBall{fill:#111;stroke:#000}
 </details>
 
 <h2 id="ch-021.10">021.10 · Piston engines <span class="wtag">6 preg. · 8 %</span></h2>
-<div class="f0lab" data-lab="engine"></div>
+<div class="f0r3" data-r3="motor" data-noi18n></div><div class="f0q3" data-q3="motor" data-noi18n></div><div class="f0lab" data-lab="engine" data-rs></div>
 <details class="lo" id="lo-021.10.01" data-lo="021.10.01">
 <summary><span class="lonum">021.10.01</span><span class="lotitle">General</span></summary>
 <div class="body">
@@ -1199,7 +1199,7 @@ html.p13 svg:has(#tcPlane) #tcBall{fill:#111;stroke:#000}
 </div>
 <div class="simtxt" id="prTxt"></div>
 <div class="mini"><button class="btn sec" data-mini="k13">Ponme a prueba</button><div class="minibox"></div></div></figure><ul><li><b>Blade angle</b> = cuerda de la pala con el <b>plano de rotación</b>. El AoA de la pala (ideal 2–4°) depende de <b>TAS y rpm</b>.</li><li><b>Paso fijo</b>: eficiente (80–90 %) a una sola combinación de TAS y rpm; si es de crucero, en el despegue va <b>demasiado grueso</b>. En picado sin reducir gases se puede embalar. Potencia en el <b>tacómetro</b>.</li><li><b>Velocidad constante</b>: el <b>governor (CSU)</b> cambia el paso para mantener las rpm elegidas. En ascenso afina; en picado engruesa. Límite: <b>fine-pitch stop</b>. Potencia en el <b>MAP</b>.</li><li>Fallo de motor en un bimotor: el governor lleva la pala a fino → <b>molinete</b>, mucha resistencia y guiñada hacia el motor parado. Solución: <b>bandera</b> (palas de canto). En tierra, ground fine o <b>reversa</b> para frenar.</li><li><b>Pitch</b> geométrico: lo que avanzaría la hélice en una vuelta sin resbalar. Alta velocidad: mucho paso; baja velocidad: poco paso.</li></ul><div class="flag"><b>Trampa:</b> No confundas AoA con blade angle: con más TAS, en paso fijo <b>baja el AoA</b>; en paso variable <b>sube el blade angle</b>. Trial 8 (0/5): con paso fijo la potencia se lee en el tacómetro; el slipstream se nota más a baja velocidad y mucha potencia.</div><div class="comp"><b>ATPL</b><ul><li>Con constant speed hace falta el <b>MAP</b> para fijar la potencia; turbohélices: <b>torque-meter</b>.</li><li>Low-pitch stop (centrifugal latch); hélice de simple y doble efecto; <b>synchronising</b> y <b>synchrophasing</b>; <b>auto-feather</b>.</li><li>Reduction gearing: la hélice gira más despacio que el motor. Overspeed de la hélice en picado si el governor no da abasto.</li></ul></div>
-<div class="f0viz" data-viz="eng3d"></div>
+<div class="f0q3" data-q3="helice" data-noi18n></div><div class="f0viz" data-viz="eng3d" data-rs></div>
 </div>
 </details>
 
@@ -1401,10 +1401,10 @@ html.p13 svg:has(#tcPlane) #tcBall{fill:#111;stroke:#000}
 
 <h2 id="ch-022.02">022.02 · Measurement of air-data parameters <span class="wtag">8 preg. · 13 %</span></h2>
 <div class="f0lab" data-lab="altimeter"></div>
-<div class="f0lab" data-lab="pitot" data-mg="1"></div>
+<div class="f0lab" data-lab="pitot" data-mg="1" data-rs></div>
 <details class="lo" id="lo-022.02.01" data-lo="022.02.01">
 <summary><span class="lonum">022.02.01</span><span class="lotitle">Pressure measurement</span></summary>
-<div class="body"><div class="f0r3" data-ph="atpl" data-r3="pitot" data-noi18n></div><div class="f0q3" data-ph="atpl" data-q3="pitot" data-noi18n></div>
+<div class="body"><div class="f0r3" data-r3="pitot" data-noi18n></div><div class="f0q3" data-ph="atpl" data-q3="pitot" data-noi18n></div>
 <div class="key"><b>Clave</b>Pitot: presión <b>total</b> · Static: presión <b>estática</b> · Dinámica = total − estática (depende de la velocidad y de la densidad).</div><ul><li><b>Static pressure</b> (presión estática): la del aire ambiente a esa altura. <b>Dynamic pressure</b> (dinámica): la extra por moverse en el aire, ½ρV². <b>Pitot (total) pressure</b> = estática + dinámica.</li><li>Solo con estática: <b>altimeter</b> y <b>VSI</b>. Con estática y pitot: <b>airspeed indicator</b>.</li><li><b>Pitot tube</b>: tubo abierto, paralelo al eje longitudinal y de cara a la corriente. <b>Static head</b>: punta cerrada con ranuras laterales que no miran a la corriente. Pueden ir juntos en una <b>pressure head</b>, con <b>pitot heat</b> (resistencia eléctrica antihielo).</li><li><b>Position error</b> (pressure error): la turbulencia cerca de las sondas falsea las presiones; es mayor a <b>baja velocidad</b> (ángulo de ataque alto). Cerca del <b>95 %</b> lo causa la static head; con un <b>static vent</b> en el costado del fuselaje y un pitot simple se elimina cerca del 90 %.</li><li><b>Manoeuvre-induced error</b>: fluctuaciones breves de presión en los vents y retardo en las tuberías (cambios de ángulo de ataque, flaps y tren). Se nota como un <b>lag</b>, sobre todo en cambios de cabeceo (inicio y fin de un ascenso o descenso) y en aire turbulento; afecta más al VSI. Por eso se maniobra con los instrumentos <b>giroscópicos</b>.</li><li><b>Emergency (alternate) static source</b>: para cuando se bloquea la estática. Si está fuera del avión es <b>menos precisa</b> que la principal; si está dentro de la cabina (no presurizada) la presión es <b>menor</b> que la ambiente por la succión aerodinámica. Las correcciones están en el <b>POH</b>.</li><li>Prevuelo: fundas y tapones fuera y guardados · tubos, orificios y ranuras sin obstrucciones (polvo, insectos) · pitot heat funcionando.</li></ul><div class="flag"><b>Trampa:</b> El pitot mide la presión <b>total</b>, no la dinámica: la dinámica sale de restar la estática. La static port solo percibe estática.</div><div class="mnemo"><b class="mt">💡 Truco · regla nemotécnica ATPL</b><ul><li><b>Pitot tapado = el anemómetro se vuelve altímetro</b> — Con la toma de pitot y su drenaje bloqueados, el ASI marca de más al subir y de menos al bajar. <b>Estática tapada</b>: el altímetro se congela, el VSI se queda a cero y el ASI marca de menos al subir y de más al bajar.</li></ul></div><div class="comp"><b>ATPL</b><ul><li>Sondas combinadas pitot-estáticas; varios sistemas con interconexión en grandes.</li><li>Sensores electrónicos (ADM) junto a la sonda que envían datos digitales.</li></ul></div>
 </div>
 </details>
@@ -5318,7 +5318,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 <script src="../viz16.js?v=94a68270" defer></script>
 <script src="../viz3d.js?v=d76fe096" defer></script>
 <script src="../labs.js?v=6172f5a8" defer></script>
-<script src="../r3d.js?v=5ecaceaa" defer></script><script src="../r3d4.js?v=3731d9d4" defer></script><script src="../std.js?v=7cbbf0b3"></script><script src="../qmapa.js?v=f0cf65da" defer></script><script src="../panel.js?v=4a375bf3" defer></script><script src="../canvas-en.js?v=01d3b79d"></script>
+<script src="../r3d.js?v=b7a7a7e7" defer></script><script src="../r3d4.js?v=7050b4ef" defer></script><script src="../vis26.js?v=9c4e5bd9" defer></script><script src="../simlab.js?v=1d0c0516" defer></script><script src="../std.js?v=7cbbf0b3"></script><script src="../qmapa.js?v=f0cf65da" defer></script><script src="../panel.js?v=a1091f9d" defer></script><script src="../canvas-en.js?v=01d3b79d"></script>
 <script src="../sub.js?v=21"></script>
 </body>
 </html>

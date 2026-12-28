@@ -465,7 +465,7 @@ body .wrap .card{padding-left:14px;padding-right:14px}
   <p class="legend" style="margin:6px 0 0"><span style="color:var(--magenta)">Chord ↔ relative airflow = angle of attack</span> · Longitudinal axis ↔ horizontal = pitch angle · Chord ↔ longitudinal axis = angle of incidence (fixed)</p>
   </div>
 
-  <div class="svgbox wdg" id="vis-aoa">
+  <div class="f0r3" data-r3="tunel" data-noi18n></div><div class="f0q3" data-q3="tunel" data-noi18n></div><div class="svgbox wdg" id="vis-aoa" data-rs>
   <b>Mueve el ángulo de ataque</b>
   <div class="ctl"><span>AoA</span><input type="range" id="aoaR" min="0" max="20" step="1" value="6" aria-label="ángulo de ataque"></div>
   <div id="aoaBox"></div><p class="out" id="aoaOut"></p>
@@ -579,7 +579,7 @@ body .wrap .card{padding-left:14px;padding-right:14px}
 <circle cx="200" cy="135" r="7" fill="none" stroke="var(--magenta)" stroke-dasharray="3 2"/><circle cx="250" cy="135" r="7" fill="none" stroke="var(--magenta)" stroke-dasharray="3 2"/><circle cx="450" cy="135" r="7" fill="none" stroke="var(--magenta)" stroke-dasharray="3 2"/><circle cx="500" cy="135" r="7" fill="none" stroke="var(--magenta)" stroke-dasharray="3 2"/><text x="350" y="200" text-anchor="middle" font-size="12" fill="var(--magenta)">+ smaller TRAILING EDGE vortices</text><text x="350" y="216" text-anchor="middle" font-size="12" fill="var(--magenta)">along the whole span</text></svg>
   <p class="legend" style="margin:6px 0 0">Las dos cosas a la vez: <b>wingtip AND trailing edge vortices</b>. Arriba el aire va hacia la raíz, abajo hacia la punta.</p>
   </div>
-<div class="f0viz" data-viz="tun3d"></div>
+<div class="f0r3" data-r3="ala" data-noi18n></div><div class="f0q3" data-q3="ala" data-noi18n></div><div class="f0viz" data-viz="tun3d" data-rs></div>
 </div>
 </details>
 
@@ -769,7 +769,7 @@ body .wrap .card{padding-left:14px;padding-right:14px}
 </details>
 
 <h2 id="ch-081.03">081.03 · Stall, Mach tuck, and upset prevention and recovery <span class="chq">9 preg. · 20 %</span></h2>
-<div class="f0lab" data-lab="tunnel" data-mg="1"></div>
+<div class="simgo" data-to="tunel" data-set='{"a":18,"v":90,"h":"0"}'></div><div class="f0lab" data-lab="tunnel" data-mg="1" data-rs></div>
 <details class="lo" id="lo-081.03.01" data-los="081.03.01 081.03.03 081.03.04">
 <summary><span class="lonum">081.03.01 · 03 · 04</span><span class="lotitle">The stall · Situations in which buffet or stall could occur · Recognition of stalled condition</span></summary>
 <div class="body">
@@ -1062,7 +1062,7 @@ body .wrap .card{padding-left:14px;padding-right:14px}
 </details>
 
 <h2 id="ch-081.05">081.05 · Control <span class="chq">3 preg. · 7 %</span></h2>
-<div class="f0lab" data-lab="axes"></div>
+<div class="f0r3" data-r3="mandos" data-noi18n></div><div class="f0lab" data-lab="axes" data-rs></div>
 <details class="lo atpl" id="lo-081.05.06" data-los="081.05.06 081.05.07">
 <summary><span class="lonum">081.05.06 · 07</span><span class="lotitle">Means to reduce control forces · Fly-by-wire (FBW)</span></summary>
 <div class="body">
@@ -4356,7 +4356,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 <script src="../viz16.js?v=94a68270" defer></script>
 <script src="../viz3d.js?v=d76fe096" defer></script><script src="../laminas.js?v=9f1029c5" defer></script>
 <script src="../labs.js?v=6172f5a8" defer></script>
-<script src="../r3d.js?v=5ecaceaa" defer></script><script src="../r3d4.js?v=3731d9d4" defer></script><script src="../std.js?v=7cbbf0b3"></script><script src="../qmapa.js?v=f0cf65da" defer></script><script src="../panel.js?v=4a375bf3" defer></script><script src="../canvas-en.js?v=01d3b79d"></script>
+<script src="../r3d.js?v=b7a7a7e7" defer></script><script src="../r3d4.js?v=7050b4ef" defer></script><script src="../simlab.js?v=1d0c0516" defer></script><script src="../std.js?v=7cbbf0b3"></script><script src="../qmapa.js?v=f0cf65da" defer></script><script src="../panel.js?v=a1091f9d" defer></script><script src="../canvas-en.js?v=01d3b79d"></script>
 <script src="../sub.js?v=21"></script>
 </body>
 </html>
