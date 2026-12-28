@@ -5,6 +5,7 @@
 "use strict";
 const R=document.documentElement, SEL=".f0r3:not(.bare),.f0nv,.f0viz,.f0lab>figure,.vis.hdx";
 const S=document.createElement("style"); S.id="panelCss"; S.textContent=`
+.svw{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;max-width:100%;min-width:0;scrollbar-width:thin}.svw>svg{display:block}.svw:focus-visible{outline:2px solid #E8930C}
 html.p13 .sd{display:grid!important;grid-template-columns:minmax(0,1fr) var(--pw,330px)!important;grid-template-rows:var(--rows);align-items:start;gap:0!important}
 html.p13 .sd>*{grid-column:2;min-width:0;margin-top:0;margin-bottom:0}
 html.p13 .sd>.cv_,html.p13 .sd>.st,html.p13 .sd>svg.ns,html.p13 .sd>figure,html.p13 .sd>.f0r3.bare{grid-column:1;grid-row:1/calc(var(--n) + 1);height:var(--vh)!important;max-height:none!important;align-self:stretch;margin:0!important}
@@ -100,7 +101,31 @@ const RO=new ResizeObserver(es=>es.forEach(e=>{ const el=e.target; if(vis(el)&&e
 /* se recoloca si el visor se vuelve a montar (idioma), si aparecen o desaparecen mandos o si la lectura deja de caber */
 const MO=new MutationObserver(ms=>{ const s=new Set(); ms.forEach(m=>{ const el=m.target.closest&&m.target.closest(SEL); if(!el||!el._p) return; if(m.type==="childList"&&m.target!==el&&!el.querySelector(".sgt")&&m.target.closest(".ctl,.nc")){ try{ seg(el); }catch(x){} s.add(el); return; } if(m.type==="childList"&&m.target.closest(".qarea")){ s.add(el); return; } if(m.type==="childList"&&m.target!==el&&!m.target.matches("figure")){ const t=text(el); if(t&&(m.target===t||t.contains(m.target))&&el.classList.contains("sd")&&!el.classList.contains("ob")&&t.scrollHeight>t.clientHeight+4) s.add(el); return; } if(m.type==="attributes"&&m.attributeName==="hidden"&&!m.target.closest(".st")){ s.add(el); return; } if(m.type==="childList") s.add(el); }); s.forEach(ask); });
 function scan(r){ r.querySelectorAll(SEL).forEach(el=>{ if(el._p) return; el._p=1; RO.observe(el); MO.observe(el,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]}); }); }
-const go=()=>{ put(); scan(document); const N=document.getElementById("notes")||document.body; new MutationObserver(ms=>{ if(ms.some(m=>[...m.addedNodes].some(n=>n.nodeType===1&&(n.matches(SEL+",.f0r3")||n.querySelector(SEL+",.f0r3"))))||ms.some(m=>m.type==="attributes")) scan(document); }).observe(N,{childList:true,subtree:true});
+
+/* ---------- letra mínima en los esquemas: ningún texto de un dibujo por debajo de 11 px en pantalla, siempre que quepa sin pisar a otro ni salirse de su recuadro ---------- */
+const MINPX=11, FS=".vis,.f0nv,.f0viz,.f0lab,.fig,.f0lam,.f0r3,.sim", fst=new WeakMap();
+const hitR=(a,b,p)=>a.left<b.right-p&&a.right>b.left+p&&a.top<b.bottom-p&&a.bottom>b.top+p;
+const ov=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left);
+const inR=(a,b)=>a.left>=b.left-1&&a.right<=b.right+1&&a.top>=b.top-1&&a.bottom<=b.bottom+1;
+/* teléfono: un dibujo ancho con letra ilegible se enseña más grande y se desplaza con el dedo; la letra crece con él y no se descoloca nada */
+function wide(s){ const p=s.parentElement; if(innerWidth>560||!p||s.closest(".f0r3,.f0nv,.f0viz,.f0lab,.f0lam")) return; const w0=p.classList.contains("svw")?p.clientWidth:s.getBoundingClientRect().width; if(!w0||(s._w0===w0)) return; const own=p.classList.contains("svw"); if(own){ s.style.width=w0+"px"; } let m=99; s.querySelectorAll("text").forEach(e=>{ if(!e.textContent.trim()||!e.getClientRects().length) return; const M=e.getScreenCTM(); if(M) m=Math.min(m,parseFloat(getComputedStyle(e).fontSize)*Math.hypot(M.a,M.b)); }); s._w0=w0; if(m>=8.6){ return; }
+  const r=s.getBoundingClientRect(), k=Math.min(1.95,10/m); let W=p; if(!own){ W=document.createElement("div"); W.className="svw"; W.tabIndex=0; p.insertBefore(W,s); W.appendChild(s); W.addEventListener("scroll",()=>{ p._sl=W.scrollLeft; },{passive:true}); }
+  s.style.maxWidth="none"; s.style.maxHeight="none"; s.style.width=Math.round(r.width*k)+"px"; s.style.height="auto"; if(!own&&p._sl) W.scrollLeft=p._sl; }
+function fitSvg(s){ if(s.closest("button,.zm")) return; wide(s); const box=s.getBoundingClientRect(); if(box.width<150) return; const st=fst.get(s)||{n:0,t:0}; const now=performance.now(); st.n=now-st.t<120?st.n+1:0; st.t=now; fst.set(s,st);
+  const T=[...s.querySelectorAll("text")].filter(e=>e.textContent.trim()&&!e.closest("defs,[data-nofit]")), key=T.length+"|"+Math.round(box.width);
+  /* dibujo en movimiento: se reutiliza el tamaño ya calculado en vez de volver a medir en cada fotograma */
+  if(st.n>3&&st.key===key){ T.forEach((e,i)=>{ if(st.v[i]&&e.style.fontSize!==st.v[i]) e.style.fontSize=st.v[i]; }); return; }
+  T.forEach(e=>{ if(e._fz){ e.style.fontSize=e._f0||""; e._fz=0; } });
+  const I=T.map(e=>{ const m=e.getScreenCTM(), k=m?Math.hypot(m.a,m.b):0, f=parseFloat(getComputedStyle(e).fontSize); return {e,k,f,r:e.getBoundingClientRect()}; }), small=I.filter(i=>i.k&&i.r.width&&i.f*i.k<MINPX-.3);
+  st.key=key; st.v=[]; if(!small.length) return; const V=I.filter(i=>i.r.width), B=[...s.querySelectorAll("rect")].map(e=>e.getBoundingClientRect()).filter(r=>r.width<box.width*.95);
+  small.sort((a,b)=>a.f*a.k-b.f*b.k).forEach(i=>{ const px=i.f*i.k, r0=i.r, own=B.filter(b=>inR(i.r,b)), was=V.filter(o=>o!==i&&hitR(i.r,o.r,1));
+    for(const q of [1,.75,.5,.25]){ i.e._f0=i.e._f0==null?i.e.style.fontSize:i.e._f0; i.e.style.fontSize=((px+(MINPX-px)*q)/i.k).toFixed(2)+"px"; i.e._fz=1; const r=i.e.getBoundingClientRect(); if(r.left>=box.left-1&&r.right<=box.right+1&&r.top>=box.top-1&&r.bottom<=box.bottom+1&&own.every(b=>inR(r,b))&&!V.some(o=>o!==i&&hitR(r,o.r,1)&&!(was.indexOf(o)>=0&&ov(r,o.r)<=ov(r0,o.r)+1))){ i.r=r; return; } }
+    i.e.style.fontSize=i.e._f0||""; i.e._fz=0; });
+  st.v=T.map(e=>e._fz?e.style.fontSize:""); }
+const SO=new ResizeObserver(es=>es.forEach(e=>{ if(e.contentRect.width) try{ fitSvg(e.target); }catch(x){} }));
+const FO=new MutationObserver(ms=>{ const S=new Set(); ms.forEach(m=>{ const b=m.target.nodeType===1?m.target:m.target.parentElement; if(!b) return; const s=b.closest("svg"); if(s) S.add(s); else if(m.type==="childList") m.addedNodes.forEach(n=>{ if(n.nodeType===1){ if(n.tagName==="svg") SO.observe(n); else n.querySelectorAll&&n.querySelectorAll("svg").forEach(v=>SO.observe(v)); } }); }); S.forEach(s=>{ if(s.isConnected&&s.getClientRects().length) try{ fitSvg(s); }catch(x){} }); });
+function fitScan(r){ r.querySelectorAll(FS).forEach(el=>{ if(el._ft||el.parentElement.closest(FS)) return; el._ft=1; el.querySelectorAll("svg").forEach(v=>SO.observe(v)); FO.observe(el,{childList:true,subtree:true}); }); }
+const go=()=>{ put(); scan(document); fitScan(document); const N=document.getElementById("notes")||document.body; new MutationObserver(ms=>{ if(ms.some(m=>[...m.addedNodes].some(n=>n.nodeType===1&&(n.matches(SEL+",.f0r3")||n.querySelector(SEL+",.f0r3"))))||ms.some(m=>m.type==="attributes")) scan(document); if(ms.some(m=>[...m.addedNodes].some(n=>n.nodeType===1&&(n.matches(FS)||n.querySelector(FS))))) fitScan(document); }).observe(N,{childList:true,subtree:true});
   addEventListener("resize",()=>document.querySelectorAll(SEL).forEach(e=>{ if(vis(e)) ask(e); })); new MutationObserver(()=>document.querySelectorAll(SEL).forEach(e=>{ if(R.classList.contains("p13")){ if(vis(e)) ask(e); } else clear(e); })).observe(R,{attributes:true,attributeFilter:["class"]}); };
 window.F0Panel={lay,ask}; if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go();
 })();

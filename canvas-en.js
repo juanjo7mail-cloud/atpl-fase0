@@ -11,20 +11,20 @@ const dirs=/^viene del (N|S|E|W|NE|NW|SE|SW|\S+) y empuja hacia el (\S+)$/, memo
 /* 10.000 → 10,000 · 0,5 → 0.5 */
 const en=n=>/^\d{1,3}(\.\d{3})+$/.test(n)?n.replace(/\./g,","):/^\d+,\d+$/.test(n)?n.replace(",","."):n;
 function tr(t){ const c=memo.get(t); if(c!==undefined) return c; const lead=/^\s*/.exec(t)[0], s=t.trim(), v=[]; let o; const m=dirs.exec(s); if(m) o="blows from the "+m[1]+" towards the "+m[2]; else { const h=s.replace(num,x=>(v.push(x),"#")), e=D[h]||X[h]; if(e!==undefined){ let i=0; o=e.replace(/#/g,()=>en(v[i++])); } } const r=o===undefined?dec(t):lead+o; if(memo.size>4000) memo.clear(); memo.set(t,r); return r; }
-const on=x=>R.classList.contains("p13")&&/^en/i.test(R.lang)&&x.canvas.closest&&x.canvas.closest(".f0viz,.f0lab");
+const on=x=>/^en/i.test(R.lang)&&x.canvas.closest&&x.canvas.closest(".f0viz,.f0lab");
 for(const f of ["fillText","strokeText","measureText"]){ const g=P[f]; P[f]=function(t,...a){ return g.call(this,typeof t==="string"&&on(this)?tr(t):t,...a); }; }
 /* explicaciones de esos visores: lo que el traductor de la página deja en español */
 const Y=new Map(), sel=".f0viz,.f0lab", skip=/^(SCRIPT|STYLE)$/;
 /* espera a que el traductor de la página tenga sus diccionarios: primero frases enteras, después lo que falte */
-const rdy=()=>!window.F0i18n||!F0i18n._bm||!!F0i18n._bm(), act=()=>R.classList.contains("p13")&&/^en/i.test(R.lang)&&rdy();
+const rdy=()=>!window.F0i18n||!F0i18n._bm||!!F0i18n._bm(), act=()=>/^en/i.test(R.lang)&&rdy();
 function node(n){ const t=n.nodeValue, s=t.trim().replace(/\s+/g," "); if(!s||(n.parentElement&&n.parentElement.tagName==="OPTION"&&!n.parentElement.hasAttribute("value"))) return; const v=[], e=X[s.replace(num,x=>(v.push(x),"#"))]; if(e===undefined){ const z=dec(t); if(z!==t&&!n.parentElement.closest("textarea,input")){ Y.set(n,[t,z]); n.nodeValue=z; } return; } let i=0; const o=/^\s*/.exec(t)[0]+e.replace(/#/g,()=>en(v[i++]))+/\s*$/.exec(t)[0]; if(o!==t){ Y.set(n,[t,o]); n.nodeValue=o; } }
 function walk(r){ if(r.nodeType===3){ if(r.parentElement&&!skip.test(r.parentElement.tagName)&&!r.parentElement.closest("[data-noi18n]")) node(r); return; } if(r.nodeType!==1) return; const w=document.createTreeWalker(r,4), l=[]; let n; while(n=w.nextNode()) l.push(n); l.forEach(walk); }
 let q=new Set(), tm=0; const run=()=>{ tm=0; const l=q; q=new Set(); if(act()) l.forEach(x=>{ if(x.isConnected) walk(x); }); if(Y.size>800) for(const n of Y.keys()) if(!n.isConnected) Y.delete(n); };
 const push=e=>{ q.add(e); if(!tm) tm=setTimeout(run,30); };
 const M=new MutationObserver(m=>Promise.resolve().then(()=>{ if(act()) m.forEach(x=>{ if(x.type==="characterData") walk(x.target); else x.addedNodes.forEach(walk); }); }));
-const all=()=>document.querySelectorAll(sel).forEach(push), later=()=>{ if(R.classList.contains("p13")&&/^en/i.test(R.lang)){ if(rdy()) all(); else setTimeout(later,120); } };
+const all=()=>document.querySelectorAll(sel).forEach(push), later=()=>{ if(/^en/i.test(R.lang)){ if(rdy()) all(); else setTimeout(later,120); } };
 const start=()=>{ document.querySelectorAll(sel).forEach(e=>M.observe(e,{childList:true,subtree:true,characterData:true})); later(); };
-new MutationObserver(()=>{ if(R.classList.contains("p13")&&/^en/i.test(R.lang)) setTimeout(later,0); else { Y.forEach((v,n)=>{ if(n.nodeValue===v[1]) n.nodeValue=v[0]; }); Y.clear(); } }).observe(R,{attributes:true,attributeFilter:["lang","class"]});
+new MutationObserver(()=>{ if(/^en/i.test(R.lang)) setTimeout(later,0); else { Y.forEach((v,n)=>{ if(n.nodeValue===v[1]) n.nodeValue=v[0]; }); Y.clear(); } }).observe(R,{attributes:true,attributeFilter:["lang","class"]});
 document.readyState==="loading"?addEventListener("DOMContentLoaded",start):start();
 new MutationObserver(()=>{ if(R.classList.contains("p13")) setTimeout(()=>dispatchEvent(new Event("resize")),60); }).observe(R,{attributes:true,attributeFilter:["lang"]});
 })();

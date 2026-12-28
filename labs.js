@@ -219,7 +219,7 @@ const LAB={
     x.font=`600 ${R*.075}px system-ui,sans-serif`; x.fillText("ALT",cx,cy-R*.3); x.font=`600 ${R*.06}px system-ui,sans-serif`; x.fillText("100 FEET",cx,cy-R*.2);
     // ventanilla Kollsman
     const kx=cx+R*.5, ky=cy; x.fillStyle="#000"; x.fillRect(kx-R*.17,ky-R*.085,R*.34,R*.17); x.strokeStyle="#8f98a2"; x.lineWidth=1.5*d; x.strokeRect(kx-R*.17,ky-R*.085,R*.34,R*.17);
-    x.fillStyle="#ffe9a8"; x.font=`700 ${R*.12}px ui-monospace,Menlo,monospace`; x.fillText(set,kx,ky+R*.005); x.fillStyle="#9aa3ad"; x.font=`600 ${R*.05}px system-ui,sans-serif`; x.fillText("hPa",kx,ky+R*.14);
+    x.fillStyle="#ffe9a8"; x.font=`700 ${R*.12}px ui-monospace,Menlo,monospace`; x.fillText(set,kx,ky+R*.005); x.fillStyle="#9aa3ad"; x.font=`600 ${Math.max(R*.05,11*d)}px system-ui,sans-serif`; x.fillText("hPa",kx,ky+R*.15);
     // agujas
     const v=Math.max(0,shown), hand=(frac,len,wd,style)=>{ const an=frac*6.283; x.save(); x.translate(cx,cy); x.rotate(an); x.shadowColor="rgba(0,0,0,.6)"; x.shadowBlur=6*d; x.shadowOffsetY=2*d; x.fillStyle="#f6f6ee";
       x.beginPath(); if(style===2){ x.moveTo(-wd*.5,R*.1); x.lineTo(-wd*.5,-len*.85); x.lineTo(-wd*1.6,-len*.85); x.lineTo(0,-len); x.lineTo(wd*1.6,-len*.85); x.lineTo(wd*.5,-len*.85); x.lineTo(wd*.5,R*.1); }

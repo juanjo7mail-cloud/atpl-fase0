@@ -131,6 +131,8 @@ html.sk body .wrap :is(.loCard,.f0r3,.f0nv,.f0lam,.f0viz,.f0lab){scroll-margin-t
 /* == navegación entre subtemas (nav.js) == */
 .nvp,.nvx{display:none}
 html.p13 .nvp:not([hidden]){position:fixed;z-index:29;left:max(16px,env(safe-area-inset-left,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));display:flex;align-items:center;max-width:min(400px,calc(100vw - 104px));padding:3px;border-radius:15px;border:1px solid rgba(196,210,222,.95);background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 10px 26px -10px rgba(11,34,57,.45);font-family:Barlow,system-ui,sans-serif;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+@media (max-width:560px){html.p13 .nvp:not([hidden]){left:60px;right:78px;bottom:max(10px,env(safe-area-inset-bottom,0px));max-width:none}}
+@media (min-width:561px){html.p13 .nvp:not([hidden]){left:max(62px,calc(env(safe-area-inset-left,0px) + 62px))}}
 html.p13 .nvp.on{opacity:1!important;transform:none!important;pointer-events:auto!important}
 .nvp button{appearance:none;border:0;background:none;color:#17426B;font:inherit;cursor:pointer;border-radius:11px;min-width:44px;height:44px;display:grid;place-items:center;padding:0;flex:none}
 .nvp button:disabled{opacity:.28;cursor:default}
@@ -224,7 +226,7 @@ html.sk .vis.hdx label:has(>input[type=checkbox]){flex-wrap:nowrap}
 html.sk .vis.hdx label.slider b{white-space:nowrap}
 
 /* mapa de preguntas SENASA (qmapa.js) */
-#qmap{display:none}#qmap.qmv{--pc:46px}#qmap .qmsr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}html.sk #qmap:not([hidden]){display:block}html.sk .qmc #examBar,html.sk .qmc>.qmt0{display:none}
+#qmap,html.sk #examBar,html.sk .card:has(>#examBar)>b:first-child{display:none}#qmap.qmv{--pc:46px}#qmap .qmsr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}html.sk #qmap:not([hidden]){display:block}html.sk .qmc #examBar,html.sk .qmc>.qmt0{display:none}
 html.sk #qmap{--qa:var(--accent,#0E7C86);--qt:color-mix(in srgb,var(--qa) 9%,#EDF2F6);font-variant-numeric:tabular-nums}
 #qmap p{margin:0}#qmap .qmh{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:12px}
 #qmap .qmt{font:700 20px/1.2 var(--display,Barlow),Barlow,sans-serif;color:var(--ink,#0B2239);text-wrap:balance}#qmap .qms{font-size:14px;color:var(--muted,#566B7E);margin-top:3px}

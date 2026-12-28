@@ -131,7 +131,9 @@ function css(){
 .f0c-dm .r{display:flex;gap:8px}
 @media (max-width:560px){
  .f0c{right:max(10px,env(safe-area-inset-right,0px));bottom:max(10px,env(safe-area-inset-bottom,0px))}
- .f0c-fab{padding:6px 14px 6px 6px}.f0c-fab svg{width:34px;height:34px}
+ .f0c-fab{padding:5px;gap:0}.f0c-fab svg{width:36px;height:36px}
+ /* en el teléfono, solo el icono: el punto verde y los avisos se quedan; el nombre lo sigue leyendo el lector de pantalla */
+ .f0c-fab>span{position:absolute;right:1px;bottom:1px;width:12px;height:12px;overflow:hidden;font-size:0}.f0c-fab>span small{font-size:0;gap:0;display:block}.f0c-fab>span small i{display:block;width:12px;height:12px;border:2px solid #14304A;box-sizing:border-box;box-shadow:none}
  .f0c.open{left:0;right:0;bottom:0}
  .f0c-pan{width:100%;height:min(80dvh,620px);border-radius:18px 18px 0 0;border-width:1px 0 0}
 }
