@@ -13,6 +13,7 @@ self.addEventListener("fetch", e => {
   const u = new URL(r.url);
   if (u.origin !== location.origin) return;
   if (u.pathname.startsWith("/api/")) return;   // el tiempo (METAR/TAF) nunca se sirve de caché
+  if (u.pathname.startsWith("/s/video/") || r.headers.has("range")) return;   // los vídeos los gestiona el navegador por trozos; no llenan la caché
   e.respondWith((async () => {
     // Chrome bloquea con ERR_FAILED una navegación servida con una respuesta redirigida (response.redirected === true):
     // se reconstruye como respuesta limpia. Una redirección sin seguir (opaqueredirect) se devuelve tal cual, que es lo permitido.

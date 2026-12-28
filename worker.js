@@ -290,6 +290,20 @@ export default {
       if (dbg) return J({ build: "radar-2026-12-24", feeds: o.feeds, ok: o.ok, ofertas: (o.j || []).length, titulares: (o.n || []).length, at: o.at, min: Math.round((Date.now() - o.at) / 60000), j: (o.j || []).slice(0, 12) }, true, 0);
       return J({ ok: o.ok, n: o.n, j: o.j, w: o.w, at: o.at }, o.ok, 600);
     }
+    if (u.pathname === "/api/hero") {   // qué vídeos de cabecera hay subidos (s/video/): {nombre:{mp4:versión,webm:versión}}
+      const o = await memo("hero", 600000, async () => { const v = {}; await Promise.all(["atpl-day", "atpl-night", "init-day", "init-night"].flatMap(n => ["mp4", "webm"].map(async x => {
+        const r = await env.ASSETS.fetch(new Request(u.origin + "/s/video/hero-" + n + "." + x)).catch(() => null); if (!r) return; const t = r.headers.get("content-type") || "", l = +r.headers.get("content-length") || 0; if (r.body) await r.body.cancel().catch(() => {});
+        if (r.ok && /^video\//.test(t) && l <= 12582912) (v["hero-" + n] = v["hero-" + n] || {})[x] = (r.headers.get("etag") || String(l)).replace(/[^0-9a-z]/gi, "").slice(0, 10); }))); return { ok: true, v }; });
+      return J(o, true, 300);
+    }
+    if (u.pathname.startsWith("/s/video/")) {   // vídeo por trozos: Safari (iPhone, iPad, Mac) no lo reproduce sin respuestas 206
+      const r = await env.ASSETS.fetch(new Request(u.origin + u.pathname)), m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get("range") || "");
+      if (!r.ok) return r; const h = new Headers(r.headers); h.set("accept-ranges", "bytes"); h.set("cache-control", u.search ? "public, max-age=31536000, immutable" : "public, max-age=3600");
+      if (!m || (!m[1] && !m[2])) return new Response(req.method === "HEAD" ? null : r.body, { headers: h });
+      const b = await r.arrayBuffer(), n = b.byteLength, a = m[1] ? +m[1] : Math.max(0, n - +m[2]), z = m[1] && m[2] ? Math.min(+m[2], n - 1) : n - 1;
+      if (a >= n || a > z) return new Response(null, { status: 416, headers: { "content-range": "bytes */" + n } });
+      h.set("content-range", "bytes " + a + "-" + z + "/" + n); h.set("content-length", String(z - a + 1)); return new Response(req.method === "HEAD" ? null : b.slice(a, z + 1), { status: 206, headers: h });
+    }
     if (u.pathname !== "/api/wx") return env.ASSETS.fetch(req);
     const wx = AERO[q] || CAND[q] ? q : "LECU";   // METAR/TAF: también los aeropuertos con parte propio (LEMD, LEBL…), sin desviarlos a otra estación
     const o = await memo("wx:" + wx, 120000, async () => {

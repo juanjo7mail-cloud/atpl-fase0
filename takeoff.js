@@ -1,6 +1,7 @@
 /* Cabecera y mirador · vuelo animado y fotorrealista: A320neo en ATPL (despegue, crucero sobre las nubes, aproximación y aterrizaje, en bucle continuo), PA-28 en la Fase Inicial (despegue).
    Avión y reflejo: fotogramas de Blender/Cycles (s/img/to-*.webp) vistos por una cámara fija respecto al avión.
    Suelo: sombreador WebGL con ESA misma cámara (asfalto mojado, césped, marcas); si no hay WebGL, el mismo suelo en canvas 2D.
+   VÍDEO REAL: si en s/video/ hay un hero-atpl-day/night o hero-init-day/night (.mp4 o .webm), se ve ese vídeo y el motor se apaga y suelta su memoria; si no lo hay o falla, sigue la animación (ver s/video/LEEME.md).
    Un solo motor para los dos lienzos: #toHero (Inicio) y #toBar (resto de pestañas). Solo dibuja el que se ve. */
 (function(){
 "use strict";
@@ -98,7 +99,7 @@ function glInit(){ if(Gx) return; Gx=true; try{
   g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D,g.createTexture()); [[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]].forEach(function(q){ g.texParameteri(g.TEXTURE_2D,q[0],q[1]); });
   var U={},ul=function(k){ return U[k]===undefined?(U[k]=g.getUniformLocation(p,k)):U[k]; }, f1=function(k,v){ g.uniform1f(ul(k),v); }, f3=function(k,v){ g.uniform3f(ul(k),v[0],v[1],v[2]); }; g.uniform1i(ul("N"),0); g.uniform1i(ul("K"),1);
   c.addEventListener("webglcontextlost",function(){ G=null; });
-  G={c:c,sky:function(s){ var m=mk(Math.min(1024,s.width),Math.min(512,s.height)); m.getContext("2d").drawImage(s,0,0,m.width,m.height); g.activeTexture(g.TEXTURE1); g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,0); g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,m); },
+  G={c:c,free:function(){ var x=g.getExtension("WEBGL_lose_context"); c.width=c.height=1; if(x) x.loseContext(); },sky:function(s){ var m=mk(Math.min(1024,s.width),Math.min(512,s.height)); m.getContext("2d").drawImage(s,0,0,m.width,m.height); g.activeTexture(g.TEXTURE1); g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,0); g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,m); },
    draw:function(v){ var h=H-hz, q=Math.min(dpr,cv.id==="toHero"?1:1.5)*(ql<1.5?.75:1), w=Math.round(W*q), hh=Math.round(h*q), P=PAL[mode].gl; if(c.width!==w||c.height!==hh){ c.width=w; c.height=hh; } g.viewport(0,0,w,hh); g.uniform2f(ul("R"),W,h); g.uniform2f(ul("cs"),CA,SA); f1("g",q); f1("hz",hz); f1("cx",cx); f1("F",F); f1("Hc",Hc); f1("Dz",D/zf); f1("ox",ox); f1("en",END); f1("su",C.ST); f1("tw",C.full?1:0); f1("RW",C.RW); f1("sh",C.RW>20?7:1.2); f1("bl",v*.012); f1("kw",P.k); f3("cA",P.A); f3("cG",P.G); f3("cg",P.g); f3("cZ",P.Z); f3("cM",P.M); g.drawArrays(g.TRIANGLES,0,3); ctx.drawImage(c,0,hz,W,h); }};
  }catch(e){ G=null; try{ console.warn("takeoff: sin WebGL",e.message); }catch(_){} } }
 /* suelo de reserva en 2D */
@@ -205,19 +206,36 @@ function fit(){ if(!pick()) return false; var w=cv.clientWidth,h=cv.clientHeight
     if(!hero){ u=cl(rh/16.3,2.9,5.4); wy=y+rh*.79; cxb=W<=640? W*.52 : W*.56; cv.parentNode.style.setProperty("--hb",(y+rh)+"px"); }
     else if(W<=760){ u=Math.min(W*.0245,12); wy=H*.51; cxb=W*.52; } else { var nr=W<1000; u=Math.min(W*(nr?.0134:.0142),H*.047); wy=H*.72; cxb=W*(nr?.758:.735); }
     S=u*85/D; F=u*85; hz=Math.round(wy-S*H0); cache={}; bg=null; } return true; }
-function frame(now){ raf=requestAnimationFrame(frame); var dt=now-last; last=now; if(document.hidden||(frozen!=null)) { return; } if(!fit()) return;
+/* ---- vídeo real: un único <video> que se muda entre los dos lienzos. "" = sin vídeo · "try" = cargando · "on" = se ve el vídeo y el motor está apagado ---- */
+var V={s:"",list:null,el:null,key:"",bad:{},hold:0,tm:0};
+function vWant(){ var c=navigator.connection||{}; if(!V.list||(still&&still.matches)||c.saveData||/(^|-)2g|3g/.test(c.effectiveType||"")) return ""; var k="hero-"+(atpl()?"atpl":"init")+"-"+(mq&&mq.matches?"night":"day"); return V.list[k]&&!V.bad[k]?k:""; }
+function vSrc(k){ var o=V.list[k], t=document.createElement("video"), ap=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Safari/.test(navigator.userAgent)&&!/Chrom|Android|Edg/.test(navigator.userAgent)), w=o.webm&&!ap&&t.canPlayType('video/webm; codecs="vp9"'), x=w?"webm":o.mp4?"mp4":!ap&&o.webm?"webm":""; return x?"s/video/"+k+"."+x+"?v="+o[x]:""; }
+function vOff(k){ if(k) V.bad[k]=1; clearTimeout(V.tm); V.s=""; V.key=""; V.hold=0; var v=V.el; if(v){ V.el=null; v.classList.remove("on"); v.pause(); v.removeAttribute("src"); v.load(); v.remove(); } W=H=0; t0=0; }
+function vOn(){ if(V.s==="on") return; V.s="on"; clearTimeout(V.tm); V.el.classList.add("on"); setTimeout(function(){ if(V.s!=="on") return; /* el motor suelta lienzos, hojas y WebGL */
+  ["toHero","toBar"].forEach(function(i){ var c=document.getElementById(i); if(c){ c.width=c.height=1; c._on=0; c.classList.remove("on"); } }); cache={}; bg=null; img={}; HZ=null; W=H=0; if(G&&G.free){ G.free(); } G=null; Gx=false; },700); }
+/* devuelve true si el motor no debe pintar */
+function video(){ var k=vWant(); if(!k){ if(V.key) vOff(); return V.hold&&performance.now()<V.hold; } if(!pick()) return true;
+  if(k!==V.key){ if(V.key) vOff(); var s=vSrc(k); if(!s){ V.bad[k]=1; return false; } var v=V.el=document.createElement("video"); v.className="tov"; v.muted=v.defaultMuted=v.loop=v.autoplay=v.playsInline=true; ["muted","playsinline","webkit-playsinline","disablepictureinpicture","disableremoteplayback"].forEach(function(a){ v.setAttribute(a,""); }); v.setAttribute("aria-hidden","true"); v.tabIndex=-1; v.preload="auto"; V.key=k; V.s="try"; V.hold=0;
+    v.addEventListener("playing",vOn); v.addEventListener("error",function(){ if(V.el===v) vOff(k); }); v.src=s; V.tm=setTimeout(function(){ if(V.el===v&&V.s==="try") vOff(k); },12000); }
+  var e=V.el; if(e.previousElementSibling!==cv){ cv.parentNode.insertBefore(e,cv.nextSibling); }
+  var go=!document.hidden&&!paused&&!(cv.id==="toHero"&&!seen); if(go&&e.paused){ var p=e.play(); if(p&&p.catch) p.catch(function(x){ if(x&&x.name==="NotAllowedError"&&V.el===e) vOff(V.key); }); } else if(!go&&!e.paused) e.pause();
+  return V.s==="on"; }
+function vList(){ var had=""; try{ had=localStorage.getItem("f0:hv")||""; }catch(e){} if(had) V.hold=performance.now()+2500;   // si la última vez había vídeo, no se monta el motor mientras se comprueba
+  fetch("/api/hero").then(function(r){ return r.ok?r.json():null; }).then(function(j){ V.list=j&&j.v||{}; }).catch(function(){ V.list={}; }).then(function(){ var k=vWant(); try{ k?localStorage.setItem("f0:hv","1"):localStorage.removeItem("f0:hv"); }catch(e){} if(!k) V.hold=0; }); }
+
+function frame(now){ raf=requestAnimationFrame(frame); var dt=now-last; last=now; if(document.hidden||(frozen!=null)) { if(V.el&&!V.el.paused) V.el.pause(); return; } if(video()) return; if(!G&&!Gx) glInit(); if(!fit()) return;
   if(!need()){ t0=0; return; } if(cv.id==="toHero"&&!seen) return; if(!t0) t0=now; if(paused){ t0+=dt; if(bg) return; }
   if(G&&perf.n>3&&dt>55&&dt<900){ if(++heavy>7) G=null; } else if(heavy>0) heavy-=.25;   // WebGL emulado por procesador: suelo 2D
   if(dt>24&&dt<400) slow+=dt/33; else if(slow>0) slow-=.5; if(slow>60){ slow=0; if(dt<37&&ql<=1.5){} else if(ql>1) ql=ql>1.5?1.5:ql>1.25?1.25:1; else if(G&&perf.n&&dt>45) G=null; }   // si el equipo no llega a 60 fps, baja la resolución, no la fluidez
   var tt=((now-t0)/1000)%C.T; if(C.full&&!more()&&tt>17.5&&tt<18.2){ t0+=dt; tt=17.6; }   // si aún no han llegado las imágenes del crucero, espera dentro de la nube
   var a=performance.now(); try{ draw(tt); if(!cv._on){ cv._on=1; cv.classList.add("on"); } }catch(e){ if(!perf.e){ perf.e=1; try{ console.error("takeoff",e); }catch(_){} } } perf.n++; perf.ms+=performance.now()-a; }
 function kick(){ cancelAnimationFrame(raf); last=performance.now(); raf=requestAnimationFrame(frame); }
-function start(){ if(window.matchMedia){ mq=matchMedia("(prefers-color-scheme: dark)"); still=matchMedia("(prefers-reduced-motion: reduce)"); } glInit();
+function start(){ if(window.matchMedia){ mq=matchMedia("(prefers-color-scheme: dark)"); still=matchMedia("(prefers-reduced-motion: reduce)"); } vList();
   var h=document.getElementById("hero"), b=document.getElementById("toPause"); if(h&&window.IntersectionObserver) new IntersectionObserver(function(e){ seen=e[e.length-1].isIntersecting; }).observe(h);
   // con «Reducir movimiento» también se anima, pero se ofrece un botón para pararla
   if(b){ var lb=function(){ var en=(window.F0i18n&&F0i18n.get?F0i18n.get():document.documentElement.lang)!=="es"; b.setAttribute("aria-label",paused?(en?"Play the animation":"Reanudar la animación"):(en?"Pause the animation":"Pausar la animación")); b.textContent=paused?"▶":"❚❚"; }, sh=function(){ b.hidden=!(still&&still.matches); lb(); }; b.onclick=function(){ paused=!paused; lb(); }; sh(); if(still&&still.addEventListener) still.addEventListener("change",sh); }
   kick(); setInterval(function(){ if(!document.hidden&&performance.now()-last>600) kick(); },500);
   document.addEventListener("visibilitychange",function(){ if(!document.hidden) kick(); }); window.addEventListener("pageshow",kick); }
-window.F0Takeoff={seek:function(t){ frozen=t; if(t==null){ t0=0; return; } if(fit()&&need()&&(!C.full||more())){ draw(t); cv.classList.add("on"); } else { frozen=null; } },perf:perf,info:function(){ return {kind:kind,mode:mode,cv:cv&&cv.id,gl:!!G,ql:ql,paused:paused}; }};
+window.F0Takeoff={seek:function(t){ frozen=t; if(t==null){ t0=0; return; } if(fit()&&need()&&(!C.full||more())){ draw(t); cv.classList.add("on"); } else { frozen=null; } },perf:perf,video:V,info:function(){ return {video:V.s+" "+V.key,kind:kind,mode:mode,cv:cv&&cv.id,gl:!!G,ql:ql,paused:paused}; }};
 start();
 })();

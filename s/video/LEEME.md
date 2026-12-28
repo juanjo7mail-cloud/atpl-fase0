@@ -1,0 +1,38 @@
+# Vídeos de la cabecera
+
+Sube aquí estos archivos (nombre exacto, en minúsculas). La web los detecta sola al desplegarse; si falta uno, en su lugar sigue la animación.
+
+| Archivo | Cuándo se ve |
+|---|---|
+| `hero-atpl-day.mp4` | ATPL, dispositivo en modo claro |
+| `hero-atpl-night.mp4` | ATPL, dispositivo en modo oscuro |
+| `hero-init-day.mp4` | Fase Inicial, modo claro |
+| `hero-init-night.mp4` | Fase Inicial, modo oscuro |
+
+Opcional: el mismo nombre en `.webm` (VP9). Chrome, Edge y Firefox lo prefieren; iPhone, iPad y Safari usan siempre el `.mp4`, que es el obligatorio.
+
+## Especificaciones
+
+- 1920 × 1080 (16:9), 24 o 30 fps constantes.
+- 8 a 12 segundos, con el último fotograma igual al primero.
+- MP4: H.264 High, 4:2:0 de 8 bits, sin pista de audio, «fast start» / «web optimized».
+- Peso ideal 2–4 MB. Máximo recomendado 5 MB. Por encima de 12 MB la web lo ignora.
+- Encuadre: avión centrado al 62 % del ancho y al 45 % del alto; no más de un tercio del ancho ni del 17 % del alto. La mitad izquierda, tranquila (va el título). En las asignaturas solo se ve una franja central.
+- Sin rótulos, matrículas, logotipos de aerolíneas ni personas reconocibles.
+
+Compresión con ffmpeg:
+
+    ffmpeg -i original.mp4 -an -vf "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps=30" -c:v libx264 -profile:v high -preset slow -crf 25 -maxrate 3500k -bufsize 7000k -pix_fmt yuv420p -movflags +faststart hero-atpl-day.mp4
+    ffmpeg -i original.mp4 -an -vf "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps=30" -c:v libvpx-vp9 -b:v 0 -crf 36 -row-mt 1 hero-atpl-day.webm
+
+## Prompts
+
+**hero-atpl-day** — Photorealistic cinematic aerial footage, air-to-air tracking shot of a modern single-aisle twin-engine airliner, clean white fuselage with a deep navy blue tail and a thin red accent, no text, no logos. Exact side view, the aircraft flies from left to right at constant speed and holds a fixed position in the frame, centred at 62 percent of the width and slightly above the middle, occupying one third of the frame width. Early morning golden light, soft layered clouds below drifting steadily to the left, hazy mountains on the horizon, the left half of the frame is calm open sky. Landing gear and flaps retracted, realistic wing flex, subtle engine heat haze. Shot on a stabilised 85 mm lens, natural colour grading, fine film grain, high dynamic range. Camera locked relative to the aircraft, seamless loop, first and last frame identical.
+
+**hero-atpl-night** — Same shot and framing as above at blue hour just after sunset: deep blue sky with a thin orange band on the horizon, city lights glowing far below through broken clouds, warm light in the cabin windows, steady green navigation light on the right wingtip, white strobes and a red beacon flashing at a realistic one-second interval. Low-key exposure, clean shadows, no noise, no text, no logos. Seamless loop.
+
+**hero-init-day** — Photorealistic cinematic air-to-air tracking shot of a single-engine low-wing piston training aeroplane, four seats, fixed tricycle landing gear, white with a navy blue stripe, no registration, no text. Exact side view, flying from left to right, fixed position in the frame centred at 62 percent of the width and slightly above the middle, occupying one quarter of the frame width. The two-blade propeller is a natural motion-blurred disc. Late afternoon golden light over dry Castilian plains and low hills moving steadily to the left, light haze, the left half of the frame is calm sky and distant land. 85 mm stabilised lens, natural colour, fine film grain. Seamless loop, first and last frame identical.
+
+**hero-init-night** — Same aeroplane, shot and framing as above at dusk: violet and blue sky, last orange light on the horizon, scattered town lights below, soft glow from the instrument panel in the cockpit, green navigation light on the right wingtip, white strobe flashing once per second. No text. Seamless loop.
+
+**Negativo (si la herramienta lo admite)** — text, letters, logos, watermark, registration, extra engines, deformed wings, propeller blades frozen, camera shake, cuts, zoom, people, cartoon, CGI look, oversaturated.

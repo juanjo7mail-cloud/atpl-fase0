@@ -28,16 +28,20 @@ function injectCss(){
 .fs h2{font:700 24px/1.2 var(--display,inherit);margin:4px 0 4px}
 .fs .fs-sub{color:var(--muted);margin:0 0 14px;max-width:70ch}
 .fs-menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
-.fs-card{display:flex;flex-direction:column;gap:8px;text-align:left;font:inherit;color:inherit;border:1px solid var(--line);border-top:4px solid var(--c,#1D6FB0);background:var(--paper);border-radius:10px;padding:14px 16px;cursor:pointer;min-width:0}
-.fs-card:hover,.fs-card:focus-visible{box-shadow:0 4px 14px rgba(20,48,74,.18);outline:none}
-.fs-th{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:#0b1620;display:block}
-.fs-card b{font:700 18px/1.2 var(--display,inherit)}
-.fs-card span{color:var(--muted);font-size:14px}
-.fs-card i{font-style:normal;font-size:12.5px;color:var(--muted);margin-top:auto}
+.fs-card{position:relative;display:grid;grid-template-columns:46px 1fr;grid-template-rows:auto 1fr auto;gap:6px 13px;text-align:left;font:inherit;color:#e9f2fa;border:1px solid #24394f;background:radial-gradient(120% 90% at 0 0,color-mix(in srgb,var(--c) 26%,transparent),transparent 60%),linear-gradient(180deg,#14222f,#0b151f);border-radius:15px;padding:15px 16px 13px;cursor:pointer;min-width:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 8px 22px rgba(6,16,28,.22);transition:transform .15s,border-color .15s}
+.fs-card:hover{transform:translateY(-2px);border-color:#5fb3e0}.fs-card:active{transform:none}
+.fs-card:focus-visible{outline:2px solid #5fb3e0;outline-offset:2px}
+.fs-ic{width:46px;height:46px;box-sizing:border-box;padding:9px;border-radius:12px;background:linear-gradient(180deg,#0d1a26,#07101a);border:1px solid #2c455d;fill:none;stroke:#7cc8f2;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;grid-row:1/3}
+.fs-card b{font:700 18px/1.2 var(--display,inherit);color:#fff;align-self:center;min-width:0}
+.fs-card span{color:#b4c6d6;font-size:14.5px;line-height:1.42;grid-column:2}
+.fs-card i{font-style:normal;font-size:12.5px;color:#8ff0c0;grid-column:1/-1;border-top:1px solid #20344a;padding-top:9px;margin-top:5px;font-variant-numeric:tabular-nums}
 .fs-opt{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 0;font-size:14px;color:var(--muted)}
 .fs-seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .fs-seg button{font:600 14px var(--display,inherit);border:0;background:var(--paper);color:var(--ink);padding:9px 14px;cursor:pointer;min-height:40px}
 .fs-seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.fs .fs-seg{overflow:visible;display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:13px;background:var(--paper)}
+.fs .fs-seg button{font:600 14.5px var(--display,inherit);border:0;border-radius:9px;background:transparent;color:var(--ink);padding:9px 15px;cursor:pointer;min-height:44px}
+.fs .fs-seg button[aria-pressed=true]{background:linear-gradient(180deg,#2478bd,#1a5f99);color:#fff}
 .fs-btn{border:1px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:8px;padding:9px 14px;font:600 14px/1 var(--display,inherit);cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;min-height:40px}
 .fs-btn.sec{background:transparent;color:var(--ink)}
 .fs-btn:active,.fs-btn.on{filter:brightness(1.25)}
@@ -61,6 +65,7 @@ function injectCss(){
 .tiller.ped{height:44px;border-radius:22px;width:calc(var(--pad) + 18px);flex:none;min-width:0}
 .tiller.ped i{width:36px;height:36px;top:3px;margin-left:-18px}
 .tiller.ped:after{content:"PEDALES";position:absolute;left:12px;top:15px;font:600 9px var(--body,inherit);letter-spacing:.1em;color:#5d778c;pointer-events:none}
+html[lang="en"] .tiller.ped:after{content:"PEDALS"}
 .fs-brow{display:flex;gap:6px}
 .fs-brow .fs-btn{flex:1;min-width:0}
 .fs-opt small{flex-basis:100%;font-size:12.5px}
@@ -112,7 +117,7 @@ function injectCss(){
 .fs-full .fs-seg button{background:#1d2c3a;color:#e8f0f6}
 .fs-full .fs-seg button[aria-pressed=true]{background:#2b6a8f}
 @media (max-width:560px){.fs-hud .l1{font-size:13.5px}.fs-hud .l2{font-size:12px}.fs-hud .l0,.fs-hud .l3{font-size:12.5px}.fs-toast{font-size:13px}}
-@media (prefers-reduced-motion:reduce){.fs-res{scroll-behavior:auto}}
+@media (prefers-reduced-motion:reduce){.fs-res{scroll-behavior:auto}.fs-card{transition:none}}
 `;
   document.head.appendChild(st);
 }
@@ -129,6 +134,7 @@ const GAMES=[
   ["engine","#B3261E","🔥 Fallo de motor","El motor se para en crucero: mejor planeo, elige campo y aterriza contra el viento."],
   ["ils","#33566F","🌫️ Aproximación ILS","Sin ver nada: intercepta el localizador, baja por la senda y aterriza al salir de la nube."]
 ];
+const GIC={taxi:'<path d="M12 21v-7l-7-5V3M12 14l7-5V3"/><path d="M8.5 17.5h7"/>',takeoff:'<path d="M3 20h18"/><path d="M4 13.5l3 1.2 13-4.6c1-.4 1-1.9-.3-1.9-1 0-2 .3-3 .7l-2.4.9L8.6 6.500 7 7l3.600 4.600-3.200 1.200-1.900-1.300z"/>',landing:'<path d="M3 20h18"/><path d="M4.500 7l.8 3.200 13.400 3.900c1 .3 1.800-1 .8-1.800-.8-.6-1.700-1-2.700-1.300l-2.500-.7L11 4.500l-1.700-.4 1 5.700-3.300-1L6 6.800z"/>',circuit:'<rect x="3.500" y="6" width="17" height="11" rx="4"/><path d="M9 20h6M10 4l-2.500 2L10 8"/>',vectors:'<circle cx="12" cy="12" r="8.500"/><path d="M12 3.500v2.500M20.500 12H18M12 20.500V18M3.500 12H6M12 12l4-5"/>',engine:'<circle cx="12" cy="12" r="2"/><path d="M12 10c-1.500-3-1.200-5.500 0-7 1.200 1.500 1.500 4 0 7zM12 14c1.500 3 1.200 5.500 0 7-1.200-1.500-1.500-4 0-7z"/><path d="M4 4l16 16"/>',ils:'<circle cx="12" cy="12" r="8.500"/><path d="M12 5.500v13M5.500 14h13M8 12h.01M16 12h.01M12 9h.01"/>'};
 function menu(){
   if(stopFn){ try{ stopFn(); }catch(e){} stopFn=null; }
   const b=store.get(), ctl=b.ctl==="stick"?"stick":"yoke", ped=b.ped==="man"?"man":"auto";
@@ -136,7 +142,7 @@ function menu(){
   root.innerHTML=`<div class="fs">
     <h2>Sim</h2>
     <p class="fs-sub">Siete retos para sentir lo que estudias. Se juega a pantalla completa con el dedo, el ratón, el teclado o inclinando el iPad.</p>
-    <div class="fs-menu">${GAMES.map(g=>`<button class="fs-card" data-g="${g[0]}" style="--c:${g[1]}"><img class="fs-th" src="sim-${g[0]}.webp" alt="" loading="lazy" onerror="this.remove()"><b>${g[2]}</b><span>${g[3]}</span><i>${bt(g[0])}</i></button>`).join("")}</div>
+    <div class="fs-menu">${GAMES.map(g=>`<button class="fs-card" data-g="${g[0]}" style="--c:${g[1]}"><svg class="fs-ic" viewBox="0 0 24 24" aria-hidden="true">${GIC[g[0]]}</svg><b>${g[2].replace(/^\S+ /,"")}</b><span>${g[3]}</span><i>${bt(g[0])}</i></button>`).join("")}</div>
     <div class="fs-opt">Mando en pantalla:
       <span class="fs-seg" role="group" aria-label="Tipo de mando"><button data-c="yoke" aria-pressed="${ctl==="yoke"}">Yoke Boeing</button><button data-c="stick" aria-pressed="${ctl==="stick"}">Sidestick Airbus</button></span>
     </div>

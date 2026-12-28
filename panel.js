@@ -5,7 +5,7 @@
 "use strict";
 const R=document.documentElement, SEL=".f0r3:not(.bare),.f0nv,.f0viz,.f0lab>figure,.vis.hdx";
 const S=document.createElement("style"); S.id="panelCss"; S.textContent=`
-.svw{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;max-width:100%;min-width:0;scrollbar-width:thin}.svw>svg{display:block}.svw:focus-visible{outline:2px solid #E8930C}
+.svw{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;max-width:100%;min-width:0;scrollbar-width:thin}.svw>svg{display:block}.svw:not(.fin){-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),rgba(0,0,0,.25));mask-image:linear-gradient(90deg,#000 calc(100% - 34px),rgba(0,0,0,.25))}.svw:focus-visible{outline:2px solid #E8930C}
 html.p13 .sd{display:grid!important;grid-template-columns:minmax(0,1fr) var(--pw,330px)!important;grid-template-rows:var(--rows);align-items:start;gap:0!important}
 html.p13 .sd>*{grid-column:2;min-width:0;margin-top:0;margin-bottom:0}
 html.p13 .sd>.cv_,html.p13 .sd>.st,html.p13 .sd>svg.ns,html.p13 .sd>figure,html.p13 .sd>.f0r3.bare{grid-column:1;grid-row:1/calc(var(--n) + 1);height:var(--vh)!important;max-height:none!important;align-self:stretch;margin:0!important}
@@ -108,9 +108,11 @@ const hitR=(a,b,p)=>a.left<b.right-p&&a.right>b.left+p&&a.top<b.bottom-p&&a.bott
 const ov=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left);
 const inR=(a,b)=>a.left>=b.left-1&&a.right<=b.right+1&&a.top>=b.top-1&&a.bottom<=b.bottom+1;
 /* teléfono: un dibujo ancho con letra ilegible se enseña más grande y se desplaza con el dedo; la letra crece con él y no se descoloca nada */
-function wide(s){ const p=s.parentElement; if(innerWidth>560||!p||s.closest(".f0r3,.f0nv,.f0viz,.f0lab,.f0lam")) return; const w0=p.classList.contains("svw")?p.clientWidth:s.getBoundingClientRect().width; if(!w0||(s._w0===w0)) return; const own=p.classList.contains("svw"); if(own){ s.style.width=w0+"px"; } let m=99; s.querySelectorAll("text").forEach(e=>{ if(!e.textContent.trim()||!e.getClientRects().length) return; const M=e.getScreenCTM(); if(M) m=Math.min(m,parseFloat(getComputedStyle(e).fontSize)*Math.hypot(M.a,M.b)); }); s._w0=w0; if(m>=8.6){ return; }
-  const r=s.getBoundingClientRect(), k=Math.min(1.95,10/m); let W=p; if(!own){ W=document.createElement("div"); W.className="svw"; W.tabIndex=0; p.insertBefore(W,s); W.appendChild(s); W.addEventListener("scroll",()=>{ p._sl=W.scrollLeft; },{passive:true}); }
-  s.style.maxWidth="none"; s.style.maxHeight="none"; s.style.width=Math.round(r.width*k)+"px"; s.style.height="auto"; if(!own&&p._sl) W.scrollLeft=p._sl; }
+const WK=[1.2,1.4,1.6,1.8,2.1];
+function wide(s,paso){ const p=s.parentElement; if(innerWidth>560||!p) return; const own=p.classList.contains("svw"), w0=own?p.clientWidth:s.getBoundingClientRect().width; if(!w0) return;
+  if(!paso){ if(s._w0===w0) return; if(own) s.style.width=w0+"px"; s._w0=w0; s._pk=0; return; }   // cambia el ancho de la pantalla: se empieza de nuevo
+  let W=p; if(!own){ W=document.createElement("div"); W.className="svw"; W.tabIndex=0; p.insertBefore(W,s); W.appendChild(s); W.addEventListener("scroll",()=>{ p._sl=W.scrollLeft; W.classList.toggle("fin",W.scrollLeft+W.clientWidth>W.scrollWidth-6); },{passive:true}); }
+  s.style.maxWidth="none"; s.style.maxHeight="none"; s.style.width=Math.round(w0*WK[paso-1])+"px"; s.style.height="auto"; if(!own&&p._sl) W.scrollLeft=p._sl; s._w0=W.clientWidth; }
 function fitSvg(s){ if(s.closest("button,.zm")) return; wide(s); const box=s.getBoundingClientRect(); if(box.width<150) return; const st=fst.get(s)||{n:0,t:0}; const now=performance.now(); st.n=now-st.t<120?st.n+1:0; st.t=now; fst.set(s,st);
   const T=[...s.querySelectorAll("text")].filter(e=>e.textContent.trim()&&!e.closest("defs,[data-nofit]")), key=T.length+"|"+Math.round(box.width);
   /* dibujo en movimiento: se reutiliza el tamaño ya calculado en vez de volver a medir en cada fotograma */
@@ -121,7 +123,9 @@ function fitSvg(s){ if(s.closest("button,.zm")) return; wide(s); const box=s.get
   small.sort((a,b)=>a.f*a.k-b.f*b.k).forEach(i=>{ const px=i.f*i.k, r0=i.r, own=B.filter(b=>inR(i.r,b)), was=V.filter(o=>o!==i&&hitR(i.r,o.r,1));
     for(const q of [1,.75,.5,.25]){ i.e._f0=i.e._f0==null?i.e.style.fontSize:i.e._f0; i.e.style.fontSize=((px+(MINPX-px)*q)/i.k).toFixed(2)+"px"; i.e._fz=1; const r=i.e.getBoundingClientRect(); if(r.left>=box.left-1&&r.right<=box.right+1&&r.top>=box.top-1&&r.bottom<=box.bottom+1&&own.every(b=>inR(r,b))&&!V.some(o=>o!==i&&hitR(r,o.r,1)&&!(was.indexOf(o)>=0&&ov(r,o.r)<=ov(r0,o.r)+1))){ i.r=r; return; } }
     i.e.style.fontSize=i.e._f0||""; i.e._fz=0; });
-  st.v=T.map(e=>e._fz?e.style.fontSize:""); }
+  st.v=T.map(e=>e._fz?e.style.fontSize:"");
+  /* teléfono: si aun así queda letra por debajo de 10,5 px (no cabía), el dibujo se agranda y se desplaza */
+  if(innerWidth<=560&&!s.closest(".f0r3")&&(s._pk||0)<WK.length){ const m=Math.min.apply(null,I.filter(i=>i.k&&i.r.width).map(i=>parseFloat(getComputedStyle(i.e).fontSize)*i.k)); if(m<10.5){ s._pk=(s._pk||0)+1; wide(s,s._pk); fitSvg(s); } } }
 const SO=new ResizeObserver(es=>es.forEach(e=>{ if(e.contentRect.width) try{ fitSvg(e.target); }catch(x){} }));
 const FO=new MutationObserver(ms=>{ const S=new Set(); ms.forEach(m=>{ const b=m.target.nodeType===1?m.target:m.target.parentElement; if(!b) return; const s=b.closest("svg"); if(s) S.add(s); else if(m.type==="childList") m.addedNodes.forEach(n=>{ if(n.nodeType===1){ if(n.tagName==="svg") SO.observe(n); else n.querySelectorAll&&n.querySelectorAll("svg").forEach(v=>SO.observe(v)); } }); }); S.forEach(s=>{ if(s.isConnected&&s.getClientRects().length) try{ fitSvg(s); }catch(x){} }); });
 function fitScan(r){ r.querySelectorAll(FS).forEach(el=>{ if(el._ft||el.parentElement.closest(FS)) return; el._ft=1; el.querySelectorAll("svg").forEach(v=>SO.observe(v)); FO.observe(el,{childList:true,subtree:true}); }); }
