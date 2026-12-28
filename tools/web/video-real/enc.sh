@@ -1,0 +1,2 @@
+G="deblock=-1,-1:pbratio=1.15:qcomp=.75:aq-mode=3:aq-strength=.8:psy-rd=.8,.1:ipratio=1.4:zones=0,0,b=1.5"
+for c in $3; do ffmpeg -v error -y -i $1.mkv -an -vf "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p" -c:v libx264 -profile:v main -level 4.0 -pix_fmt yuv420p -preset slower -crf $c -refs 3 -bf 2 -g 192 -x264-params "b-pyramid=none:open-gop=0:$G" -maxrate 6500k -bufsize 13000k -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart -map_metadata -1 $2.mp4; s=$(stat -c%s $2.mp4); echo $2 crf $c $s; [ $s -lt 3950000 ] && break; done

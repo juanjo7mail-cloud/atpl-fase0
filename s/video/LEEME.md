@@ -50,6 +50,6 @@ Cada vídeo lleva su portada (`.webp`, primer fotograma exacto) y una versión e
 
 **Qué se ve si algo falla:** la portada, nunca otra escena. Si el navegador exige un toque (iPhone con bajo consumo), el vídeo arranca al tocar la pantalla. El motor antiguo solo entra si no se puede cargar ni el vídeo ni la portada. Diagnóstico en el propio móvil: `studybeforeflight.app/?video` escribe en pantalla qué ha pasado.
 
-**Cessna, acabado aire-aire** (`tools/web/video-init/cine.py` y `render.py`): negros igualados a la bruma, luz de contorno, turbulencia de varias frecuencias con alabeo en relieve, cámara viva, hélice en disco, terreno desenfocado y grano. Codificación que mantiene el grano constante y sin latidos en el bucle:
-
-    -c:v libx264 -profile:v main -level 4.0 -pix_fmt yuv420p -preset slower -crf 23.2 -refs 3 -bf 2 -g 240 -maxrate 5500k -bufsize 11000k -x264-params "b-pyramid=none:open-gop=0:deblock=-2,-2:pbratio=1.1:qcomp=.8:deadzone-inter=6:deadzone-intra=6:no-dct-decimate=1:aq-mode=3:aq-strength=.6:psy-rd=.8,.2:ipratio=1.5:zones=0,0,b=2.2/1,10,b=1.35" -movflags +faststart -an
+**Fase Inicial: avioneta real** (`tools/web/video-real/`). Parte de una grabación vertical 1036×1842 que aportó Juanjo (no se guarda en el repositorio). Cada fotograma se usa tal cual en el centro; los márgenes salen de un panorama del mismo paisaje hecho con los demás fotogramas (el extremo izquierdo es una continuación por espejo y el cielo alto está generado). Cámara estabilizada siguiendo el pie de las montañas, espejo horizontal, bucle de 8 s con 1,25 s de fundido y el avión alineado. Los rótulos originales se borran porque quedarían al revés y se pone `EC-SBF`. Orden: `trk` → `trk3` → `mos2` → `cola` → `mate3` → `real.py todo` y `real.py noche todo` → `enc.sh`.
+De noche vuela hacia la derecha: verde en la punta cercana (ala derecha) y roja en la lejana (ala izquierda).
+La Cessna anterior sigue en `tools/web/video-init/` y en el historial de git.
