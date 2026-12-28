@@ -208,7 +208,7 @@ function fit(){ if(!pick()) return false; var w=cv.clientWidth,h=cv.clientHeight
     S=u*85/D; F=u*85; hz=Math.round(wy-S*H0); cache={}; bg=null; } return true; }
 /* ---- vídeo real: un único <video> que se muda entre las dos cajas (#tvHero, #tvBar). Debajo está siempre su portada (primer fotograma), puesta por home.css.
    s: "" = parado · "try" = se ve la portada mientras arranca · "on" = se ve el vídeo. El motor de este archivo solo entra si el vídeo falla o el navegador lo bloquea ---- */
-var HV=/*VERSIONES*/{"hero-atpl-day":["6cee87db","18c5a3d5"],"hero-atpl-night":["de74a193","e0f49372"],"hero-init-day":["be37e513","112f13cb"],"hero-init-night":["3cb7cdac","7fa6e8f0"]}/*FIN*/, V={s:"",el:null,key:"",fail:{},sin:{},esp:0,toque:false,tm:0,n:0,rest:0,p:"",q:"",im:null,log:[]};
+var HV=/*VERSIONES*/{"hero-atpl-day":["6cee87db","18c5a3d5"],"hero-atpl-night":["de74a193","e0f49372"],"hero-init-day":["be37e513","112f13cb"],"hero-init-night":["d15a3aff","3e15eb95"]}/*FIN*/, V={s:"",el:null,key:"",fail:{},sin:{},esp:0,toque:false,tm:0,n:0,rest:0,p:"",q:"",im:null,log:[]};
 function vKey(){ return "hero-"+(atpl()?"atpl":"init")+"-"+(mq&&mq.matches?"night":"day"); }
 function poca(){ var c=navigator.connection||{}; return !!c.saveData||/(^|-)2g/.test(c.effectiveType||""); }   // ahorro de datos: se queda la portada
 /* Reglas para que nunca aparezca otra escena: (1) un solo <video> que se reutiliza al cambiar de plan (Safari de iPhone falla más si se destruye y se crea otro);

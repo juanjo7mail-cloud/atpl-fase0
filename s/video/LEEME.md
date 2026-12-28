@@ -56,4 +56,5 @@ Cada vídeo lleva su portada (`.webp`, primer fotograma exacto) y una versión e
 - Bucle: fundido de 2,5 s en el que las dos tomas se llevan al mismo encuadre, la misma silueta y el mismo color; el reinicio cae donde el paisaje casi no se mueve.
 - Un solo fotograma clave (`-g 480`): con más, se nota un salto de imagen. 1080p a 60 fps exige nivel 4.2.
 - Noche: solo la verde del ala derecha (la visible) y su destello.
+- Noche, 28 dic (tarde): chapa y alas más claras, panza con luz cálida y cabina más viva (`avion` en `noche_r.py`). Solo la noche: `cine60.py parte 0|1 2 noche`.
 Orden: `trk` → `trk3` → `sr` → `mos2` → `cola` → `mate3` → `mos3` → `helimate` → `ruedas` → `mate4 0|1` (unir en `mate60s.npy`) → `cine60.py parte 0|1 2` → `enc60.sh`. La Cessna anterior sigue en `tools/web/video-init/`.

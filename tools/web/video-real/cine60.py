@@ -71,17 +71,20 @@ def luz(o,m,q):      # solo la verde de la punta derecha y su destello, uno por 
     return o
 def par(m):
     B,IM,Z,a,b,ur,vr,M,Q=monta((m+T0)%N); z=Z[...,None]; cu=lambda o:(np.clip(o,0,255)/255)**CUR*255; B=cu(B); IM=cu(IM); D=B.copy(); D[RY,RX]=D[RY,RX]*(1-z)+IM*z
-    K=NO.paisaje(B,a-X0,b-Y0); K[RY,RX]=K[RY,RX]*(1-z)+NO.avion(IM,ur,vr)*z; p=M@np.array([*Q[len(FIJ)+3],1.]); return fin(D,m,.55),fin(luz(K,m,p[:2]/p[2]),m,.7)
+    K=NO.paisaje(B,a-X0,b-Y0); zn=z*ss((z-.12)/.6); K[RY,RX]=K[RY,RX]*(1-zn)+NO.avion(IM,ur,vr)*zn;     # de noche el borde se recorta algo más: la chapa clara delataría restos de cielo
+    p=M@np.array([*Q[len(FIJ)+3],1.]); return (None if SOLO else fin(D,m,.55)),fin(luz(K,m,p[:2]/p[2]),m,.7)
 # el reinicio cae donde el paisaje casi no se mueve y lejos del fundido
 _v=[]
 for t in range(XF+MG+10,N-MG-10): p=lambda s:(lambda q:q[:2]/q[2])(sG(s)@np.array([700,400,1.])); _v.append(np.hypot(*(p(I0+(t+1)*VEL)-p(I0+t*VEL))))
 T0=XF+MG+10+int(np.argmin(g1(_v,6)))
+SOLO='noche' in sys.argv[1:]      # python3 cine60.py parte k de noche: solo la versión de noche
 if __name__=='__main__':
+    if SOLO: sys.argv.remove('noche')
     if sys.argv[1]=='prueba':
         print('T0',T0,'velocidad px/f',round(min(_v),2),round(max(_v),2))
-        for n in map(int,sys.argv[2:]): d,k=par(n); cv2.imwrite(f'c{n}.png',d); cv2.imwrite(f'k{n}.png',k)
+        for n in map(int,sys.argv[2:]): d,k=par(n); d is None or cv2.imwrite(f'c{n}.png',d); cv2.imwrite(f'k{n}.png',k)
     else:
-        k,de=int(sys.argv[2]),int(sys.argv[3]); r=range(N*k//de,N*(k+1)//de); ff=[subprocess.Popen(f'ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 1920x1080 -r 60 -i - -c:v libx264 -preset ultrafast -qp 6 -pix_fmt yuv444p -threads 1 {n}60_{k}.mkv'.split(),stdin=subprocess.PIPE) for n in('dia','noche')]
+        k,de=int(sys.argv[2]),int(sys.argv[3]); r=range(N*k//de,N*(k+1)//de); ff=[subprocess.Popen(f'ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s 1920x1080 -r 60 -i - -c:v libx264 -preset ultrafast -qp 6 -pix_fmt yuv444p -threads 1 {n}60_{k}.mkv'.split(),stdin=subprocess.PIPE) for n in(('noche',) if SOLO else ('dia','noche'))]
         for m in r:
-            for q,o in zip(ff,par(m)): q.stdin.write(cv2.cvtColor(o,cv2.COLOR_BGR2RGB).tobytes())
+            for q,o in zip(ff,[z for z in par(m) if z is not None]): q.stdin.write(cv2.cvtColor(o,cv2.COLOR_BGR2RGB).tobytes())
         for q in ff: q.stdin.close(); q.wait()

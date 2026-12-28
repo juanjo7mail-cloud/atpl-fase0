@@ -25,9 +25,11 @@ def masc(P):
     m=np.zeros((1300*2,1036*2),np.uint8); cv2.fillPoly(m,[(np.array(P)*2).astype(np.int32)],255,cv2.LINE_AA); return cv2.GaussianBlur(cv2.resize(m,(1036,1300),interpolation=cv2.INTER_AREA).astype(np.float32)/255,(0,0),.8)
 MV,MP=masc(VEN),masc(PAR); CAL=cv2.GaussianBlur(np.maximum(MV,MP*.6),(0,0),11)
 def avion(o,u,v):
-    L=lu(o)[...,None]; q=(np.clip(L,0,255)/255)**1.35*np.float32([152,122,111]); t=ss((v-255)/110.)[...,None]; q=q*(1.10-.34*t)
+    """chapa blanca en la hora azul: ambiente crepuscular claro, volumen marcado, panza con luz cálida del suelo y cabina encendida"""
+    L=lu(o)[...,None]; x=np.clip(L,0,255)/255; t=ss((v-250)/120.)[...,None]
+    q=x**1.6*np.float32([226,200,189])*(1.04-.33*t); q=q+x**1.2*np.float32([2,9,20])*t          # panza
     mv=cv2.remap(MV,u,v,cv2.INTER_LINEAR)[...,None]; mp=cv2.remap(MP,u,v,cv2.INTER_LINEAR)[...,None]; ca=cv2.remap(CAL,u,v,cv2.INTER_LINEAR)[...,None]
-    cab=(np.clip(L,0,255)/255)**1.05*np.float32([112,182,240])*1.0+np.float32([8,20,34]); q=q*(1-mv)+cab*mv; q=q*(1-mp)+((L/255)**1.1*np.float32([95,96,120])+np.float32([10,24,40]))*mp
-    return q+ca*(1-mv)*np.float32([14,34,58])
+    cab=x**1.05*np.float32([118,198,258])+np.float32([10,28,48]); q=q*(1-mv)+cab*mv; q=q*(1-mp)+(x**1.05*np.float32([100,116,154])+np.float32([12,34,58]))*mp
+    return q+ca*(1-mv)*np.float32([14,40,72])
 def puntas(i):      # punta del ala cercana (derecha), punta de la lejana (izquierda) y cola, en la referencia
     a=mt.key(mt.ALA,i)[3]+[mt.OX,mt.OY]; l=mt.key(mt.LEJ,i); l=(l[0]+l[3])/2+[mt.OX,mt.OY]; l[0]=np.interp(i,mt.KF,[70,75,75.5,74,63,29.6,-13,-24])+60+mt.OX; return a,l+[3,0]
