@@ -14,11 +14,12 @@ d,lab=cv2.distanceTransformWithLabels(1-inn,cv2.DIST_L2,5,labelType=cv2.DIST_LAB
 near=(d>0)&(d<6.5); src=lut[lab]; C=A2.copy(); C[near]=A2[src[...,0],src[...,1]][near]
 al=m.astype(np.float32)/255; al=cv2.GaussianBlur(al,(0,0),.6)
 sc=.435
+AM,CB=13.,.36   # vaivén de crucero: amplitud vertical (px de 1080) y cabeceo (grados)
 if NOCHE:
     import noche; C=noche.avion(C)
 RG=np.dstack([C.astype(np.float32)*al[...,None],al]); RG=cv2.GaussianBlur(RG,(0,0),.5/sc*.72)
 def plane(n):
-    f=2*math.pi*n/T; dx=5*math.sin(f+.7); dy=6*math.sin(f)+1.8*math.sin(2*f+1); an=.62+.16*math.sin(f+2.1)
+    f=2*math.pi*n/T; dx=5*math.sin(f+.7); dy=AM*(math.sin(f)+.24*math.sin(2*f+1)+.07*math.sin(3*f+2.2)); an=.62+CB*(math.sin(f+2.1)+.22*math.sin(2*f+2.7))   # el morro baja un poco antes que el avión y sube un poco antes que él
     M=cv2.getRotationMatrix2D((1001,437),-an,sc); M[0,2]+=1920*.62-1001+dx; M[1,2]+=478-437+dy
     if NOCHE: return cv2.warpAffine(RG,M,(1920,1080),flags=cv2.INTER_CUBIC),noche.luces(n,M)
     return cv2.warpAffine(RG,M,(1920,1080),flags=cv2.INTER_CUBIC)

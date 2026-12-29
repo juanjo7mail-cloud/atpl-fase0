@@ -208,8 +208,8 @@ function fit(){ if(!pick()) return false; var w=cv.clientWidth,h=cv.clientHeight
     S=u*85/D; F=u*85; hz=Math.round(wy-S*H0); cache={}; bg=null; } return true; }
 /* ---- vídeo real: un único <video> que se muda entre las dos cajas (#tvHero, #tvBar). Debajo está siempre su portada (primer fotograma), puesta por home.css.
    s: "" = parado · "try" = se ve la portada mientras arranca · "on" = se ve el vídeo. El motor de este archivo solo entra si el vídeo falla o el navegador lo bloquea ---- */
-var HV=/*VERSIONES*/{"hero-atpl-day":["6cee87db","18c5a3d5"],"hero-atpl-night":["a8cddecb","a5a0550d"],"hero-init-day":["be37e513","112f13cb"],"hero-init-night":["d15a3aff","3e15eb95"]}/*FIN*/, V={s:"",el:null,key:"",fail:{},sin:{},esp:0,toque:false,tm:0,n:0,rest:0,p:"",q:"",im:null,log:[]};
-var TACTIL=navigator.maxTouchPoints>1; function vKey(){ return "hero-"+(atpl()?"atpl":"init")+"-"+(mq&&mq.matches?"night":"day"); }
+var HV=/*VERSIONES*/{"hero-atpl-day":["c4e2b46a","41b82078"],"hero-atpl-night":["a7e07c36","141d42af"],"hero-init-day":["be37e513","112f13cb"],"hero-init-night":["d15a3aff","3e15eb95"]}/*FIN*/, V={s:"",el:null,key:"",fail:{},sin:{},esp:0,toque:false,tm:0,n:0,rest:0,p:"",q:"",im:null,log:[]};
+function vKey(){ return "hero-"+(atpl()?"atpl":"init")+"-"+(mq&&mq.matches?"night":"day"); }
 function poca(){ var c=navigator.connection||{}; return !!c.saveData||/(^|-)2g/.test(c.effectiveType||""); }   // ahorro de datos: se queda la portada
 /* Reglas para que nunca aparezca otra escena: (1) un solo <video> que se reutiliza al cambiar de plan (Safari de iPhone falla más si se destruye y se crea otro);
    (2) si algo falla se queda la portada y se reintenta solo; si el navegador pide un toque, arranca con el primero; (3) el motor antiguo solo entra si tampoco se puede cargar la portada */
@@ -236,9 +236,7 @@ function video(){ var k=vKey(); if(!HV[k]) return false; if(!portada(k)) return 
     v.addEventListener("error",function(){ if(V.key) falla(V.key,"error "+(v.error?v.error.code+" "+(v.error.message||""):"")); }); v.addEventListener("progress",function(){ if(V.s==="try") reloj(v); }); }
   if(k!==V.key){ v.classList.remove("on"); V.key=k; V.s="try"; anota("carga "+k); if(v.parentNode!==b) b.appendChild(v); var s=new URL("s/video/"+k+".mp4?v="+HV[k][0]+(V.fail[k]?"-"+V.fail[k]:""),document.baseURI).href; if(v.src!==s){ v.src=s; v.load(); } else try{ v.currentTime=0; }catch(e){} reloj(v); destapa(v); }
   else if(v.parentNode!==b){ v.classList.remove("on"); V.s="try"; v.pause(); b.appendChild(v); try{ v.currentTime=0; }catch(e){} reloj(v); destapa(v); }   // cambio de pestaña: vuelve al fotograma de la portada
-  /* móvil y tableta: en la barra de una asignatura el vídeo da una vuelta y se queda quieto en su primer fotograma; la gráfica queda libre para los apuntes */
-  var bar=TACTIL&&cv.id!=="toHero"; if(!bar||V.caja!==b.id+k){ V.caja=bar?b.id+k:""; V.ct=0; V.fin=false; } if(bar&&V.s==="on"){ if(v.currentTime<V.ct-1) V.fin=true; V.ct=v.currentTime; }
-  var go=!document.hidden&&!paused&&!V.fin&&!(cv.id==="toHero"&&!seen); if(go&&v.paused){ var p=v.play(); if(p&&p.catch) p.catch(function(x){ if(x&&x.name==="NotAllowedError") falla(k,x.name); }); } else if(!go&&!v.paused) v.pause();
+  var go=!document.hidden&&!paused&&!(cv.id==="toHero"&&!seen); if(go&&v.paused){ var p=v.play(); if(p&&p.catch) p.catch(function(x){ if(x&&x.name==="NotAllowedError") falla(k,x.name); }); } else if(!go&&!v.paused) v.pause();
   return true; }
 
 /* con el vídeo en marcha no hay nada que dibujar: basta con mirar 5 veces por segundo si cambia el plan, el modo o la pestaña */

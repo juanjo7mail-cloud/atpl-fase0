@@ -63,3 +63,7 @@ Orden: `trk` → `trk3` → `sr` → `mos2` → `cola` → `mate3` → `mos3` �
 - `hero-atpl-night.mp4`: mismo clip de día y mismos intermedios; solo cambia `tools/web/video-dia/noche.py` (luz del fuselaje, cola azul marino levantada, cielo y nubes con más luna). x264 crf 19.4, 24 fps, 240 fotogramas, un solo fotograma clave.
 - Barra de asignatura (`home.css`): el avión se centra por fórmula en la franja `--hb`. `--px/--py` es el centro del avión dentro del clip: si se cambia un clip, hay que volver a medirlo (Inicial .62/.395; ATPL .62/.443).
 - `tools/web/webkit.py`: cliente mínimo para probar con WebKitGTK (motor de Safari): `apt-get install webkit2gtk-driver xvfb`.
+
+## 29-12-2026: vaivén del A320 y bucle continuo
+- `render.py`: `AM` (amplitud vertical, px de 1080) y `CB` (cabeceo, grados) pasan de 6 y 0,16 a 13 y 0,36. Se cambian ahí y valen para día y noche.
+- El vídeo de la barra vuelve a ir siempre en bucle, también en móvil y tableta. Solo se para si la portada sale de la pantalla o la pestaña está oculta.

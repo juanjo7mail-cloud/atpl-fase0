@@ -119,8 +119,8 @@ const WK=[1.2,1.4,1.6,1.8,2.1];
 function wide(s,paso){ const p=s.parentElement; if(innerWidth>560||!p) return; const own=p.classList.contains("svw"), w0=own?p.clientWidth:s.getBoundingClientRect().width; if(!w0) return;
   if(!paso){ if(s._w0===w0) return; if(own) s.style.width=w0+"px"; s._w0=w0; s._pk=0; return; }   // cambia el ancho de la pantalla: se empieza de nuevo
   let W=p; if(!own){ W=document.createElement("div"); W.className="svw"; W.tabIndex=0; p.insertBefore(W,s); W.appendChild(s); W.addEventListener("scroll",()=>{ p._sl=W.scrollLeft; W.classList.toggle("fin",W.scrollLeft+W.clientWidth>W.scrollWidth-6); },{passive:true}); }
-  s.style.maxWidth="none"; s.style.maxHeight="none"; s.style.width=Math.round(w0*WK[paso-1])+"px"; s.style.height="auto"; if(!own&&p._sl) W.scrollLeft=p._sl; s._w0=W.clientWidth; }
-function fitSvg(s){ if(s.closest("button,.zm")) return; wide(s); const box=s.getBoundingClientRect(); if(box.width<150) return; const st=fst.get(s)||{n:0,t:0}; const now=performance.now(); st.n=now-st.t<120?st.n+1:0; st.t=now; fst.set(s,st);
+  s.style.maxWidth="none"; s.style.maxHeight="none"; s.style.width=Math.round(w0*WK[paso-1])+"px"; s.style.height="auto"; if(!own&&p._sl) W.scrollLeft=p._sl; s._w0=W.clientWidth; W.classList.toggle("fin",W.scrollLeft+W.clientWidth>W.scrollWidth-6); }
+function fitSvg(s){ if(s._hd===1||s.closest("button,.zm")) return;   /* _hd: esquema sustituido por su visor 3D */ wide(s); const box=s.getBoundingClientRect(); if(box.width<150) return; const st=fst.get(s)||{n:0,t:0}; const now=performance.now(); st.n=now-st.t<120?st.n+1:0; st.t=now; fst.set(s,st);
   const T=[...s.querySelectorAll("text")].filter(e=>e.textContent.trim()&&!e.closest("defs,[data-nofit]")), key=T.length+"|"+Math.round(box.width);
   /* dibujo en movimiento: se reutiliza el tamaño ya calculado en vez de volver a medir en cada fotograma */
   if(st.n>3&&st.key===key){ T.forEach((e,i)=>{ if(st.v[i]&&e.style.fontSize!==st.v[i]) e.style.fontSize=st.v[i]; }); return; }
