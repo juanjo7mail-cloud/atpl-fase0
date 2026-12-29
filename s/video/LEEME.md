@@ -67,3 +67,8 @@ Orden: `trk` → `trk3` → `sr` → `mos2` → `cola` → `mate3` → `mos3` �
 ## 29-12-2026: vaivén del A320 y bucle continuo
 - `render.py`: `AM` (amplitud vertical, px de 1080) y `CB` (cabeceo, grados) pasan de 6 y 0,16 a 13 y 0,36. Se cambian ahí y valen para día y noche.
 - El vídeo de la barra vuelve a ir siempre en bucle, también en móvil y tableta. Solo se para si la portada sale de la pantalla o la pestaña está oculta.
+
+## 29-12-2026 (tarde): Fase Inicial con la GA8 en HD
+- `hero-init-day.mp4` y `hero-init-night.mp4`: 1920×1080, 60 fps, 10 s, bucle. Receta en `tools/web/video-ga8/`: `recorte.py` (recorte del primer fotograma del clip 4K), `pinta.py` (sin G-HTFU, AIRVAN ni bandera; EC-SBF y franja dorada), `escena.py parte k 2` (montaje día y noche) y `enc.sh`.
+- Paisaje: sierra y pueblo reales del clip del embalse, reducidos a su resolución nativa (antes iban ampliados). El agua, la orilla, la hélice y las luces están generadas; las olas se repiten justo cada 10 s, así que no necesitan fundido.
+- Los clips originales no se guardan en el repositorio. Centro del avión en el clip: .617/.426 (`--px/--py` en `home.css`).
