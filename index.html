@@ -37,7 +37,7 @@
 <meta name="color-scheme" content="only light">
 <style>:root{color-scheme:only light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});</script>
-<script>window.F0_BUILD="fbe65423b648";</script>
+<script>window.F0_BUILD="8acc4b5806b0";</script>
 <script src="autoupdate.js"></script>
 <script src="i18n.js?v=1a97fe05"></script>
 <script src="vendor/supabase.js"></script>
@@ -77,6 +77,8 @@
   --okbg:#16301F; --warnbg:#2E2715; --accentbg:#173133; --bluebg:#18293A; --head:#0A1724; --btn:#5CC8C8; color-scheme:dark}
 *{box-sizing:border-box}
 html,body{height:100%}
+/* iOS 26 instalada en la pantalla de inicio: el alto llega corto justo lo que mide la barra de estado y deja una franja abajo (WebKit 301108). Tope 100lvh: en el resto de aparatos no cambia nada */
+@media (display-mode:standalone){html{height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);overflow:hidden;display:flex;flex-direction:column}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--head)}
 button{font:inherit;color:inherit}

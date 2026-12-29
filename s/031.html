@@ -6,7 +6,7 @@ async function load(){var v=await ask({t:"f0-load",k:K});if(v===undefined){try{v
 async function save(st){try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}await ask({t:"f0-save",k:K,v:st})}
 window.__hub={use:async function(n){return n==="artifact"?{publish:async function(f){var x=f&&f["progreso.json"];if(x){await save(JSON.parse(typeof x==="string"?x:x.content))}return{}}}:null},
 fetch:async function(u,o){if(String(u).indexOf("progreso.json")>=0){var v=await load();return v?new Response(JSON.stringify(v),{status:200,headers:{"content-type":"application/json"}}):new Response("null",{status:404})}return fetch(u,o)}};
-})();</script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+})();</script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:0px;padding-bottom:0px}html{scroll-padding-top:0px}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 .qref{padding:0;overflow:hidden}.qref>summary{cursor:pointer;padding:12px 14px;font-weight:700;list-style:none;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.qref>summary::-webkit-details-marker{display:none}.qref>summary::after{content:"＋";margin-left:auto;color:var(--muted,#667)}.qref[open]>summary::after{content:"－"}.qref>summary small{font-weight:500;color:var(--muted,#667)}.qref .qbody{padding:2px 14px 14px;border-top:1px solid var(--line,#dde)}.qref h4{margin:14px 0 6px}.qref table{font-size:14.5px}.qref td:first-child{font-weight:600}.qref td .es{color:var(--muted,#667)}.qref .vs{color:var(--muted,#667);font-weight:500;padding:0 4px}@media(max-width:560px){.qref table,.qref tbody,.qref tr,.qref td{display:block;width:auto}.qref tr:first-child{display:none}.qref tr{padding:8px 0;border-bottom:1px solid var(--line,#dde)}.qref td{padding:1px 0;border:0}.qref td:first-child{font-weight:700}}
 </style><style id="f0-test-ui">
 /* ===== Pestaña Test unificada (misma tipografía, tamaños, desplegables y subtextos en todas las asignaturas) ===== */
@@ -250,9 +250,9 @@ li.done{color:var(--muted);text-decoration:line-through}
 .mode:has(input:disabled){opacity:.5}
 </style>
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-nav{top:env(safe-area-inset-top,0px)}
+:root{box-sizing:border-box;padding-top:0px;padding-bottom:0px}
+html{scroll-padding-top:0px}
+nav{top:0px}
 .deftable td:first-child{font-weight:600;white-space:nowrap}
 .deftable td .es{color:var(--muted);font-size:14px}
 .kbd{font:700 15px "Barlow Condensed",sans-serif;border:1px solid var(--ink);border-radius:4px;padding:0 6px;background:var(--paper)}
@@ -3641,6 +3641,6 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 </script>
 <script src="../progreso.js?v=77fd2c5d" defer></script><script src="../viz16.js?v=94a68270" defer></script>
 <script src="../viz3d.js?v=52bf20cd" defer></script>
-<script src="../r3d.js?v=cbf9a12c" defer></script><script src="../r3d4.js?v=7050b4ef" defer></script><script src="../vis26.js?v=3ca5f772" defer></script><script src="../simlab2.js?v=ecf2d859" defer></script><script src="../std.js?v=7cbbf0b3"></script><script src="../qmapa.js?v=f0cf65da" defer></script><script src="../panel.js?v=599c7bcb" defer></script><script src="../canvas-en.js?v=01d3b79d"></script>
+<script src="../r3d.js?v=3d72a377" defer></script><script src="../r3d4.js?v=7050b4ef" defer></script><script src="../vis26.js?v=3ca5f772" defer></script><script src="../simlab2.js?v=ecf2d859" defer></script><script src="../std.js?v=7cbbf0b3"></script><script src="../qmapa.js?v=f0cf65da" defer></script><script src="../panel.js?v=599c7bcb" defer></script><script src="../canvas-en.js?v=01d3b79d"></script>
 <script src="../sub.js?v=21"></script>
 </body></html>
