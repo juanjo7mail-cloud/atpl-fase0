@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es" class="sk">
 <head>
-<meta charset="utf-8"><script>/* puente con la app: el progreso lo guarda la app (navegador o nube), no la página */
+<meta charset="utf-8"><meta name="f0v" content="92922a20"><script>/* puente con la app: el progreso lo guarda la app (navegador o nube), no la página */
 (function(){var K="090",P=window.parent&&window.parent!==window,W={},n=0,LS="f0:"+K;
 function ask(m){return new Promise(function(r){if(!P)return r(undefined);var id=++n;W[id]=r;m.id=id;try{window.parent.postMessage(m,"*")}catch(e){delete W[id];return r(undefined)}setTimeout(function(){if(W[id]){delete W[id];r(undefined)}},4000)})}
 addEventListener("message",function(e){var d=e.data;if(d&&d.t==="f0-reply"&&W[d.id]){W[d.id](d.v);delete W[d.id]}});
