@@ -209,7 +209,7 @@ function fit(){ if(!pick()) return false; var w=cv.clientWidth,h=cv.clientHeight
 /* ---- vídeo real: un único <video> que se muda entre las dos cajas (#tvHero, #tvBar). Debajo está siempre su portada (primer fotograma), puesta por home.css.
    s: "" = parado · "try" = se ve la portada mientras arranca · "on" = se ve el vídeo. El motor de este archivo solo entra si el vídeo falla o el navegador lo bloquea ---- */
 var HV=/*VERSIONES*/{"hero-atpl-day":["6cee87db","18c5a3d5"],"hero-atpl-night":["a8cddecb","a5a0550d"],"hero-init-day":["be37e513","112f13cb"],"hero-init-night":["d15a3aff","3e15eb95"]}/*FIN*/, V={s:"",el:null,key:"",fail:{},sin:{},esp:0,toque:false,tm:0,n:0,rest:0,p:"",q:"",im:null,log:[]};
-function vKey(){ return "hero-"+(atpl()?"atpl":"init")+"-"+(mq&&mq.matches?"night":"day"); }
+var TACTIL=navigator.maxTouchPoints>1; function vKey(){ return "hero-"+(atpl()?"atpl":"init")+"-"+(mq&&mq.matches?"night":"day"); }
 function poca(){ var c=navigator.connection||{}; return !!c.saveData||/(^|-)2g/.test(c.effectiveType||""); }   // ahorro de datos: se queda la portada
 /* Reglas para que nunca aparezca otra escena: (1) un solo <video> que se reutiliza al cambiar de plan (Safari de iPhone falla más si se destruye y se crea otro);
    (2) si algo falla se queda la portada y se reintenta solo; si el navegador pide un toque, arranca con el primero; (3) el motor antiguo solo entra si tampoco se puede cargar la portada */
@@ -236,20 +236,25 @@ function video(){ var k=vKey(); if(!HV[k]) return false; if(!portada(k)) return 
     v.addEventListener("error",function(){ if(V.key) falla(V.key,"error "+(v.error?v.error.code+" "+(v.error.message||""):"")); }); v.addEventListener("progress",function(){ if(V.s==="try") reloj(v); }); }
   if(k!==V.key){ v.classList.remove("on"); V.key=k; V.s="try"; anota("carga "+k); if(v.parentNode!==b) b.appendChild(v); var s=new URL("s/video/"+k+".mp4?v="+HV[k][0]+(V.fail[k]?"-"+V.fail[k]:""),document.baseURI).href; if(v.src!==s){ v.src=s; v.load(); } else try{ v.currentTime=0; }catch(e){} reloj(v); destapa(v); }
   else if(v.parentNode!==b){ v.classList.remove("on"); V.s="try"; v.pause(); b.appendChild(v); try{ v.currentTime=0; }catch(e){} reloj(v); destapa(v); }   // cambio de pestaña: vuelve al fotograma de la portada
-  var go=!document.hidden&&!paused&&!(cv.id==="toHero"&&!seen); if(go&&v.paused){ var p=v.play(); if(p&&p.catch) p.catch(function(x){ if(x&&x.name==="NotAllowedError") falla(k,x.name); }); } else if(!go&&!v.paused) v.pause();
+  /* móvil y tableta: en la barra de una asignatura el vídeo da una vuelta y se queda quieto en su primer fotograma; la gráfica queda libre para los apuntes */
+  var bar=TACTIL&&cv.id!=="toHero"; if(!bar||V.caja!==b.id+k){ V.caja=bar?b.id+k:""; V.ct=0; V.fin=false; } if(bar&&V.s==="on"){ if(v.currentTime<V.ct-1) V.fin=true; V.ct=v.currentTime; }
+  var go=!document.hidden&&!paused&&!V.fin&&!(cv.id==="toHero"&&!seen); if(go&&v.paused){ var p=v.play(); if(p&&p.catch) p.catch(function(x){ if(x&&x.name==="NotAllowedError") falla(k,x.name); }); } else if(!go&&!v.paused) v.pause();
   return true; }
 
-function frame(now){ raf=requestAnimationFrame(frame); var dt=now-last; last=now; if(document.hidden||(frozen!=null)) { if(V.el&&!V.el.paused) V.el.pause(); return; } if(video()) return; if(!G&&!Gx) glInit(); if(!fit()) return;
+/* con el vídeo en marcha no hay nada que dibujar: basta con mirar 5 veces por segundo si cambia el plan, el modo o la pestaña */
+var lz=0; function calma(){ cancelAnimationFrame(raf); clearTimeout(lz); lz=setTimeout(function(){ raf=requestAnimationFrame(frame); },200); }
+function frame(now){ raf=requestAnimationFrame(frame); var dt=now-last; last=now; if(document.hidden||(frozen!=null)) { if(V.el&&!V.el.paused) V.el.pause(); if(document.hidden) calma(); return; } if(video()){ calma(); return; } if(!G&&!Gx) glInit(); if(!fit()) return;
   if(!need()){ t0=0; return; } if(cv.id==="toHero"&&!seen) return; if(!t0) t0=now; if(paused){ t0+=dt; if(bg) return; }
   if(G&&perf.n>3&&dt>55&&dt<900){ if(++heavy>7) G=null; } else if(heavy>0) heavy-=.25;   // WebGL emulado por procesador: suelo 2D
   if(dt>24&&dt<400) slow+=dt/33; else if(slow>0) slow-=.5; if(slow>60){ slow=0; if(dt<37&&ql<=1.5){} else if(ql>1) ql=ql>1.5?1.5:ql>1.25?1.25:1; else if(G&&perf.n&&dt>45) G=null; }   // si el equipo no llega a 60 fps, baja la resolución, no la fluidez
   var tt=((now-t0)/1000)%C.T; if(C.full&&!more()&&tt>17.5&&tt<18.2){ t0+=dt; tt=17.6; }   // si aún no han llegado las imágenes del crucero, espera dentro de la nube
   var a=performance.now(); try{ draw(tt); if(!cv._on){ cv._on=1; cv.classList.add("on"); } }catch(e){ if(!perf.e){ perf.e=1; try{ console.error("takeoff",e); }catch(_){} } } perf.n++; perf.ms+=performance.now()-a; }
-function kick(){ cancelAnimationFrame(raf); last=performance.now(); raf=requestAnimationFrame(frame); }
+function kick(){ clearTimeout(lz); cancelAnimationFrame(raf); last=performance.now(); raf=requestAnimationFrame(frame); }
 function start(){ if(window.matchMedia){ mq=matchMedia("(prefers-color-scheme: dark)"); still=matchMedia("(prefers-reduced-motion: reduce)"); }
   var h=document.getElementById("hero"), b=document.getElementById("toPause"); if(h&&window.IntersectionObserver) new IntersectionObserver(function(e){ seen=e[e.length-1].isIntersecting; }).observe(h);
   // con «Reducir movimiento» también se anima, pero se ofrece un botón para pararla
   if(b){ var lb=function(){ var en=(window.F0i18n&&F0i18n.get?F0i18n.get():document.documentElement.lang)!=="es"; b.setAttribute("aria-label",paused?(en?"Play the animation":"Reanudar la animación"):(en?"Pause the animation":"Pausar la animación")); b.textContent=paused?"▶":"❚❚"; }, sh=function(){ b.hidden=!(still&&still.matches); lb(); }; b.onclick=function(){ paused=!paused; lb(); }; sh(); if(still&&still.addEventListener) still.addEventListener("change",sh); }
+  if(window.MutationObserver) new MutationObserver(kick).observe(document.documentElement,{attributes:true,attributeFilter:["data-view"]});
   kick(); setInterval(function(){ if(!document.hidden&&performance.now()-last>600) kick(); },500);
   document.addEventListener("visibilitychange",function(){ if(!document.hidden){ otra(); kick(); } }); ["touchend","click","keydown"].forEach(function(e){ document.addEventListener(e,otra,{passive:true,capture:true}); });
   if(/[?&]video\b/.test(location.search)){ var d=document.createElement("pre"); d.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;max-height:45vh;overflow:auto;margin:0;padding:10px;border-radius:10px;background:#000d;color:#9f9;font:12px/1.45 monospace;white-space:pre-wrap"; document.body.appendChild(d); V.ver=function(){ d.textContent=(window.F0_BUILD||"")+" · "+navigator.userAgent.replace(/^Mozilla\/5.0 /,"")+"\n"+V.log.join("\n"); }; V.ver(); } /* diagnóstico: studybeforeflight.app/?video */ window.addEventListener("pageshow",kick); }

@@ -37,7 +37,7 @@
 <meta name="color-scheme" content="only light">
 <style>:root{color-scheme:only light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});</script>
-<script>window.F0_BUILD="b27ec0ec3a8e";</script>
+<script>window.F0_BUILD="5a5f3a6631f1";</script>
 <script src="autoupdate.js"></script>
 <script src="i18n.js?v=cbfa28c2"></script>
 <script src="vendor/supabase.js"></script>
@@ -48,7 +48,7 @@
 <script src="ops.js"></script>
 <script>window.F0Sim=(function(){var el=null,p=null,me;return me={render:function(e){el=e;e.innerHTML="<p style=\"padding:24px;color:var(--muted)\">Cargando el Sim…</p>";if(!p){p=new Promise(function(ok,ko){var s=document.createElement("script");s.src="sim.js";s.onload=ok;s.onerror=function(){p=null;s.remove();ko();};document.head.appendChild(s);});}p.then(function(){if(el&&window.F0Sim!==me)window.F0Sim.render(el);},function(){if(el)el.innerHTML="<p style=\"padding:24px\">No se pudo cargar el Sim. Revisa la conexión y vuelve a abrir la pestaña.</p>";});},leave:function(){el=null;}};})();</script>
 <script src="hangar.js"></script>
-<script src="takeoff.js?v=4a4ef8f7" defer></script>
+<script src="takeoff.js?v=468e23d9" defer></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "f1d0070793724820ae63bfa8c465ba85"}'></script>
 </head>
 <body>
@@ -1324,6 +1324,7 @@ function show(v, cmd){
   if(current==="sim"&&v!=="sim"){ try{ window.F0Sim&&window.F0Sim.leave(); }catch(e){} }
   if(v==="sim"){ try{ localStorage.setItem("f0:simseen3","1"); }catch(e){} }
   if(v==="rank"&&plan13()) v="test";
+  if(current!==v&&frames[current]) subMark(current); { const i=subUse.indexOf(v); if(i>=0) subUse.splice(i,1); subUse.push(v); }
   document.documentElement.classList.remove("atfoot"); current=v; document.documentElement.dataset.view=v; try{ if(SUBJ.some(x=>x.k===v)) localStorage.setItem("f0:lastsubj",v); }catch(e){} if(v==="test") try{ heroBox(); }catch(e){} renderTabs(); try{vswSync();}catch(e){}
   document.querySelectorAll(".view").forEach(el=>el.hidden = el.id!=="v-"+v);
   if(v==="stats"){ renderStats(); }
@@ -1337,7 +1338,7 @@ function show(v, cmd){
     if(!view){
       view=document.createElement("section"); view.className="view"; view.id="v-"+v; view.setAttribute("role","tabpanel");
       view.innerHTML=subLoad(v);
-      const f=document.createElement("iframe"); f.className="subj"; f.allow="microphone; autoplay"; f.title=SUBJ.find(s=>s.k===v).name; f.src="s/"+v+".html"+(window.F0_BUILD?"?b="+window.F0_BUILD:"");
+      subTrim(v); const f=document.createElement("iframe"); f.className="subj"; f.allow="microphone; autoplay"; f.title=SUBJ.find(s=>s.k===v).name; f.src="s/"+v+".html"+(window.F0_BUILD?"?b="+window.F0_BUILD:"");
       f.addEventListener("load",()=>{ try{ hlInit(f,v); }catch(e){} try{ footIframe(f.contentDocument); }catch(e){} setTimeout(()=>subShown(v),1200); try{ const d=f.contentDocument; if(d&&d.head){ const st=d.createElement("style"); st.textContent=PLANE_CUR; d.head.appendChild(st); hookAct(d); } }catch(e){} });
       view.appendChild(f); $("#main").appendChild(view); frames[v]=f;
     }
@@ -1349,7 +1350,15 @@ function show(v, cmd){
 }
 /* pantalla de carga: la cabecera de la asignatura y el hueco de los apuntes. Se retira cuando la página avisa de que ya está montada (f0-shown) */
 function subLoad(v){ const s=SUBJ.find(x=>x.k===v); return `<div class="loading" data-noi18n role="status" aria-label="${HT("Cargando","Loading")} ${esc(s.code)}"><div class="lh"><b>${esc(s.code)}</b><i></i></div><div class="lb"><i></i><i></i><i></i><i></i></div></div>`; }
-function subShown(v){ const w=$("#v-"+v), l=w&&w.querySelector(".loading"); if(!l||l.classList.contains("out")) return; l.classList.add("out"); setTimeout(()=>l.remove(),240); }
+/* móvil y tableta: cada asignatura abierta ocupa mucha memoria y Safari la reparte entre todas. Se conservan las últimas (2 en móvil, 3 en tableta); la más antigua se cierra y, al volver, se abre por donde iba. Nunca se cierra una con un test a medias */
+const subUse=[], subPos={};
+function subTrim(v){ if(!(navigator.maxTouchPoints>1)) return; const max=Math.min(screen.width,screen.height)<700?2:3, L=subUse.filter(k=>k!==v&&frames[k]);
+  while(L.length>=max){ const i=L.findIndex(k=>{ try{ const d=frames[k].contentDocument; return !["quiz","fxDeck"].some(x=>{ const q=d.getElementById(x); return q&&!q.hidden; })&&!d.querySelector(".fxd"); }catch(e){ return true; } }); if(i<0) return; const k=L.splice(i,1)[0];
+    try{ const d=frames[k].contentDocument; subPos[k]={id:frames[k]._pos&&frames[k]._pos.id,dy:frames[k]._pos&&frames[k]._pos.dy,o:[...d.querySelectorAll("details.lo[open]")].map(e=>e.id).filter(Boolean)}; }catch(e){} const w=$("#v-"+k); if(w) w.remove(); delete frames[k]; delete ready[k]; } }
+/* dónde se quedó la lectura: se apunta justo antes de ocultar la asignatura */
+function subMark(k){ const f=frames[k]; if(!f) return; try{ const d=f.contentDocument, e=[...d.querySelectorAll("details.lo[open]")].find(x=>x.id&&x.getClientRects().length&&x.getBoundingClientRect().bottom>60); f._pos=e?{id:e.id,dy:e.getBoundingClientRect().top}:null; }catch(e){} }
+function subBack(k){ const p=subPos[k]; if(!p) return; delete subPos[k]; if(pendingCmd[k]) return; try{ const w=frames[k].contentWindow, d=w.document; p.o.forEach(i=>{ const e=d.getElementById(i); if(e) e.open=true; }); if(p.id) setTimeout(()=>{ const e=d.getElementById(p.id); if(e) w.scrollTo(0,Math.max(0,w.scrollY+e.getBoundingClientRect().top-p.dy)); },60); }catch(e){} }
+function subShown(v){ const w=$("#v-"+v), l=w&&w.querySelector(".loading"); if(!l||l.classList.contains("out")) return; subBack(v); l.classList.add("out"); setTimeout(()=>l.remove(),240); }
 function sendCmd(v,cmd){ const f=frames[v]; if(f&&f.contentWindow) f.contentWindow.postMessage({t:"f0-cmd", tab:cmd.tab, mode:cmd.mode, start:!!cmd.mode, review:!!cmd.review, find:cmd.find||null},"*"); }
 $("#tabs").addEventListener("click",e=>{ const b=e.target.closest(".tab"); if(b) show(b.dataset.v); });
 $("#tabs").addEventListener("scroll",tabArrows,{passive:true});
