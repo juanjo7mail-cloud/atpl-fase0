@@ -66,7 +66,7 @@ for i,(x,y) in enumerate(VEN):
 # cabina de mando: luz tenue
 ck=np.zeros((H,W),np.uint8); cv2.fillPoly(ck,[np.int32([(1624,460),(1642,456),(1641,480),(1626,481)]),np.int32([(1646,455),(1667,466),(1646,480)])],255); ck=cv2.GaussianBlur(ck.astype(np.float32)/255,(0,0),.9)
 WIN+=ck[...,None]*np.float32([62,104,122])*np.clip((yy-448)/30,.3,1)[...,None]
-WG=cv2.GaussianBlur(WIN,(0,0),7)*.34
+WG=cv2.GaussianBlur(WIN,(0,0),7)*.34; VMK=np.clip(WIN.max(2,keepdims=True)/60,0,1)
 al=cv2.GaussianBlur(poly().astype(np.float32)/255,(0,0),.6)[...,None]
 COLA=cv2.GaussianBlur((xx<640).astype(np.float32),(0,0),12)[...,None]
 def avion(C):

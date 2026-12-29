@@ -2,9 +2,9 @@
 <html lang="es" class="sk">
 <head>
 <meta charset="utf-8">
-<script>/* antes de pintar nada: plan elegido y portada de la cabecera que toca */(function(d,e,s){try{s=localStorage.getItem("f0:plan")==="13"}catch(x){}e.classList.add("js","boot");if(s)e.classList.add("p13","hv13");var v=/*PORTADAS*/{"atpl-day":"41b82078","atpl-night":"141d42af","init-day":"9e7533b3","init-night":"6e6bdc60"}/*FIN*/,o=matchMedia("(prefers-color-scheme:dark)").matches,k=(s?"atpl":"init")+"-"+(o?"night":"day"),l=d.createElement("link");l.rel="preload";l.as="image";l.fetchPriority="high";l.href="s/video/hero-"+k+".webp?v="+v[k];if(o)e.classList.add("hvn");d.head.appendChild(l)})(document,document.documentElement)</script>
+<script>/* antes de pintar nada: plan elegido y portada de la cabecera que toca */(function(d,e,s){try{s=localStorage.getItem("f0:plan")==="13"}catch(x){}e.classList.add("js","boot");if(s)e.classList.add("p13","hv13");var v=/*PORTADAS*/{"atpl-day":"753ff19b","atpl-night":"08dd9169","init-day":"9e7533b3","init-night":"6e6bdc60"}/*FIN*/,o=matchMedia("(prefers-color-scheme:dark)").matches,k=(s?"atpl":"init")+"-"+(o?"night":"day"),l=d.createElement("link");l.rel="preload";l.as="image";l.fetchPriority="high";l.href="s/video/hero-"+k+".webp?v="+v[k];if(o)e.classList.add("hvn");d.head.appendChild(l)})(document,document.documentElement)</script>
 <style>html.boot body{background:#0F2C49!important}</style>
-<script>/* insignia de la cabecera: INITIAL/INICIAL o ATPL según el plan, en el idioma elegido; ya sale bien en el primer pintado */function brandPlan(){var p,es;try{p=localStorage.getItem("f0:plan")==="13";es=localStorage.getItem("f0:lang")==="es"}catch(e){}if(window.F0i18n)es=F0i18n.get()!=="en";var t=p?"ATPL":es?"INICIAL":"INITIAL",s=es?"por Juanjo Ruano":"by Juanjo Ruano";document.querySelectorAll(".bpl").forEach(function(b){var m=b.nextElementSibling;if(b.textContent!==t)b.textContent=t;if(m&&m.textContent!==s)m.textContent=s})}</script>
+<script>/* firma de la cabecera en el idioma elegido; ya sale bien en el primer pintado */function brandPlan(){var es;try{es=localStorage.getItem("f0:lang")==="es"}catch(e){}if(window.F0i18n)es=F0i18n.get()!=="en";var s=es?"por Juanjo Ruano":"by Juanjo Ruano";document.querySelectorAll(".bt small").forEach(function(m){if(m.textContent!==s)m.textContent=s})}</script>
 <link rel="expect" href="#heroFin" blocking="render">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Study Before Flight · EASA ATPL Theory: Notes, Mock Exams &amp; 3D Simulators</title>
@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="Study Before Flight">
 <meta property="og:title" content="Study Before Flight · EASA ATPL Theory">
 <meta property="og:description" content="Notes by learning objective, mock exams and interactive 3D viewers for the 13 EASA ATPL subjects. English and Spanish.">
-<meta property="og:image" content="https://studybeforeflight.app/og.jpg">
+<meta property="og:image" content="https://studybeforeflight.app/og.jpg?v=sbf2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Study Before Flight: an airliner on the runway at dawn">
@@ -24,22 +24,22 @@
 <meta property="og:locale:alternate" content="es_ES">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"EducationalOrganization","@id":"https://studybeforeflight.app/#org","name":"Study Before Flight","url":"https://studybeforeflight.app/","logo":"https://studybeforeflight.app/icon-512.png","description":"Independent platform to study EASA ATPL theory: notes by learning objective, mock exams and 3D viewers.","founder":{"@type":"Person","name":"Juanjo Ruano"}},{"@type":"WebSite","@id":"https://studybeforeflight.app/#site","name":"Study Before Flight","alternateName":"ATPL by Juanjo Ruano","url":"https://studybeforeflight.app/","inLanguage":["en","es"],"publisher":{"@id":"https://studybeforeflight.app/#org"}},{"@type":"WebApplication","@id":"https://studybeforeflight.app/#app","name":"Study Before Flight","url":"https://studybeforeflight.app/","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["en","es"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"publisher":{"@id":"https://studybeforeflight.app/#org"}}]}</script>
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="alternate icon" href="favicon.ico">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=sbf2">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=sbf2">
+<link rel="alternate icon" href="favicon.ico?v=sbf2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=sbf2">
 <meta name="theme-color" content="#14304A">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest?v=sbf2">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="ATPL">
+<meta name="apple-mobile-web-app-title" content="SBF">
 <meta name="color-scheme" content="only light">
 <style>:root{color-scheme:only light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});</script>
-<script>window.F0_BUILD="e0a56e7177fc";</script>
+<script>window.F0_BUILD="a0591102339d";</script>
 <script src="autoupdate.js"></script>
-<script src="i18n.js?v=cbfa28c2"></script>
+<script src="i18n.js?v=1a97fe05"></script>
 <script src="vendor/supabase.js"></script>
 <script src="config.js"></script>
 <script src="radio.js"></script>
@@ -48,7 +48,7 @@
 <script src="ops.js"></script>
 <script>window.F0Sim=(function(){var el=null,p=null,me;return me={render:function(e){el=e;e.innerHTML="<p style=\"padding:24px;color:var(--muted)\">Cargando el Sim…</p>";if(!p){p=new Promise(function(ok,ko){var s=document.createElement("script");s.src="sim.js";s.onload=ok;s.onerror=function(){p=null;s.remove();ko();};document.head.appendChild(s);});}p.then(function(){if(el&&window.F0Sim!==me)window.F0Sim.render(el);},function(){if(el)el.innerHTML="<p style=\"padding:24px\">No se pudo cargar el Sim. Revisa la conexión y vuelve a abrir la pestaña.</p>";});},leave:function(){el=null;}};})();</script>
 <script src="hangar.js"></script>
-<script src="takeoff.js?v=7201b39c" defer></script>
+<script src="takeoff.js?v=472256ca" defer></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "f1d0070793724820ae63bfa8c465ba85"}'></script>
 </head>
 <body>
@@ -762,7 +762,7 @@ html.p13 #v-test .credit:not(:has(> :not([hidden]))){display:none}
 .sheet.auth .msg:empty{display:none}
 @media (max-width:420px){.sheet.auth .box{padding:18px 16px 18px}.sheet.auth .au-top{margin:-18px -16px 2px}.sheet.auth .au-btns{grid-template-columns:1fr}.sheet.auth h2{font-size:22px}}
 </style>
-<link rel="stylesheet" href="home.css?v=c18d792e">
+<link rel="stylesheet" href="home.css?v=faace345">
 <link rel="stylesheet" href="efb.css?v=82c56fd9">
 <link rel="stylesheet" href="fluido.css?v=919b0c73"><script src="fluido.js?v=cdff5163" defer></script>
 
@@ -775,7 +775,7 @@ html.p13 #v-test .credit:not(:has(> :not([hidden]))){display:none}
   <canvas class="art" id="toBar" aria-hidden="true"></canvas>
   <div class="veil"></div>
   <div class="row1">
-    <div class="brand"><svg class="sbfm" viewBox="4 1 82 38" aria-hidden="true"><g id="sbfMark"><path d="M5.39 4.5L29.79 4.5L27.68 12.3L9.68 12.3zM8.25 16.1L26.65 16.1L24.55 23.9L12.55 23.9zM11.12 27.7L23.52 27.7L21.41 35.5L15.42 35.5z" fill="#E8203C"/><path d="M32.74 8Q33.95 3.5 38.45 3.5L80.45 3.5Q84.95 3.5 83.74 8L77.26 32Q76.05 36.5 71.55 36.5L29.55 36.5Q25.05 36.5 26.26 32z" fill="#0B2A4A" stroke="#EDBE50" stroke-width="2"/><path d="M34.16 23.14 34.28 22.72Q34.31 22.61 34.41 22.53Q34.51 22.45 34.62 22.45H37.71Q37.83 22.45 37.88 22.53Q37.94 22.61 37.91 22.72L37.84 22.99Q37.64 23.72 38.23 24.27Q38.82 24.81 40.06 24.81Q41.04 24.81 41.63 24.39Q42.21 23.97 42.36 23.41Q42.48 22.96 42.28 22.69Q42.07 22.41 41.66 22.22Q41.24 22.03 40.35 21.69Q40.23 21.63 40.11 21.59Q39.98 21.56 39.88 21.52Q38.56 21.05 37.64 20.5Q36.72 19.96 36.22 18.99Q35.73 18.02 36.11 16.59Q36.48 15.21 37.49 14.17Q38.49 13.14 39.93 12.58Q41.38 12.02 43 12.02Q44.72 12.02 45.92 12.65Q47.12 13.27 47.6 14.41Q48.07 15.54 47.67 17.01L47.59 17.33Q47.56 17.44 47.46 17.52Q47.36 17.59 47.25 17.59H44.15Q44.04 17.59 43.98 17.52Q43.93 17.44 43.96 17.33L44 17.17Q44.21 16.39 43.68 15.79Q43.15 15.19 41.99 15.19Q41.13 15.19 40.54 15.54Q39.95 15.9 39.78 16.55Q39.65 17.04 39.87 17.36Q40.09 17.68 40.68 17.96Q41.26 18.24 42.5 18.69Q43.91 19.22 44.67 19.62Q45.44 20.02 45.96 20.92Q46.49 21.83 46.09 23.3Q45.7 24.75 44.68 25.79Q43.66 26.84 42.18 27.41Q40.7 27.98 38.94 27.98Q37.09 27.98 35.88 27.39Q34.67 26.8 34.22 25.69Q33.77 24.59 34.16 23.14ZM59.27 19.82Q61.01 20.89 60.34 23.39Q59.73 25.62 57.9 26.71Q56.07 27.8 53.57 27.8H47.65Q47.53 27.8 47.48 27.72Q47.42 27.64 47.45 27.53L51.52 12.47Q51.55 12.36 51.65 12.28Q51.75 12.2 51.86 12.2H57.61Q60.33 12.2 61.44 13.23Q62.56 14.25 61.94 16.55Q61.35 18.73 59.31 19.69Q59.16 19.75 59.27 19.82ZM54.41 15.48 53.65 18.28Q53.62 18.4 53.73 18.4H55.93Q56.85 18.4 57.44 18.01Q58.04 17.62 58.23 16.9Q58.43 16.17 58.05 15.77Q57.67 15.36 56.75 15.36H54.55Q54.44 15.36 54.41 15.48ZM56.74 23.01Q56.94 22.25 56.58 21.84Q56.21 21.43 55.29 21.43H52.91Q52.8 21.43 52.77 21.54L51.97 24.5Q51.94 24.61 52.05 24.61H54.43Q55.33 24.61 55.93 24.2Q56.53 23.79 56.74 23.01ZM75.97 15.36H69Q68.89 15.36 68.86 15.48L68.12 18.22Q68.09 18.33 68.2 18.33H72.68Q72.79 18.33 72.84 18.41Q72.9 18.48 72.87 18.6L72.17 21.2Q72.14 21.31 72.04 21.39Q71.94 21.47 71.83 21.47H67.35Q67.24 21.47 67.21 21.58L65.6 27.53Q65.57 27.64 65.47 27.72Q65.37 27.8 65.26 27.8H62.1Q61.98 27.8 61.93 27.72Q61.87 27.64 61.9 27.53L65.97 12.47Q66 12.36 66.1 12.28Q66.2 12.2 66.31 12.2H76.83Q76.94 12.2 77 12.28Q77.05 12.36 77.02 12.47L76.31 15.1Q76.28 15.21 76.18 15.29Q76.08 15.36 75.97 15.36Z" fill="#fff"/></g></svg><span class="bt" data-noi18n><b class="bpl" id="bPlan">ATPL</b><small>by Juanjo Ruano</small></span><script>brandPlan()</script></div>
+    <div class="brand"><svg class="sbfm" viewBox="4 1 82 38" role="img" aria-label="Study Before Flight"><g id="sbfMark"><path d="M5.39 4.5L29.79 4.5L27.68 12.3L9.68 12.3zM8.25 16.1L26.65 16.1L24.55 23.9L12.55 23.9zM11.12 27.7L23.52 27.7L21.41 35.5L15.42 35.5z" fill="#E8203C"/><path d="M32.74 8Q33.95 3.5 38.45 3.5L80.45 3.5Q84.95 3.5 83.74 8L77.26 32Q76.05 36.5 71.55 36.5L29.55 36.5Q25.05 36.5 26.26 32z" fill="#0B2A4A" stroke="#EDBE50" stroke-width="2"/><path d="M34.16 23.14 34.28 22.72Q34.31 22.61 34.41 22.53Q34.51 22.45 34.62 22.45H37.71Q37.83 22.45 37.88 22.53Q37.94 22.61 37.91 22.72L37.84 22.99Q37.64 23.72 38.23 24.27Q38.82 24.81 40.06 24.81Q41.04 24.81 41.63 24.39Q42.21 23.97 42.36 23.41Q42.48 22.96 42.28 22.69Q42.07 22.41 41.66 22.22Q41.24 22.03 40.35 21.69Q40.23 21.63 40.11 21.59Q39.98 21.56 39.88 21.52Q38.56 21.05 37.64 20.5Q36.72 19.96 36.22 18.99Q35.73 18.02 36.11 16.59Q36.48 15.21 37.49 14.17Q38.49 13.14 39.93 12.58Q41.38 12.02 43 12.02Q44.72 12.02 45.92 12.65Q47.12 13.27 47.6 14.41Q48.07 15.54 47.67 17.01L47.59 17.33Q47.56 17.44 47.46 17.52Q47.36 17.59 47.25 17.59H44.15Q44.04 17.59 43.98 17.52Q43.93 17.44 43.96 17.33L44 17.17Q44.21 16.39 43.68 15.79Q43.15 15.19 41.99 15.19Q41.13 15.19 40.54 15.54Q39.95 15.9 39.78 16.55Q39.65 17.04 39.87 17.36Q40.09 17.68 40.68 17.96Q41.26 18.24 42.5 18.69Q43.91 19.22 44.67 19.62Q45.44 20.02 45.96 20.92Q46.49 21.83 46.09 23.3Q45.7 24.75 44.68 25.79Q43.66 26.84 42.18 27.41Q40.7 27.98 38.94 27.98Q37.09 27.98 35.88 27.39Q34.67 26.8 34.22 25.69Q33.77 24.59 34.16 23.14ZM59.27 19.82Q61.01 20.89 60.34 23.39Q59.73 25.62 57.9 26.71Q56.07 27.8 53.57 27.8H47.65Q47.53 27.8 47.48 27.72Q47.42 27.64 47.45 27.53L51.52 12.47Q51.55 12.36 51.65 12.28Q51.75 12.2 51.86 12.2H57.61Q60.33 12.2 61.44 13.23Q62.56 14.25 61.94 16.55Q61.35 18.73 59.31 19.69Q59.16 19.75 59.27 19.82ZM54.41 15.48 53.65 18.28Q53.62 18.4 53.73 18.4H55.93Q56.85 18.4 57.44 18.01Q58.04 17.62 58.23 16.9Q58.43 16.17 58.05 15.77Q57.67 15.36 56.75 15.36H54.55Q54.44 15.36 54.41 15.48ZM56.74 23.01Q56.94 22.25 56.58 21.84Q56.21 21.43 55.29 21.43H52.91Q52.8 21.43 52.77 21.54L51.97 24.5Q51.94 24.61 52.05 24.61H54.43Q55.33 24.61 55.93 24.2Q56.53 23.79 56.74 23.01ZM75.97 15.36H69Q68.89 15.36 68.86 15.48L68.12 18.22Q68.09 18.33 68.2 18.33H72.68Q72.79 18.33 72.84 18.41Q72.9 18.48 72.87 18.6L72.17 21.2Q72.14 21.31 72.04 21.39Q71.94 21.47 71.83 21.47H67.35Q67.24 21.47 67.21 21.58L65.6 27.53Q65.57 27.64 65.47 27.72Q65.37 27.8 65.26 27.8H62.1Q61.98 27.8 61.93 27.72Q61.87 27.64 61.9 27.53L65.97 12.47Q66 12.36 66.1 12.28Q66.2 12.2 66.31 12.2H76.83Q76.94 12.2 77 12.28Q77.05 12.36 77.02 12.47L76.31 15.1Q76.28 15.21 76.18 15.29Q76.08 15.36 75.97 15.36Z" fill="#fff"/></g></svg><span class="bt" data-noi18n><small>by Juanjo Ruano</small></span><script>brandPlan()</script></div>
     <button class="vsw" id="vsw" hidden type="button" role="switch" aria-checked="false" aria-label="Vista de Inicio: tarjetas o instrumentos" title="Cambiar la vista de Inicio"><span class="tgl"><i class="nut"></i><i class="lev"></i></span><span class="lbs"><span class="lb on">Instrumentos</span><span class="lb off">Tarjetas</span></span></button>
     <button class="iconbtn iconly" id="searchBtn" type="button" aria-haspopup="dialog" aria-label="Buscar en los apuntes" title="Buscar ( / )"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <button class="iconbtn" id="radarBtn" type="button" hidden aria-haspopup="dialog" aria-expanded="false" aria-controls="radar" aria-label="Radar de Industria" title="Radar de Industria"><svg viewBox="0 0 20 20" aria-hidden="true" width="18" height="18"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10 10 15.2 4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="13.4" cy="13.6" r="1.2" fill="currentColor"/></svg><b id="radarDot" hidden></b></button>
@@ -964,9 +964,9 @@ function heroHTML(es){ return `<h1 id="heroT">Study before flight</h1><p class="
 
 <div class="sheet auth" id="nameAsk" hidden role="dialog" aria-modal="true" aria-labelledby="naT">
   <form class="box" id="naForm" autocomplete="on">
-    <div class="au-top" data-noi18n><span class="au-brand"><svg class="sbfm" viewBox="4 1 82 38" aria-hidden="true"><use href="#sbfMark"/></svg><span class="bt"><b class="bpl">ATPL</b><small>by Juanjo Ruano</small></span></span><span class="au-lang" role="group" aria-label="Language / Idioma"><button type="button" data-aulang="en" aria-pressed="false">EN</button><button type="button" data-aulang="es" aria-pressed="false">ES</button></span></div>
-    <h2 id="naT">Antes de seguir: tu nombre</h2>
-    <p class="muted">Ahora es obligatorio poner nombre y apellidos. Salen en el ranking (y yo los veo en las estadísticas). Entras automáticamente en el ranking de cada asignatura al hacer 5 tests.</p>
+    <div class="au-top" data-noi18n><span class="au-brand"><svg class="sbfm" viewBox="4 1 82 38" aria-hidden="true"><use href="#sbfMark"/></svg><span class="bt"><small>by Juanjo Ruano</small></span></span><span class="au-lang" role="group" aria-label="Language / Idioma"><button type="button" data-aulang="en" aria-pressed="false">EN</button><button type="button" data-aulang="es" aria-pressed="false">ES</button></span></div>
+    <h2 id="naT">Completa tu perfil</h2>
+    <p class="muted">Tu nombre aparece en el ranking de cada asignatura a partir de 5 tests.</p>
     <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px">
       <label class="fld" for="naFirst">Nombre<input id="naFirst" autocomplete="given-name" maxlength="30"></label>
       <label class="fld" for="naLast">Apellidos<input id="naLast" autocomplete="family-name" maxlength="40"></label>
@@ -978,7 +978,7 @@ function heroHTML(es){ return `<h1 id="heroT">Study before flight</h1><p class="
 
 <div class="sheet auth" id="login" hidden role="dialog" aria-modal="true" aria-labelledby="lgT">
   <form class="box" id="lgForm" autocomplete="on">
-    <div class="au-top" data-noi18n><span class="au-brand"><svg class="sbfm" viewBox="4 1 82 38" aria-hidden="true"><use href="#sbfMark"/></svg><span class="bt"><b class="bpl">ATPL</b><small>by Juanjo Ruano</small></span></span><span class="au-lang" role="group" aria-label="Language / Idioma"><button type="button" data-aulang="en" aria-pressed="false">EN</button><button type="button" data-aulang="es" aria-pressed="false">ES</button></span></div>
+    <div class="au-top" data-noi18n><span class="au-brand"><svg class="sbfm" viewBox="4 1 82 38" aria-hidden="true"><use href="#sbfMark"/></svg><span class="bt"><small>by Juanjo Ruano</small></span></span><span class="au-lang" role="group" aria-label="Language / Idioma"><button type="button" data-aulang="en" aria-pressed="false">EN</button><button type="button" data-aulang="es" aria-pressed="false">ES</button></span></div>
     <h2 id="lgT">Último check antes de despegar</h2>
     <p class="muted" id="lgWhy" data-noi18n></p>
     <label class="fld" for="lgEmail">Email<input id="lgEmail" type="email" autocomplete="email" required></label>
@@ -987,7 +987,7 @@ function heroHTML(es){ return `<h1 id="heroT">Study before flight</h1><p class="
       <label class="fld" for="lgFirst">Nombre<input id="lgFirst" autocomplete="given-name" maxlength="30"></label>
       <label class="fld" for="lgLast">Apellidos<input id="lgLast" autocomplete="family-name" maxlength="40"></label>
     </div>
-    <label class="okline" for="lgOk"><input type="checkbox" id="lgOk"><span>Acepto la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>: se guardan mi nombre y apellidos (los verán los demás en el ranking, que es obligatorio a partir de 5 tests por asignatura), mi email, mi progreso y cuándo y cuánto uso la app. (Solo para crear cuenta.)</span></label>
+    <label class="okline" for="lgOk"><input type="checkbox" id="lgOk"><span>Acepto la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>. Mi nombre será visible en el ranking a partir de 5 tests por asignatura.</span></label>
     <div class="row au-btns">
       <button class="btn" type="submit" id="lgIn">Iniciar sesión</button>
       <button class="btn sec" type="button" id="lgUp">Crear cuenta</button>
@@ -1004,7 +1004,7 @@ function heroHTML(es){ return `<h1 id="heroT">Study before flight</h1><p class="
 
 <div class="sheet auth" id="pwReset" hidden role="dialog" aria-modal="true" aria-labelledby="pwT">
   <form class="box" id="pwForm" autocomplete="on">
-    <div class="au-top" data-noi18n><span class="au-brand"><svg class="sbfm" viewBox="4 1 82 38" aria-hidden="true"><use href="#sbfMark"/></svg><span class="bt"><b class="bpl">ATPL</b><small>by Juanjo Ruano</small></span></span><span class="au-lang" role="group" aria-label="Language / Idioma"><button type="button" data-aulang="en" aria-pressed="false">EN</button><button type="button" data-aulang="es" aria-pressed="false">ES</button></span></div>
+    <div class="au-top" data-noi18n><span class="au-brand"><svg class="sbfm" viewBox="4 1 82 38" aria-hidden="true"><use href="#sbfMark"/></svg><span class="bt"><small>by Juanjo Ruano</small></span></span><span class="au-lang" role="group" aria-label="Language / Idioma"><button type="button" data-aulang="en" aria-pressed="false">EN</button><button type="button" data-aulang="es" aria-pressed="false">ES</button></span></div>
     <h2 id="pwT">Elige tu nueva contraseña</h2>
     <p class="muted">El enlace del email ya ha verificado tu identidad. Escribe la contraseña nueva y entrarás directamente.</p>
     <label class="fld" for="pwNew">Nueva contraseña<input id="pwNew" type="password" autocomplete="new-password" minlength="6" required></label>
@@ -1909,7 +1909,7 @@ async function doAuth(mode){
   let nm="";
   if(mode==="up"){
     const box=$("#lgNames");
-    if(box.hidden){ box.hidden=false; $("#lgFirst").focus(); msg.textContent="Añade tu nombre y apellidos y pulsa otra vez «Crear cuenta»."; return; }
+    if(box.hidden){ box.hidden=false; $("#lgFirst").focus(); msg.textContent="Completa los datos y pulsa «Crear cuenta»."; return; }
     const f=$("#lgFirst").value.trim().replace(/\s+/g," "), l=$("#lgLast").value.trim().replace(/\s+/g," ");
     if(f.length<2||l.length<2){ msg.textContent="Escribe tu nombre y tus apellidos."; return; }
     nm=f+" "+l;

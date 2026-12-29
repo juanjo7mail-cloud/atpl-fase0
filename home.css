@@ -23,7 +23,7 @@ html[data-view]:not([data-view="test"]) .top .row1{height:80px}
 .tovp,.tov{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .tovp{background-repeat:no-repeat;background-size:cover;background-position:var(--ovp)}
 .tov{object-fit:cover;object-position:var(--ovp);opacity:0}.tov.on{opacity:1;transition:opacity .15s linear}
-/*PORTADAS*/.tovp,.top::before{background-image:url(s/video/hero-init-day.webp?v=9e7533b3),url(data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAACwAwCdASogABIAPu1kqE2ppaOiMAgBMB2JZwC7M47DTqpW+J8QAAD+5xCmmdCTGfcx0CljrtvDQ6WI2EGn/WFFxyhgD+99WDU/BfyA4AAAAA==)}html.hv13 .tovp,html.hv13 .top::before{background-image:url(s/video/hero-atpl-day.webp?v=41b82078),url(data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAwBQCdASogABIAPt1apU2opSOiN/qoARAbiWMAvdAh0zU3urZUzQXPYS2T7c0tXZrtwAD+UrbZNF9X29JU02unTsK4e5gahOuiSbSfKmA0qx2AB1yN4MSIkhu7egAgAAA=)}html.hvn .tovp,html.hvn .top::before{background-image:url(s/video/hero-init-night.webp?v=6e6bdc60),url(data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAAAQBACdASogABIAPu1mq0+ppSOiMBgIATAdiWUAwzQQ62P2mPgm0ArYIAD+4/rk8/jdL7nDNiVqv2/HX23vwZLJ1jLbGJH/e5ppo5bstAA=)}html.hvn.hv13 .tovp,html.hvn.hv13 .top::before{background-image:url(s/video/hero-atpl-night.webp?v=141d42af),url(data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAADQBACdASogABIAPu1mq06ppaOiKA1RMB2JYwClrBEY7ii6G6qR4hAepc2ZxW1VkAD+4/1EErMh6GLsNAK3EzWuJJq/GnZ/ZeRCVrML3SeYQcy23STf4qMOjYDVUgSzOnFTwYjtgAA=)}/*FIN PORTADAS*/
+/*PORTADAS*/.tovp,.top::before{background-image:url(s/video/hero-init-day.webp?v=9e7533b3),url(data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAACwAwCdASogABIAPu1kqE2ppaOiMAgBMB2JZwC7M47DTqpW+J8QAAD+5xCmmdCTGfcx0CljrtvDQ6WI2EGn/WFFxyhgD+99WDU/BfyA4AAAAA==)}html.hv13 .tovp,html.hv13 .top::before{background-image:url(s/video/hero-atpl-day.webp?v=753ff19b),url(data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAADQBACdASogABIAPt1apU2opSOiN/qoARAbiWMAuwAh0vI789/MevJKdMbYsiy+AAD+UrbZ3UvFlm0cHmD/zVM4wCdEIqgVn08IyqS2wifnvB5uXnaWu758HyvzkFUvKQAAAA==)}html.hvn .tovp,html.hvn .top::before{background-image:url(s/video/hero-init-night.webp?v=6e6bdc60),url(data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAAAQBACdASogABIAPu1mq0+ppSOiMBgIATAdiWUAwzQQ62P2mPgm0ArYIAD+4/rk8/jdL7nDNiVqv2/HX23vwZLJ1jLbGJH/e5ppo5bstAA=)}html.hvn.hv13 .tovp,html.hvn.hv13 .top::before{background-image:url(s/video/hero-atpl-night.webp?v=08dd9169),url(data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAADQBACdASogABIAPu1mrE8ppaQiKA1RMB2JYwClrBEY7ii6G73EueBsxfaYzwcSgAD+4/1EErMh6GLsNAK3EzWuJJq/GnZ/HITxVd2ZI3mtLSrRnk1spx8JmsU0VBqQgJE7ASlJ7L/AAA==)}/*FIN PORTADAS*/
 .top .art:not(.on){visibility:hidden}html:not([data-view]) .top .tovb,html[data-view="test"] .top .tovb{display:none}
 /* Barra de asignatura: el avión, entero y centrado en la franja libre (alto --hb) y nunca detrás de los botones.
    --px/--py: centro del avión dentro del clip (medido) · --vw: ancho del clip para que el avión ocupe ~80 % de la franja · --cx: dónde va su centro.
@@ -143,18 +143,13 @@ html.sk #grid.plates{gap:18px}
 .plate.p9 .pc{font-size:20px}.plate.p9 .lv{white-space:nowrap;font:600 12.5px/1.2 var(--body);color:#50667A}.plate.p9 .lv.ok{color:#157A4A}.plate.p9 .lv.mid{color:#24649B}.plate.p9 .lv.low{color:#8A5B00}
 .plate.p9 header{display:flex;align-items:center;justify-content:space-between;gap:8px}.plate.p9 dl{flex-wrap:wrap}.plate.p9 .pa{flex-wrap:wrap}
 .plate.p9 .pa .btn.lnk{min-height:44px;margin-bottom:-8px;border:0;background:none;box-shadow:none;color:#24517A;font:600 14.5px/1.2 var(--body)}.plate.p9 .pa .btn.lnk:hover{text-decoration:underline;text-underline-offset:4px}
-/* ---- marca: emblema SBF + plan activo + firma. Sin filtros sobre el SVG: en Safari lo convierten en imagen y se ve borroso ---- */
+/* ---- marca: emblema SBF + filo dorado + firma. Sin filtros sobre el SVG: en Safari lo convierten en imagen y se ve borroso ---- */
 :is(.brand,.au-brand){display:inline-flex;align-items:center;gap:13px;min-width:0;color:#fff}
 .brand{flex:1 1 auto;margin-right:auto}
 .sbfm{display:block;flex:none;height:34px;width:auto;aspect-ratio:82/38;overflow:visible}
-:is(.brand,.au-brand) .bt{display:flex;align-items:center;white-space:nowrap;text-shadow:0 1px 2px rgba(4,12,24,.6)}
-.bpl{font:700 28px/1 var(--display);letter-spacing:.025em}
-.bpl+small{display:flex;align-items:center;height:22px;margin-left:13px;padding-left:13px;border-left:1.5px solid #EDBE50;font:500 15.5px/1 var(--body);letter-spacing:.01em;color:#F0F5F9}
-@media (max-width:760px){
- :is(.brand,.au-brand){gap:9px}.sbfm{height:28px}
- :is(.brand,.au-brand) .bt{flex-direction:column;align-items:flex-start;gap:4px}
- .bpl{font-size:20px;line-height:.86}.bpl+small{height:auto;margin:0;padding:0;border:0;font-size:12px;line-height:1}
-}
-@media (max-width:380px){.brand{gap:7px}.brand .sbfm{height:24px}.bpl{font-size:18px}.bpl+small{font-size:11px;letter-spacing:0}}
+.bt{display:flex;align-items:center;white-space:nowrap;text-shadow:0 1px 2px rgba(4,12,24,.6)}
+.bt small{display:flex;align-items:center;height:22px;padding-left:13px;border-left:1.5px solid #EDBE50;font:500 15.5px/1 var(--body);letter-spacing:.01em;color:#F0F5F9}
+@media (max-width:760px){:is(.brand,.au-brand){gap:9px}.sbfm{height:28px}.bt small{height:18px;padding-left:9px;font-size:13px;letter-spacing:0}}
+@media (max-width:380px){.brand{gap:5px}.brand .sbfm{height:23px}.brand .bt small{padding-left:6px;font-size:11.5px}}
 /* móvil: velo más denso solo bajo la firma, para que se lea sobre el vídeo de día */
 @media (max-width:640px){.top .veil{background:linear-gradient(180deg,rgba(6,15,28,.20) 0,rgba(6,15,28,0) 34px,rgba(6,15,28,0) calc(var(--hb,66px) - 6px),rgba(9,26,44,.80) calc(var(--hb,66px) + 1px),rgba(9,26,44,.93) 100%),linear-gradient(90deg,rgba(6,15,28,.80) 0,rgba(6,15,28,.72) 150px,rgba(6,15,28,.30) 205px,rgba(6,15,28,.24) 62%,rgba(6,15,28,.50) 100%)}}

@@ -40,7 +40,7 @@ Compresión con ffmpeg:
 ## Hecho
 
 - `hero-atpl-day.mp4` (28 dic 2026): clip de Kling limpiado con `tools/web/video-dia/` (avión recortado sin tren, cielo reconstruido, bucle de 10 s). Orden: `track.py`, `plate.py`, `pano2.py`, `render.py` y compresión con ffmpeg.
-- `hero-atpl-day.mp4`: rótulo «Study Before Flight» en el fuselaje (`marca.py`).
+- `hero-atpl-day.mp4`: rótulo del fuselaje (hasta el 29 dic «Study Before Flight»; ahora, la librea SBF).
 - `hero-atpl-night.mp4` (28 dic 2026): sale del mismo clip de día, reiluminado (`noche.py`). `python3 render.py noche`.
 - `hero-init-day.mp4` y `hero-init-night.mp4` (28 dic 2026): Cessna EC-SBF, con `tools/web/video-init/` (`pano.py`, `render.py`, `render.py noche`). Ya están los cuatro.
 
@@ -72,3 +72,6 @@ Orden: `trk` → `trk3` → `sr` → `mos2` → `cola` → `mate3` → `mos3` �
 - `hero-init-day.mp4` y `hero-init-night.mp4`: 1920×1080, 60 fps, 10 s, bucle. Receta en `tools/web/video-ga8/`: `recorte.py` (recorte del primer fotograma del clip 4K), `pinta.py` (sin G-HTFU, AIRVAN ni bandera; EC-SBF y franja dorada), `escena.py parte k 2` (montaje día y noche) y `enc.sh`.
 - Paisaje: sierra y pueblo reales del clip del embalse, reducidos a su resolución nativa (antes iban ampliados). El agua, la orilla, la hélice y las luces están generadas; las olas se repiten justo cada 10 s, así que no necesitan fundido.
 - Los clips originales no se guardan en el repositorio. Centro del avión en el clip: .617/.426 (`--px/--py` en `home.css`).
+
+## 29-12-2026 (tarde): A320 con la librea SBF
+- `tools/web/video-dia/emblema.py`: tres plumas rojas en la deriva y letras `SBF` con filo dorado en el fuselaje delantero, de día y de noche. Los trazados se leen de `#sbfMark` en `index.html`: si cambia el logotipo, basta con volver a ejecutar `render.py`, `render.py noche` y `enc.sh dia 16.8 d.mp4` / `enc.sh noche 19.4 n.mp4`. Mismo encuadre, luz, vaivén y bucle.

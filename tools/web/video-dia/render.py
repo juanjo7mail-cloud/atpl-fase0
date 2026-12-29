@@ -1,6 +1,6 @@
 import cv2,numpy as np,subprocess,sys,math
 from mask import poly
-from marca import marca
+from emblema import pinta
 NOCHE='noche' in sys.argv; sys.argv=[a for a in sys.argv if a!='noche']
 T=240;XF=60;ST=120/(T+XF); X0,Y0c,CW=94,80,1590; CH=CW*9/16; k=1920/CW
 S=np.load('S.npy',mmap_mode='r'); P=np.load('pfull.npy'); PY=70; ys=np.arange(PY,800)
@@ -8,7 +8,7 @@ S=np.load('S.npy',mmap_mode='r'); P=np.load('pfull.npy'); PY=70; ys=np.arange(PY
 b=cv2.GaussianBlur(P,(1,0) if 0 else (1,9),2.2); w=np.exp(-((ys-448)/5.)**2)[:,None,None]*np.clip((np.arange(P.shape[1])-440)/80,0,1)[None,:,None]; P=(P*(1-w)+b*w).astype(np.float32)
 v=-np.interp(ys,[447,500,560,760],[1.62,2.9,3.8,4.0]); r=np.interp(ys,[449,620],[0.,1.]); vo=(v*r).astype(np.float32)
 # --- avión (fotograma 61, sin tren)
-A=cv2.imread('/tmp/kv/f0061.png'); q=np.zeros(A.shape[:2],np.uint8); q[602:619,1080:1128]=1; A2=cv2.inpaint(A,q,5,cv2.INPAINT_TELEA); A2,_=marca(A2)
+A=cv2.imread('/tmp/kv/f0061.png'); q=np.zeros(A.shape[:2],np.uint8); q[602:619,1080:1128]=1; A2=cv2.inpaint(A,q,5,cv2.INPAINT_TELEA); A2=A2 if NOCHE else np.clip(pinta(A2),0,255).astype(np.uint8)
 m=poly(); inn=cv2.erode((m>250).astype(np.uint8),np.ones((5,5),np.uint8))
 d,lab=cv2.distanceTransformWithLabels(1-inn,cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL); yy,xx=np.nonzero(inn); lut=np.zeros((lab.max()+1,2),int); lut[lab[yy,xx]]=np.stack([yy,xx],1)
 near=(d>0)&(d<6.5); src=lut[lab]; C=A2.copy(); C[near]=A2[src[...,0],src[...,1]][near]
@@ -16,7 +16,7 @@ al=m.astype(np.float32)/255; al=cv2.GaussianBlur(al,(0,0),.6)
 sc=.435
 AM,CB=13.,.36   # vaivén de crucero: amplitud vertical (px de 1080) y cabeceo (grados)
 if NOCHE:
-    import noche; C=noche.avion(C)
+    import noche; C=pinta(noche.avion(C),noche=True)*(1-.22*noche.VMK)+noche.avion(C)*.22*noche.VMK   # tras las letras, las ventanillas quedan casi apagadas
 RG=np.dstack([C.astype(np.float32)*al[...,None],al]); RG=cv2.GaussianBlur(RG,(0,0),.5/sc*.72)
 def plane(n):
     f=2*math.pi*n/T; dx=5*math.sin(f+.7); dy=AM*(math.sin(f)+.24*math.sin(2*f+1)+.07*math.sin(3*f+2.2)); an=.62+CB*(math.sin(f+2.1)+.22*math.sin(2*f+2.7))   # el morro baja un poco antes que el avión y sube un poco antes que él

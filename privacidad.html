@@ -1,65 +1,70 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Privacidad · ATPL by Juanjo Ruano</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>try{if(localStorage.getItem("f0:lang")==="es")document.documentElement.lang="es"}catch(e){}</script>
+<title>Privacy · Study Before Flight</title>
 <meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=sbf2">
 <style>
-:root{--bg:#EEF3F5;--paper:#fff;--ink:#14304A;--muted:#5A6F82;--line:#CBD8E0;--accent:#0E7C86}
-@media (max-width:0px){:root{--bg:#0F1B26;--paper:#172634;--ink:#E3ECF2;--muted:#94A9BA;--line:#2B3F50;--accent:#5CC8C8}}
+:root{--bg:#EEF3F6;--ink:#14304A;--muted:#566B7E;--line:#D5E0E8;--accent:#1D5F9A}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:720px;margin:0 auto;padding:28px 16px 60px}
-.box{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:20px 22px}
-h1{font-size:28px;line-height:1.15;margin:0 0 4px}
-h2{font-size:17px;margin:22px 0 4px}
-p,li{margin:4px 0}
-ul{padding-left:20px;margin:4px 0}
-.muted{color:var(--muted);font-size:14px}
+html[lang="en"] [lang="es"],html[lang="es"] main [lang="en"]{display:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+header{padding:calc(14px + env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) 14px max(18px,env(safe-area-inset-left,0px));background:#0F2C49;border-bottom:2px solid #EDBE50}
+header div{display:flex;align-items:center;gap:14px;max-width:760px;margin:0 auto}
+header a{display:flex}header img{display:block;width:40px;height:40px;border-radius:9px}
+header b{flex:1;color:#fff;font-weight:600;font-size:17px}
+header button{min-width:44px;min-height:44px;border:0;background:none;color:#AFC4D6;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}
+html[lang="en"] button[data-l="en"],html[lang="es"] button[data-l="es"]{color:#fff;text-decoration:underline;text-decoration-color:#EDBE50;text-decoration-thickness:2px;text-underline-offset:6px}
+main{max-width:760px;margin:0 auto;padding:26px 18px 60px}
+h1{font-size:28px;line-height:1.15;margin:0 0 2px;text-wrap:balance}
+.date{margin:0 0 18px;color:var(--muted);font-size:14px}
+dl{margin:0;padding:4px 22px;background:#fff;border:1px solid var(--line);border-radius:10px}
+dl>div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 22px;padding:15px 0;border-top:1px solid var(--line)}
+dl>div:first-child{border-top:0}
+dt{font-weight:600}dd{margin:0;text-wrap:pretty}
 a{color:var(--accent)}
+@media (max-width:600px){dl{padding:2px 16px}dl>div{grid-template-columns:1fr;padding:13px 0}}
 </style>
 </head>
 <body>
-<main><div class="box">
+<header><div><a href="/" aria-label="Study Before Flight"><img src="/favicon.svg?v=sbf2" alt="" width="40" height="40"></a><b>Study Before Flight</b><span><button type="button" data-l="en">EN</button><button type="button" data-l="es">ES</button></span></div></header>
+<main>
+<article lang="en">
+<h1>Privacy policy</h1>
+<p class="date">Updated 29 December 2026</p>
+<dl>
+<div><dt>Controller</dt><dd>Juanjo Ruano · <a href="mailto:jjc.ruano@gmail.com">jjc.ruano@gmail.com</a>. Free personal study project.</dd></div>
+<div><dt>Data stored</dt><dd>Name, email and encrypted password. Tests, answers and notes. Sign-up date, visits, and time spent in each section. Messages sent through the suggestions box.</dd></div>
+<div><dt>Purpose</dt><dd>To sync progress across devices and to produce usage and results statistics that improve the service. No advertising. Data is never sold or shared for other purposes.</dd></div>
+<div><dt>Who can see it</dt><dd>Other users: name, number of tests and average mark in each subject’s ranking, after 5 tests in it; never the email. Administrator: account, progress, usage and suggestions; never the password.</dd></div>
+<div><dt>Chat files</dt><dd>Only the recipient can open them. Photos are deleted once viewed; other files, after 24 hours.</dd></div>
+<div><dt>Providers</dt><dd>Supabase (accounts and progress) and Cloudflare (hosting and anonymous visit counts, with no cookies).</dd></div>
+<div><dt>Legal basis</dt><dd>Consent given when creating the account (art. 6.1.a GDPR). It can be withdrawn at any time.</dd></div>
+<div><dt>Retention</dt><dd>As long as the account exists. When it is closed, the account and its progress are deleted.</dd></div>
+<div><dt>Rights</dt><dd>Access, rectification, portability, erasure and objection, by writing to <a href="mailto:jjc.ruano@gmail.com">jjc.ruano@gmail.com</a>. Complaints: Spanish Data Protection Agency (<a href="https://www.aepd.es" target="_blank" rel="noopener">aepd.es</a>).</dd></div>
+<div><dt>Browser storage</dt><dd>Session and a copy of the progress, needed for the app to work. No advertising or tracking cookies.</dd></div>
+</dl>
+</article>
+<article lang="es">
 <h1>Política de privacidad</h1>
-<p class="muted">ATPL by Juanjo Ruano · actualizada el 21 de octubre de 2026</p>
-
-<h2>Responsable</h2>
-<p>Juanjo Ruano · contacto: <a href="mailto:jjc.ruano@gmail.com">jjc.ruano@gmail.com</a>. Es un proyecto personal y gratuito de estudio.</p>
-
-<h2>Qué datos se guardan</h2>
-<ul>
-<li>Tu email y tu contraseña (la contraseña se guarda cifrada; nadie puede verla).</li>
-<li>Tu progreso: los tests que haces, tus respuestas y tus notas.</li>
-<li>Uso de la app: fecha de alta, última visita, número de visitas y tiempo de uso.</li>
-<li>Qué asignatura o sección tienes abierta y cuánto tiempo pasas en cada una (acumulado por día), solo mientras la app está a la vista y la estás usando. Esto solo lo ve el administrador, para saber qué partes de la web se usan más y mejorarlas; nunca se muestra a otros usuarios.</li>
-<li>Tu nombre y apellidos, que se piden al crear la cuenta. Al hacer 5 tests de una asignatura apareces automáticamente en su ranking: los demás usuarios ven tu nombre, tu número de tests y tu nota media en esa asignatura; nunca tu email.</li>
-<li>Los mensajes que envíes por el buzón de sugerencias (con tu nombre y email), que solo ve el administrador.</li>
-<li>Las fotos y archivos que envíes por el chat: solo los puede abrir el compañero destinatario. Cada foto se ve una sola vez y se borra al abrirla; los archivos se pueden descargar durante 24 horas y después se borran. Nadie más, tampoco el administrador, tiene acceso a ellos desde la web.</li>
-</ul>
-
-<h2>Para qué</h2>
-<p>Para que veas tu progreso en cualquier dispositivo y para sacar estadísticas de uso y de resultados que ayuden a mejorar la app. No se usan para publicidad ni se venden ni se ceden a nadie.</p>
-
-<h2>Base legal</h2>
-<p>Tu consentimiento, que das al crear la cuenta (art. 6.1.a del RGPD). Puedes retirarlo cuando quieras.</p>
-
-<h2>Quién más los trata</h2>
-<ul>
-<li>Supabase: base de datos donde se guardan la cuenta y el progreso.</li>
-<li>GitHub Pages: aloja la web.</li>
-<li>Cloudflare Web Analytics: cuenta visitas de forma anónima, sin cookies y sin identificarte.</li>
-</ul>
-
-<h2>Cuánto tiempo</h2>
-<p>Mientras tengas cuenta. Si pides la baja, se borran tu cuenta y tu progreso.</p>
-
-<h2>Tus derechos</h2>
-<p>Puedes pedir ver, corregir, descargar o borrar tus datos, u oponerte a su uso, escribiendo a <a href="mailto:jjc.ruano@gmail.com">jjc.ruano@gmail.com</a>. Si crees que no se respetan, puedes reclamar ante la Agencia Española de Protección de Datos (<a href="https://www.aepd.es" target="_blank" rel="noopener">aepd.es</a>).</p>
-
-<h2>Cookies y almacenamiento</h2>
-<p>No hay cookies de publicidad ni de seguimiento. El navegador guarda tu sesión y una copia de tu progreso para que la app funcione.</p>
-</div></main>
+<p class="date">Actualizada el 29 de diciembre de 2026</p>
+<dl>
+<div><dt>Responsable</dt><dd>Juanjo Ruano · <a href="mailto:jjc.ruano@gmail.com">jjc.ruano@gmail.com</a>. Proyecto personal y gratuito de estudio.</dd></div>
+<div><dt>Datos guardados</dt><dd>Nombre, email y contraseña cifrada. Tests, respuestas y notas. Fecha de alta, visitas y tiempo en cada sección. Mensajes del buzón de sugerencias.</dd></div>
+<div><dt>Finalidad</dt><dd>Sincronizar el progreso entre dispositivos y obtener estadísticas de uso y de resultados para mejorar el servicio. Sin publicidad. Los datos no se venden ni se ceden para otros fines.</dd></div>
+<div><dt>Quién los ve</dt><dd>Otros usuarios: nombre, número de tests y nota media en el ranking de cada asignatura, a partir de 5 tests en ella; nunca el email. Administrador: cuenta, progreso, uso y sugerencias; nunca la contraseña.</dd></div>
+<div><dt>Archivos del chat</dt><dd>Solo puede abrirlos el destinatario. Las fotos se borran al verlas; los demás archivos, a las 24 horas.</dd></div>
+<div><dt>Proveedores</dt><dd>Supabase (cuentas y progreso) y Cloudflare (alojamiento y recuento anónimo de visitas, sin cookies).</dd></div>
+<div><dt>Base legal</dt><dd>Consentimiento al crear la cuenta (art. 6.1.a del RGPD). Se puede retirar en cualquier momento.</dd></div>
+<div><dt>Conservación</dt><dd>Mientras exista la cuenta. Con la baja se borran la cuenta y su progreso.</dd></div>
+<div><dt>Derechos</dt><dd>Acceso, rectificación, portabilidad, supresión y oposición, escribiendo a <a href="mailto:jjc.ruano@gmail.com">jjc.ruano@gmail.com</a>. Reclamaciones: Agencia Española de Protección de Datos (<a href="https://www.aepd.es" target="_blank" rel="noopener">aepd.es</a>).</dd></div>
+<div><dt>Almacenamiento</dt><dd>Sesión y copia del progreso en el navegador, necesarias para que la app funcione. Sin cookies de publicidad ni de seguimiento.</dd></div>
+</dl>
+</article>
+</main>
+<script>(function(R){function t(){document.title=(R.lang==="es"?"Privacidad":"Privacy")+" · Study Before Flight"}t();document.querySelectorAll("button[data-l]").forEach(function(b){b.onclick=function(){R.lang=b.dataset.l;try{localStorage.setItem("f0:lang",R.lang)}catch(e){}t()}})})(document.documentElement)</script>
 </body>
 </html>

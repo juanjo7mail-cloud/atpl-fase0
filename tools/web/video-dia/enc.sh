@@ -1,0 +1,2 @@
+# compresión del A320: enc.sh dia|noche crf salida
+ffmpeg -v error -y -i $1.mkv -an -vf "scale=in_color_matrix=bt601:out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709" -c:v libx264 -profile:v main -level 4.0 -preset slower -crf $2 -maxrate 6500k -bufsize 13000k -x264-params "keyint=240:min-keyint=121:scenecut=0:ref=3:bframes=2:b-pyramid=0:aq-mode=3:aq-strength=0.8:deblock=-1,-1:psy-rd=0.8,0.1:qcomp=0.75:rc-lookahead=60:me=umh:subme=9:open-gop=0:zones=0,0,b=1.4" -pix_fmt yuv420p -movflags +faststart $3
