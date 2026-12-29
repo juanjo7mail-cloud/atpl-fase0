@@ -561,6 +561,7 @@ html.p13 details.lo>.body [data-mg]{display:none}
     <li><b>Radio</b>: en IFR y de noche, y en VFR en espacio controlado (clase D por debajo de FL100: basta VHF-COM). Tiene que poder usar <b>121,5 MHz</b>.</li>
     <li><b>Sobre el agua</b>: monomotor más allá de la distancia de planeo → <b>chaleco</b> por persona; a más de <b>50 NM</b> de tierra → chalecos; a más de <b>100 NM (monomotor)</b> o <b>200 NM (multimotor)</b> → <b>balsas</b> y pirotecnia.</li>
   </ul>
+<div class="f0nv lt3" data-nv="estab" data-nt data-efb data-o="51" data-noi18n></div>
   <h4 data-o="41">Luces de navegación (posición)</h4>
   <div class="scroll" data-o="41"><table>
     <tr><th>Luz</th><th>Dónde</th><th>Se ve</th></tr>
@@ -886,6 +887,7 @@ html.p13 details.lo>.body [data-mg]{display:none}
   </ul></div>
   <h4 data-o="21">Calcula el efecto y cruza un microburst</h4>
   <div id="visShear" data-o="21"></div>
+<div class="f0nv lt3" data-nv="reventon" data-nt data-efb data-o="21" data-noi18n></div>
   <ul data-o="21">
     <li><b>Windshear</b>: cambio de <b>dirección y/o velocidad</b> del viento, incluidas ascendentes y descendentes. Cuanto más corta la distancia, más fuerte. Lo crítico: por debajo de unos <b>3000 ft</b>.</li>
   </ul>
@@ -901,7 +903,7 @@ html.p13 details.lo>.body [data-mg]{display:none}
     <li>Lo mejor: <b>retrasar o desviarse</b> (lleva combustible extra). Secuencia: <b>Recognise · Avoid · Prepare · Recover · Report</b>. Report: <b>inmediatamente</b> al ATC.</li>
   </ul>
   <div class="comp" data-o="21"><b>ATPL · reactor</b>Recuperación: <b>empuje máximo</b>, actitud hasta el aviso de pérdida o el límite del FD, y <b>sin cambiar flaps ni tren</b> hasta salir.</div>
-<div class="f0viz" data-viz="wshear" data-o="21" data-mg="1"></div>
+<div class="f0viz" data-viz="wshear" data-o="21" data-mg="1" data-rs="2d"></div>
 <div class="flag f16t" data-o="33" data-mg="1"><b>Trampas de examen</b><ul><li>Microrráfaga: unos <b>4 km (2 NM)</b> de diámetro y de 1 a 5 minutos de vida.</li><li>Secuencia en aproximación: viento en cara que aumenta (IAS sube) → descendencia → viento en cola (IAS cae, el avión se hunde).</li><li>Recuperación: <b>empuje máximo</b>, mantener la actitud de cabeceo indicada y <b>no cambiar la configuración</b> hasta salir.</li></ul></div>
 <div class="flag f16t ejr" data-o="23" data-mg="1"><b>Trampas habituales y reglas de oro</b><ul><li>Recuperación de cizalladura: <b>empuje máximo</b>, actitud de escape (≈ 15° o hasta el aviso de pérdida) y <b>sin cambiar configuración</b> (tren y flaps) hasta salir.</li><li>La primera señal en final suele ser un <b>aumento</b> de IAS y de senda: no reduzcas potencia de golpe.</li><li>Lo mejor es no entrar: retrasa el despegue o la aproximación si hay tormentas o avisos de cizalladura.</li></ul></div>
 <div class="mnemo" data-o="34" data-mg="1"><b class="mt">💡 Truco · regla nemotécnica ATPL</b><ul><li><b>Cizalladura: «si mejora de golpe, desconfía»</b> — En una microrráfaga primero ganas viento de cara (IAS y senda suben) y luego lo pierdes y entra de cola (IAS cae, te hundes). Recuperación: potencia máxima, actitud según el director o el <i>stick shaker</i> y sin tocar flaps ni tren.</li></ul></div>
@@ -929,7 +931,9 @@ html.p13 details.lo>.body [data-mg]{display:none}
   </ul></div>
 
   <h4 data-o="21">Calculadora de separaciones y deriva</h4>
-  <div id="visWake" data-o="21"></div>
+<div class="f0nv lt3" data-nv="estela" data-nt data-efb data-o="21" data-noi18n></div>
+<div class="f0qz3" data-ph="init" data-for="[data-viz=wake3d]" data-o="21"></div>
+  <div id="visWake" data-o="21" data-rs="2d"></div>
   <ul data-o="21">
     <li><b>Torbellinos de punta de ala</b>: más fuertes con avión <b>pesado, limpio y lento</b> (alto ángulo de ataque). Peligro: <b>alabeo inducido</b>.</li>
     <li><b>Bajan despacio</b> y <b>derivan con el viento</b>. <b>Calma</b> o viento flojo → <b>se quedan</b>: lo más peligroso.</li>
@@ -965,7 +969,7 @@ html.p13 details.lo>.body [data-mg]{display:none}
 <div class="scroll"><table><tr><th>Situación</th><th>Pareja (delante → detrás)</th><th>Mínimo</th></tr><tr><td class="n">Radar</td><td>Pesado → Pesado</td><td><b>4 NM</b></td></tr><tr><td class="n">Radar</td><td>Pesado → Medio</td><td><b>5 NM</b></td></tr><tr><td class="n">Radar</td><td>Pesado → Ligero</td><td><b>6 NM</b></td></tr><tr><td class="n">Radar</td><td>Medio → Ligero</td><td><b>5 NM</b></td></tr><tr><td class="n">Radar</td><td>A380 → Pesado · Medio · Ligero</td><td><b>6 · 7 · 8 NM</b></td></tr><tr><td class="n">Salida (tiempo)</td><td>Medio o Ligero tras Pesado · Ligero tras Medio, desde el mismo punto</td><td><b>2 min</b></td></tr><tr><td class="n">Salida (tiempo)</td><td>Lo mismo, pero desde una intersección (parte intermedia de la pista)</td><td><b>3 min</b></td></tr><tr><td class="n">Llegada sin radar</td><td>Medio tras Pesado</td><td><b>2 min</b></td></tr><tr><td class="n">Llegada sin radar</td><td>Ligero tras Medio o Pesado</td><td><b>3 min</b></td></tr></table></div>
 
 </div>
-<div class="f0r3" data-ph="atpl" data-r3="wake" data-o="22" data-noi18n></div><div class="f0q3" data-ph="atpl" data-q3="wake" data-o="22" data-noi18n></div><div class="f0viz" data-viz="wake3d" data-o="31" data-mg="1"></div>
+<div class="f0r3" data-ph="atpl" data-r3="wake" data-o="22" data-noi18n data-rs="2d"></div><div class="f0q3" data-ph="atpl" data-q3="wake" data-o="22" data-noi18n></div><div class="f0viz" data-viz="wake3d" data-o="31" data-mg="1" data-rs="2d"></div>
 
 <div class="profe" data-ph="atpl" data-o="35"><b>Clave</b><ul><li>Pistas paralelas a menos de <b>760 m</b>.</li><li>En <b>VFR</b> el ATC no tiene que separarte por estela.</li><li>Helicópteros: <b>3 diámetros de rotor</b>.</li><li>En el circuito: unos cientos de pies <b>por encima</b> o <b>1000 ft por debajo</b> del pesado.</li></ul></div>
 <div class="flag f16t" data-ph="atpl" data-o="23"><b>⚠️ Trampas de examen</b><ul><li>El trial dice «most dangerous in <b>light crosswind</b>» (un cruzado de 3–5 kt deja el torbellino quieto sobre la pista) y que con viento de cara flojo los torbellinos «se abren hacia los lados». El temario: la calma es lo más peligroso y el viento de cara los lleva a lo largo de la pista.</li><li>Mira <b>desde dónde</b> se pregunta: horario a la izquierda y antihorario a la derecha es <b>visto desde detrás</b>. Visto de frente, es al revés.</li><li>Los vórtices <b>bajan</b>, no suben: si vuelas <b>por encima</b> de la trayectoria del pesado, los dejas debajo. Por eso se despega <b>antes</b> de su rotación y se aterriza <b>más allá</b> de su toma.</li><li>No mezcles <b>3 min</b> (regla práctica orientativa de disipación en calma) con los mínimos de <b>salida</b>: <b>2 min</b>, y <b>3 min</b> desde una intersección.</li><li>Radar: el único <b>4 NM</b> es pesado tras pesado. Medio tras pesado y ligero tras medio, <b>5 NM</b>; ligero tras pesado, <b>6 NM</b>. Detrás de un A380: <b>6 · 7 · 8 NM</b>.</li></ul></div>
@@ -4425,7 +4429,7 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 </script>
 <script src="../progreso.js?v=77fd2c5d" defer></script><script src="../viz16.js?v=94a68270" defer></script>
 <script src="../viz3d.js?v=d76fe096" defer></script><script src="../laminas.js?v=9f1029c5" defer></script>
-<script src="../r3d.js?v=cbf9a12c" defer></script><script src="../r3d4.js?v=7050b4ef" defer></script><script src="../std.js?v=7cbbf0b3"></script><script src="../qmapa.js?v=f0cf65da" defer></script><script src="../panel.js?v=599c7bcb" defer></script>
+<script src="../vis26.js?v=3ca5f772" defer></script><script src="../simlab3.js?v=41a54ef9" defer></script><script src="../r3d.js?v=cbf9a12c" defer></script><script src="../r3d4.js?v=7050b4ef" defer></script><script src="../std.js?v=7cbbf0b3"></script><script src="../qmapa.js?v=f0cf65da" defer></script><script src="../panel.js?v=599c7bcb" defer></script>
 <script src="../canvas-en.js?v=01d3b79d"></script><script src="../sub.js?v=21"></script><script src="../nav.js?v=1b76ce7e" defer></script>
 <script id="loJs">/* LO de 4 niveles EASA en cada pregunta y en su corrección; solo se ve en ATPL */
 (function(){
