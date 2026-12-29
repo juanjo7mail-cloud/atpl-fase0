@@ -14,7 +14,6 @@ html:not([data-view]) .top .art,html[data-view="test"] .top .art,html:not([data-
 /* despegue animado (takeoff.js): A320neo en ATPL, PA-28 en la Fase Inicial */
 html[data-view]:not([data-view="test"]) .top .row1{height:80px}
 .top .veil{background:linear-gradient(180deg,rgba(6,15,28,.20) 0,rgba(6,15,28,0) 34px,rgba(6,15,28,0) calc(var(--hb,80px) - 6px),rgba(9,26,44,.80) calc(var(--hb,80px) + 1px),rgba(9,26,44,.93) 100%),linear-gradient(90deg,rgba(6,15,28,.58) 0,rgba(6,15,28,.30) min(17%,240px),rgba(6,15,28,0) min(30%,430px),rgba(6,15,28,0) calc(100% - 330px),rgba(6,15,28,.42) 100%)}
-html[data-view]:not([data-view="test"]) .top .brand small{color:#E3ECF3;text-shadow:0 1px 3px rgba(4,12,24,.9)}
 @media (max-width:640px){html[data-view]:not([data-view="test"]) .top .row1{height:66px}.top{--hb:66px}}
 @media (max-height:480px){html[data-view]:not([data-view="test"]) .top .row1{height:48px}.top{--hb:48px}}
 .hero .hcv{position:absolute;inset:0;width:100%;height:100%;z-index:-2;display:block;pointer-events:none;opacity:0;transition:opacity .5s ease}.hero .hcv.on{opacity:1}
@@ -34,7 +33,7 @@ html[data-view]:not([data-view="test"]) .top .brand small{color:#E3ECF3;text-sha
 html[data-view]:not([data-view="test"]) .top::before{content:"";position:absolute;z-index:-3;left:0;right:0;top:0;height:var(--hb,80px);background-repeat:no-repeat;background-size:250% calc(var(--vw)*.5625);background-position:0 var(--vt);-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.12),rgba(0,0,0,.3) 22%,#000 46%,#000 68%,rgba(0,0,0,.3) 90%);mask-image:linear-gradient(90deg,rgba(0,0,0,.12),rgba(0,0,0,.3) 22%,#000 46%,#000 68%,rgba(0,0,0,.3) 90%)}
 @media (max-width:1000px){.top{--cx:56%}}@media (max-width:640px){.top{--cx:calc(50% + 7px);--vw:min(calc(var(--hb,66px)*4.75),80vw)}html.hv13 .top{--cx:calc(50% + 27px);--vw:min(calc(var(--hb,66px)*6),100vw)}}
 /* iPhone: dentro de una asignatura, «Mi progreso» se queda en su icono para dejar libre la franja del avión */
-#saveBtn .sic{display:none}@media (max-width:640px){html[data-view]:not([data-view="test"]) #saveBtn:not(.gin){position:relative;width:36px;height:36px;justify-content:center;padding:0!important}html[data-view]:not([data-view="test"]) #saveBtn:not(.gin) .sic{display:block}html[data-view]:not([data-view="test"]) #saveBtn:not(.gin) i{position:absolute;right:4px;top:4px;box-shadow:0 0 0 2px #14304A}html[data-view]:not([data-view="test"]) #saveBtn:not(.gin) #saveTxt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+#saveBtn .sic{display:none}@media (max-width:640px){html[data-view] #saveBtn:not(.gin){position:relative;width:36px;height:36px;justify-content:center;padding:0!important}html[data-view] #saveBtn:not(.gin) .sic{display:block}html[data-view] #saveBtn:not(.gin) i{position:absolute;right:4px;top:4px;box-shadow:0 0 0 2px #14304A}html[data-view] #saveBtn:not(.gin) #saveTxt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 .hpause{position:absolute;right:max(14px,env(safe-area-inset-right,0px));top:14px;z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.42);background:rgba(10,30,52,.6);color:#fff;font:700 13px/1 var(--display);cursor:pointer}
 html:not([data-view]) .top,html[data-view="test"] .top{background:linear-gradient(180deg,#0A1D31,#0F2C49)}
 #v-test .dash{position:relative;padding-top:0}
@@ -144,3 +143,18 @@ html.sk #grid.plates{gap:18px}
 .plate.p9 .pc{font-size:20px}.plate.p9 .lv{white-space:nowrap;font:600 12.5px/1.2 var(--body);color:#50667A}.plate.p9 .lv.ok{color:#157A4A}.plate.p9 .lv.mid{color:#24649B}.plate.p9 .lv.low{color:#8A5B00}
 .plate.p9 header{display:flex;align-items:center;justify-content:space-between;gap:8px}.plate.p9 dl{flex-wrap:wrap}.plate.p9 .pa{flex-wrap:wrap}
 .plate.p9 .pa .btn.lnk{min-height:44px;margin-bottom:-8px;border:0;background:none;box-shadow:none;color:#24517A;font:600 14.5px/1.2 var(--body)}.plate.p9 .pa .btn.lnk:hover{text-decoration:underline;text-underline-offset:4px}
+/* ---- marca: emblema SBF + plan activo + firma. Sin filtros sobre el SVG: en Safari lo convierten en imagen y se ve borroso ---- */
+:is(.brand,.au-brand){display:inline-flex;align-items:center;gap:13px;min-width:0;color:#fff}
+.brand{flex:1 1 auto;margin-right:auto}
+.sbfm{display:block;flex:none;height:34px;width:auto;aspect-ratio:82/38;overflow:visible}
+:is(.brand,.au-brand) .bt{display:flex;align-items:center;white-space:nowrap;text-shadow:0 1px 2px rgba(4,12,24,.6)}
+.bpl{font:700 28px/1 var(--display);letter-spacing:.025em}
+.bpl+small{display:flex;align-items:center;height:22px;margin-left:13px;padding-left:13px;border-left:1.5px solid #EDBE50;font:500 15.5px/1 var(--body);letter-spacing:.01em;color:#F0F5F9}
+@media (max-width:760px){
+ :is(.brand,.au-brand){gap:9px}.sbfm{height:28px}
+ :is(.brand,.au-brand) .bt{flex-direction:column;align-items:flex-start;gap:4px}
+ .bpl{font-size:20px;line-height:.86}.bpl+small{height:auto;margin:0;padding:0;border:0;font-size:12px;line-height:1}
+}
+@media (max-width:380px){.brand{gap:7px}.brand .sbfm{height:24px}.bpl{font-size:18px}.bpl+small{font-size:11px;letter-spacing:0}}
+/* móvil: velo más denso solo bajo la firma, para que se lea sobre el vídeo de día */
+@media (max-width:640px){.top .veil{background:linear-gradient(180deg,rgba(6,15,28,.20) 0,rgba(6,15,28,0) 34px,rgba(6,15,28,0) calc(var(--hb,66px) - 6px),rgba(9,26,44,.80) calc(var(--hb,66px) + 1px),rgba(9,26,44,.93) 100%),linear-gradient(90deg,rgba(6,15,28,.80) 0,rgba(6,15,28,.72) 150px,rgba(6,15,28,.30) 205px,rgba(6,15,28,.24) 62%,rgba(6,15,28,.50) 100%)}}
