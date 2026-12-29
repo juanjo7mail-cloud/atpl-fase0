@@ -1,0 +1,5 @@
+// tiempo de lectura del Radar: funciones reales de worker.js con páginas de ejemplo. node tools/web/lectura-prueba.mjs
+import fs from 'node:fs';const s=fs.readFileSync(new URL('../../worker.js',import.meta.url),'utf8');const a=s.indexOf('const WPM ='),b=s.indexOf('async function readTimes');
+const {mins,words,readMin}=new Function(s.slice(a,b)+';return {mins,words,readMin}')();const W=n=>Array(n).fill('palabra').join(' ');
+const T=[['yoast',readMin('<meta name="twitter:label2" content="Est. reading time" />\n<meta name="twitter:data2" content="7 minutes" />'),7],['wordCount',readMin('<script>{"wordCount":660}</script>'),3],['article',readMin(`<nav><p>${W(900)}</p></nav><article><p>${W(300)}</p><figure><figcaption>x</figcaption></figure><p class="a">${W(140)}</p></article><p>${W(500)}</p>`),2],['extracto corto',readMin(`<article><p>${W(50)}</p></article>`),0],['sin article',readMin(`<p>${W(500)}</p>`),0],['words',words('<b>uno</b> dos&nbsp;tres – 4'),4]];
+let k=0;for(const [n,x,y] of T){if(x!==y){k++;console.log('MAL',n,x,y)}}console.log('fallos',k);

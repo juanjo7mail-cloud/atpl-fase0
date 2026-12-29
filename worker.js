@@ -173,11 +173,26 @@ async function readFeed(f) {
         if (jobish) { c = "Empleo"; hit = true; }
         if (c === "Empleo" && !jobish && !isFlightJob(t)) continue;   // Empleo: solo tripulación de vuelo
         if (f.kwOnly && !hit) continue;   // prensa general: solo entra lo que habla de empleo
-        out.push({ t: t.slice(0, 220), u: link, s, c, d: isNaN(d) ? 0 : d, ...(f.v ? { v: 1 } : {}), ...(c === "Empleo" ? { r: regionOf(t, s, f.r), ...(LH_I.test(t) || LH_C.test(t) ? { lh: 1 } : {}), ...(CAD.test(t) ? { cd: 1 } : {}) } : {}) });
+        const ce = b.match(/<content:encoded>([\s\S]*?)<\/content:encoded>/i), mn = ce ? mins(words(ce[1].replace(/<!\[CDATA\[|\]\]>/g, ""))) : 0;
+        out.push({ t: t.slice(0, 220), u: link, s, c, d: isNaN(d) ? 0 : d, ...(mn ? { m: mn } : {}), ...(f.v ? { v: 1 } : {}), ...(c === "Empleo" ? { r: regionOf(t, s, f.r), ...(LH_I.test(t) || LH_C.test(t) ? { lh: 1 } : {}), ...(CAD.test(t) ? { cd: 1 } : {}) } : {}) });
       }
     }
     return out;
   } catch (e) { f.st = e && e.name === "TimeoutError" ? "sin respuesta en 12 s" : "error"; return []; }
+}
+// ---------- TIEMPO DE LECTURA: solo si se puede medir (texto completo en el feed, o la propia página del artículo). 220 palabras por minuto ----------
+const WPM = 220, words = h => h.replace(/<(script|style|figure|figcaption)[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>|&[a-z#0-9]+;/gi, " ").split(/\s+/).filter(w => /[\p{L}\d]/u.test(w)).length;
+const mins = w => w >= 120 ? Math.max(1, Math.round(w / WPM)) : 0;
+function readMin(h) {   // 1) lo que declara la web, 2) wordCount de sus metadatos, 3) palabras de los párrafos del <article>
+  let m = h.match(/content=["'](?:Est\. reading time|Tiempo de lectura)["'][^>]*>\s*<meta[^>]*content=["'](\d{1,2}) min/i); if (m) return +m[1];
+  if ((m = h.match(/"wordCount"\s*:\s*"?(\d{2,5})/)) && mins(+m[1])) return mins(+m[1]);
+  const a = h.search(/<article[\s>]/i); if (a < 0) return 0; const z = h.indexOf("</article>", a), b = h.slice(a, z < 0 ? a + 3e5 : Math.min(z, a + 3e5));
+  return mins(words((b.match(/<p[\s>][\s\S]*?<\/p>/gi) || []).join(" ")));
+}
+async function readTimes(list) {   // máximo 12 páginas: el plan del Worker limita las peticiones por visita
+  const L = list.filter(n => !n.m && !/\/\/news\.google\./.test(n.u)).slice(0, 12), m = {};
+  await Promise.all(L.map(async n => { try { const r = await fetch(n.u, { headers: { "user-agent": "Mozilla/5.0 (compatible; studybeforeflight-radar/2.0; +https://studybeforeflight.app)", accept: "text/html" }, cf: { cacheTtl: 86400, cacheEverything: true }, signal: AbortSignal.timeout(6000) }); if (!r.ok || !/html/.test(r.headers.get("content-type") || "")) return; const k = readMin((await r.text()).slice(0, 8e5)); if (k) m[n.u] = k; } catch (e) {} }));
+  return m;
 }
 // ---------- OFERTAS DE PILOTO EN VIVO ----------
 // Cada oferta lleva su fecha de publicación (d, en ms). ap:1 = la web solo dice «hace N semanas/meses», así que el día es aproximado. cl = fecha de cierre si la publica.
@@ -277,16 +292,17 @@ export default {
       const o = await memo("nt:" + icao, 600000, async () => { const l = await notams(icao); return { ok: !!l, n: l || [], at: Date.now(), src: "FAA NOTAM Search", why: l ? undefined : NT_WHY }; });
       return J(o, o.ok, 300);
     }
-    if (u.pathname === "/api/news") {   // caché: 2 h en memoria y en la Cache API del centro de datos (antes, 6 h)
-      const TTL = 2 * 3600000, key = new Request("https://studybeforeflight.app/api/news?c=radar10"), dbg = u.searchParams.get("debug");
-      const o = await memo("radar10", TTL, async () => {
-        const hit = dbg ? null : await caches.default.match(key).catch(() => null);
+    if (u.pathname === "/api/news" || u.pathname === "/api/readtime") {   // caché: 2 h en memoria y en la Cache API del centro de datos (antes, 6 h)
+      const TTL = 2 * 3600000, dbg = u.searchParams.get("debug");
+      const kept = (name, fn) => memo(name, TTL, async () => {
+        const key = new Request("https://studybeforeflight.app/api/news?c=" + name), hit = dbg ? null : await caches.default.match(key).catch(() => null);
         if (hit) { const c = await hit.json(); if (Date.now() - c.at < TTL) return c; }
-        const now = Date.now(), [n, j] = await Promise.all([news(), offers(now)]);
-        const v = { ok: n.length > 0 || j.length > 0, n, j, w: WATCH, at: now, feeds: j.feeds.concat(n.feeds) };
+        const v = await fn(Date.now());
         if (v.ok) ctx.waitUntil(caches.default.put(key, new Response(JSON.stringify(v), { headers: { "content-type": "application/json", "cache-control": "public, max-age=7200" } })).catch(() => {}));
         return v;
       });
+      const o = await kept("radar11", async now => { const [n, j] = await Promise.all([news(), offers(now)]); return { ok: n.length > 0 || j.length > 0, n, j, w: WATCH, at: now, feeds: j.feeds.concat(n.feeds) }; });
+      if (u.pathname === "/api/readtime") { const r = await kept("lectura1", async now => ({ ok: true, m: await readTimes(o.n || []), at: now })); return J({ ok: true, m: r.m }, true, 600); }
       if (dbg) return J({ build: "radar-2026-12-24", feeds: o.feeds, ok: o.ok, ofertas: (o.j || []).length, titulares: (o.n || []).length, at: o.at, min: Math.round((Date.now() - o.at) / 60000), j: (o.j || []).slice(0, 12) }, true, 0);
       return J({ ok: o.ok, n: o.n, j: o.j, w: o.w, at: o.at }, o.ok, 600);
     }
