@@ -98,7 +98,7 @@ def olas(n):
 z=np.load('av.npz'); RG=z['RG']; WIN=z['gl']; SOM=z['som'][...,None]; VID=z['vid']; SA=.348*1.5; PC=np.array([1180.,470.])*2/3; CX,CY=W*.62,432.
 al=np.clip(RG[...,3:]/255,0,1); COL=RG[...,:3]/np.maximum(al,1e-3); DC=COL*f32([1.0,1.0,1.005]); DC=np.clip((DC/255)**1.04*255*1.03,0,255)
 lm=DC.mean(-1,keepdims=True); hN=np.arange(RG.shape[0],dtype=np.float32)[:,None,None]/RG.shape[0]
-lm=lm*(1+SOM*.62); NC=(lm/160)**1.12*160*(f32([.98,.82,.71])*(1-hN)+f32([.78,.66,.60])*hN); oro=ss((DC[...,2:3]-DC[...,:1]-40)/40)*(1-WIN[...,None]); NC=NC*(1-oro)+lm*f32([.40,.78,1.12])*oro*1.02+0
+lm=lm*(1+SOM*.62); NC=(lm/160)**1.12*160*(f32([.98,.82,.71])*(1-hN)+f32([.78,.66,.60])*hN); oro=ss((DC[...,2:3]-DC[...,:1]-40)/40)*(1-WIN[...,None]); roj=ss((DC[...,2:3]-DC[...,1:2]-70)/45)*ss((95-DC[...,:1])/30)*(1-WIN[...,None]); oro=oro*(1-roj); NC=NC*(1-oro)+lm*f32([.40,.78,1.12])*oro*1.02; NC=NC*(1-roj)+DC[...,2:3]/205*f32([52,34,196])*roj   # las plumas siguen rojas de noche
 w_=WIN[...,None]; vi=np.clip(VID[...,None],0,1); cab=f32([92,176,246])*(.30+.72*vi+.42*np.clip(lm/170,0,1)); NC=NC*(1-w_)+cab*w_; aN=np.maximum(al,w_*(al>.05)*.96)
 pre=lambda c,a:cv2.GaussianBlur(np.dstack([c*a,a*255]).astype(np.float32),(0,0),.5/SA*.62); AD=pre(DC,al); AN=pre(NC,aN)
 GW=cv2.GaussianBlur(cv2.resize((cab*w_*al).astype(np.float32),None,fx=.25,fy=.25,interpolation=cv2.INTER_AREA),(0,0),7)

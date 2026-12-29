@@ -75,3 +75,7 @@ Orden: `trk` → `trk3` → `sr` → `mos2` → `cola` → `mate3` → `mos3` �
 
 ## 29-12-2026 (tarde): A320 con la librea SBF
 - `tools/web/video-dia/emblema.py`: tres plumas rojas en la deriva y letras `SBF` con filo dorado en el fuselaje delantero, de día y de noche. Los trazados se leen de `#sbfMark` en `index.html`: si cambia el logotipo, basta con volver a ejecutar `render.py`, `render.py noche` y `enc.sh dia 16.8 d.mp4` / `enc.sh noche 19.4 n.mp4`. Mismo encuadre, luz, vaivén y bucle.
+
+## 29-12-2026 (tarde): la GA8 con la librea SBF
+- `tools/web/video-ga8/pinta.py`: tres plumas rojas en la deriva (`ALA_`) y `SBF` pequeño en el capó (`CAPO`; `None` lo quita). Los trazados salen de `#sbfMark` con `tools/web/video-dia/emblema.py`. `EC-SBF` no cambia. En `escena.py`, el rojo tiene su propio tono de noche.
+- Compresión: `enc.sh dia.mkv d.mp4 23.0` y `enc.sh noche.mkv n.mp4 21.5`. 1920×1080, 60 fps, 600 fotogramas.

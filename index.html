@@ -2,7 +2,7 @@
 <html lang="es" class="sk">
 <head>
 <meta charset="utf-8">
-<script>/* antes de pintar nada: plan elegido y portada de la cabecera que toca */(function(d,e,s){try{s=localStorage.getItem("f0:plan")==="13"}catch(x){}e.classList.add("js","boot");if(s)e.classList.add("p13","hv13");var v=/*PORTADAS*/{"atpl-day":"753ff19b","atpl-night":"08dd9169","init-day":"9e7533b3","init-night":"6e6bdc60"}/*FIN*/,o=matchMedia("(prefers-color-scheme:dark)").matches,k=(s?"atpl":"init")+"-"+(o?"night":"day"),l=d.createElement("link");l.rel="preload";l.as="image";l.fetchPriority="high";l.href="s/video/hero-"+k+".webp?v="+v[k];if(o)e.classList.add("hvn");d.head.appendChild(l)})(document,document.documentElement)</script>
+<script>/* antes de pintar nada: plan elegido y portada de la cabecera que toca */(function(d,e,s){try{s=localStorage.getItem("f0:plan")==="13"}catch(x){}e.classList.add("js","boot");if(s)e.classList.add("p13","hv13");var v=/*PORTADAS*/{"atpl-day":"753ff19b","atpl-night":"08dd9169","init-day":"2a28d139","init-night":"c53d3f7e"}/*FIN*/,o=matchMedia("(prefers-color-scheme:dark)").matches,k=(s?"atpl":"init")+"-"+(o?"night":"day"),l=d.createElement("link");l.rel="preload";l.as="image";l.fetchPriority="high";l.href="s/video/hero-"+k+".webp?v="+v[k];if(o)e.classList.add("hvn");d.head.appendChild(l)})(document,document.documentElement)</script>
 <style>html.boot body{background:#0F2C49!important}</style>
 <script>/* firma de la cabecera en el idioma elegido; ya sale bien en el primer pintado */function brandPlan(){var es;try{es=localStorage.getItem("f0:lang")==="es"}catch(e){}if(window.F0i18n)es=F0i18n.get()!=="en";var s=es?"por Juanjo Ruano":"by Juanjo Ruano";document.querySelectorAll(".bt small").forEach(function(m){if(m.textContent!==s)m.textContent=s})}</script>
 <link rel="expect" href="#heroFin" blocking="render">
@@ -37,7 +37,7 @@
 <meta name="color-scheme" content="only light">
 <style>:root{color-scheme:only light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});</script>
-<script>window.F0_BUILD="a0591102339d";</script>
+<script>window.F0_BUILD="89c80de98c14";</script>
 <script src="autoupdate.js"></script>
 <script src="i18n.js?v=1a97fe05"></script>
 <script src="vendor/supabase.js"></script>
@@ -48,7 +48,7 @@
 <script src="ops.js"></script>
 <script>window.F0Sim=(function(){var el=null,p=null,me;return me={render:function(e){el=e;e.innerHTML="<p style=\"padding:24px;color:var(--muted)\">Cargando el Sim…</p>";if(!p){p=new Promise(function(ok,ko){var s=document.createElement("script");s.src="sim.js";s.onload=ok;s.onerror=function(){p=null;s.remove();ko();};document.head.appendChild(s);});}p.then(function(){if(el&&window.F0Sim!==me)window.F0Sim.render(el);},function(){if(el)el.innerHTML="<p style=\"padding:24px\">No se pudo cargar el Sim. Revisa la conexión y vuelve a abrir la pestaña.</p>";});},leave:function(){el=null;}};})();</script>
 <script src="hangar.js"></script>
-<script src="takeoff.js?v=472256ca" defer></script>
+<script src="takeoff.js?v=607ff671" defer></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "f1d0070793724820ae63bfa8c465ba85"}'></script>
 </head>
 <body>
@@ -762,7 +762,7 @@ html.p13 #v-test .credit:not(:has(> :not([hidden]))){display:none}
 .sheet.auth .msg:empty{display:none}
 @media (max-width:420px){.sheet.auth .box{padding:18px 16px 18px}.sheet.auth .au-top{margin:-18px -16px 2px}.sheet.auth .au-btns{grid-template-columns:1fr}.sheet.auth h2{font-size:22px}}
 </style>
-<link rel="stylesheet" href="home.css?v=faace345">
+<link rel="stylesheet" href="home.css?v=19559431">
 <link rel="stylesheet" href="efb.css?v=82c56fd9">
 <link rel="stylesheet" href="fluido.css?v=919b0c73"><script src="fluido.js?v=cdff5163" defer></script>
 
