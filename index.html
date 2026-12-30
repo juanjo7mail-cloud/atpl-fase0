@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es" class="sk">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
 <script>/* antes de pintar nada: plan elegido y portada de la cabecera que toca */(function(d,e,s){try{s=localStorage.getItem("f0:plan")==="13"}catch(x){}e.classList.add("js","boot");if(s)e.classList.add("p13","hv13");var v=/*PORTADAS*/{"atpl-day":"753ff19b","atpl-night":"08dd9169","init-day":"2a28d139","init-night":"c53d3f7e"}/*FIN*/,o=matchMedia("(prefers-color-scheme:dark)").matches,k=(s?"atpl":"init")+"-"+(o?"night":"day"),l=d.createElement("link");l.rel="preload";l.as="image";l.fetchPriority="high";l.href="s/video/hero-"+k+".webp?v="+v[k];if(o)e.classList.add("hvn");d.head.appendChild(l)})(document,document.documentElement)</script>
 <style>html.boot body{background:#0F2C49!important}</style>
 <script>/* firma de la cabecera en el idioma elegido; ya sale bien en el primer pintado */function brandPlan(){var es;try{es=localStorage.getItem("f0:lang")==="es"}catch(e){}if(window.F0i18n)es=F0i18n.get()!=="en";var s=es?"por Juanjo Ruano":"by Juanjo Ruano";document.querySelectorAll(".bt small").forEach(function(m){if(m.textContent!==s)m.textContent=s})}</script>
@@ -37,7 +37,7 @@
 <meta name="color-scheme" content="only light">
 <style>:root{color-scheme:only light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});</script>
-<script>window.F0_BUILD="c51808ea59b8";</script>
+<script>window.F0_BUILD="fd1565bf026c";</script>
 <script src="autoupdate.js"></script>
 <script src="i18n.js?v=1a97fe05"></script>
 <script src="vendor/supabase.js"></script>
@@ -688,6 +688,17 @@ html.p13 #v-test .credit:not(:has(> :not([hidden]))){display:none}
 @media (max-width:380px){.tabbar .tab.tool b,.mbtn .ml{font-size:8.5px;letter-spacing:.02em}.mbtn{width:44px}}
 /* iPhone: segunda fila con las asignaturas (010 … SOP) en carrusel táctil; ☰ sigue intacto */
 .subrow{display:contents}
+/* iPad y ordenador: INICIO · BRIEFING · ICAO · SIM siempre enteros a la izquierda; solo se desplazan las asignaturas */
+@media (min-width:761px){
+ .tabbar .tabs{overflow:visible}
+ .tabbar .subrow{position:relative;display:flex;align-items:center;flex:1 1 0;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+ .tabbar .subrow::-webkit-scrollbar{display:none}
+ .tabbar .subrow.ml{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 26px);mask-image:linear-gradient(90deg,transparent 0,#000 26px)}
+ .tabbar .subrow.mr{-webkit-mask-image:linear-gradient(270deg,transparent 0,#000 26px);mask-image:linear-gradient(270deg,transparent 0,#000 26px)}
+ .tabbar .subrow.ml.mr{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%)}
+}
+@media (min-width:761px) and (max-width:1100px){.tabbar .tab.subj:not([aria-selected="true"]) span{display:none}.tabbar .tab.tool .lg{display:none}.tabbar .tab.tool .sh{display:inline}}
+@media (min-width:761px) and (max-width:900px){.tabbar .tab.subj span{display:none}.tabbar .tab.tool{padding:0 8px;gap:5px}}
 @media (max-width:760px){
  .tabbar{flex-wrap:wrap}
  .tabbar .tabs{display:contents}
@@ -764,7 +775,7 @@ html.p13 #v-test .credit:not(:has(> :not([hidden]))){display:none}
 .sheet.auth .msg:empty{display:none}
 @media (max-width:420px){.sheet.auth .box{padding:18px 16px 18px}.sheet.auth .au-top{margin:-18px -16px 2px}.sheet.auth .au-btns{grid-template-columns:1fr}.sheet.auth h2{font-size:22px}}
 </style>
-<link rel="stylesheet" href="home.css?v=19559431">
+<link rel="stylesheet" href="home.css?v=0361b302">
 <link rel="stylesheet" href="efb.css?v=9f54a490">
 <link rel="stylesheet" href="fluido.css?v=919b0c73"><script src="fluido.js?v=cdff5163" defer></script>
 
@@ -1219,7 +1230,7 @@ function renderTabs(){
   const rb=$("#rankBtn"); if(rb){ rb.classList.toggle("p13off",p13); if(p13){ const gp=$("#gaPop"); if(gp) gp.hidden=true; } }
   drawMenu(); tabArrows();
 }
-function subRowCenter(){   // iPhone: deja la asignatura activa a la vista dentro del carrusel (solo scroll horizontal del carrusel)
+function subRowCenter(){   // deja la asignatura activa a la vista dentro del carrusel (solo scroll horizontal del carrusel)
   requestAnimationFrame(()=>{ const r=document.getElementById("subRow"); if(!r||r.scrollWidth<=r.clientWidth+2) return; const a=r.querySelector('.tab.subj[aria-selected="true"]'); if(!a) return;
     const x=a.offsetLeft-(r.clientWidth-a.offsetWidth)/2; try{ r.scrollTo({left:Math.max(0,x),behavior:"auto"}); }catch(e){ r.scrollLeft=Math.max(0,x); } });
 }
@@ -1250,8 +1261,9 @@ function drawMenu(){
   if(window.F0Apoyo) F0Apoyo.menu($("#menu"));
 }
 function tabArrows(){
-  const t=$("#tabs"), p=$("#tabPrev"), n=$("#tabNext"); if(!t||!p||!n) return;
+  const t=$("#subRow"), p=$("#tabPrev"), n=$("#tabNext"); if(!t||!p||!n) return;
   const max=t.scrollWidth-t.clientWidth-2; p.hidden = t.scrollLeft<=2; n.hidden = t.scrollLeft>=max || max<=0;
+  t.classList.toggle("ml",!p.hidden); t.classList.toggle("mr",!n.hidden); const x=Math.round(t.getBoundingClientRect().left-p.parentElement.getBoundingClientRect().left)+"px"; if(p.style.left!==x) p.style.left=x;
 }
 function menuOpen(on){
   const m=$("#menu"), b=$("#menuBtn"); if(on){ drawMenu(); const y=Math.round($(".top").getBoundingClientRect().bottom)+4; m.style.top=y+"px"; m.style.maxHeight=`calc(100dvh - ${y+12}px - env(safe-area-inset-bottom,0px))`; }
@@ -1302,11 +1314,11 @@ function subBack(k){ const p=subPos[k]; if(!p) return; delete subPos[k]; if(pend
 function subShown(v){ const w=$("#v-"+v), l=w&&w.querySelector(".loading"); if(!l||l.classList.contains("out")) return; subBack(v); l.classList.add("out"); setTimeout(()=>l.remove(),240); }
 function sendCmd(v,cmd){ const f=frames[v]; if(f&&f.contentWindow) f.contentWindow.postMessage({t:"f0-cmd", tab:cmd.tab, mode:cmd.mode, start:!!cmd.mode, review:!!cmd.review, find:cmd.find||null},"*"); }
 $("#tabs").addEventListener("click",e=>{ const b=e.target.closest(".tab"); if(b) show(b.dataset.v); });
-$("#tabs").addEventListener("scroll",tabArrows,{passive:true});
-window.addEventListener("resize",tabArrows);
-$("#tabPrev").addEventListener("click",()=>$("#tabs").scrollBy({left:-Math.max(160,$("#tabs").clientWidth*0.6)}));
-$("#tabNext").addEventListener("click",()=>$("#tabs").scrollBy({left:Math.max(160,$("#tabs").clientWidth*0.6)}));
-$("#tabs").addEventListener("wheel",e=>{ if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&$("#tabs").scrollWidth>$("#tabs").clientWidth){ e.preventDefault(); $("#tabs").scrollLeft+=e.deltaY; } },{passive:false});
+$("#tabs").addEventListener("scroll",tabArrows,{passive:true,capture:true});   // desplaza #subRow, que se rehace: se escucha desde #tabs
+window.addEventListener("resize",()=>{ tabArrows(); subRowCenter(); });
+$("#tabPrev").addEventListener("click",()=>$("#subRow").scrollBy({left:-Math.max(160,$("#subRow").clientWidth*0.6),behavior:"smooth"}));
+$("#tabNext").addEventListener("click",()=>$("#subRow").scrollBy({left:Math.max(160,$("#subRow").clientWidth*0.6),behavior:"smooth"}));
+$("#tabs").addEventListener("wheel",e=>{ const r=$("#subRow"); if(r&&Math.abs(e.deltaY)>Math.abs(e.deltaX)&&r.scrollWidth>r.clientWidth){ e.preventDefault(); r.scrollLeft+=e.deltaY; } },{passive:false});
 $("#menuBtn").addEventListener("click",e=>{ e.stopPropagation(); menuOpen($("#menu").hidden); });
 $("#menu").addEventListener("click",e=>{ const b=e.target.closest("button[data-v]"); if(b){ menuOpen(false); if(b.dataset.sub) goSub(b.dataset.v,b.dataset.sub,"notes"); else if(plan13()&&OFFICIAL[b.dataset.v]) goSub(b.dataset.v,"","notes"); else show(b.dataset.v); } });
 $("#menu").addEventListener("keydown",e=>{ const bs=[...$("#menu").querySelectorAll("button")], i=bs.indexOf(document.activeElement);
