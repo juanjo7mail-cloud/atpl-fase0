@@ -1,4 +1,4 @@
-<!doctype html><html lang="es" class="sk"><head><meta charset=utf8><meta name="f0v" content="2b885b7f"><meta name="format-detection" content="telephone=no,date=no,address=no,email=no"><script>/* puente con la app: el progreso lo guarda la app (navegador o nube), no la página */
+<!doctype html><html lang="es" class="sk"><head><meta charset=utf8><meta name="f0v" content="51c3f39e"><meta name="format-detection" content="telephone=no,date=no,address=no,email=no"><script>/* puente con la app: el progreso lo guarda la app (navegador o nube), no la página */
 (function(){var K="sop",P=window.parent&&window.parent!==window,W={},n=0,LS="f0:"+K;
 function ask(m){return new Promise(function(r){if(!P)return r(undefined);var id=++n;W[id]=r;m.id=id;try{window.parent.postMessage(m,"*")}catch(e){delete W[id];return r(undefined)}setTimeout(function(){if(W[id]){delete W[id];r(undefined)}},4000)})}
 addEventListener("message",function(e){var d=e.data;if(d&&d.t==="f0-reply"&&W[d.id]){W[d.id](d.v);delete W[d.id]}});
@@ -86,8 +86,8 @@ body .wrap .card{padding-left:14px;padding-right:14px}
 <script id="phJs">/* Mi plan (f0:plan): «9» = Fase Inicial, «13» = ATPL. data-ph="ini" solo se ve en Fase Inicial y data-ph="atpl" solo en ATPL */
 (function(){ function s(){ try{ document.documentElement.classList.toggle("p13",localStorage.getItem("f0:plan")==="13"); }catch(e){} } s();
   addEventListener("storage",function(e){ if(e.key==="f0:plan") s(); }); addEventListener("message",function(e){ if(e.data&&e.data.t==="f0-plan") s(); }); })();</script>
-</head><body>
 <meta name="robots" content="noindex"><script src="../solo.js" defer></script><title>SOP · Standard Operating Procedures</title>
+</head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
